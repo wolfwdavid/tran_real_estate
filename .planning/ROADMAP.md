@@ -43,7 +43,7 @@ Live at `https://wolfwdavid.github.io/tran_real_estate/`. Requirements 39/41: LI
 
 ### 🔄 v1.2 Maintenance & Release Hygiene (In Progress)
 
-- [ ] **Phase 18: Live Smoke Stability** - Live smoke stops hitting CDN 429s and stops false-failing on superseded pushes
+- [x] **Phase 18: Live Smoke Stability** - Live smoke stops hitting CDN 429s and stops false-failing on superseded pushes (completed 2026-11-25)
 - [ ] **Phase 19: JS Budget Accuracy & Headroom** - Budget oracle counts what a route really loads, routes get 2 KB headroom, Dependabot PR goes green
 - [ ] **Phase 20: CI & Release Gates** - Smoke before deploy, actionlint, verify/CI hygiene parity, extension release gated on ci
 - [ ] **Phase 21: Site, Docs & Rollback Drill** - Privacy contact, extension Releases link, README and stale records corrected, rollback drilled
@@ -68,7 +68,7 @@ Plans:
 - [x] 18-02-PLAN.md - Cut live volume: 9-route third-party sample, one shared service worker install, SEO share tags from HTML
 - [x] 18-03-PLAN.md - No 429 ignored (API-context) and superseded-SHA outcome in smoke.mjs, token env in live-smoke.yml
 - [x] 18-04-PLAN.md - Record volume in the RUNBOOK with an oracle, full pre-push verification
-- [ ] 18-05-PLAN.md - Owner-gated proof: three sequential pushes, each with a green chained live-smoke run
+- [x] 18-05-PLAN.md - Owner-gated proof: three sequential pushes, each with a green chained live-smoke run
 
 ### Phase 19: JS Budget Accuracy & Headroom
 **Goal**: The JS size gate measures what a route really loads under SvelteKit 3, every route passes it with margin, and routine dependency updates can merge
@@ -131,7 +131,7 @@ Plans:
 | 15. Load-Deterministic Test Lanes | v1.1 | 11/11 | Complete    | 2026-11-11 |
 | 16. Toolchain: pnpm 12 → SvelteKit 3 → Vitest 5 | v1.1 | 13/13 | Complete    | 2026-11-16 |
 | 17. Extension Release & Edge Add-ons Submission | v1.1 | 5/5 | Complete    | 2026-11-20 |
-| 18. Live Smoke Stability | v1.2 | 4/5 | In Progress|  |
+| 18. Live Smoke Stability | v1.2 | 5/5 | Complete   | 2026-11-25 |
 | 19. JS Budget Accuracy & Headroom | v1.2 | 0/0 | Not started | - |
 | 20. CI & Release Gates | v1.2 | 0/0 | Not started | - |
 | 21. Site, Docs & Rollback Drill | v1.2 | 0/0 | Not started | - |
