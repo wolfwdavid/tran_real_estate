@@ -134,6 +134,8 @@ newer commit's own chained run judges the site.
   failure never produces this outcome.
 - A superseded run is not evidence that the suite passed. Read the newer commit's run, and never
   count a superseded run toward the three-run proof.
+- Drilled once on 2026-11-28: re-running chained run 45464746530 (head `e9fbb74`) while the site
+  served `dac9e51` ended green as attempt 2 with the notice and no tests run.
 
 A skipped run means Pages is off (`PAGES_ENABLED` is not `true`) or the `ci` run it followed was
 not a green push to `main`; nothing was deployed, so there was nothing to smoke.
@@ -172,8 +174,9 @@ cut):
 | version        | 1         | 1         | unchanged                                                                          |
 | **Total**      | **5,939** | **1,535** | before is the full-suite run (the rows sum to 5,943); after is the live projection |
 
-- **The live figure is a projection.** 1,535 is arithmetic over local emulator measurements until
-  the first live run confirms it. A live run lists 84 tests; the local run keeps every route, with
+- **The live figure is a projection.** 1,535 is arithmetic over local emulator measurements; no
+  live run counts requests, so the live evidence is the proof runs below finishing with no 429
+  (owner accepted this 2026-11-28). A live run lists 84 tests; the local run keeps every route, with
   119 tests in 9 spec files and 4,294 requests on the root target.
 - **How it was measured.** The Pages emulator (`scripts/serve-pages.mjs`) counts GET and HEAD
   requests when the environment variable `SERVE_PAGES_COUNT_FILE` names a file. Run
