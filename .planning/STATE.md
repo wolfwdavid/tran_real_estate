@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
-status: verifying
-stopped_at: "Completed 18-04-PLAN.md (RUNBOOK volume table and LIVE_REQUEST_CEILING 1600 tied by a test; superseded outcome documented; scripts projects, lint:workflows, check and smoke:local green at c84cc6e, builds stamped c84cc6e). Next: 18-05 (owner-gated proof pushes; rebuild first)."
-last_updated: "2026-11-25T07:03:13.139Z"
+status: ready_to_plan
+stopped_at: Phase 18 complete (5/5) — ready to discuss Phase 19
+last_updated: 2026-11-28T22:51:35.944Z
 last_activity: 2026-11-25
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 5
-  completed_plans: 5
+  completed_plans: 286
   percent: 25
 ---
 
@@ -21,20 +21,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-20)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 18 - Live Smoke Stability (executing)
+**Current focus:** Phase 19 — js budget accuracy & headroom
 
 ## Current Position
 
-Phase: 18 of 21 (Live Smoke Stability) - in progress
-Plan: 5 of 5 (18-01 to 18-04 complete)
-Status: Phase complete — ready for verification
-Last activity: 2026-11-25
+Phase: 19 of 21 (js budget accuracy & headroom)
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-28
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 12
+- Total plans completed: 17
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -43,6 +43,7 @@ Last activity: 2026-11-25
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 15 | 11 | - | - |
+| 18 | 5 | - | - |
 
 **Recent Trend:**
 

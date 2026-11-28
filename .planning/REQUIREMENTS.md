@@ -10,8 +10,8 @@ Source: `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (warnings W1 to W5, info 
 
 ### Live smoke (SMOKE)
 
-- [ ] **SMOKE-07**: The live smoke that follows a deploy finishes green without being rate-limited by the Pages CDN: the suite's request volume against the live origin is measured and kept under the observed limit (fewer or paced navigations), with zero retries kept, proven by three consecutive pushes whose chained live-smoke runs are green
-- [ ] **SMOKE-08**: Two pushes in quick succession do not produce a false-red live smoke (the superseded-SHA case from audit item I3), pinned by a test on the workflow or the smoke entry script
+- [x] **SMOKE-07**: The live smoke that follows a deploy finishes green without being rate-limited by the Pages CDN: the suite's request volume against the live origin is measured and kept under the observed limit (fewer or paced navigations), with zero retries kept, proven by three consecutive pushes whose chained live-smoke runs are green
+- [x] **SMOKE-08**: Two pushes in quick succession do not produce a false-red live smoke (the superseded-SHA case from audit item I3), pinned by a test on the workflow or the smoke entry script
 - [ ] **SMOKE-09**: The runbook's rollback path (re-run the deploy on the previous commit) is drilled once on the live site and the result is recorded in `docs/RUNBOOK.md`
 
 ### JS size budget (BUDGET)
@@ -71,8 +71,8 @@ Which phases cover which requirements. Filled during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SMOKE-07 | Phase 18 | Pending |
-| SMOKE-08 | Phase 18 | Pending |
+| SMOKE-07 | Phase 18 | Complete |
+| SMOKE-08 | Phase 18 | Complete |
 | SMOKE-09 | Phase 21 | Pending |
 | BUDGET-01 | Phase 19 | Pending |
 | BUDGET-02 | Phase 19 | Pending |

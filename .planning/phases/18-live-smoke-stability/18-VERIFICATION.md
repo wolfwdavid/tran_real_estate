@@ -1,9 +1,14 @@
 ---
 phase: 18-live-smoke-stability
 verified: 2026-11-25T07:17:03Z
-status: human_needed
-score: 2/4 roadmap success criteria verified outright; 2/4 need an owner decision (no criterion failed); 24/24 plan must-haves hold
-overrides_applied: 0
+status: passed
+score: 4/4 roadmap success criteria (criterion 1 by owner override, criterion 3 by the runner drill of 2026-11-28); 24/24 plan must-haves hold
+overrides_applied: 1
+overrides:
+  - must_have: "The suite's request volume against the live origin is measured and recorded, and the paced suite stays under the observed CDN limit"
+    reason: "Volume is counted on the local Pages emulator serving the same build (per spec, and per route for the nine-route live sample) and projected to 1,535; not counted on the live origin. Three consecutive live runs show no 429."
+    accepted_by: "owner"
+    accepted_at: "2026-11-28"
 human_verification:
   - test: "Exercise the superseded path once on a real runner. Cheapest way: re-run chained live-smoke run 45464746530 (head e9fbb74) while the site serves a newer commit (it serves dac9e51 today). A re-run keeps the workflow_run event and the old head SHA."
     expected: "The run ends green in about a minute with the line `::notice::smoke: e9fbb74... superseded by dac9e51...; not smoked`, and no `Running N tests` line. Before this phase the same re-run would poll for 10 minutes and exit 3."
@@ -17,7 +22,7 @@ human_verification:
 
 **Phase Goal:** The live smoke that follows each deploy is a trustworthy signal: green when the site is healthy, not red from CDN rate limiting or a superseded push
 **Verified:** 2026-11-25T07:17:03Z
-**Status:** human_needed
+**Status:** passed (updated 2026-11-28 after the owner decisions below)
 **Re-verification:** No. The earlier file was the plan 18-05 proof-run record, with no `gaps:` section; its content is kept below under "Proof-run record (plan 18-05)".
 
 ## Goal Achievement
@@ -26,12 +31,18 @@ human_verification:
 
 | # | Truth | Status | Evidence |
 | - | ----- | ------ | -------- |
-| 1 | The suite's request volume against the live origin is measured and recorded, and the paced suite stays under the observed CDN limit | UNCERTAIN (owner decision) | Recorded: `docs/RUNBOOK.md` "Live smoke request volume" table, pinned by `scripts/runbook.test.ts` against `LIVE_REQUEST_CEILING` (1600) in `scripts/smoke.mjs`. Stays under the limit: three consecutive live runs with no test-failing 429, projection 1,535 against a first 429 at about 3.7k to 4k. Not met in the strict reading: nothing was counted on the live origin. 1,535 is arithmetic over emulator counts (third-party 576 is nine routes measured one at a time and summed); the nine-route live branch has never been counted as one run anywhere. |
+| 1 | The suite's request volume against the live origin is measured and recorded, and the paced suite stays under the observed CDN limit | PASSED (override, owner accepted the emulator-based figure 2026-11-28) | Recorded: `docs/RUNBOOK.md` "Live smoke request volume" table, pinned by `scripts/runbook.test.ts` against `LIVE_REQUEST_CEILING` (1600) in `scripts/smoke.mjs`. Stays under the limit: three consecutive live runs with no test-failing 429, projection 1,535 against a first 429 at about 3.7k to 4k. Not met in the strict reading: nothing was counted on the live origin. 1,535 is arithmetic over emulator counts (third-party 576 is nine routes measured one at a time and summed); the nine-route live branch has never been counted as one run anywhere. |
 | 2 | Three consecutive pushes each produce a green chained live-smoke run with zero retries configured and no 429 ignored | VERIFIED | Checked with read-only `gh`, see "Proof runs, independent check". Caveat W1 below on what a green log can show. |
-| 3 | Two pushes in quick succession do not produce a red live smoke for the superseded SHA | UNCERTAIN (needs one real run) | Implemented and fail-closed in `scripts/smoke.mjs` (`classifyServed`, `githubCompare`, `supersededLookup`, `waitForVersion`, `checkSuperseded`, wired in `remote()`); 69 unit tests; every behavioural mutant killed. The real compare API answers as the code expects (checked through the repo's own `githubCompare`: `e9fbb74...5a68c3f` is `ahead` and classifies superseded, the reverse is `behind` and classifies pending). Never executed on a runner: all three proof runs logged "live at ... after 0 s", so the lookup was not asked. |
+| 3 | Two pushes in quick succession do not produce a red live smoke for the superseded SHA | VERIFIED (runner drill 2026-11-28, see "Owner decisions") | Implemented and fail-closed in `scripts/smoke.mjs` (`classifyServed`, `githubCompare`, `supersededLookup`, `waitForVersion`, `checkSuperseded`, wired in `remote()`); 69 unit tests; every behavioural mutant killed. The real compare API answers as the code expects (checked through the repo's own `githubCompare`: `e9fbb74...5a68c3f` is `ahead` and classifies superseded, the reverse is `behind` and classifies pending). Never executed on a runner: all three proof runs logged "live at ... after 0 s", so the lookup was not asked. |
 | 4 | A test on the workflow or smoke entry script fails when the superseded-SHA handling is removed | VERIFIED | In-memory mutation of `scripts/smoke.mjs` under the repo's own `scripts/smoke.test.ts` (repo files untouched): 10 of 10 behavioural mutants fail tests; the source pin on `remote()` reports each of 5 removals. Residual: 4 unwiring mutants of `remote()` stay silent (W3). |
 
-**Score:** 2/4 verified outright, 2/4 uncertain and routed to the owner, 0 failed.
+**Score:** 4/4 (2 verified by the verifier, criterion 3 verified by the drill, criterion 1 by override), 0 failed.
+
+### Owner decisions (2026-11-28)
+
+- **Superseded drill, approved and run once.** Chained run 45464746530 (head `e9fbb74`) was re-run while the site served `dac9e51`. Attempt 2 concluded success in about a minute with `::notice::smoke: e9fbb7437d9a667869a5e9b7b0b2e354df572c48 superseded by dac9e51cbda63467c5c808166f8ed2b1bc2c1267; not smoked` and no `Running N tests` line. Attempt 1 of that run remains proof run 1. This closes criterion 3 and SMOKE-08.
+- **Criterion 1 reading, accepted.** The owner accepts the emulator-based 1,535 figure; the override is in the frontmatter. The stale RUNBOOK sentence (W4) is corrected.
+- Warnings W1, W2, W3 and W5 stay open as noted; none blocks the phase.
 
 ### Answers to the two known limits
 
