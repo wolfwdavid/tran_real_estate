@@ -31,26 +31,30 @@ const walk = (d) =>
 const attr = (tag, name) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(tag)?.[1];
 const decode = (s) => s.replace(/&amp;/g, '&');
 
+/** Validates a ref against the build root and returns its absolute path (T-19-01 checks). */
+function resolveRef(root, base, page, ref) {
+	if (/^[a-z][a-z0-9+.-]*:/i.test(ref) || ref.startsWith('/')) {
+		throw new Error(`${page}: cannot measure non-relative ref ${ref}`);
+	}
+	const file = resolve(base, ref.split(/[?#]/)[0]);
+	const rel = relative(root, file);
+	if (rel.startsWith('..') || rel === '') {
+		throw new Error(`${page}: ref ${ref} resolves outside the build directory`);
+	}
+	if (!existsSync(file) || !statSync(file).isFile()) {
+		throw new Error(`${page}: referenced file ${ref} does not exist`);
+	}
+	return file;
+}
+
+const gzFiles = (files) =>
+	[...files].reduce((s, f) => s + gzipSync(readFileSync(f), { level: 9 }).length, 0);
+
 /** gzip -9 size of every distinct ref, resolved relative to the page's directory. */
 function gzSum(dir, page, refs) {
 	const root = resolve(dir);
 	const base = dirname(join(root, page));
-	let sum = 0;
-	for (const ref of new Set(refs)) {
-		if (/^[a-z][a-z0-9+.-]*:/i.test(ref) || ref.startsWith('/')) {
-			throw new Error(`${page}: cannot measure non-relative ref ${ref}`);
-		}
-		const file = resolve(base, ref.split(/[?#]/)[0]);
-		const rel = relative(root, file);
-		if (rel.startsWith('..') || rel === '') {
-			throw new Error(`${page}: ref ${ref} resolves outside the build directory`);
-		}
-		if (!existsSync(file) || !statSync(file).isFile()) {
-			throw new Error(`${page}: referenced file ${ref} does not exist`);
-		}
-		sum += gzipSync(readFileSync(file), { level: 9 }).length;
-	}
-	return sum;
+	return gzFiles(new Set([...new Set(refs)].map((r) => resolveRef(root, base, page, r))));
 }
 
 /**
@@ -75,7 +79,40 @@ export function initialJs(dir, page) {
 		for (const [, target] of body.matchAll(/import\(\s*["']([^"']+\.js)["']\s*\)/g))
 			refs.push(target);
 	}
-	return gzSum(dir, page, refs);
+	const root = resolve(dir);
+	const base = dirname(join(root, page));
+	const files = new Set([...new Set(refs)].map((r) => resolveRef(root, base, page, r)));
+	// Kit 3 loads the root layout (0), the root error node (1) and the route's node_ids up front.
+	const app = [...files].find((f) => /entry[\\/]app(\.[^\\/]*)?\.js$/.test(f));
+	if (app) {
+		const nodes = new Map(
+			[...readFileSync(app, 'utf8').matchAll(/import\(`\.\.\/nodes\/(\d+)\.([^`]+)`\)/g)].map(
+				(m) => [Number(m[1]), `../nodes/${m[1]}.${m[2]}`]
+			)
+		);
+		if (nodes.size === 0) {
+			throw new Error(`${page}: Kit layout not recognised (entry/app.js has no node loaders)`);
+		}
+		const ids = [
+			0,
+			1,
+			...(/node_ids:\s*\[([^\]]*)\]/.exec(html)?.[1].match(/\d+/g) ?? []).map(Number)
+		];
+		for (const id of ids) {
+			if (!nodes.has(id)) throw new Error(`${page}: node ${id} has no loader in entry/app.js`);
+			files.add(resolveRef(root, dirname(app), page, nodes.get(id)));
+		}
+	}
+	// Static-import closure of every counted file; dynamic import( is never matched. The visited
+	// set (keyed by absolute path) bounds cycles.
+	for (const f of files) {
+		for (const [, target] of readFileSync(f, 'utf8').matchAll(
+			/(?:from|import)\s*["'`]([^"'`]+\.js)["'`]/g
+		)) {
+			files.add(resolveRef(root, dirname(f), page, target));
+		}
+	}
+	return gzFiles(files);
 }
 
 /**

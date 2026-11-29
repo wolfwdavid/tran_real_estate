@@ -30,7 +30,7 @@ function build(files: Files): string {
 const gz = (b: string | Buffer) => gzipSync(b, { level: 9 }).length;
 
 /** A Kit-shaped page: modulepreload links, a stylesheet, frame-guard and an inline boot script. */
-function page(prefix: string, extraPreload: string[] = []): string {
+function page(prefix: string, extraPreload: string[] = [], nodeIds = '0, 5'): string {
 	const pre = [
 		'_app/immutable/entry/start.js',
 		'_app/immutable/chunks/runtime.js',
@@ -52,7 +52,7 @@ function page(prefix: string, extraPreload: string[] = []): string {
 					Promise.all([
 						import("${prefix}_app/immutable/entry/start.js"),
 						import("${prefix}_app/immutable/entry/app.js")
-					]).then(([kit, app]) => kit.start(app, document.body));
+					]).then(([kit, app]) => kit.start(app, document.body, { node_ids: [${nodeIds}], data: [] }));
 				}
 			</script>
 		</div>
@@ -63,9 +63,22 @@ function page(prefix: string, extraPreload: string[] = []): string {
 
 const START = 'export function start() {}\n'.repeat(40);
 const RUNTIME = 'export const runtime = "svelte";\n'.repeat(80);
-const APP = 'export const nodes = [];\n'.repeat(20);
+const nodeLoader = (i: number, h: string) => `() => import(\`../nodes/${i}.${h}.js\`)`;
+const APP = `export const nodes = [\n${[
+	nodeLoader(0, 'h0'),
+	nodeLoader(1, 'h1'),
+	nodeLoader(5, 'h5')
+].join(',\n')}\n];\n`;
+const NODE0 = 'export const layout = "root";\n'.repeat(30);
+const NODE1 = 'import { icon } from "../chunks/err.js";\nexport const error = icon;\n';
+const NODE5 = 'export const route = "five";\n'.repeat(30);
+const ERR = 'export const icon = "svg";\n'.repeat(30);
 const FRAME = 'if (top !== self) top.location = self.location;\n';
 const CSS = 'body { color: #222; margin: 0 }\n'.repeat(50);
+
+/** Everything every page loads: start, runtime, frame-guard, app, nodes 0/1/5 and the error chunk. */
+const BOOT =
+	gz(START) + gz(RUNTIME) + gz(FRAME) + gz(APP) + gz(NODE0) + gz(NODE1) + gz(NODE5) + gz(ERR);
 
 function golden(chunk: Buffer): Files {
 	return {
@@ -73,6 +86,10 @@ function golden(chunk: Buffer): Files {
 		'_app/immutable/entry/app.js': APP,
 		'_app/immutable/chunks/runtime.js': RUNTIME,
 		'_app/immutable/chunks/tool.js': chunk,
+		'_app/immutable/nodes/0.h0.js': NODE0,
+		'_app/immutable/nodes/1.h1.js': NODE1,
+		'_app/immutable/nodes/5.h5.js': NODE5,
+		'_app/immutable/chunks/err.js': ERR,
 		'_app/immutable/assets/app.css': CSS,
 		'frame-guard.js': FRAME,
 		'index.html': page('./'),
@@ -87,10 +104,10 @@ describe('initialJs', () => {
 	test('sums gzip -9 sizes of modulepreloads, boot-script imports and script src, each once', () => {
 		const chunk = Buffer.from('export const tool = 1;\n'.repeat(30));
 		const dir = build(golden(chunk));
-		const expected = gz(START) + gz(RUNTIME) + gz(chunk) + gz(FRAME) + gz(APP);
+		const expected = BOOT + gz(chunk);
 		expect(initialJs(dir, 'tools/x/index.html')).toBe(expected);
 		// start.js is both modulepreloaded and imported by the boot script: counted once.
-		expect(initialJs(dir, 'index.html')).toBe(gz(START) + gz(RUNTIME) + gz(FRAME) + gz(APP));
+		expect(initialJs(dir, 'index.html')).toBe(BOOT);
 	});
 
 	test('refs resolve relative to the page directory', () => {
@@ -113,6 +130,84 @@ describe('initialJs', () => {
 		const files = golden(Buffer.from('x'));
 		delete files['_app/immutable/entry/app.js'];
 		expect(() => initialJs(build(files), 'index.html')).toThrow(/app\.js/);
+	});
+});
+
+describe('initialJs Kit 3 boot closure', () => {
+	test('a node named only in node_ids is counted', () => {
+		const files = golden(Buffer.from('x'));
+		files['_app/immutable/nodes/7.h7.js'] = 'export const seven = 7;\n'.repeat(40);
+		files['_app/immutable/entry/app.js'] = APP.replace(']', `,\n${nodeLoader(7, 'h7')}\n]`);
+		files['index.html'] = page('./', [], '0, 5, 7');
+		const dir = build(files);
+		expect(initialJs(dir, 'index.html')).toBe(
+			BOOT -
+				gz(APP) +
+				gz(files['_app/immutable/entry/app.js']) +
+				gz(files['_app/immutable/nodes/7.h7.js'])
+		);
+	});
+
+	test('dynamic import( targets inside counted chunks are not counted', () => {
+		const files = golden(Buffer.from('x'));
+		files['_app/immutable/chunks/runtime.js'] = RUNTIME + 'const l = () => import("./lazy.js");\n';
+		files['_app/immutable/chunks/lazy.js'] = randomBytes(50 * 1024);
+		const dir = build(files);
+		expect(initialJs(dir, 'index.html')).toBe(
+			BOOT - gz(RUNTIME) + gz(files['_app/immutable/chunks/runtime.js'])
+		);
+	});
+
+	test('a chunk reachable from node 0 and node 1 is counted once', () => {
+		const files = golden(Buffer.from('x'));
+		const shared = 'export const shared = 1;\n'.repeat(40);
+		files['_app/immutable/chunks/shared.js'] = shared;
+		files['_app/immutable/nodes/0.h0.js'] = 'import "../chunks/shared.js";\n' + NODE0;
+		files['_app/immutable/nodes/1.h1.js'] = 'import "../chunks/shared.js";\n' + NODE1;
+		const dir = build(files);
+		expect(initialJs(dir, 'index.html')).toBe(
+			BOOT -
+				gz(NODE0) -
+				gz(NODE1) +
+				gz(files['_app/immutable/nodes/0.h0.js']) +
+				gz(files['_app/immutable/nodes/1.h1.js']) +
+				gz(shared)
+		);
+	});
+
+	test('the error node closure is part of the route figure', () => {
+		const dir = build(golden(Buffer.from('x')));
+		const withErr = initialJs(dir, 'index.html');
+		const files = golden(Buffer.from('x'));
+		files['_app/immutable/nodes/1.h1.js'] = 'export const error = 1;\n';
+		expect(withErr - initialJs(build(files), 'index.html')).toBeGreaterThan(gz(ERR) - 1);
+	});
+
+	test('planted undercount: an error-node chunk outside modulepreload still fails the budget', () => {
+		const files = golden(Buffer.from('x'));
+		files['_app/immutable/chunks/err.js'] = randomBytes(200 * 1024);
+		const { errors } = checkBudget(build(files));
+		expect(errors.length).toBeGreaterThan(0);
+		expect(errors).toContainEqual(
+			expect.stringMatching(
+				/^tools\/x\/index\.html: initial JS 2\d\d\.\d KB gz exceeds the 60 KB budget/
+			)
+		);
+	});
+
+	test('app.js referenced with no node loaders fails closed', () => {
+		const files = golden(Buffer.from('x'));
+		files['_app/immutable/entry/app.js'] = 'export const nodes = [];\n';
+		expect(() => initialJs(build(files), 'index.html')).toThrow(/Kit layout not recognised/);
+	});
+
+	test('a closure import outside the build directory or to a missing file throws', () => {
+		const out = golden(Buffer.from('x'));
+		out['_app/immutable/nodes/0.h0.js'] = 'import "../../../../outside.js";\n';
+		expect(() => initialJs(build(out), 'index.html')).toThrow(/outside the build directory/);
+		const missing = golden(Buffer.from('x'));
+		missing['_app/immutable/nodes/0.h0.js'] = 'import "../chunks/gone.js";\n';
+		expect(() => initialJs(build(missing), 'index.html')).toThrow(/gone\.js/);
 	});
 });
 
