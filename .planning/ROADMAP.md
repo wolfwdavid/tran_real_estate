@@ -132,6 +132,6 @@ Plans:
 | 16. Toolchain: pnpm 12 → SvelteKit 3 → Vitest 5 | v1.1 | 13/13 | Complete    | 2026-11-16 |
 | 17. Extension Release & Edge Add-ons Submission | v1.1 | 5/5 | Complete    | 2026-11-20 |
 | 18. Live Smoke Stability | v1.2 | 5/5 | Complete    | 2026-11-28 |
-| 19. JS Budget Accuracy & Headroom | v1.2 | 2/6 | In Progress|  |
+| 19. JS Budget Accuracy & Headroom | v1.2 | 3/6 | In Progress|  |
 | 20. CI & Release Gates | v1.2 | 0/0 | Not started | - |
 | 21. Site, Docs & Rollback Drill | v1.2 | 0/0 | Not started | - |

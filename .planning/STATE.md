@@ -4,13 +4,13 @@ milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
 stopped_at: "Completed 18-04-PLAN.md (RUNBOOK volume table and LIVE_REQUEST_CEILING 1600 tied by a test; superseded outcome documented; scripts projects, lint:workflows, check and smoke:local green at c84cc6e, builds stamped c84cc6e). Next: 18-05 (owner-gated proof pushes; rebuild first)."
-last_updated: "2026-11-29T15:59:59.109Z"
+last_updated: "2026-11-29T16:12:25.782Z"
 last_activity: 2026-11-29
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 11
-  completed_plans: 7
+  completed_plans: 8
   percent: 25
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-11-20)
 ## Current Position
 
 Phase: 19 (js-budget-accuracy-headroom) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
 Last activity: 2026-11-29
 
@@ -782,6 +782,7 @@ Recent decisions affecting current work:
 - [Phase 18-03]: live-smoke.yml passes GITHUB_TOKEN from github.token to the smoke step only; smoke.mjs deletes it from the env given to Playwright. SMOKE-08 is implemented and pinned but left unchecked until a chained run shows the compare call works on a runner; the runbook text is 18-04's.
 - [Phase 18-04]: LIVE_REQUEST_CEILING (1600, exported by scripts/smoke.mjs) is the stated live smoke ceiling; scripts/runbook.test.ts fails if the RUNBOOK volume table total exceeds it or the stated number differs. Changing it means re-measuring and updating both. 1,535 is a projection from local emulator measurements until the first live run.
 - [Phase 18-04]: The RUNBOOK documents superseded as an exit-0 outcome in prose (no new exit row) and exit 2 as a 429 on any smoke request. smoke:local requires the build stamp to equal HEAD, so builds must be rebuilt after any commit, including a docs commit.
+- [Phase ?]: 19-03: error page plain anchor and slider gated on result; tool pages -2.13 KB, still above 58 KB
 
 ### Pending Todos
 
@@ -813,7 +814,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-11-29T15:59:59.089Z
+Last session: 2026-11-29T16:12:22.174Z
 Stopped at: Completed 18-04-PLAN.md (RUNBOOK volume table and LIVE_REQUEST_CEILING 1600 tied by a test; superseded outcome documented; scripts projects, lint:workflows, check and smoke:local green at c84cc6e, builds stamped c84cc6e). Next: 18-05 (owner-gated proof pushes; rebuild first).
 Resume file: None
 Next: Phase 13 closed 2026-11-01 on the green 7372b61 trio (ci 41218226897, live-smoke 41220812811). Carried: Search Console sitemap read (LIVE-05, ledger L86/L99, owner target 2026-11-04; when it lands add 41-search-console-sitemap.png, set L86/L99 passed, tick LIVE-05; if still "Couldn't fetch" on 2026-11-04 resubmit once with the full URL, then investigate). Open quick task: map HTTP 429 on live-smoke navigation to the exit-2 precondition path. Then Phase 14 (Carried Debt).
