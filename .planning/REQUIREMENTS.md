@@ -16,7 +16,7 @@ Source: `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (warnings W1 to W5, info 
 
 ### JS size budget (BUDGET)
 
-- [ ] **BUDGET-01**: The budget oracle counts the JavaScript a route actually loads under SvelteKit 3: on every gated route its figure agrees with a measured browser transfer within a stated tolerance, and a planted undercount turns a test red (audit W2: 59.78 KB counted against 62.85 KB measured on `tools/cash-on-cash`). This makes the gate stricter; the 60 KB limit itself is not raised
+- [x] **BUDGET-01**: The budget oracle counts the JavaScript a route actually loads under SvelteKit 3: on every gated route its figure agrees with a measured browser transfer within a stated tolerance, and a planted undercount turns a test red (audit W2: 59.78 KB counted against 62.85 KB measured on `tools/cash-on-cash`). This makes the gate stricter; the 60 KB limit itself is not raised
 - [ ] **BUDGET-02**: Every gated route ships under the 60 KB gzipped limit by the corrected count, with at least 2 KB of headroom on each route
 - [ ] **BUDGET-03**: The weekly Dependabot minor/patch update passes CI: PR #18 or its successor is green on the two budget steps and merged (audit W1)
 
@@ -74,7 +74,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 | SMOKE-07 | Phase 18 | Complete |
 | SMOKE-08 | Phase 18 | Complete |
 | SMOKE-09 | Phase 21 | Pending |
-| BUDGET-01 | Phase 19 | Pending |
+| BUDGET-01 | Phase 19 | Complete |
 | BUDGET-02 | Phase 19 | Pending |
 | BUDGET-03 | Phase 19 | Pending |
 | CI-01 | Phase 20 | Pending |
