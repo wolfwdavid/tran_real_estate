@@ -6,11 +6,10 @@
 	//
 	// Bytes (10-14): this component also renders on /tools/affordability/, gated at 60 KB gz of
 	// initial JS. The bits-ui slider and its tailwind-merge/runed helpers are ~24 KB gz, so the slider
-	// module is imported after mount (a same-origin chunk, never preloaded); it is only shown once a
-	// result exists, and a 44px placeholder holds its place until it lands. Icons are inline SVG,
+	// module is imported only once a result exists (a same-origin chunk, never preloaded), so an
+	// untouched page never transfers it; a 44px placeholder holds its place until it lands. Icons are inline SVG,
 	// and the search CTA carries ButtonLink's primary classes inline (ButtonLink drags Lucide's
 	// runtime in through its arrow icon).
-	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import ToolIcon from '#lib/components/tools/ToolIcon.svelte';
 	import type { Slider as SliderComponent } from '#lib/components/ui/slider/index.js';
@@ -35,8 +34,10 @@
 	let { result, debts, savings, tried = $bindable(null), idPrefix = 'afford' }: Props = $props();
 
 	let Slider = $state<typeof SliderComponent | null>(null);
-	onMount(() => {
-		void import('#lib/components/ui/slider/index.js').then((m) => (Slider = m.Slider));
+	$effect(() => {
+		if (result !== null && Slider === null) {
+			void import('#lib/components/ui/slider/index.js').then((m) => (Slider = m.Slider));
+		}
 	});
 
 	const EMPTY = 'Enter your income to see a rent range.';
