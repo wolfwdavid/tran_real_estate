@@ -155,8 +155,11 @@ describe('dependabot', () => {
 		const npm = entries.get('npm') ?? '';
 		expect(npm).toMatch(/^ {4}ignore:\s*$/m);
 		expect(majorIgnores(npm)).toEqual(TOOLCHAIN_MAJOR_IGNORES);
-		// Every ignore entry is a semver-major one: no bare or minor/patch ignore hides in the list.
-		expect(npm.match(/^ {6}- dependency-name: /gm)?.length).toBe(TOOLCHAIN_MAJOR_IGNORES.length);
+		// Every ignore entry is a semver-major one except the Phase 19 D-01 svelte version hold
+		// (pinned in dependabot-config.test.ts): no other bare or minor/patch ignore hides in the list.
+		expect(npm.match(/^ {6}- dependency-name: /gm)?.length).toBe(
+			TOOLCHAIN_MAJOR_IGNORES.length + 1
+		);
 	});
 
 	test('the npm ignore list says why: Phase 16 for the toolchain, Phase 14/16 for @types/node', () => {

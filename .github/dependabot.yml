@@ -13,6 +13,9 @@ updates:
       # @types/node majors: owner decision B (Phase 13), re-evaluated in Phase 14/16.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # Phase 19 D-01: Svelte 5.58.1 and later add about 4 KB gzip to every route; hold at 5.58.0 or lower until the app has the headroom.
+      - dependency-name: 'svelte'
+        versions: ['>=5.58.1']
     groups:
       npm-minor-patch:
         update-types: [minor, patch]

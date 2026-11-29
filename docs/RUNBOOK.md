@@ -239,6 +239,9 @@ never skips waiting, so a used profile keeps serving the previous build's HTML a
 decision B (Phase 13), re-evaluated in Phase 14/16. If a major PR for one of these is open from
 before the ignore list landed, close it by hand with a comment naming Phase 16.
 
+`svelte` is also held at 5.58.0 or lower (`versions: ['>=5.58.1']`, Phase 19 D-01): 5.58.1 and later add about
+4 KB gzip to every route and the JS budget has no room for it.
+
 Weekly minor/patch updates arrive as one grouped PR. Review it through the `pnpm audit` gate and a
 green `ci` run; it is never merged blind. `pnpm-lock.yaml` has two YAML documents since pnpm 12
 (a boot document, then the project document); Dependabot's handling of that shape was fixed
