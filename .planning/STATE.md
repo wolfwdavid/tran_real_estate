@@ -4,7 +4,7 @@ milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
 stopped_at: "Completed 18-04-PLAN.md (RUNBOOK volume table and LIVE_REQUEST_CEILING 1600 tied by a test; superseded outcome documented; scripts projects, lint:workflows, check and smoke:local green at c84cc6e, builds stamped c84cc6e). Next: 18-05 (owner-gated proof pushes; rebuild first)."
-last_updated: "2026-11-29T16:34:36.411Z"
+last_updated: "2026-11-30T21:39:48.102Z"
 last_activity: 2026-11-29
 progress:
   total_phases: 4
@@ -811,6 +811,8 @@ Recent decisions affecting current work:
 - **2026-10-13:** JS budget headroom on tool pages is ~6.5 KB gz (marketing layout already ships 53.5 KB of the 60 KB budget; research assumed ~27 KB). 10-12/10-13/10-14 must keep calculator code lean or trim the shared layout.
 
 Hosting and owner-account items are deferred, non-blocking todos (see Pending Todos).
+
+- 2026-11-30 (19-04): owner-approved chunk grouping meets all size targets but breaks the 404 fallback (reload loop, a11y.spec 404 test); reverted, BUDGET-02 open, 19-05 and 19-06 wait for an owner decision
 
 ## Session Continuity
 
