@@ -70,3 +70,17 @@ e5b8cf4 docs(19): create phase plan
 1b6e60d docs(18-05): record the three proof runs and the phase verification
 823508f docs(smoke): record proof run 3
 ```
+
+## Checkpoint 1: push of main (2026-11-30, owner approved each push)
+
+- First push, 341ceb3 (27 commits): ci run 46530349623 concluded failure. Root and configured legs green, both JS budget steps ran and passed; the sub leg failed at "E2E + axe" because `budget-transfer.spec.ts` read the root build at collection time and the sub leg only has build-sub. Deploy skipped, so the live site did not change; the chained smoke 46533383547 was skipped.
+- Fix acf4b31 (`apps/web/tests/e2e/helpers/js-transfer.ts` only), reproduced locally by moving the root build away (sub: 1 skipped; root: fails as intended; builds present: 10 passed).
+- Second push, acf4b31: ci run 46537036070 concluded success on all three legs. `JS budget (deploy build)` success on the root leg, `JS budget (analytics-on build)` success on the configured leg, "E2E + axe" success on root, sub and configured (full suite, including the 404 page test on the grouped build). Deploy success.
+- Chained live-smoke run 46541074178: head SHA acf4b31, concluded success, no HTTP 429 in the log.
+
+## Checkpoint 2: Dependabot group PR (state read 2026-11-30, nothing written to the PR)
+
+- PR #19 was closed by Dependabot after the first push; its successor is PR #20, "bump the npm-minor-patch group with 27 updates", head e39a14d.
+- Svelte is in the PR as 5.57.3 to 5.58.0, which is inside the hold (the ignore starts at 5.58.1).
+- It also carries vite 8.3.5 to 8.4.0 and @sveltejs/kit 3.1.1 to 3.4.1, so the chunk grouping from 19-04 (experimental rolldown API, undocumented chunk-name ordering) is exercised by this PR: the 404 page test on root and sub and both JS budget steps are the checks that matter.
+- ci run 46530993173 on the PR fails at `pnpm lint` on all three legs: Prettier 3.10.1 with prettier-plugin-svelte 4.2.0 reports 119 files. The JS budget steps did not run.
