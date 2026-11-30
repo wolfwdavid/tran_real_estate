@@ -812,7 +812,7 @@ Recent decisions affecting current work:
 
 Hosting and owner-account items are deferred, non-blocking todos (see Pending Todos).
 
-- 2026-11-30 (19-04): owner-approved chunk grouping meets all size targets but breaks the 404 fallback (reload loop, a11y.spec 404 test); reverted, BUDGET-02 open, 19-05 and 19-06 wait for an owner decision
+- 2026-11-30 (19-04): RESOLVED at 08c27b5. The owner-approved `shell` chunk group is applied; the 404 reload loop was Kit's payload module merged into the group, fixed by cutting it into its own `kit-payload` chunk. Concern carried forward: that relies on undocumented rolldown chunk-name ordering, so a Vite/rolldown bump must re-run `pnpm budget:assert` and the 404 test in a11y.spec (root and sub). Tightest headroom: tools/affordability on configured, 0.27 KB under 58.00.
 
 ## Session Continuity
 

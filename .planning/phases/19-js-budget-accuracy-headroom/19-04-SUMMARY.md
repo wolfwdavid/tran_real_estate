@@ -2,7 +2,7 @@
 phase: 19-js-budget-accuracy-headroom
 plan: 04
 subsystem: web-bundle
-tags: [budget, chunking, stop-condition, grouping-reverted]
+tags: [budget, chunking, stop-condition, grouping-applied]
 requires: [19-03]
 provides:
   - measured per-module attribution (19-04-ATTRIBUTION.md)
@@ -18,14 +18,14 @@ key-files:
   modified:
     - packages/core/src/finance/money.ts
     - packages/core/src/format/index.ts
-requirements-completed: []
+requirements-completed: [BUDGET-02]
 duration: 75min
 completed: 2026-11-30
 ---
 
 # Phase 19 Plan 04: Headroom cuts Summary
 
-STOPPED, unresolved after the owner-approved fallback. Cut A saved 0.43 to 0.44 KB. The owner then approved the build-config chunk grouping (19-04-ATTRIBUTION.md sections 5 and 6); it met every size target on both builds but broke the 404 fallback page (reload loop; `a11y.spec.ts` "axe on the 404 page" fails), so it was reverted uncommitted per the no-tuning rule. The committed tree is at cut A: calculator pages 60.13 to 60.79 KB, landing 60.24/60.40, BUDGET-02 open, plans 05 and 06 wait for a new owner decision. See the 2026-11-30 addendum at the end.
+RESOLVED on the second attempt (see "Resolution" at the end); the text below records the first attempt. STOPPED, unresolved after the owner-approved fallback. Cut A saved 0.43 to 0.44 KB. The owner then approved the build-config chunk grouping (19-04-ATTRIBUTION.md sections 5 and 6); it met every size target on both builds but broke the 404 fallback page (reload loop; `a11y.spec.ts` "axe on the 404 page" fails), so it was reverted uncommitted per the no-tuning rule. The committed tree is at cut A: calculator pages 60.13 to 60.79 KB, landing 60.24/60.40, BUDGET-02 open, plans 05 and 06 wait for a new owner decision. See the 2026-11-30 addendum at the end.
 
 ## What was done
 
@@ -94,5 +94,17 @@ Failed: `a11y.spec.ts` "axe on the 404 page". An unknown URL serves the 404.html
 Next owner decision: diagnose the 404 fallback reload loop so the grouping can be used, or pick one of the content/behaviour cuts in the ranked list.
 
 Deviations: none beyond the above; no test, oracle, limit or route list changed. A scratch probe spec and a scratch pattern variant were created and discarded.
+
+## Resolution (2026-11-30, commit 08c27b5)
+
+RESOLVED. This supersedes the "STOPPED, unresolved" status at the top. The reload loop was root-caused and the grouping is committed in `apps/web/vite.config.ts`; BUDGET-02 is met locally.
+
+Root cause: a rolldown group also takes the dependencies of the modules its `test` captures, so Kit's `runtime/client/payload.js` was merged into `shell`. `start.js` imports that module before `init()` sets the payload, and `version` is read from it at module load, so `version` stayed `undefined`, `updated.check()` was always true, and Kit's `navigate()` reloaded every status >= 400 page. Fix: the group's `name` is a function that puts the payload module in its own `kit-payload` chunk, whose name sorts before `shell` so it is cut first. Full evidence: `.planning/debug/resolved/shell-group-404-reload-loop.md`.
+
+Final figures, corrected oracle, KB gz (root / configured): landing 59.03 / 59.19; feedback 55.47 / 55.69; for-agents 56.30 / 56.53; for-investors 56.37 / 56.60; for-renters 56.37 / 56.60; tools/ 51.04 / 51.22; affordability 57.57 / 57.73; cap-rate 57.09 / 57.25; cash-on-cash 57.26 / 57.42; dscr 57.23 / 57.39. Every gated route is at or under 58.00 on both builds; the tightest is affordability on configured, 0.27 KB under.
+
+Verified on the final config: three builds exit 0; `pnpm budget:assert` exit 0; `test:unit` 7566 passed; `check` 0 errors; `seo:assert` and `csp:assert` exit 0; E2E root (seo, a11y incl. the 404 test, tools, renter-affordability, renter-demo-credible, renter-search, agent-shell, marketing, csp) 265 passed; E2E sub (a11y, routing, tools, marketing) 203 passed; no portal library in any marketing, tool or legal boot closure. Not run: the full E2E suite and the configured E2E project.
+
+Risk carried forward: the chunk name ordering is undocumented rolldown behaviour. If a rolldown bump changes it, the payload merges back into `shell` and every error page loops. Guards: the 404 test in `a11y.spec.ts` on root and sub, and the invariant that `entry/start.*.js` imports the payload chunk separately. A Vite or rolldown bump must re-run both plus `pnpm budget:assert`.
 
 ## Self-Check: PASSED
