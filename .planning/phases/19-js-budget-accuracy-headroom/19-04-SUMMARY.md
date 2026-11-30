@@ -2,7 +2,7 @@
 phase: 19-js-budget-accuracy-headroom
 plan: 04
 subsystem: web-bundle
-tags: [budget, chunking, stop-condition]
+tags: [budget, chunking, stop-condition, grouping-reverted]
 requires: [19-03]
 provides:
   - measured per-module attribution (19-04-ATTRIBUTION.md)
@@ -20,12 +20,12 @@ key-files:
     - packages/core/src/format/index.ts
 requirements-completed: []
 duration: 75min
-completed: 2026-11-29
+completed: 2026-11-30
 ---
 
 # Phase 19 Plan 04: Headroom cuts Summary
 
-STOPPED at the plan's STOP CONDITION. The in-scope cuts saved only 0.43 to 0.44 KB on the calculator pages; the four calculator pages are still 2.18 to 2.85 KB over the 58.00 line and the landing is still over 60 KB. BUDGET-02 stays open and plans 05 and 06 should not run until the owner decides on the build-config option below.
+STOPPED, unresolved after the owner-approved fallback. Cut A saved 0.43 to 0.44 KB. The owner then approved the build-config chunk grouping (19-04-ATTRIBUTION.md sections 5 and 6); it met every size target on both builds but broke the 404 fallback page (reload loop; `a11y.spec.ts` "axe on the 404 page" fails), so it was reverted uncommitted per the no-tuning rule. The committed tree is at cut A: calculator pages 60.13 to 60.79 KB, landing 60.24/60.40, BUDGET-02 open, plans 05 and 06 wait for a new owner decision. See the 2026-11-30 addendum at the end.
 
 ## What was done
 
@@ -82,5 +82,17 @@ Combinations that cover the largest overage (2.79 KB, configured): option 1 alon
 - Plan 04 ended at its STOP CONDITION (Task 2), by design; task 2's "stop at first sufficient set" was not reached.
 - Scratch builds wrote into the ignored `apps/web/build-configured` and `apps/web/build-sub` directories; both were rebuilt normally before verification.
 - The Task 1 verify check passed before the attribution file was corrected for readability; content unchanged.
+
+## Addendum 2026-11-30: owner-approved chunk grouping applied, failed E2E, reverted
+
+Applied the section 5 group (`shell`, `minShareCount: 2`) to `apps/web/vite.config.ts`, rebuilt root, sub, configured. Sizes matched the probe (KB, root / configured): landing 58.95 / 59.10; affordability 57.47 / 57.64; cap-rate 57.00 / 57.14; cash-on-cash 57.17 / 57.31; dscr 57.14 / 57.28; feedback 55.39 / 55.60; for-agents 56.22 / 56.43; for-investors and for-renters 56.29 / 56.50; tools/ 50.95 / 51.12. Full table and headroom in 19-04-ATTRIBUTION.md section 6.
+
+Green with the grouping: `pnpm budget:assert` exit 0, `test:unit` 7566 passed, `check` 0 errors, `seo:assert` and `csp:assert` exit 0, eslint and prettier on the config clean, E2E (seo, a11y, tools, renter-affordability, renter-demo-credible, renter-search, agent-shell, marketing, csp; root project) 379 passed, 1 failed. No portal library in any marketing or tool boot closure.
+
+Failed: `a11y.spec.ts` "axe on the 404 page". An unknown URL serves the 404.html fallback, which reloads in a loop (no page error). It failed in the full run and again in isolation (not a network abort) and passes on the un-grouped build. Dropping the Kit segment from the pattern gave identical sizes and the same failure. Per the owner's rule (no tuning, no further cuts, no weakened tests) the change was reverted without committing, all three targets were rebuilt, and the 404 test passes again; `pnpm budget:assert` exits 1 again.
+
+Next owner decision: diagnose the 404 fallback reload loop so the grouping can be used, or pick one of the content/behaviour cuts in the ranked list.
+
+Deviations: none beyond the above; no test, oracle, limit or route list changed. A scratch probe spec and a scratch pattern variant were created and discarded.
 
 ## Self-Check: PASSED

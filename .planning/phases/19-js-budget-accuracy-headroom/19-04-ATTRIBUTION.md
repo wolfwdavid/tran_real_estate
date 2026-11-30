@@ -86,3 +86,26 @@ It merges the modules that every marketing and tool page already loads into one 
 | tools/dscr | 57.14 (0.86) | 57.28 (0.72) |
 
 All gated routes at or under 58.00 and the landing under 60 on both builds. A wider group over all app code is not usable: it pulls portal code into every page (418 KB per page). Not verified in a browser (no cross-check, no E2E run on the probe), and rolldown `codeSplitting` is documented as experimental.
+
+## 6. Owner-approved application of F on 2026-11-30: tried, failed E2E, reverted
+
+The owner approved exactly the section 5 group on 2026-11-30. It was applied to `apps/web/vite.config.ts` as one `build.rolldownOptions.output.codeSplitting` group `shell` (`minShareCount: 2`, the section 5 `test` pattern), then built on root, sub and configured.
+
+Measured on the real builds (corrected oracle, KB, headroom against 58.00), matching the section 5 probe to the second decimal:
+
+| Route | Root | Root headroom | Configured | Conf. headroom |
+|-------|------|------|------|------|
+| index.html (landing) | 58.95 | n/a | 59.10 | n/a |
+| feedback | 55.39 | 2.61 | 55.60 | 2.40 |
+| for-agents | 56.22 | 1.78 | 56.43 | 1.57 |
+| for-investors | 56.29 | 1.71 | 56.50 | 1.50 |
+| for-renters | 56.29 | 1.71 | 56.50 | 1.50 |
+| tools/ | 50.95 | 7.05 | 51.12 | 6.88 |
+| tools/affordability | 57.47 | 0.53 | 57.64 | 0.36 |
+| tools/cap-rate | 57.00 | 1.00 | 57.14 | 0.86 |
+| tools/cash-on-cash | 57.17 | 0.83 | 57.31 | 0.69 |
+| tools/dscr | 57.14 | 0.86 | 57.28 | 0.72 |
+
+`pnpm budget:assert` exit 0, `test:unit` 7566 passed, `check` 0 errors, `seo:assert` and `csp:assert` exit 0, no portal library (Dexie, indexedDB, layerchart, pdfmake) in any marketing or tool boot closure, closures 16 to 24 files.
+
+Failure: `a11y.spec.ts` "axe on the 404 page" (root project) failed twice (full run, then isolated rerun, so not a network abort; the same test passes on the un-grouped build). Opening an unknown URL such as `/does-not-exist/deeper/` returns the 404.html fallback, which then reloads itself in a loop (repeated 404 responses for the same URL, no page error, `nav[data-hydrated]` never appears). A probe that dropped the Kit part of the pattern (`@sveltejs/kit/src/...`) gave identical sizes and the same failure, so the cause is not that segment. Per the owner's instruction the pattern was not tuned further and no other cut was added: the config change was reverted (never committed), and root, sub and configured were rebuilt from the committed tree. BUDGET-02 stays open.
