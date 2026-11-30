@@ -89,6 +89,15 @@ export function budgetTransferTests(
 	dir: string,
 	headroomBytes: number
 ) {
+	// The spec file is also collected by projects whose CI leg never builds `dir` (the sub leg has
+	// only build-sub), so nothing may read the build at collection time when it is absent.
+	if (!existsSync(join(dir, '_app'))) {
+		test(`${project} build is present`, () => {
+			test.skip(test.info().project.name !== project, `${project} build only`);
+			throw new Error(`${dir} is not built`);
+		});
+		return;
+	}
 	const tracker = findTracker(dir);
 	const errorNode = errorNodeName(dir);
 	const tag = beaconTag('budget');
