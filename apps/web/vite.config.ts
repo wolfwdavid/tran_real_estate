@@ -47,6 +47,22 @@ export default defineConfig({
 		modulePreload: {
 			resolveDependencies: (_file, deps, { hostType }) =>
 				hostType === 'js' ? deps.filter((d) => d.endsWith('.css')) : deps
+		},
+		// Budget headroom (measured in .planning/phases/19-*/19-04-ATTRIBUTION.md section 5): merge the modules every marketing/tool page already loads. rolldown codeSplitting is experimental, so a Vite/rolldown bump must re-run `pnpm budget:assert` and the 404 E2E test.
+		rolldownOptions: {
+			output: {
+				codeSplitting: {
+					groups: [
+						{
+							// A group also takes its modules' dependencies, and Kit's payload.js must stay out of `shell`: start.js imports it before init(), and `version`/`base` are read from it when their module loads (in one chunk, `version` is undefined and every error page reloads forever). Its name must sort before 'shell' so its chunk is cut first.
+							name: (id: string) =>
+								id.includes('runtime/client/payload') ? 'kit-payload' : 'shell',
+							minShareCount: 2,
+							test: 'components/layout/(SiteFooter|PortalSwitcher|SiteHeader)|lib/seo/(SeoHead|jsonld|paths)|components/tools/(ToolIcon|Breadcrumb)|content/tools/meta|@sveltejs/kit/src/(runtime/app|runtime/client/payload|utils|messages)'
+						}
+					]
+				}
+			}
 		}
 	},
 	// Top level, so dev, build, SSR/prerender and the Vitest branch all get the same constants.
