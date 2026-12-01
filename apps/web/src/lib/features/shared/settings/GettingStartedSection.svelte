@@ -28,7 +28,8 @@
 		{COPY.feedbackBefore}<a
 			href={resolve('feedback/')}
 			class="text-primary underline underline-offset-3 hover:text-primary-hover"
-			>{COPY.feedbackLink}</a
-		>{COPY.feedbackAfter}
+		>
+			{COPY.feedbackLink}
+		</a>{COPY.feedbackAfter}
 	</p>
 </section>

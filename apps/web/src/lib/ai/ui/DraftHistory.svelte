@@ -211,12 +211,12 @@
 				<li class="grid gap-2 rounded-lg border border-border bg-card p-4">
 					<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 						<ArtifactStatusBadge status={a.status} />
-						<span id="{uid}-{a.id}-when" class="text-label text-muted-foreground"
-							>{formatWhen(a.createdAt, now)}</span
-						>
-						<span class="text-label [overflow-wrap:anywhere] text-muted-foreground"
-							>{sourceLine(a)}</span
-						>
+						<span id="{uid}-{a.id}-when" class="text-label text-muted-foreground">
+							{formatWhen(a.createdAt, now)}
+						</span>
+						<span class="text-label [overflow-wrap:anywhere] text-muted-foreground">
+							{sourceLine(a)}
+						</span>
 					</div>
 					<p class="text-base leading-[1.6] [overflow-wrap:anywhere] text-foreground">
 						{preview(a.text)}
@@ -233,14 +233,18 @@
 							variant="outline"
 							id="{uid}-{a.id}-open"
 							aria-describedby="{uid}-{a.id}-when"
-							onclick={() => onOpen(a)}>Open</Button
+							onclick={() => onOpen(a)}
 						>
+							Open
+						</Button>
 						{#if a.status === 'sent'}
 							<Button
 								variant="ghost"
 								aria-describedby="{uid}-{a.id}-when"
-								onclick={() => void markNotSent(a)}>Mark as not sent</Button
+								onclick={() => void markNotSent(a)}
 							>
+								Mark as not sent
+							</Button>
 						{/if}
 						<ConfirmDialog
 							title="Delete this draft?"
@@ -256,8 +260,10 @@
 								<Button
 									{...props}
 									variant="destructive-outline"
-									aria-describedby="{uid}-{a.id}-when">Delete</Button
+									aria-describedby="{uid}-{a.id}-when"
 								>
+									Delete
+								</Button>
 							{/snippet}
 						</ConfirmDialog>
 					</div>
@@ -269,8 +275,10 @@
 				variant="outline"
 				class="self-start"
 				aria-disabled={loadingMore}
-				onclick={() => void showOlder()}>Show older drafts</Button
+				onclick={() => void showOlder()}
 			>
+				Show older drafts
+			</Button>
 		{/if}
 	{/if}
 </section>

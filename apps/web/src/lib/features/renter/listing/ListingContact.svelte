@@ -104,13 +104,13 @@
 				<li>
 					<a class={ROW} href={website} rel="noopener noreferrer external">
 						<Globe size={16} class="shrink-0" aria-hidden="true" />
-						<span
-							>Visit website<ExternalLink
+						<span>
+							Visit website<ExternalLink
 								size={14}
 								class="ml-1 inline align-baseline"
 								aria-hidden="true"
-							/><span class="sr-only">{EXTERNAL}</span></span
-						>
+							/><span class="sr-only">{EXTERNAL}</span>
+						</span>
 					</a>
 				</li>
 			{/if}

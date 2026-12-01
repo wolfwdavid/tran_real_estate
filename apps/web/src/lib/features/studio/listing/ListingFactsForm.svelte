@@ -176,15 +176,16 @@
 	opts: { hiddenUnit?: string; prefix?: string; helper?: string; wide?: boolean }
 )}
 	<div class="grid min-w-0 gap-2 {opts.wide ? 'sm:col-span-2' : ''}">
-		<label for={fieldId(key)} class={labelCls}
-			>{label}{#if opts.hiddenUnit}<span class="sr-only">{opts.hiddenUnit}</span>{/if}</label
-		>
+		<label for={fieldId(key)} class={labelCls}>
+			{label}{#if opts.hiddenUnit}<span class="sr-only">{opts.hiddenUnit}</span>{/if}
+		</label>
 		<div class="relative">
 			{#if opts.prefix}<span
 					aria-hidden="true"
 					class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base leading-[1.6] text-muted-foreground"
-					>{opts.prefix}</span
-				>{/if}
+				>
+					{opts.prefix}
+				</span>{/if}
 			<input
 				id={fieldId(key)}
 				name={key}
@@ -415,9 +416,9 @@
 		</fieldset>
 
 		<div class="grid min-w-0 gap-2">
-			<label for={fieldId('anythingElse')} class={labelCls}
-				>Anything else about the home (optional)</label
-			>
+			<label for={fieldId('anythingElse')} class={labelCls}>
+				Anything else about the home (optional)
+			</label>
 			<textarea
 				id={fieldId('anythingElse')}
 				name="anythingElse"

@@ -183,8 +183,9 @@
 						<a
 							href={backHref}
 							class="inline-flex min-h-11 items-center text-base leading-[1.6] font-semibold text-foreground underline underline-offset-4 hover:decoration-2"
-							>Back to memo</a
 						>
+							Back to memo
+						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</p>
 				</div>

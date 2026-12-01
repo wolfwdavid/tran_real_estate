@@ -46,8 +46,9 @@
 		id={nameId}
 		{href}
 		class="line-clamp-2 text-base leading-[1.6] font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-		>{contact.name}</a
 	>
+		{contact.name}
+	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	<p class="text-label text-muted-foreground">{meta}</p>
 	{#if (nextTask && nextTask.status === 'open') || contact.sample || contact.emailOptOutAt}

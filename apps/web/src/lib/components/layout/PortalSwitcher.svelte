@@ -62,8 +62,9 @@
 	<a
 		href={resolve('/(marketing)')}
 		class="mr-auto inline-flex min-h-16 items-center font-display text-body font-semibold sm:text-heading"
-		>Tran Real Estate Tools</a
 	>
+		Tran Real Estate Tools
+	</a>
 
 	<ul class="hidden items-center sm:flex">
 		{#each portals as p (p.id)}
@@ -72,8 +73,9 @@
 					href={p.href}
 					aria-current={current(p.id)}
 					class="inline-flex min-h-11 items-center px-4 text-body underline-offset-[6px] hover:underline aria-[current]:font-semibold aria-[current]:underline aria-[current]:decoration-primary aria-[current]:decoration-2"
-					>{p.label}</a
 				>
+					{p.label}
+				</a>
 			</li>
 		{/each}
 		{#if showSettings}
@@ -83,8 +85,9 @@
 					href={settings.href}
 					aria-current={current(settings.id)}
 					class="inline-flex min-h-11 items-center px-4 text-body text-muted-foreground underline-offset-[6px] hover:underline aria-[current]:font-semibold aria-[current]:underline aria-[current]:decoration-primary aria-[current]:decoration-2"
-					>{settings.label}</a
 				>
+					{settings.label}
+				</a>
 			</li>
 		{/if}
 	</ul>
@@ -129,8 +132,9 @@
 					href={p.href}
 					aria-current={current(p.id)}
 					class="flex min-h-12 items-center border-l-4 border-transparent px-4 text-body aria-[current]:border-primary aria-[current]:font-semibold"
-					>{p.label}</a
 				>
+					{p.label}
+				</a>
 			</li>
 		{/each}
 		{#if showSettings}
@@ -139,8 +143,9 @@
 					href={settings.href}
 					aria-current={current(settings.id)}
 					class="flex min-h-12 items-center border-l-4 border-transparent px-4 text-body text-muted-foreground aria-[current]:border-primary aria-[current]:font-semibold"
-					>{settings.label}</a
 				>
+					{settings.label}
+				</a>
 			</li>
 		{/if}
 	</ul>

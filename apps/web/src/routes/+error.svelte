@@ -31,8 +31,9 @@
 			<a
 				href={resolve('/(marketing)')}
 				class="inline-flex min-h-12 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-md bg-primary px-6 text-body font-semibold text-primary-foreground transition-colors duration-150 ease-out hover:bg-primary-hover motion-safe:active:translate-y-px"
-				>Go to the home page</a
 			>
+				Go to the home page
+			</a>
 		</div>
 	</div>
 </main>

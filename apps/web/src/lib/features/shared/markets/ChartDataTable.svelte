@@ -73,17 +73,19 @@
 										scope="col"
 										class="border-b border-border px-2 py-0.5 font-semibold {i === 0
 											? 'text-left'
-											: 'text-right'}">{col}</th
+											: 'text-right'}"
 									>
+										{col}
+									</th>
 								{/each}
 							</tr>
 						</thead>
 						<tbody>
 							{#each block as row (row.label)}
 								<tr class="border-b border-border last:border-b-0">
-									<th scope="row" class="px-2 py-0.5 text-left font-normal whitespace-nowrap"
-										>{row.label}</th
-									>
+									<th scope="row" class="px-2 py-0.5 text-left font-normal whitespace-nowrap">
+										{row.label}
+									</th>
 									{#each row.cells as cell, i (i)}
 										<td class="px-2 py-0.5 text-right tabular-nums">{cell}</td>
 									{/each}
@@ -107,17 +109,19 @@
 							scope="col"
 							class="border-b border-border px-3 py-2 font-semibold whitespace-nowrap {i === 0
 								? 'text-left'
-								: 'text-right'}">{col}</th
+								: 'text-right'}"
 						>
+							{col}
+						</th>
 					{/each}
 				</tr>
 			</thead>
 			<tbody>
 				{#each table.rows as row (row.label)}
 					<tr class="border-b border-border last:border-b-0">
-						<th scope="row" class="px-3 py-2 text-left font-normal whitespace-nowrap"
-							>{row.label}</th
-						>
+						<th scope="row" class="px-3 py-2 text-left font-normal whitespace-nowrap">
+							{row.label}
+						</th>
 						{#each row.cells as cell, i (i)}
 							<td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{cell}</td>
 						{/each}

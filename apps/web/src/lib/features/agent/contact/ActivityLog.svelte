@@ -117,9 +117,9 @@
 					<Icon size={16} class="mt-1 shrink-0 text-secondary" aria-hidden="true" />
 					<div class="flex min-w-0 flex-col gap-1">
 						<p class="text-body wrap-anywhere text-foreground">{a.text}</p>
-						<time datetime={a.at} class="text-label text-muted-foreground tabular-nums"
-							>{formatActivityTime(a.at)}</time
-						>
+						<time datetime={a.at} class="text-label text-muted-foreground tabular-nums">
+							{formatActivityTime(a.at)}
+						</time>
 					</div>
 				</li>
 			{/each}

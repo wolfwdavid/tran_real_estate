@@ -18,8 +18,10 @@
 	<h2>Where listings come from</h2>
 	<p>
 		Listings, rent and value estimates, and market figures come from the <ExternalLink
-			href="https://www.rentcast.io/api">RentCast API</ExternalLink
-		>, using your own RentCast key. Tran is not affiliated with RentCast.
+			href="https://www.rentcast.io/api"
+		>
+			RentCast API
+		</ExternalLink>, using your own RentCast key. Tran is not affiliated with RentCast.
 	</p>
 
 	<h2>What's not included</h2>

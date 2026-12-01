@@ -139,11 +139,12 @@
 					<tr>
 						<th scope="col" class="px-4 py-2 text-label font-semibold text-foreground">Time</th>
 						<th scope="col" class="px-4 py-2 text-label font-semibold text-foreground">Beat</th>
-						<th scope="col" class="px-4 py-2 text-label font-semibold text-foreground">Voiceover</th
-						>
-						<th scope="col" class="px-4 py-2 text-label font-semibold text-foreground"
-							>On-screen caption</th
-						>
+						<th scope="col" class="px-4 py-2 text-label font-semibold text-foreground">
+							Voiceover
+						</th>
+						<th scope="col" class="px-4 py-2 text-label font-semibold text-foreground">
+							On-screen caption
+						</th>
 						<th scope="col" class="px-4 py-2 text-label font-semibold text-foreground">B-roll</th>
 					</tr>
 				</thead>

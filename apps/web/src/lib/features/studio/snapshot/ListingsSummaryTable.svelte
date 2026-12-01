@@ -77,8 +77,10 @@
 						scope="col"
 						class="border-b border-border {pad} font-semibold {nowrap} {i === 0
 							? 'text-left'
-							: 'text-right'}">{col}</th
+							: 'text-right'}"
 					>
+						{col}
+					</th>
 				{/each}
 			</tr>
 		</thead>

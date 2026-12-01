@@ -49,11 +49,14 @@
 					aria-current={current(l)}
 					aria-label={l.label === 'Today' && showCount ? dueLabel : undefined}
 					class="inline-flex min-h-11 items-center px-2 text-body text-foreground underline-offset-[6px] hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline aria-[current=page]:decoration-primary aria-[current=page]:decoration-2 sm:px-4"
-					>{l.label}{#if l.label === 'Today' && showCount}{space}<span
-							class="ml-1 rounded-full bg-accent-surface px-2 text-label font-semibold text-foreground tabular-nums"
-							aria-hidden="true">{dueCount}</span
-						>{/if}</a
 				>
+					{l.label}{#if l.label === 'Today' && showCount}{space}<span
+							class="ml-1 rounded-full bg-accent-surface px-2 text-label font-semibold text-foreground tabular-nums"
+							aria-hidden="true"
+						>
+							{dueCount}
+						</span>{/if}
+				</a>
 			</li>
 		{/each}
 	</ul>

@@ -155,7 +155,8 @@
 	<a
 		href={sampleReportHref}
 		class="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-3 hover:text-primary-hover hover:decoration-2"
-		>Preview a sample report</a
 	>
+		Preview a sample report
+	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 </p>

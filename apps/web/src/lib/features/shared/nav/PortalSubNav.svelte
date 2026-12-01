@@ -39,8 +39,9 @@
 					href={hrefOf(item)}
 					aria-current={i === current ? 'page' : undefined}
 					class="inline-flex min-h-11 items-center px-4 text-base leading-[1.6] text-foreground underline-offset-[6px] hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline aria-[current=page]:decoration-primary aria-[current=page]:decoration-2"
-					>{item.label}</a
 				>
+					{item.label}
+				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</li>
 		{/each}

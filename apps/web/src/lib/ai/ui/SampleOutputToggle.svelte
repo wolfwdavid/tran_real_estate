@@ -41,12 +41,12 @@
 		class="mt-0.5"
 	/>
 	<span class="grid gap-1">
-		<span id="{uid}-title" class="text-base leading-[1.6] font-semibold text-foreground"
-			>Use sample output instead of my AI key</span
-		>
-		<span id="{uid}-description" class="text-base leading-[1.6] text-muted-foreground"
-			>Drafts are pre-written samples, so no key is used and nothing is sent. Handy for trying
-			things out.</span
-		>
+		<span id="{uid}-title" class="text-base leading-[1.6] font-semibold text-foreground">
+			Use sample output instead of my AI key
+		</span>
+		<span id="{uid}-description" class="text-base leading-[1.6] text-muted-foreground">
+			Drafts are pre-written samples, so no key is used and nothing is sent. Handy for trying things
+			out.
+		</span>
 	</span>
 </label>

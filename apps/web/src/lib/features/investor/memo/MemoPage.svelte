@@ -255,8 +255,10 @@
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() plus a query string -->
 				<a
 					href={`${resolve('investor/analyze/')}?id=${encodeURIComponent(deal.id)}`}
-					class={buttonVariants({ variant: 'ghost' })}>Open in analyzer</a
+					class={buttonVariants({ variant: 'ghost' })}
 				>
+					Open in analyzer
+				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</p>
 		</section>
@@ -270,9 +272,9 @@
 
 		<!-- 3. Notes -->
 		<div class="flex max-w-160 flex-col gap-2">
-			<label for="memo-notes" class="text-base font-semibold text-foreground"
-				>Your notes for the memo (optional)</label
-			>
+			<label for="memo-notes" class="text-base font-semibold text-foreground">
+				Your notes for the memo (optional)
+			</label>
 			<Textarea
 				id="memo-notes"
 				bind:ref={notesEl}

@@ -32,22 +32,22 @@
 			class="{BASE} rounded-full bg-secondary-surface whitespace-nowrap text-secondary"
 		>
 			<Eye class="size-3.5 shrink-0" aria-hidden="true" />
-			<span
-				>Last seen listed <time datetime={status.lastSeen}
-					>{relativeListed(status.lastSeen, now)}</time
-				></span
-			>
+			<span>
+				Last seen listed <time datetime={status.lastSeen}>
+					{relativeListed(status.lastSeen, now)}
+				</time>
+			</span>
 		</span>
 	{/if}
 {:else if status.kind === 'stale'}
 	<span data-listing-status="stale" class="{BASE} {NEUTRAL}">
 		<History class="size-3.5 shrink-0" aria-hidden="true" />
 		{#if status.lastSeen}
-			<span
-				>Not seen lately: last seen listed <time datetime={status.lastSeen}
-					>{formatMonthDay(status.lastSeen)}</time
-				></span
-			>
+			<span>
+				Not seen lately: last seen listed <time datetime={status.lastSeen}>
+					{formatMonthDay(status.lastSeen)}
+				</time>
+			</span>
 		{:else}
 			<span>Not seen lately</span>
 		{/if}

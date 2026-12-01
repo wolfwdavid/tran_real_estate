@@ -222,9 +222,9 @@
 			<div class="grid min-w-0 gap-2" data-reel-field={row.key}>
 				<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 					<label for={id} class={labelCls}>{row.label}</label>
-					<span id="{id}-slot" class="{helperCls} tabular-nums" data-reel-slot
-						>{slotFor(row.beat, form.length)}</span
-					>
+					<span id="{id}-slot" class="{helperCls} tabular-nums" data-reel-slot>
+						{slotFor(row.beat, form.length)}
+					</span>
 				</div>
 				<textarea
 					{id}

@@ -15,18 +15,18 @@
 </script>
 
 {#if source?.source === 'rentcast' || source?.source === 'sample'}
-	<span data-field-source={source.source}
-		><ProvenanceChip
+	<span data-field-source={source.source}>
+		<ProvenanceChip
 			provenance={{ source: source.source, fetchedAt: source.fetchedAt ?? 0, stale: false }}
 			{now}
-		/></span
-	>
+		/>
+	</span>
 {:else if source?.source === 'listing'}
-	<span data-field-source="listing" class="{CHIP} text-foreground"
-		><Tag class="size-3.5" aria-hidden="true" />From listing</span
-	>
+	<span data-field-source="listing" class="{CHIP} text-foreground">
+		<Tag class="size-3.5" aria-hidden="true" />From listing
+	</span>
 {:else if source?.source === 'edited'}
-	<span data-field-source="edited" class="{CHIP} text-muted-foreground"
-		><Pencil class="size-3.5" aria-hidden="true" />Edited by you</span
-	>
+	<span data-field-source="edited" class="{CHIP} text-muted-foreground">
+		<Pencil class="size-3.5" aria-hidden="true" />Edited by you
+	</span>
 {/if}

@@ -46,10 +46,10 @@
 		{:else}
 			<History class="size-3.5" aria-hidden="true" />
 		{/if}
-		<span
-			>{CHIP_LIVE_PREFIX}<time datetime={toIso(provenance.fetchedAt)} aria-live="off"
-				>{relative}</time
-			>{#if variant === 'stale'}{CHIP_STALE_SUFFIX}{/if}</span
-		>
+		<span>
+			{CHIP_LIVE_PREFIX}<time datetime={toIso(provenance.fetchedAt)} aria-live="off">
+				{relative}
+			</time>{#if variant === 'stale'}{CHIP_STALE_SUFFIX}{/if}
+		</span>
 	{/if}
 </span>

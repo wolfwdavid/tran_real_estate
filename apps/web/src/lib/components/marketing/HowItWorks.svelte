@@ -27,8 +27,9 @@
 					<span
 						aria-hidden="true"
 						class="flex size-10 items-center justify-center rounded-full border border-primary font-semibold text-primary tabular-nums"
-						>{i + 1}</span
 					>
+						{i + 1}
+					</span>
 					<h3 class="mt-4 text-body font-semibold">{step.title}</h3>
 					<p class="mt-2 text-muted-foreground">{step.body}</p>
 				</li>

@@ -78,8 +78,9 @@
 					id={labelId}
 					for={checkboxId}
 					class="cursor-pointer text-body text-foreground {done ? 'line-through' : ''}"
-					>{task.title}</label
 				>
+					{task.title}
+				</label>
 				{#if done}<span class="text-label text-muted-foreground">Done</span>{/if}
 			</div>
 			{#if showContact}
@@ -87,8 +88,9 @@
 				<a
 					href={contactHref}
 					class="self-start text-body font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-					>{contact.name}</a
 				>
+					{contact.name}
+				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/if}
 			<div class="flex flex-wrap items-center gap-1">

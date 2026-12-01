@@ -51,7 +51,8 @@
 	<p>
 		If you believe you have experienced housing discrimination, you can <ExternalLink
 			href="https://www.hud.gov/program_offices/fair_housing_equal_opp/online-complaint"
-			>file a fair housing complaint with HUD</ExternalLink
-		>.
+		>
+			file a fair housing complaint with HUD
+		</ExternalLink>.
 	</p>
 </LegalPage>

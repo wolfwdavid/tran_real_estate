@@ -261,8 +261,9 @@
 			<a
 				href={demoHref}
 				class="inline-flex min-h-11 items-center text-body text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-				>Preview the page with sample details</a
 			>
+				Preview the page with sample details
+			</a>
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</div>
 	{/if}
@@ -281,8 +282,9 @@
 			<a
 				href={importHref}
 				class="font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-				>Import leads</a
 			>
+				Import leads
+			</a>
 			to add the lead.
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</li>

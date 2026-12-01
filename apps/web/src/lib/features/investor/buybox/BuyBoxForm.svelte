@@ -151,8 +151,10 @@
 			{#if opts.prefix}
 				<span
 					class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base text-muted-foreground"
-					aria-hidden="true">{opts.prefix}</span
+					aria-hidden="true"
 				>
+					{opts.prefix}
+				</span>
 			{/if}
 			<input
 				id={id(key)}
@@ -170,8 +172,10 @@
 			{#if opts.suffix}
 				<span
 					class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-base text-muted-foreground"
-					aria-hidden="true">{opts.suffix}</span
+					aria-hidden="true"
 				>
+					{opts.suffix}
+				</span>
 			{/if}
 		</div>
 		{#if opts.helper}<p id={id(`${key}-help`)} class={helperCls}>{opts.helper}</p>{/if}

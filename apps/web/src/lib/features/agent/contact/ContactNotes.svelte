@@ -39,9 +39,9 @@
 <section aria-labelledby="notes-title" class="flex flex-col gap-4" data-contact-notes>
 	<h2 id="notes-title" class="font-display text-heading font-semibold text-foreground">Notes</h2>
 	<div class="grid gap-2">
-		<Label for={ids.notes} class="text-base leading-[1.6] font-semibold"
-			>Notes about {firstName(contact.name)}</Label
-		>
+		<Label for={ids.notes} class="text-base leading-[1.6] font-semibold">
+			Notes about {firstName(contact.name)}
+		</Label>
 		<Textarea
 			id={ids.notes}
 			bind:value={notes}

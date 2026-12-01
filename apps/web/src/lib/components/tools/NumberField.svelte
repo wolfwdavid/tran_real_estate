@@ -24,9 +24,9 @@
 </script>
 
 <div class="grid gap-2">
-	<label for={id} class="text-body font-semibold text-foreground"
-		>{field.label}<span class="sr-only">{field.srSuffix}</span></label
-	>
+	<label for={id} class="text-body font-semibold text-foreground">
+		{field.label}<span class="sr-only">{field.srSuffix}</span>
+	</label>
 	<div
 		class="flex h-12 items-center gap-1 rounded-md border bg-card px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring {error
 			? 'border-destructive'

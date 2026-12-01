@@ -152,9 +152,9 @@
 					</div>
 					<div class="flex flex-wrap gap-2">
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus ?id= -->
-						<a href={printHref(r.id)} class={buttonVariants({ variant: 'outline' })}
-							>Open print view<span class="sr-only"> for ZIP {r.zip}</span></a
-						>
+						<a href={printHref(r.id)} class={buttonVariants({ variant: 'outline' })}>
+							Open print view<span class="sr-only"> for ZIP {r.zip}</span>
+						</a>
 						<ConfirmDialog
 							title={deleteTitle(r)}
 							body={[DELETE_BODY]}

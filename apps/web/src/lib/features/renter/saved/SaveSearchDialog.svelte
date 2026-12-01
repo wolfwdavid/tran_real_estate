@@ -81,9 +81,14 @@
 				search to save this one.
 			</Dialog.Description>
 			<Dialog.Footer>
-				<Button bind:ref={closeEl} variant="outline" class="min-h-11" onclick={() => (open = false)}
-					>Close</Button
+				<Button
+					bind:ref={closeEl}
+					variant="outline"
+					class="min-h-11"
+					onclick={() => (open = false)}
 				>
+					Close
+				</Button>
 			</Dialog.Footer>
 		{:else}
 			{#if mode === 'save'}

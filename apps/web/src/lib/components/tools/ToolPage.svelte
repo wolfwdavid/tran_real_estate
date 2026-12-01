@@ -123,13 +123,15 @@
 			<a
 				href={primaryHref}
 				class={[cta, 'bg-primary text-primary-foreground hover:bg-primary-hover']}
-				>{tool.goFurther.primary.label}<ToolIcon name="arrow-right" size={16} /></a
 			>
+				{tool.goFurther.primary.label}<ToolIcon name="arrow-right" size={16} />
+			</a>
 			<a
 				href={sampleHref}
 				class={[cta, 'border border-border-strong text-foreground hover:bg-surface']}
-				>Try sample data</a
 			>
+				Try sample data
+			</a>
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</div>
 	</div>
@@ -147,8 +149,9 @@
 				<a
 					href={toolHrefs[slug]}
 					class="inline-flex min-h-11 items-center text-primary underline decoration-1 underline-offset-[3px]"
-					>{TOOL_NAMES[slug]}</a
 				>
+					{TOOL_NAMES[slug]}
+				</a>
 			</li>
 		{/each}
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -156,8 +159,9 @@
 			<a
 				href={resolve('tools/')}
 				class="inline-flex min-h-11 items-center font-semibold text-primary underline decoration-1 underline-offset-[3px]"
-				>{C.allCalculators}</a
 			>
+				{C.allCalculators}
+			</a>
 		</li>
 	</ul>
 </section>

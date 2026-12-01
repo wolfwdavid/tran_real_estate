@@ -225,9 +225,9 @@
 			</div>
 			<NativeSelect id={ids.stage} label="Stage" bind:value={stage} options={stageOptions} />
 			<div class="grid gap-2">
-				<Label for={ids.property} class="text-base leading-[1.6] font-semibold"
-					>Property of interest</Label
-				>
+				<Label for={ids.property} class="text-base leading-[1.6] font-semibold">
+					Property of interest
+				</Label>
 				<Input
 					id={ids.property}
 					bind:value={property}
@@ -269,12 +269,14 @@
 							<a
 								href={openHref(duplicate.existing.id)}
 								class={buttonVariants({ variant: 'outline', class: 'min-h-11' })}
-								onclick={() => (open = false)}>Open {firstName(duplicate.existing.name)}</a
+								onclick={() => (open = false)}
 							>
+								Open {firstName(duplicate.existing.name)}
+							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
-							<Button variant="ghost" class="min-h-11" disabled={pending} onclick={save}
-								>Add as a separate contact</Button
-							>
+							<Button variant="ghost" class="min-h-11" disabled={pending} onclick={save}>
+								Add as a separate contact
+							</Button>
 						</div>
 					</div>
 				</div>

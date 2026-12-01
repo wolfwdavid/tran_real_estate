@@ -75,8 +75,9 @@
 	<span
 		aria-hidden="true"
 		class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base leading-[1.6] text-muted-foreground"
-		>$</span
 	>
+		$
+	</span>
 {/snippet}
 
 {#snippet fieldError(id: string, message: string)}
@@ -91,8 +92,10 @@
 		<label
 			id={ids.incomeLabel}
 			for={ids.income}
-			class="text-base leading-[1.6] font-semibold text-foreground">Income before taxes</label
+			class="text-base leading-[1.6] font-semibold text-foreground"
 		>
+			Income before taxes
+		</label>
 		<div class="flex flex-wrap items-center gap-3">
 			<div class="relative min-w-0 flex-1 basis-40">
 				{@render dollar()}
@@ -130,9 +133,9 @@
 	</div>
 
 	<div class="grid gap-2">
-		<label for={ids.debts} class="text-base leading-[1.6] font-semibold text-foreground"
-			>Monthly debt payments</label
-		>
+		<label for={ids.debts} class="text-base leading-[1.6] font-semibold text-foreground">
+			Monthly debt payments
+		</label>
 		<div class="relative">
 			{@render dollar()}
 			<input
@@ -153,9 +156,9 @@
 	</div>
 
 	<div class="grid gap-2">
-		<label for={ids.savings} class="text-base leading-[1.6] font-semibold text-foreground"
-			>Savings for moving</label
-		>
+		<label for={ids.savings} class="text-base leading-[1.6] font-semibold text-foreground">
+			Savings for moving
+		</label>
 		<div class="relative">
 			{@render dollar()}
 			<input

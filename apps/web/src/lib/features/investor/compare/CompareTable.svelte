@@ -60,9 +60,9 @@
 		aria-label={COMPARE_CAPTION}
 	>
 		<table class="w-full border-collapse text-base leading-[1.6]">
-			<caption class="caption-top px-4 py-2 text-left text-label text-muted-foreground"
-				>{COMPARE_CAPTION}</caption
-			>
+			<caption class="caption-top px-4 py-2 text-left text-label text-muted-foreground">
+				{COMPARE_CAPTION}
+			</caption>
 			<thead class="bg-surface">
 				<tr>
 					<td class="border-b border-border px-4 py-2"></td>
@@ -78,12 +78,13 @@
 									{#if deal.address}
 										<span
 											class="block text-label font-normal [overflow-wrap:anywhere] text-muted-foreground"
-											>{deal.address}</span
 										>
+											{deal.address}
+										</span>
 									{/if}
-									{#if deal.sample}<span class="mt-1 inline-block"
-											><ProvenanceChip provenance={SAMPLE} now={0} /></span
-										>{/if}
+									{#if deal.sample}<span class="mt-1 inline-block">
+											<ProvenanceChip provenance={SAMPLE} now={0} />
+										</span>{/if}
 								</div>
 								<Button
 									variant="ghost"
@@ -140,13 +141,13 @@
 					<div class="min-w-0">
 						<span class="block text-base leading-[1.6] [overflow-wrap:anywhere]">{deal.name}</span>
 						{#if deal.address}
-							<span class="block text-label [overflow-wrap:anywhere] text-muted-foreground"
-								>{deal.address}</span
-							>
+							<span class="block text-label [overflow-wrap:anywhere] text-muted-foreground">
+								{deal.address}
+							</span>
 						{/if}
-						{#if deal.sample}<span class="mt-1 inline-block"
-								><ProvenanceChip provenance={SAMPLE} now={0} /></span
-							>{/if}
+						{#if deal.sample}<span class="mt-1 inline-block">
+								<ProvenanceChip provenance={SAMPLE} now={0} />
+							</span>{/if}
 					</div>
 					<Button
 						variant="ghost"

@@ -107,8 +107,10 @@
 		class="tabular-nums"
 		aria-live="off"
 		disabled={remaining > 0 || pending}
-		onclick={tryAgain}>{remaining > 0 ? countdownLabel(remaining) : ACTION_LABELS.tryAgain}</Button
+		onclick={tryAgain}
 	>
+		{remaining > 0 ? countdownLabel(remaining) : ACTION_LABELS.tryAgain}
+	</Button>
 {/snippet}
 
 {#snippet useSampleButton()}
@@ -165,24 +167,24 @@
 					{@render checkKeyLink()}
 					<a href="https://app.rentcast.io/app/api" rel="external" class={textLink}>
 						{ACTION_LABELS.openDashboard}
-						<ExternalLinkIcon size={14} aria-hidden="true" /><span class="sr-only"
-							>(opens external site)</span
-						>
+						<ExternalLinkIcon size={14} aria-hidden="true" /><span class="sr-only">
+							(opens external site)
+						</span>
 					</a>
 				{:else if error.kind === 'RateLimited' || error.kind === 'NetworkError'}
 					{@render tryAgainButton()}
 				{:else if error.kind === 'BudgetCapReached'}
-					<Button variant="outline" onclick={() => onContinuePastCap?.()}
-						>{ACTION_LABELS.continuePastCap}</Button
-					>
+					<Button variant="outline" onclick={() => onContinuePastCap?.()}>
+						{ACTION_LABELS.continuePastCap}
+					</Button>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus a same-page fragment -->
-					<a href={`${resolve('settings/')}#rentcast-usage`} class={textLink}
-						>{ACTION_LABELS.changeCap}</a
-					>
+					<a href={`${resolve('settings/')}#rentcast-usage`} class={textLink}>
+						{ACTION_LABELS.changeCap}
+					</a>
 				{:else if error.kind === 'NoResults'}
-					<Button variant="outline" onclick={() => onEditSearch?.()}
-						>{ACTION_LABELS.editSearch}</Button
-					>
+					<Button variant="outline" onclick={() => onEditSearch?.()}>
+						{ACTION_LABELS.editSearch}
+					</Button>
 				{:else}
 					{@render useSampleButton()}
 				{/if}

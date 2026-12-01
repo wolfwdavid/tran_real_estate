@@ -74,9 +74,9 @@
 		<div class="flex min-w-0 flex-col gap-1">
 			<dt class="text-label text-muted-foreground">{f.term}</dt>
 			<dd class="flex flex-col gap-1">
-				<span class="text-[1.5rem] leading-[1.2] font-semibold text-foreground tabular-nums"
-					>{f.value}</span
-				>
+				<span class="text-[1.5rem] leading-[1.2] font-semibold text-foreground tabular-nums">
+					{f.value}
+				</span>
 				<span class="text-label text-muted-foreground tabular-nums">{f.line}</span>
 			</dd>
 		</div>

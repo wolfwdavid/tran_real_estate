@@ -39,10 +39,13 @@
 					href={link.href}
 					rel="noopener noreferrer external"
 					class="flex min-h-11 w-full items-center rounded-md text-base leading-[1.6] font-semibold text-primary underline underline-offset-3 hover:text-primary-hover hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-auto"
-					>{LABELS[link.id]}<ExternalLink size={14} class="ml-1 shrink-0" aria-hidden="true" /><span
-						class="sr-only">{EXTERNAL}</span
-					></a
 				>
+					{LABELS[link.id]}<ExternalLink size={14} class="ml-1 shrink-0" aria-hidden="true" /><span
+						class="sr-only"
+					>
+						{EXTERNAL}
+					</span>
+				</a>
 			</li>
 		{/each}
 	</ul>

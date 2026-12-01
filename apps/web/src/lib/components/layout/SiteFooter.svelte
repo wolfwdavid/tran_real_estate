@@ -94,9 +94,9 @@
 							{/each}
 							<li>
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve('feedback/') + ?portal= -->
-								<a href={feedbackHref} aria-current={current('/(marketing)/feedback')} class={link}
-									>Send feedback</a
-								>
+								<a href={feedbackHref} aria-current={current('/(marketing)/feedback')} class={link}>
+									Send feedback
+								</a>
 							</li>
 						</ul>
 					</div>

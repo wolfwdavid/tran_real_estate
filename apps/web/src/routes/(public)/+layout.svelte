@@ -32,8 +32,10 @@
 			<p>
 				<a
 					href={resolve('legal/privacy/')}
-					class="inline-flex min-h-11 items-center text-foreground underline">Privacy</a
+					class="inline-flex min-h-11 items-center text-foreground underline"
 				>
+					Privacy
+				</a>
 			</p>
 			<p>Equal Housing Opportunity.</p>
 		</div>

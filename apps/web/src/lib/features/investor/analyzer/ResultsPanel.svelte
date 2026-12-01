@@ -230,9 +230,9 @@
 						<TriangleAlert class="mt-1 size-4 shrink-0 text-foreground" aria-hidden="true" />
 						<span>
 							Interest rate is blank, so cash flow, cash-on-cash return, and DSCR are waiting on it.
-							<a href="#rate" class={link} onclick={(e) => focusField(e, 'rate')}
-								>Enter interest rate</a
-							>
+							<a href="#rate" class={link} onclick={(e) => focusField(e, 'rate')}>
+								Enter interest rate
+							</a>
 						</span>
 					</p>
 				{/if}
@@ -247,13 +247,17 @@
 								{#if taxMissing && taxId}<a
 										href="#{taxId}"
 										class={link}
-										onclick={(e) => focusField(e, taxId)}>Enter property tax</a
-									>{/if}
+										onclick={(e) => focusField(e, taxId)}
+									>
+										Enter property tax
+									</a>{/if}
 								{#if insuranceMissing && insId}<a
 										href="#{insId}"
 										class={link}
-										onclick={(e) => focusField(e, insId)}>Enter insurance</a
-									>{/if}
+										onclick={(e) => focusField(e, insId)}
+									>
+										Enter insurance
+									</a>{/if}
 							</span>
 						</span>
 					</p>
@@ -284,26 +288,29 @@
 					>
 						<span
 							class="text-heading leading-[1.2] min-[360px]:col-start-2 min-[360px]:text-right {figure}"
-							>{@render value(row.cell)}</span
 						>
+							{@render value(row.cell)}
+						</span>
 						{#if row.key === 'onePct' && row.cell.value !== undefined}
 							<span class="min-[360px]:col-span-2">
 								{#if analysis.meetsOnePct}
 									<span
 										class="inline-flex items-center gap-1 rounded-full bg-secondary-surface px-2 py-1 text-label font-semibold text-secondary"
-										><CircleCheck class="size-4" aria-hidden="true" />Meets the 1% rule</span
 									>
+										<CircleCheck class="size-4" aria-hidden="true" />Meets the 1% rule
+									</span>
 								{:else}
 									<span
 										class="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-1 text-label font-semibold text-foreground"
-										><CircleMinus class="size-4 text-muted-foreground" aria-hidden="true" />Below 1%</span
 									>
+										<CircleMinus class="size-4 text-muted-foreground" aria-hidden="true" />Below 1%
+									</span>
 								{/if}
 							</span>
 						{/if}
-						<span class="block min-[360px]:col-span-2 {muted}"
-							>{METRIC_DEFINITIONS[row.key].definition}</span
-						>
+						<span class="block min-[360px]:col-span-2 {muted}">
+							{METRIC_DEFINITIONS[row.key].definition}
+						</span>
 					</dd>
 				</div>
 			{/each}
@@ -352,9 +359,9 @@
 		advice. Check every number before you rely on it.
 	</p>
 
-	<a href="#analyzer-form" class="lg:hidden {link} inline-flex min-h-11 items-center self-start"
-		>Back to inputs</a
-	>
+	<a href="#analyzer-form" class="lg:hidden {link} inline-flex min-h-11 items-center self-start">
+		Back to inputs
+	</a>
 </section>
 
 <style>

@@ -134,8 +134,10 @@
 		<span
 			data-stage-count
 			aria-hidden="true"
-			class="text-label font-semibold text-muted-foreground tabular-nums">{countText}</span
+			class="text-label font-semibold text-muted-foreground tabular-nums"
 		>
+			{countText}
+		</span>
 	</div>
 
 	{#if cards.length === 0}

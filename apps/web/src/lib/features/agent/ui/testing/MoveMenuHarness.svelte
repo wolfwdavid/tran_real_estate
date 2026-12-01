@@ -11,8 +11,10 @@
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger
 		id="move-trigger"
-		class="inline-flex min-h-11 items-center border border-border px-4">Move</DropdownMenu.Trigger
+		class="inline-flex min-h-11 items-center border border-border px-4"
 	>
+		Move
+	</DropdownMenu.Trigger>
 	<DropdownMenu.Content>
 		<DropdownMenu.Group>
 			<DropdownMenu.Label>Move Ana Ruiz to</DropdownMenu.Label>

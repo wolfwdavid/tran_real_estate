@@ -214,8 +214,9 @@
 				<a
 					href={resolve('/(marketing)')}
 					class="text-primary underline underline-offset-3 hover:text-primary-hover"
-					>{copy.backHome}</a
 				>
+					{copy.backHome}
+				</a>
 			</div>
 		</FormSuccess>
 	{:else}

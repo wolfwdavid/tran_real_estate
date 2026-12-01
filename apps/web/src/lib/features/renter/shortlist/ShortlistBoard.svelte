@@ -138,8 +138,9 @@
 							class="flex items-center gap-2 text-base leading-[1.6] font-semibold text-foreground focus:outline-none"
 						>
 							<Icon size={16} aria-hidden="true" />
-							<span>{STATUS_LABELS[status]} <span class="tabular-nums">({group.length})</span></span
-							>
+							<span>
+								{STATUS_LABELS[status]} <span class="tabular-nums">({group.length})</span>
+							</span>
 						</h2>
 						{#if group.length === 0}
 							<p class="text-base leading-[1.6] text-muted-foreground">Nothing here yet.</p>

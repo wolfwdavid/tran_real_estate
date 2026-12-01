@@ -89,8 +89,9 @@
 		class={print
 			? 'text-base leading-[1.6] font-semibold text-balance text-foreground'
 			: 'font-display text-heading font-semibold text-balance text-foreground'}
-		>{title}</svelte:element
 	>
+		{title}
+	</svelte:element>
 
 	{#if provenance}{@render provenance({ print })}{/if}
 

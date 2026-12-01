@@ -127,9 +127,9 @@
 						</tr>
 					{/each}
 					<tr>
-						<th scope="row" colspan="2" class="{TD} text-left font-semibold"
-							>Total operating expenses</th
-						>
+						<th scope="row" colspan="2" class="{TD} text-left font-semibold">
+							Total operating expenses
+						</th>
 						<td class="{TD_NUM} font-semibold">{tables.expensesTotal}</td>
 						<td class={TD}></td>
 					</tr>

@@ -36,12 +36,14 @@
 					href={l.href}
 					aria-current={current(l.ids)}
 					class="inline-flex min-h-11 items-center gap-2 px-4 text-body text-foreground underline-offset-[6px] hover:underline aria-[current=page]:font-semibold aria-[current=page]:underline aria-[current=page]:decoration-primary aria-[current=page]:decoration-2"
-					>{l.label}
+				>
+					{l.label}
 					{#if l.label === 'Shortlist' && showCount}<span
 							class="rounded-full bg-surface px-2 text-label font-semibold tabular-nums"
-							>{shortlistCount}<span class="sr-only">{listingsSuffix}</span></span
-						>{/if}</a
-				>
+						>
+							{shortlistCount}<span class="sr-only">{listingsSuffix}</span>
+						</span>{/if}
+				</a>
 			</li>
 		{/each}
 	</ul>

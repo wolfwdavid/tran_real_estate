@@ -21,8 +21,10 @@
 			<button
 				type="button"
 				class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-				onclick={onundo}>Undo</button
+				onclick={onundo}
 			>
+				Undo
+			</button>
 		{/if}
 	</p>
 {/if}

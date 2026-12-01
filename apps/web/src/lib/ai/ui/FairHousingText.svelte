@@ -62,10 +62,10 @@
 	} as const;
 </script>
 
-<span class="whitespace-pre-wrap"
-	>{#each segments as seg, i (seg.kind === 'finding' ? seg.finding.id : `t${i}`)}{#if seg.kind === 'text'}{seg.value}{:else}{@const f =
-				seg.finding}<mark class={MARK[f.severity]}
-				><FindingPopover
+<span class="whitespace-pre-wrap">
+	{#each segments as seg, i (seg.kind === 'finding' ? seg.finding.id : `t${i}`)}{#if seg.kind === 'text'}{seg.value}{:else}{@const f =
+				seg.finding}<mark class={MARK[f.severity]}>
+				<FindingPopover
 					finding={f}
 					{idPrefix}
 					{checkGroups}
@@ -74,19 +74,23 @@
 					bind:open={
 						() => openId === f.id, (v) => (openId = v ? f.id : openId === f.id ? null : openId)
 					}
-					>{#snippet trigger(props)}<button
+				>
+					{#snippet trigger(props)}<button
 							{...props}
 							type="button"
 							aria-haspopup="dialog"
 							class={TRIGGER[f.severity]}
-							>{#if f.severity === 'block'}<OctagonAlert
+						>
+							{#if f.severity === 'block'}<OctagonAlert
 									size={16}
 									aria-hidden="true"
 									class={ICON.block}
 								/>{:else}<TriangleAlert size={16} aria-hidden="true" class={ICON.warn} />{/if}<span
-								class="sr-only">{prefixFor(f)}</span
-							>{f.phrase}</button
-						>{/snippet}</FindingPopover
-				></mark
-			>{/if}{/each}</span
->
+								class="sr-only"
+							>
+								{prefixFor(f)}
+							</span>{f.phrase}
+						</button>{/snippet}
+				</FindingPopover>
+			</mark>{/if}{/each}
+</span>

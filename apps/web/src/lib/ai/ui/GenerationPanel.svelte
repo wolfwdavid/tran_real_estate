@@ -498,8 +498,10 @@
 		<svelte:element
 			this={`h${headingLevel}`}
 			id={titleId}
-			class="font-display text-heading font-semibold text-foreground">{title}</svelte:element
+			class="font-display text-heading font-semibold text-foreground"
 		>
+			{title}
+		</svelte:element>
 		{#if sel?.kind === 'live'}
 			<ProviderChip kind="live" providerLabel={st.providerLabel} model={st.model} />
 		{:else}
@@ -512,8 +514,9 @@
 		<p class="text-base leading-[1.6] text-muted-foreground">
 			{notice.text}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus a same-page fragment -->
-			<a href={settingsHref(notice.link.hash)} class="text-primary underline">{notice.link.label}</a
-			>
+			<a href={settingsHref(notice.link.hash)} class="text-primary underline">
+				{notice.link.label}
+			</a>
 		</p>
 	{/if}
 
@@ -665,9 +668,9 @@
 		</div>
 	{:else if st.editing}
 		<div class="flex flex-col gap-2">
-			<label for={`${id}-edit`} class="text-base font-semibold text-foreground"
-				>Edit your draft</label
-			>
+			<label for={`${id}-edit`} class="text-base font-semibold text-foreground">
+				Edit your draft
+			</label>
 			<Textarea
 				id={`${id}-edit`}
 				bind:ref={textareaEl}
@@ -698,10 +701,10 @@
 						class="caret ml-px inline-block h-[1em] w-0.5 bg-foreground align-[-0.125em]"
 					></span>{/if}
 			{:else}
-				<span class="text-muted-foreground"
-					>Your draft will appear here. Nothing leaves this page until you copy it or open it in
-					your email app.</span
-				>
+				<span class="text-muted-foreground">
+					Your draft will appear here. Nothing leaves this page until you copy it or open it in your
+					email app.
+				</span>
 			{/if}
 		</div>
 	{/if}
@@ -763,8 +766,10 @@
 					aria-disabled={gate.exits.copy.gated ? 'true' : undefined}
 					aria-describedby={describedBy('copy')}
 					onclick={onCopy}
-					class="w-full sm:w-auto {GATED}"><Copy size={16} aria-hidden="true" />Copy text</Button
+					class="w-full sm:w-auto {GATED}"
 				>
+					<Copy size={16} aria-hidden="true" />Copy text
+				</Button>
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- an email-app link built by exits.ts buildMailto, not app navigation -->
 				<a
 					href={st.emailHref}
@@ -776,8 +781,9 @@
 					onclick={onEmail}
 					onkeydown={onEmailKey}
 					class={buttonVariants({ variant: 'outline', class: `w-full sm:w-auto ${GATED}` })}
-					><Mail size={16} aria-hidden="true" />Open in email app</a
 				>
+					<Mail size={16} aria-hidden="true" />Open in email app
+				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				<Button
 					variant="ghost"
@@ -786,10 +792,9 @@
 					aria-describedby={describedBy('marked-sent')}
 					onclick={onMarkSent}
 					class="w-full sm:w-auto {GATED}"
-					><MailCheck size={16} aria-hidden="true" />{sent
-						? 'Marked as sent'
-						: 'Mark as sent'}</Button
 				>
+					<MailCheck size={16} aria-hidden="true" />{sent ? 'Marked as sent' : 'Mark as sent'}
+				</Button>
 			</div>
 			{#each reasons as r (r.id)}
 				<p id={r.id} class="flex items-start gap-2 text-label text-foreground">
