@@ -38,9 +38,9 @@
 	{/if}
 	<div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
 		<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-			<label for="renter-sort" class="text-base leading-[1.6] font-semibold text-foreground"
-				>Sort by</label
-			>
+			<label for="renter-sort" class="text-base leading-[1.6] font-semibold text-foreground">
+				Sort by
+			</label>
 			<div class="relative w-full sm:w-auto">
 				<select
 					id="renter-sort"

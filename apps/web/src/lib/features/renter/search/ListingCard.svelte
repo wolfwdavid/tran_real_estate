@@ -144,8 +144,10 @@
 			<p class="min-w-0 tabular-nums">
 				{#if rent}
 					<span class="font-display text-heading font-semibold text-foreground">{rent}</span><span
-						class="text-base leading-[1.6] text-muted-foreground">{A_MONTH}</span
+						class="text-base leading-[1.6] text-muted-foreground"
 					>
+						{A_MONTH}
+					</span>
 				{:else}
 					<span class="text-base leading-[1.6] font-semibold text-foreground">Rent not listed</span>
 				{/if}
@@ -166,8 +168,9 @@
 				id={addrId}
 				{href}
 				class="text-base leading-[1.6] font-semibold [overflow-wrap:anywhere] text-foreground underline-offset-3 after:absolute after:inset-0 after:rounded-lg after:content-[''] hover:underline focus-visible:outline-none"
-				>{street}</a
 			>
+				{street}
+			</a>
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{#if place}
 				<p class="text-label [overflow-wrap:anywhere] text-muted-foreground">{place}</p>

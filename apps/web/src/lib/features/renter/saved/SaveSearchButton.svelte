@@ -103,8 +103,10 @@
 				onclick={(e) => {
 					e.preventDefault();
 					focusSavedSearch(match.id);
-				}}>Manage in Saved searches</a
+				}}
 			>
+				Manage in Saved searches
+			</a>
 		</div>
 	{:else}
 		<Button variant="outline" class="min-h-11" onclick={openDialog}>

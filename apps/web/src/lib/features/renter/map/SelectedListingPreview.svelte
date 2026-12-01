@@ -52,8 +52,9 @@
 						data-preview-link
 						href={`${resolve('renter/listing/')}?${new URLSearchParams({ id: r.id }).toString()}`}
 						class="inline-flex min-h-11 items-center text-base leading-[1.6] font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-						>{streetLine(r)}</a
 					>
+						{streetLine(r)}
+					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					<span class="text-sm text-muted-foreground">{placeLine(r)}</span>
 					<span class="text-sm text-foreground tabular-nums">

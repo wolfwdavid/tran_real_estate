@@ -66,8 +66,10 @@
 		<p class="flex flex-wrap items-center gap-2">
 			<span
 				class="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface px-2 py-1 text-label font-semibold text-foreground"
-				data-few-comps><TriangleAlert class="size-3.5" aria-hidden="true" />Few comparables</span
+				data-few-comps
 			>
+				<TriangleAlert class="size-3.5" aria-hidden="true" />Few comparables
+			</span>
 			<span>This estimate rests on fewer than 3 comparable homes, so treat it as rough.</span>
 		</p>
 	{/if}
@@ -84,8 +86,9 @@
 		<details class="min-w-0">
 			<summary
 				class="inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-				>Comparables used ({n})</summary
 			>
+				Comparables used ({n})
+			</summary>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<div
 				class="mt-2 overflow-x-auto rounded-md bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -114,14 +117,14 @@
 								<td class="{td} text-right">{num(c.bedrooms)}</td>
 								<td class="{td} text-right">{num(c.bathrooms)}</td>
 								<td class="{td} text-right">{num(c.squareFeet)}</td>
-								<td class="{td} text-right"
-									>{c.distanceMi === null ? NOT_AVAILABLE : `${c.distanceMi.toFixed(1)} mi`}</td
-								>
-								<td class="{td} text-right"
-									>{c.seenAt === null
+								<td class="{td} text-right">
+									{c.distanceMi === null ? NOT_AVAILABLE : `${c.distanceMi.toFixed(1)} mi`}
+								</td>
+								<td class="{td} text-right">
+									{c.seenAt === null
 										? NOT_AVAILABLE
-										: formatRelative(c.seenAt, Math.max(clock, c.seenAt))}</td
-								>
+										: formatRelative(c.seenAt, Math.max(clock, c.seenAt))}
+								</td>
 							</tr>
 						{/each}
 					</tbody>

@@ -11,5 +11,6 @@
 	data-slot="badge"
 	data-stage={stage}
 	class="inline-flex items-center rounded-full bg-surface px-2 py-1 text-label font-semibold whitespace-nowrap text-foreground"
-	>{STAGE_LABELS[stage]}</span
 >
+	{STAGE_LABELS[stage]}
+</span>

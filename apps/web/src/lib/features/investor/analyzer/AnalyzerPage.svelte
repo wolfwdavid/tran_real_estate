@@ -360,14 +360,18 @@
 			<Button
 				variant="outline"
 				onclick={() => save(true)}
-				aria-disabled={saving ? 'true' : undefined}>Save as a new deal</Button
+				aria-disabled={saving ? 'true' : undefined}
 			>
+				Save as a new deal
+			</Button>
 			{#if !s.unsaved}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() plus the deal's ?id= -->
 				<a
 					href={`${resolve('investor/memo/')}?id=${encodeURIComponent(s.dealId)}`}
-					class={buttonVariants({ variant: 'outline' })}>Draft a memo</a
+					class={buttonVariants({ variant: 'outline' })}
 				>
+					Draft a memo
+				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/if}
 		{/if}
@@ -391,14 +395,17 @@
 		{#if s.unsaved}
 			<span
 				class="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-1 text-label font-semibold text-muted-foreground"
-				data-save-status><CircleDot size={14} aria-hidden="true" />Unsaved changes</span
+				data-save-status
 			>
+				<CircleDot size={14} aria-hidden="true" />Unsaved changes
+			</span>
 		{:else if s.dealId}
 			<span class="inline-flex flex-wrap items-center gap-2" data-save-status>
 				<span
 					class="inline-flex items-center gap-1 rounded-full bg-secondary-surface px-2 py-1 text-label font-semibold text-secondary"
-					><CircleCheck size={14} aria-hidden="true" />Saved</span
 				>
+					<CircleCheck size={14} aria-hidden="true" />Saved
+				</span>
 				{#if savedRelative}<span class={helperCls}>Saved {savedRelative}</span>{/if}
 			</span>
 		{/if}

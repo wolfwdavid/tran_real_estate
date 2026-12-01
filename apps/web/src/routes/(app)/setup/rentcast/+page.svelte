@@ -171,12 +171,13 @@
 				<a
 					href="https://app.rentcast.io/app/api"
 					class="mt-4 inline-flex min-h-11 items-center gap-1 {inlineLink}"
-					>{COPY.step1.dashboardLink}<ExternalLink size={14} aria-hidden="true" /><span
+				>
+					{COPY.step1.dashboardLink}<ExternalLink size={14} aria-hidden="true" /><span
 						class="sr-only"
 					>
-						(opens external site)</span
-					></a
-				>
+						(opens external site)
+					</span>
+				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				<p class="mt-2 text-label text-muted-foreground">{COPY.step1.helper}</p>
 			</section>
@@ -191,9 +192,9 @@
 					</h2>
 					{#if hydrated}
 						{#if keyReady}
-							<Badge variant="positive"
-								><Check size={14} aria-hidden="true" />{COPY.badges.done}</Badge
-							>
+							<Badge variant="positive">
+								<Check size={14} aria-hidden="true" />{COPY.badges.done}
+							</Badge>
 						{:else}
 							<Badge variant="neutral">{COPY.badges.todo}</Badge>
 						{/if}
@@ -205,9 +206,9 @@
 				</div>
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve('settings/') + #fragment -->
 				<p class="mt-4 text-label text-muted-foreground">
-					{COPY.step2.storageBefore}<a href={keySecurityHref} class={inlineLink}
-						>{COPY.step2.storageLink}</a
-					>{COPY.step2.storageAfter}
+					{COPY.step2.storageBefore}<a href={keySecurityHref} class={inlineLink}>
+						{COPY.step2.storageLink}
+					</a>{COPY.step2.storageAfter}
 				</p>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			</section>
@@ -222,9 +223,9 @@
 					</h2>
 					{#if hydrated}
 						{#if capSaved}
-							<Badge variant="positive"
-								><Check size={14} aria-hidden="true" />{COPY.badges.done}</Badge
-							>
+							<Badge variant="positive">
+								<Check size={14} aria-hidden="true" />{COPY.badges.done}
+							</Badge>
 						{:else}
 							<Badge variant="neutral">{COPY.badges.defaultCap}</Badge>
 						{/if}
@@ -263,8 +264,9 @@
 			<a
 				href="{portalHref}?source=sample"
 				class="inline-flex min-h-12 touch-manipulation items-center justify-center rounded-md px-6 text-body font-semibold text-primary transition-colors duration-150 ease-out hover:bg-surface"
-				>{COPY.finish.sample}</a
 			>
+				{COPY.finish.sample}
+			</a>
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</div>
 	</section>

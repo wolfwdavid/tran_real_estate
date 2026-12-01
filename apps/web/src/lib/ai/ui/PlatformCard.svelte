@@ -392,17 +392,19 @@
 		<svelte:element
 			this={`h${headingLevel}`}
 			id={titleId}
-			class="text-base leading-[1.6] font-semibold text-foreground">{spec.label}</svelte:element
+			class="text-base leading-[1.6] font-semibold text-foreground"
 		>
+			{spec.label}
+		</svelte:element>
 		<p class="text-label text-muted-foreground">{spec.constraintLine}</p>
 	</div>
 
 	<!-- 2. Output box / edit mode -->
 	{#if editing}
 		<div class="flex flex-col gap-2">
-			<label for={`${base}-edit`} class="text-base font-semibold text-foreground"
-				>Edit your {spec.label} post</label
-			>
+			<label for={`${base}-edit`} class="text-base font-semibold text-foreground">
+				Edit your {spec.label} post
+			</label>
 			<Textarea
 				id={`${base}-edit`}
 				bind:ref={textareaEl}
@@ -509,8 +511,9 @@
 				aria-describedby={reason ? reasonId : statusLine ? statusId : undefined}
 				onclick={onCopy}
 				class="w-full sm:w-auto {GATED}"
-				><Copy size={16} aria-hidden="true" />Copy {spec.label} post</Button
 			>
+				<Copy size={16} aria-hidden="true" />Copy {spec.label} post
+			</Button>
 		</div>
 		{#if reason}
 			<p

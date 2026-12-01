@@ -143,11 +143,12 @@
 		<a
 			href={`${resolve('investor/analyze/')}${idQuery}`}
 			class={buttonVariants({ variant: 'outline' })}
-			>Open<span class="sr-only"> {record.name}</span></a
 		>
-		<a href={`${resolve('investor/memo/')}${idQuery}`} class={buttonVariants({ variant: 'ghost' })}
-			>Memo<span class="sr-only"> for {record.name}</span></a
-		>
+			Open<span class="sr-only"> {record.name}</span>
+		</a>
+		<a href={`${resolve('investor/memo/')}${idQuery}`} class={buttonVariants({ variant: 'ghost' })}>
+			Memo<span class="sr-only"> for {record.name}</span>
+		</a>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		<ConfirmDialog
 			bind:open={confirmOpen}

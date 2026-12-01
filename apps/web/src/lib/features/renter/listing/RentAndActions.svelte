@@ -20,9 +20,9 @@
 
 <div class="grid gap-4">
 	<p class="tabular-nums">
-		<span class="font-display text-heading font-semibold text-foreground"
-			>{formatRent(row.price)}</span
-		><span class="text-base leading-[1.6] text-muted-foreground">{A_MONTH}</span>
+		<span class="font-display text-heading font-semibold text-foreground">
+			{formatRent(row.price)}
+		</span><span class="text-base leading-[1.6] text-muted-foreground">{A_MONTH}</span>
 	</p>
 	<ShortlistToggle {row} {provenance} variant="detail" {streetLine} />
 	{#if row.daysOnMarket !== null}

@@ -254,8 +254,10 @@
 							scope="col"
 							class="border-b border-border px-3 py-2 font-semibold print:py-1 {i === 0
 								? 'text-left'
-								: 'text-right'}">{col}</th
+								: 'text-right'}"
 						>
+							{col}
+						</th>
 					{/if}
 				{/each}
 			</tr>

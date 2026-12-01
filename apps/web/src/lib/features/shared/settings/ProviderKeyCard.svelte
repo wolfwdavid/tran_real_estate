@@ -239,8 +239,10 @@
 
 	<p class="text-body text-muted-foreground">
 		Where this key goes: only from your browser, directly to <code
-			class="text-body font-semibold [overflow-wrap:anywhere]">{provider.host}</code
-		>.
+			class="text-body font-semibold [overflow-wrap:anywhere]"
+		>
+			{provider.host}
+		</code>.
 	</p>
 
 	{#if provider.note}
@@ -252,9 +254,9 @@
 		href={provider.keyUrl}
 		class="inline-flex min-h-11 items-center gap-1 self-start text-primary underline underline-offset-3 hover:text-primary-hover"
 	>
-		Get a {provider.label} key <ExternalLink size={14} aria-hidden="true" /><span class="sr-only"
-			>(opens external site)</span
-		>
+		Get a {provider.label} key <ExternalLink size={14} aria-hidden="true" /><span class="sr-only">
+			(opens external site)
+		</span>
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 
@@ -264,8 +266,10 @@
 		<p class="text-body">
 			Unlock your keys in Key security to use or change this key. <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- '' or resolve('/settings/') + #fragment --><a
 				href="{settingsBase}#key-security"
-				class="text-primary underline underline-offset-3 hover:text-primary-hover">Key security</a
+				class="text-primary underline underline-offset-3 hover:text-primary-hover"
 			>
+				Key security
+			</a>
 		</p>
 	{:else if showForm}
 		<form onsubmit={save} novalidate class="flex flex-col gap-4">
@@ -340,8 +344,9 @@
 				{pointerLead}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- '' or resolve('/settings/') + #fragment --><a
 					href="{settingsBase}#rentcast-usage"
 					class="text-primary underline underline-offset-3 hover:text-primary-hover"
-					>{POINTER_LINK}</a
-				>.
+				>
+					{POINTER_LINK}
+				</a>.
 			</p>
 		{/if}
 	{/if}

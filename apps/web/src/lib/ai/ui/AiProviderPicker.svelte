@@ -60,9 +60,9 @@
 					class="mt-0.5"
 				/>
 				<span class="grid gap-1">
-					<span id="{uid}-{id}-title" class="text-base leading-[1.6] font-semibold text-foreground"
-						>{label}</span
-					>
+					<span id="{uid}-{id}-title" class="text-base leading-[1.6] font-semibold text-foreground">
+						{label}
+					</span>
 					<span
 						id="{uid}-{id}-description"
 						class="text-base leading-[1.6] [overflow-wrap:anywhere] text-muted-foreground"
@@ -85,9 +85,9 @@
 	<p class="mt-2 flex flex-wrap items-center gap-x-2 text-base leading-[1.6] text-foreground">
 		<FlaskConical size={20} aria-hidden="true" class="shrink-0 text-foreground" />
 		<span>
-			No AI key yet, so drafts use sample output. <a href="#api-keys" class={linkClass}
-				>Add an AI key</a
-			> to draft with Anthropic, OpenAI, Google Gemini, or OpenRouter.
+			No AI key yet, so drafts use sample output. <a href="#api-keys" class={linkClass}>
+				Add an AI key
+			</a> to draft with Anthropic, OpenAI, Google Gemini, or OpenRouter.
 		</span>
 	</p>
 {/if}

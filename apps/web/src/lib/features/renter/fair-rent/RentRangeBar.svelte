@@ -33,8 +33,10 @@
 			class="absolute top-0 text-label whitespace-nowrap text-foreground tabular-nums"
 			style:left="{askP}%"
 			style:transform="translateX(-{askP}%)"
-			data-caption="asking">Asking {formatRent(asking)}</span
+			data-caption="asking"
 		>
+			Asking {formatRent(asking)}
+		</span>
 	</div>
 	<div class="relative h-4">
 		<div class="absolute inset-x-0 top-1 h-2 rounded-full border border-input bg-surface"></div>
@@ -60,7 +62,9 @@
 			class="absolute top-0 text-label whitespace-nowrap text-foreground tabular-nums"
 			style:left="{estP}%"
 			style:transform="translateX(-{estP}%)"
-			data-caption="estimate">Estimate {formatRent(estimate)}</span
+			data-caption="estimate"
 		>
+			Estimate {formatRent(estimate)}
+		</span>
 	</div>
 </div>

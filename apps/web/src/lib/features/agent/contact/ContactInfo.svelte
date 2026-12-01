@@ -258,8 +258,9 @@
 					id={ids.optOutLabel}
 					for={ids.optOut}
 					class="flex min-h-11 cursor-pointer items-center text-body text-foreground"
-					>{contact.name} asked not to get emails from me</label
 				>
+					{contact.name} asked not to get emails from me
+				</label>
 			</div>
 
 			{#if duplicate}
@@ -284,12 +285,13 @@
 							<a
 								href={openHref(duplicate.existing.id)}
 								class={buttonVariants({ variant: 'outline', class: 'min-h-11' })}
-								>Open {firstName(duplicate.existing.name)}</a
 							>
+								Open {firstName(duplicate.existing.name)}
+							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
-							<Button variant="ghost" class="min-h-11" disabled={pending} onclick={save}
-								>Save anyway</Button
-							>
+							<Button variant="ghost" class="min-h-11" disabled={pending} onclick={save}>
+								Save anyway
+							</Button>
 						</div>
 					</div>
 				</div>

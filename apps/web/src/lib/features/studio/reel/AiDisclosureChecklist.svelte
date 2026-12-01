@@ -20,9 +20,9 @@
 					type="checkbox"
 					class="mt-1 size-5 shrink-0 cursor-pointer accent-primary"
 				/>
-				<label for="{id}-item-{i}" class="cursor-pointer text-base leading-[1.6] text-foreground"
-					>{item}</label
-				>
+				<label for="{id}-item-{i}" class="cursor-pointer text-base leading-[1.6] text-foreground">
+					{item}
+				</label>
 			</li>
 		{/each}
 	</ul>

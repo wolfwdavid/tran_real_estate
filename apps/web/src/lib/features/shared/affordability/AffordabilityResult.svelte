@@ -150,16 +150,17 @@
 
 		<div class="grid gap-3">
 			<div class="flex flex-wrap items-center justify-between gap-3">
-				<span id={tryLabelId} class="text-base leading-[1.6] font-semibold text-foreground"
-					>{TRY_LABEL}</span
-				>
+				<span id={tryLabelId} class="text-base leading-[1.6] font-semibold text-foreground">
+					{TRY_LABEL}
+				</span>
 				<div class="flex items-center gap-2">
 					<div class="relative">
 						<span
 							aria-hidden="true"
 							class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base leading-[1.6] text-muted-foreground"
-							>$</span
 						>
+							$
+						</span>
 						<input
 							id={tryInputId}
 							type="number"

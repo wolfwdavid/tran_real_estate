@@ -163,14 +163,16 @@
 
 <div class="flex min-w-0 flex-col gap-3 py-4" data-match-row={l.id}>
 	<p class="flex flex-wrap items-center gap-2">
-		<span class="min-w-0 text-base leading-[1.6] font-semibold break-words text-foreground"
-			>{l.address}</span
-		>
+		<span class="min-w-0 text-base leading-[1.6] font-semibold break-words text-foreground">
+			{l.address}
+		</span>
 		{#if row.isNew}
 			<span
 				class="inline-flex items-center gap-1 rounded-full bg-accent-surface px-2 py-1 text-label font-semibold text-foreground"
-				data-new-match><BellDot class="size-3.5" aria-hidden="true" />New</span
+				data-new-match
 			>
+				<BellDot class="size-3.5" aria-hidden="true" />New
+			</span>
 		{/if}
 		{#if sample}
 			<ProvenanceChip provenance={{ source: 'sample', fetchedAt: 0, stale: false }} />

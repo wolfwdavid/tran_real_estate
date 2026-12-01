@@ -171,11 +171,13 @@
 	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 		<PropertyTypeMark type={row.propertyType ?? null} size="card" />
 		<p class="min-w-0 tabular-nums">
-			<span class="font-display text-heading font-semibold text-foreground"
-				>{formatRent(row.price) ?? 'Rent not listed'}</span
-			>{#if typeof row.price === 'number'}<span
-					class="text-base leading-[1.6] text-muted-foreground">{A_MONTH}</span
-				>{/if}
+			<span class="font-display text-heading font-semibold text-foreground">
+				{formatRent(row.price) ?? 'Rent not listed'}
+			</span>{#if typeof row.price === 'number'}<span
+					class="text-base leading-[1.6] text-muted-foreground"
+				>
+					{A_MONTH}
+				</span>{/if}
 		</p>
 		{#if item.provenance.source === 'sample'}
 			<ProvenanceChip {provenance} />

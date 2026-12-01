@@ -67,8 +67,9 @@
 		<svelte:element
 			this={`h${headingLevel}`}
 			class="font-display text-heading font-semibold text-balance text-foreground"
-			>Price and listing history</svelte:element
 		>
+			Price and listing history
+		</svelte:element>
 		{#if sample}
 			<ProvenanceChip provenance={SAMPLE} now={0} />
 		{/if}

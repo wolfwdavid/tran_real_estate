@@ -92,18 +92,18 @@
 							<Circle size={20} class="mt-3 shrink-0 text-muted-foreground" aria-hidden="true" />
 						{/if}
 						{#if item.key === 'contact'}
-							<button type="button" class="{linkClass} text-left" onclick={() => (addOpen = true)}
-								>{#if item.done}<span class="sr-only">{DONE_PREFIX}</span>{/if}{SETUP_LABELS[
+							<button type="button" class="{linkClass} text-left" onclick={() => (addOpen = true)}>
+								{#if item.done}<span class="sr-only">{DONE_PREFIX}</span>{/if}{SETUP_LABELS[
 									item.key
-								]}</button
-							>
+								]}
+							</button>
 						{:else}
 							<!-- eslint-disable svelte/no-navigation-without-resolve -- hrefs are built from resolve() plus a hash -->
-							<a href={item.key === 'details' ? profileHref : inquiryPageHref} class={linkClass}
-								>{#if item.done}<span class="sr-only">{DONE_PREFIX}</span>{/if}{SETUP_LABELS[
+							<a href={item.key === 'details' ? profileHref : inquiryPageHref} class={linkClass}>
+								{#if item.done}<span class="sr-only">{DONE_PREFIX}</span>{/if}{SETUP_LABELS[
 									item.key
-								]}</a
-							>
+								]}
+							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{/if}
 					</li>
@@ -117,12 +117,15 @@
 	<section aria-labelledby="{uid}-quick" data-section="quick-actions">
 		<h2 id="{uid}-quick" class="sr-only">Quick actions</h2>
 		<div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-			<Button variant="outline" class="min-h-11" onclick={() => (addOpen = true)}>Add a lead</Button
-			>
+			<Button variant="outline" class="min-h-11" onclick={() => (addOpen = true)}>
+				Add a lead
+			</Button>
 			<a
 				href={resolve('agent/import/')}
-				class={buttonVariants({ variant: 'outline', class: 'min-h-11' })}>Import leads</a
+				class={buttonVariants({ variant: 'outline', class: 'min-h-11' })}
 			>
+				Import leads
+			</a>
 			{#if inquiryConfig}
 				<Button variant="ghost" class="min-h-11" onclick={copyLink}>Copy inquiry link</Button>
 			{/if}
@@ -169,8 +172,9 @@
 							<a
 								href={pipelineHref(stage)}
 								class="flex min-h-11 items-center border-b border-border text-body text-foreground tabular-nums underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-								>{STAGE_LABELS[stage]} &middot; {counts[stage]}</a
 							>
+								{STAGE_LABELS[stage]} &middot; {counts[stage]}
+							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						</li>
 					{/each}

@@ -100,8 +100,9 @@
 		href="#after-map"
 		onclick={skipMap}
 		class="sr-only rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:self-start"
-		>Skip the map</a
 	>
+		Skip the map
+	</a>
 
 	<div
 		data-map-split
@@ -134,8 +135,9 @@
 					<a
 						href="https://www.openstreetmap.org/fixthemap"
 						class="inline-flex min-h-11 items-center gap-1 text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-						>Report a map problem<ExternalLink size={14} aria-hidden="true" /></a
 					>
+						Report a map problem<ExternalLink size={14} aria-hidden="true" />
+					</a>
 				</p>
 			{/if}
 		</section>

@@ -80,8 +80,10 @@
 		<a
 			{href}
 			aria-label={`View results for ${name}`}
-			class={buttonVariants({ variant: 'outline', class: 'min-h-11' })}>View results</a
+			class={buttonVariants({ variant: 'outline', class: 'min-h-11' })}
 		>
+			View results
+		</a>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		<Button variant="ghost" class="min-h-11" onclick={onRename}>Rename</Button>
 		<ConfirmDialog

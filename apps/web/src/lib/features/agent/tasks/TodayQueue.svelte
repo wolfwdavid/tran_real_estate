@@ -135,8 +135,9 @@
 					<a
 						href={pipelineHref}
 						class="inline-flex min-h-11 items-center self-start font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-						>Open your pipeline</a
 					>
+						Open your pipeline
+					</a>
 				</div>
 			</div>
 		{:else}
@@ -161,9 +162,9 @@
 					<h2 id="{uid}-coming-up" tabindex="-1" data-group-heading class={headingClass}>
 						Coming up
 					</h2>
-					<span class="text-label text-muted-foreground"
-						>{taskCountLabel(groups.comingUp.length + groups.comingUpMore)}</span
-					>
+					<span class="text-label text-muted-foreground">
+						{taskCountLabel(groups.comingUp.length + groups.comingUpMore)}
+					</span>
 				</div>
 				{@render rows('coming-up', groups.comingUp)}
 				{#if groups.comingUpMore > 0}
@@ -177,8 +178,9 @@
 				<summary
 					data-group-heading
 					class="flex list-item min-h-11 cursor-pointer items-center text-body font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-					>Done today ({groups.doneToday.length})</summary
 				>
+					Done today ({groups.doneToday.length})
+				</summary>
 				{@render rows('done-today', groups.doneToday)}
 			</details>
 		{/if}
@@ -210,8 +212,9 @@
 			<a
 				href={todayHref}
 				class="mt-4 inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-				>See everything due</a
 			>
+				See everything due
+			</a>
 		{/if}
 	{/if}
 </div>

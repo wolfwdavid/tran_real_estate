@@ -288,9 +288,9 @@
 			<span>
 				Your message is emailed to {agentName} by Web3Forms, a form service. Tran Real Estate Tools doesn't
 				store it.
-				<a href="https://web3forms.com/privacy" rel="noreferrer" class="text-foreground underline"
-					>Web3Forms' privacy policy</a
-				> applies.
+				<a href="https://web3forms.com/privacy" rel="noreferrer" class="text-foreground underline">
+					Web3Forms' privacy policy
+				</a> applies.
 			</span>
 		</p>
 

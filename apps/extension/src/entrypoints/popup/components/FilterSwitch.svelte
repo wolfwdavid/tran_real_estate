@@ -12,9 +12,9 @@
 	<span class="label">{COPY.switchLabel}</span>
 	<span class="control">
 		{#if enabled !== null}
-			<span class="word" class:on={enabled} aria-hidden="true"
-				>{enabled ? COPY.switchOn : COPY.switchOff}</span
-			>
+			<span class="word" class:on={enabled} aria-hidden="true">
+				{enabled ? COPY.switchOn : COPY.switchOff}
+			</span>
 		{/if}
 		<span class="switch">
 			<input

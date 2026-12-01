@@ -47,13 +47,13 @@
 </script>
 
 <!-- Tags hug (no whitespace text nodes) so the trigger sits inline inside its <mark>. -->
-<Popover.Root bind:open
-	><Popover.Trigger
-		>{#snippet child({ props })}
+<Popover.Root bind:open>
+	<Popover.Trigger>
+		{#snippet child({ props })}
 			<!-- bits-ui only sets aria-controls while open; the contract keeps it on the trigger. -->
 			{@render trigger({ ...props, 'aria-controls': contentId })}
-		{/snippet}</Popover.Trigger
-	><Popover.Content
+		{/snippet}
+	</Popover.Trigger><Popover.Content
 		bind:ref={contentRef}
 		id={contentId}
 		role="dialog"
@@ -61,5 +61,5 @@
 		onOpenAutoFocus={focusPrimary}
 	>
 		<FindingDetails {finding} {headingId} {checkGroups} onApply={apply} onEdit={edit} />
-	</Popover.Content></Popover.Root
->
+	</Popover.Content>
+</Popover.Root>

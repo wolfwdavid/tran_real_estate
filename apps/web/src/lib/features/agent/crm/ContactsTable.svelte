@@ -56,8 +56,9 @@
 								id="contact-{c.id}-name"
 								href={href(c)}
 								class="font-semibold text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-								>{c.name}</a
 							>
+								{c.name}
+							</a>
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 							{#if c.sample}<SampleChip />{/if}
 						</span>
@@ -77,9 +78,9 @@
 							<span class="text-muted-foreground">Never</span>
 						{/if}
 					</td>
-					<td class="py-3 whitespace-nowrap tabular-nums"
-						>{formatMonDay(localDateOf(c.createdAt))}</td
-					>
+					<td class="py-3 whitespace-nowrap tabular-nums">
+						{formatMonDay(localDateOf(c.createdAt))}
+					</td>
 				</tr>
 			{/each}
 		</tbody>

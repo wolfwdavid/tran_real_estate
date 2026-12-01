@@ -90,9 +90,9 @@
 			It may have been deleted, or the link is from another browser. Contacts live only in the
 			browser where you added them.
 		</p>
-		<a href={resolve('agent/contacts/')} class={buttonVariants({ class: 'mt-6 min-h-11' })}
-			>Go to contacts</a
-		>
+		<a href={resolve('agent/contacts/')} class={buttonVariants({ class: 'mt-6 min-h-11' })}>
+			Go to contacts
+		</a>
 	{:else if c}
 		<div
 			class="flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,640px)_352px] lg:items-start lg:gap-8"

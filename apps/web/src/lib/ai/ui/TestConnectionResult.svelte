@@ -63,8 +63,10 @@
 
 {#snippet withCode(line: string)}
 	{#each codeParts(line, terms) as part, i (i)}{#if part.code}<code
-				class="font-semibold [overflow-wrap:anywhere]">{part.value}</code
-			>{:else}{part.value}{/if}{/each}
+				class="font-semibold [overflow-wrap:anywhere]"
+			>
+				{part.value}
+			</code>{:else}{part.value}{/if}{/each}
 {/snippet}
 
 {#if testing}

@@ -33,9 +33,9 @@
 </script>
 
 <div class="grid gap-2">
-	<label for={id} class="text-base leading-[1.6] font-semibold text-foreground"
-		>City and state, or ZIP code</label
-	>
+	<label for={id} class="text-base leading-[1.6] font-semibold text-foreground">
+		City and state, or ZIP code
+	</label>
 	<input
 		{id}
 		bind:this={inputEl}

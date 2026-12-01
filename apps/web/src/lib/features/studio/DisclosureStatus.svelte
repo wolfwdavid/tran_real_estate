@@ -67,8 +67,9 @@
 					<a
 						href={profileHref}
 						class="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-3 hover:text-primary-hover hover:decoration-2"
-						>Edit in your profile</a
 					>
+						Edit in your profile
+					</a>
 				</p>
 			</div>
 		</div>
@@ -88,8 +89,9 @@
 				<a
 					href={profileHref}
 					class={buttonVariants({ variant: 'outline', class: 'min-h-11 self-start' })}
-					>Finish your profile</a
 				>
+					Finish your profile
+				</a>
 			</div>
 		</Alert>
 	{:else}
@@ -103,8 +105,9 @@
 					Using a sample agent profile with sample facts. <a
 						href={profileHref}
 						class="font-semibold text-primary underline underline-offset-3 hover:text-primary-hover hover:decoration-2"
-						>Set up your profile</a
-					> to use your own details.
+					>
+						Set up your profile
+					</a> to use your own details.
 				</p>
 				<p
 					class="rounded-md bg-surface p-4 text-body [overflow-wrap:anywhere] text-foreground"

@@ -119,9 +119,9 @@
 			<div class="mt-4 flex flex-wrap items-center gap-2">
 				<p class="text-label text-muted-foreground">Shows active listings only.</p>
 				{#if hasLocalFilters(search.filters)}
-					<Button variant="ghost" class="h-11" onclick={() => search.clearFilters()}
-						>Clear filters</Button
-					>
+					<Button variant="ghost" class="h-11" onclick={() => search.clearFilters()}>
+						Clear filters
+					</Button>
 				{/if}
 			</div>
 		</div>

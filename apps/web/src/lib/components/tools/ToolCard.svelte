@@ -34,7 +34,8 @@
 	<a
 		{href}
 		class="mt-auto inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline decoration-1 underline-offset-[3px] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-		>Open the calculator<ArrowRight size={16} aria-hidden="true" /></a
 	>
+		Open the calculator<ArrowRight size={16} aria-hidden="true" />
+	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 </article>

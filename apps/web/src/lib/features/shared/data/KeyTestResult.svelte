@@ -89,11 +89,11 @@
 				/>
 			{/if}
 			{#if hostAt >= 0}
-				<span
-					>{line.slice(0, hostAt)}<code>{RENTCAST_HOST}</code>{line.slice(
+				<span>
+					{line.slice(0, hostAt)}<code>{RENTCAST_HOST}</code>{line.slice(
 						hostAt + RENTCAST_HOST.length
-					)}</span
-				>
+					)}
+				</span>
 			{:else}
 				<span>{line}</span>
 			{/if}

@@ -127,16 +127,18 @@
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolve() plus ?sample=1 -->
 			<a
 				href={`${resolve('investor/analyze/')}?sample=1`}
-				class={buttonVariants({ variant: 'outline' })}>Try a sample deal</a
+				class={buttonVariants({ variant: 'outline' })}
 			>
+				Try a sample deal
+			</a>
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</div>
 	</section>
 {:else}
 	<div class="mt-6 grid max-w-sm gap-2">
-		<label for="deals-sort" class="text-base leading-[1.6] font-semibold text-foreground"
-			>Sort by</label
-		>
+		<label for="deals-sort" class="text-base leading-[1.6] font-semibold text-foreground">
+			Sort by
+		</label>
 		<div class="relative">
 			<select id="deals-sort" class={selectCls} value={sortKey} onchange={onSort}>
 				{#each SORT_OPTIONS as o (o.key)}

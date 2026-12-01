@@ -69,8 +69,8 @@
 			]}"
 			data-status-badge={item.status}
 		>
-			<Icon class="size-3.5 shrink-0" aria-hidden="true" />{label}</span
-		>
+			<Icon class="size-3.5 shrink-0" aria-hidden="true" />{label}
+		</span>
 		<time datetime={new Date(item.statusChangedAt).toISOString()}>{changedOn}</time>
 	</p>
 </div>

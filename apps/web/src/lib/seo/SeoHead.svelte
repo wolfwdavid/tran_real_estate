@@ -50,8 +50,8 @@
 	<meta property="og:image:alt" content={ogAlt} />
 	<meta name="twitter:card" content="summary_large_image" />
 	{#each jsonLd as block, i (i)}
-		<svelte:element this={scriptTag} type="application/ld+json"
-			>{serializeJsonLd(block)}</svelte:element
-		>
+		<svelte:element this={scriptTag} type="application/ld+json">
+			{serializeJsonLd(block)}
+		</svelte:element>
 	{/each}
 </svelte:head>

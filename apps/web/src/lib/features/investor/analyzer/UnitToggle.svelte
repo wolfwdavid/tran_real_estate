@@ -38,18 +38,16 @@
 					: '-ml-px'} {i === options.length - 1 ? 'rounded-r-md' : ''} {selected
 					? 'bg-foreground font-semibold text-card'
 					: 'bg-transparent font-normal text-foreground hover:bg-surface'}"
-				><input
+			>
+				<input
 					type="radio"
 					{name}
 					value={option.value}
 					checked={selected}
 					onchange={() => select(option.value)}
 					class={HIDDEN_INPUT}
-				/>{#if selected}<Check
-						class="size-4 shrink-0"
-						aria-hidden="true"
-					/>{/if}{option.label}</label
-			>
+				/>{#if selected}<Check class="size-4 shrink-0" aria-hidden="true" />{/if}{option.label}
+			</label>
 		{/each}
 	</div>
 </fieldset>

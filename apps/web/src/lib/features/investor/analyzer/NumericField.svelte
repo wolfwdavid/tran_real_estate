@@ -68,16 +68,18 @@
 		<label
 			for={id}
 			class={labelHidden ? 'sr-only' : 'text-base leading-[1.6] font-semibold text-foreground'}
-			>{label}{#if hiddenUnit}<span class="sr-only">{hiddenUnit}</span>{/if}</label
 		>
+			{label}{#if hiddenUnit}<span class="sr-only">{hiddenUnit}</span>{/if}
+		</label>
 		{#if chip}<span id={chipId} class="inline-flex">{@render chip()}</span>{/if}
 	</div>
 	<div class="relative">
 		{#if prefix}<span
 				aria-hidden="true"
 				class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base leading-[1.6] text-muted-foreground"
-				>{prefix}</span
-			>{/if}
+			>
+				{prefix}
+			</span>{/if}
 		<input
 			{id}
 			bind:this={ref}
@@ -96,8 +98,9 @@
 		{#if suffix}<span
 				aria-hidden="true"
 				class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-base leading-[1.6] text-muted-foreground"
-				>{suffix}</span
-			>{/if}
+			>
+				{suffix}
+			</span>{/if}
 	</div>
 	{#if helper}<p id={helpId} class="text-label text-muted-foreground">{helper}</p>{/if}
 	{#if error}

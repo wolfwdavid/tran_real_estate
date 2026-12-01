@@ -128,8 +128,10 @@
 					onclick={() => {
 						due = q.value;
 						dueError = null;
-					}}>{q.label}</Button
+					}}
 				>
+					{q.label}
+				</Button>
 			{/each}
 		</div>
 	</div>

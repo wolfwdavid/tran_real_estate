@@ -40,8 +40,10 @@
 			Or email <a
 				href={mailtoHref(contactEmail, subject)}
 				rel="external"
-				class="text-primary underline underline-offset-3 hover:text-primary-hover">{contactEmail}</a
-			>.
+				class="text-primary underline underline-offset-3 hover:text-primary-hover"
+			>
+				{contactEmail}
+			</a>.
 		</p>
 	{/if}
 </div>

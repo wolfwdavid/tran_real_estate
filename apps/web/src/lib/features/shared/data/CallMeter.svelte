@@ -110,13 +110,17 @@
 			{@render track(false)}
 			<span
 				class="mt-1 block w-fit text-label text-muted-foreground tabular-nums"
-				style:margin-left={captionLeft(cap, '4rem')}>{CAP_CAPTION(cap)}</span
+				style:margin-left={captionLeft(cap, '4rem')}
 			>
+				{CAP_CAPTION(cap)}
+			</span>
 			{#if showFreeMarker}
 				<span
 					class="block w-fit text-label text-muted-foreground tabular-nums"
-					style:margin-left={captionLeft(PLAN_LIMIT, '7rem')}>{FREE_PLAN_CAPTION}</span
+					style:margin-left={captionLeft(PLAN_LIMIT, '7rem')}
 				>
+					{FREE_PLAN_CAPTION}
+				</span>
 			{/if}
 		</div>
 		<p class="flex items-center gap-2 text-label text-muted-foreground tabular-nums">
@@ -140,9 +144,9 @@
 	>
 		<span class="flex items-center gap-2">
 			{@render stateIcon(16)}
-			<span id={headlineId} class="text-body text-foreground tabular-nums"
-				>RentCast calls: <span class="font-semibold">{compactCount(used)}</span> this month</span
-			>
+			<span id={headlineId} class="text-body text-foreground tabular-nums">
+				RentCast calls: <span class="font-semibold">{compactCount(used)}</span> this month
+			</span>
 			<span aria-hidden="true" class="flex items-center py-1">{@render track(true)}</span>
 		</span>
 		<span class="flex flex-wrap items-center gap-2">

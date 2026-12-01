@@ -39,10 +39,10 @@
 	<div class="relative overflow-x-auto" tabindex="0" role="region" aria-label={CAPTION}>
 		<table class="w-full min-w-[30rem] border-collapse text-base leading-[1.6]" data-comparables>
 			<caption class="mb-2 text-left text-label text-muted-foreground">
-				<span class="inline-flex flex-wrap items-center gap-2"
-					>{CAPTION}{#if sample}
-						<ProvenanceChip provenance={SAMPLE} now={0} />{/if}</span
-				>
+				<span class="inline-flex flex-wrap items-center gap-2">
+					{CAPTION}{#if sample}
+						<ProvenanceChip provenance={SAMPLE} now={0} />{/if}
+				</span>
 			</caption>
 			<thead>
 				<tr class="border-b border-border">
@@ -58,8 +58,9 @@
 					<tr class="border-b border-border align-top last:border-b-0" data-distance={c.distance}>
 						<td class="py-2 pr-4">
 							<span class="block font-semibold">{street(c)}</span>
-							{#if r}<span class="block text-label text-muted-foreground tabular-nums">{r}</span
-								>{/if}
+							{#if r}<span class="block text-label text-muted-foreground tabular-nums">
+									{r}
+								</span>{/if}
 						</td>
 						<td class="py-2 pr-4 text-right whitespace-nowrap tabular-nums">
 							{formatRent(c.price) ?? NOT_LISTED}

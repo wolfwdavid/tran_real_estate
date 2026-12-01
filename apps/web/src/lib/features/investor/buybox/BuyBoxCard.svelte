@@ -186,8 +186,9 @@
 		<details class="min-w-0" open={hasNew} ontoggle={onToggle} data-matches>
 			<summary
 				class="inline-flex min-h-11 cursor-pointer touch-manipulation items-center text-base leading-[1.6] font-semibold text-foreground underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-				>{summary}</summary
 			>
+				{summary}
+			</summary>
 			{#if total === 0}
 				<p class="mt-2 text-base leading-[1.6] text-foreground" data-no-matches>
 					No homes for sale match this buy box right now. Tran will check again tomorrow when you
@@ -205,8 +206,9 @@
 					<details class="mt-2 min-w-0" data-below-targets>
 						<summary
 							class="inline-flex min-h-11 cursor-pointer touch-manipulation items-center text-base leading-[1.6] font-semibold text-foreground underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-							>Show {matches.below.length} below your targets</summary
 						>
+							Show {matches.below.length} below your targets
+						</summary>
 						{@render rows(matches.below)}
 					</details>
 				{/if}

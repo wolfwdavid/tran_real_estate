@@ -51,8 +51,9 @@
 	{/if}
 	{#if checkedAt !== null}
 		<p data-new-since-checked class="text-label text-muted-foreground">
-			{CHECKED_PREFIX}<time datetime={toIso(checkedAt)} aria-live="off">{relative}</time
-			>{checkedSuffix(source)}
+			{CHECKED_PREFIX}<time datetime={toIso(checkedAt)} aria-live="off">
+				{relative}
+			</time>{checkedSuffix(source)}
 		</p>
 	{/if}
 </div>

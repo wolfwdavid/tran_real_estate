@@ -414,9 +414,9 @@
 							class="mt-1 size-5 shrink-0 accent-primary"
 						/>
 						<span class="flex min-w-0 flex-col">
-							<span class="text-base leading-[1.6] font-semibold text-foreground tabular-nums"
-								>ZIP {row.zip}</span
-							>
+							<span class="text-base leading-[1.6] font-semibold text-foreground tabular-nums">
+								ZIP {row.zip}
+							</span>
 							{#if row.placeName}
 								<span class="text-base leading-[1.6] text-muted-foreground">{row.placeName}</span>
 							{/if}
@@ -439,8 +439,9 @@
 						<a
 							href={`${resolve('settings/')}#api-keys`}
 							class="inline-flex min-h-11 items-center text-foreground underline underline-offset-2"
-							>Add a RentCast key</a
 						>
+							Add a RentCast key
+						</a>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					</p>
 				{:else}
@@ -453,9 +454,9 @@
 							onchange={() => onChoose(ANOTHER)}
 							class="mt-1 size-5 shrink-0 accent-primary"
 						/>
-						<span class="text-base leading-[1.6] font-semibold text-foreground"
-							>Another ZIP code</span
-						>
+						<span class="text-base leading-[1.6] font-semibold text-foreground">
+							Another ZIP code
+						</span>
 					</label>
 				{/if}
 			</fieldset>
@@ -463,9 +464,9 @@
 
 		{#if showInput}
 			<div class="flex flex-col gap-2">
-				<Label for={inputId} class="text-base leading-[1.6] font-semibold text-foreground"
-					>ZIP code to load</Label
-				>
+				<Label for={inputId} class="text-base leading-[1.6] font-semibold text-foreground">
+					ZIP code to load
+				</Label>
 				<Input
 					id={inputId}
 					bind:ref={inputEl}

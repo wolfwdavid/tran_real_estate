@@ -204,9 +204,9 @@
 					email, including the TRAN-LEAD block if it has one, or add the lead by hand.
 				</p>
 				<div>
-					<Button variant="outline" class="min-h-11" onclick={onaddlead}
-						>Add one lead by hand</Button
-					>
+					<Button variant="outline" class="min-h-11" onclick={onaddlead}>
+						Add one lead by hand
+					</Button>
 				</div>
 			</div>
 		</div>

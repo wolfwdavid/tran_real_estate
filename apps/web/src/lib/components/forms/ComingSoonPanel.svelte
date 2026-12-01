@@ -26,8 +26,10 @@
 				<a
 					href={mailtoHref(contactEmail, subject)}
 					rel="external"
-					class="text-primary underline underline-offset-3 hover:text-primary-hover">{linkText}</a
+					class="text-primary underline underline-offset-3 hover:text-primary-hover"
 				>
+					{linkText}
+				</a>
 			</p>
 		{/if}
 	</div>

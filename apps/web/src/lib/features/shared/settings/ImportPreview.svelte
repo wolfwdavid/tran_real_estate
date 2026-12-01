@@ -216,9 +216,9 @@
 						<thead>
 							<tr class="border-b border-border">
 								<th scope="col" class="py-2 pr-4 text-left font-semibold">Data type</th>
-								<th scope="col" class="py-2 pr-4 text-right font-semibold"
-									>Delete from this browser</th
-								>
+								<th scope="col" class="py-2 pr-4 text-right font-semibold">
+									Delete from this browser
+								</th>
 								<th scope="col" class="py-2 text-right font-semibold">Add from backup</th>
 							</tr>
 						</thead>

@@ -45,8 +45,10 @@
 				aria-describedby="compare-min-reason"
 				class={buttonVariants({
 					class: 'border border-border bg-surface text-muted-foreground hover:bg-surface'
-				})}>{label}</a
+				})}
 			>
+				{label}
+			</a>
 		{/if}
 		{#if n > 0}
 			<Button variant="ghost" onclick={onclear}>Clear selection</Button>

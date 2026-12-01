@@ -329,9 +329,9 @@
 	{:else if r.status === 'update'}
 		<Badge class="text-foreground"><UserPen size={14} aria-hidden="true" />{r.badge}</Badge>
 	{:else if r.status === 'cant'}
-		<Badge class="bg-card text-destructive"
-			><CircleAlert size={14} aria-hidden="true" />{r.badge}</Badge
-		>
+		<Badge class="bg-card text-destructive">
+			<CircleAlert size={14} aria-hidden="true" />{r.badge}
+		</Badge>
 	{:else}
 		<Badge><CopyCheck size={14} aria-hidden="true" />{r.badge}</Badge>
 	{/if}
@@ -433,9 +433,9 @@
 			{result.added} added, {result.updated} updated, {result.skipped} skipped.
 		</p>
 		<div class="mt-4 flex flex-wrap gap-3">
-			<a href={resolve('agent/pipeline/')} class={buttonVariants({ variant: 'outline' })}
-				>Open your pipeline</a
-			>
+			<a href={resolve('agent/pipeline/')} class={buttonVariants({ variant: 'outline' })}>
+				Open your pipeline
+			</a>
 			<Button variant="ghost" class="min-h-11" onclick={onmore}>Import more</Button>
 		</div>
 	</div>

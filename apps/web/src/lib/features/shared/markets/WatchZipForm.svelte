@@ -136,9 +136,9 @@
 	onsubmit={submit}
 >
 	<div class="flex flex-col gap-2">
-		<Label for={inputId} class="text-base leading-[1.6] font-semibold text-foreground"
-			>ZIP code</Label
-		>
+		<Label for={inputId} class="text-base leading-[1.6] font-semibold text-foreground">
+			ZIP code
+		</Label>
 		<div class="flex flex-col gap-4 sm:flex-row sm:items-center">
 			<Input
 				id={inputId}

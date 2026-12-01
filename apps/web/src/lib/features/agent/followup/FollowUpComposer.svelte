@@ -145,8 +145,9 @@
 				<a
 					href={resolve('agent/profile/')}
 					class={buttonVariants({ variant: 'outline', class: 'min-h-11 self-start' })}
-					>Finish your profile</a
 				>
+					Finish your profile
+				</a>
 			</div>
 		</Alert>
 	{:else}
@@ -204,12 +205,14 @@
 				data-followup-sample-profile
 			>
 				<SampleChip />
-				<span
-					>Using a sample agent profile for this sample contact. <a
+				<span>
+					Using a sample agent profile for this sample contact. <a
 						href={resolve('agent/profile/')}
-						class="text-primary underline">Set up your profile</a
-					> to use your own details.</span
-				>
+						class="text-primary underline"
+					>
+						Set up your profile
+					</a> to use your own details.
+				</span>
 			</p>
 		{/if}
 

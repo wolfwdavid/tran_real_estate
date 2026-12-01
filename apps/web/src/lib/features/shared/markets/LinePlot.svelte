@@ -123,8 +123,10 @@
 					x={context.xScale(last.date) + 8}
 					y={context.yScale(last.v)}
 					dominant-baseline="middle"
-					class="fill-foreground text-label font-semibold tabular-nums">{yFormat(last.v)}</text
+					class="fill-foreground text-label font-semibold tabular-nums"
 				>
+					{yFormat(last.v)}
+				</text>
 			{/if}
 		</Svg>
 	{/snippet}

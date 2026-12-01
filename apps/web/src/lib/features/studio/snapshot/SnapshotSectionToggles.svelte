@@ -297,9 +297,9 @@
 					onchange={(e) => toggleListings(e.currentTarget.checked)}
 				/>
 				<div class="flex min-w-0 flex-col">
-					<label for={listingsId} class="{title} cursor-pointer"
-						>Active listings summary (1 call)</label
-					>
+					<label for={listingsId} class="{title} cursor-pointer">
+						Active listings summary (1 call)
+					</label>
 					<p id="{listingsId}-desc" class={desc}>
 						Counts, price ranges, and medians by bedroom count. No addresses or photos, so the
 						report never advertises another agent's listing.
@@ -373,8 +373,9 @@
 			<a
 				href={resolve('agent/profile/')}
 				class="inline-flex min-h-11 items-center text-base leading-[1.6] text-foreground underline underline-offset-2"
-				>Edit logo and colors in your profile</a
 			>
+				Edit logo and colors in your profile
+			</a>
 		</p>
 		<div class={checkRow}>
 			<input
@@ -386,9 +387,9 @@
 				aria-describedby="{ehoId}-desc"
 			/>
 			<div class="flex min-w-0 flex-col">
-				<label for={ehoId} class="{title} cursor-pointer"
-					>Include the Equal Housing Opportunity statement</label
-				>
+				<label for={ehoId} class="{title} cursor-pointer">
+					Include the Equal Housing Opportunity statement
+				</label>
 				<p id="{ehoId}-desc" class={desc}>{EHO_TITLE} {EHO_SENTENCE}</p>
 			</div>
 		</div>
