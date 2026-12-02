@@ -1,4 +1,83 @@
-# Phase 19 Verification
+---
+phase: 19-js-budget-accuracy-headroom
+verified: 2026-12-02T03:30:00Z
+status: passed
+score: 4/4 must-haves verified
+overrides_applied: 0
+re_verification: false
+noted_risks:
+  - "WR-03: headroom is asserted on the oracle figure, which excludes the 875 B analytics tracker chunk; configured tools/affordability transfers 59,521 B in a browser, 129 B over the 59,392 B (58 KB) line, 1,919 B under the 60 KB limit. Meets D-03 as written."
+  - "WR-01: oracle fails open if Kit's boot script changes shape before entry/app is found; browser cross-check is the only backstop."
+  - "WR-02: 1,024 B tolerance is slack (observed diff 0 B)."
+  - "WR-04: cross-check and headroom rule use a hard-coded list of nine routes."
+---
+
+# Phase 19: JS Budget Accuracy & Headroom Verification Report
+
+**Phase Goal:** The JS size gate measures what a route really loads under SvelteKit 3, every route passes it with margin, and routine dependency updates can merge.
+**Verified:** 2026-12-02 against HEAD 7f77897 (post-merge dependencies: vite 8.4.0, @sveltejs/kit 3.4.1)
+**Status:** passed (with noted risks below)
+**Re-verification:** No, initial verification. The pre-existing delivery record is kept below; none of its "met" claims were relied on.
+
+## Observable truths (ROADMAP success criteria)
+
+| # | Truth | Status | Evidence gathered in this verification |
+|---|-------|--------|----------------------------------------|
+| 1 | On every gated route the oracle agrees with a measured browser transfer within a stated tolerance | VERIFIED | `pnpm build:root && pnpm build:configured` both exit 0. `playwright test budget-transfer` on root and configured: 10 passed each (no network aborts, no retries). Every one of the nine gated routes shows `diff=0` on both builds (e.g. configured tools/affordability oracle=58646 browser=58646). Tolerance stated as `TRANSFER_TOLERANCE_BYTES = 1024` in `scripts/lib/transfer-compare.mjs`. A first attempt failed only because the Playwright chromium-headless-shell revision 1255 was missing on disk after the dependency bump; I ran `playwright install chromium-headless-shell` (machine-level, no repo change) and reran. |
+| 2 | A planted undercount in the oracle turns a test red | VERIFIED | `pnpm exec vitest run --project scripts`: 42 files, 1367 tests passed. Mutation on a scratch copy outside the repo (`.../scratchpad/mut/assert-budget.mjs`, boot-closure lookup replaced with `const app = undefined`): unmutated copy 20/20 pass; mutated copy 8 failures, including "planted undercount: an error-node chunk outside modulepreload still fails the budget" (a 200 KB chunk reachable only through node 1). The repo oracle was not touched. |
+| 3 | Every gated route under 60 KB by the corrected count with at least 2 KB headroom; limit unchanged | VERIFIED (see WR-03) | `pnpm budget:assert` passes: 9 gated routes on each build. Tightest oracle figures: root tools/affordability 57.1 KB, configured 57.3 KB (58,646 B vs the 59,392 B line, 746 B inside it, 2.7 KB under 60 KB). `budget-transfer` asserts `oracle <= 61440 - 2048` per route and passed on both builds. Landing (report-only, D-02) 58.7 KB root, 58.8 KB configured. `export const BUDGET_BYTES = 60 * 1024` is on `scripts/assert-budget.mjs:17`; `git diff dac9e51 HEAD -- scripts/assert-budget.mjs` touches no line carrying the limit, and `assert-budget.test.ts` asserts "BUDGET_BYTES is 60 KB" (passing). |
+| 4 | Dependabot PR #18 or successor green on both budget steps and merged | VERIFIED | `gh pr view 20`: state MERGED, mergedAt 2026-12-02T01:46:51Z, head `dependabot/npm_and_yarn/npm-minor-patch-f7ac09588d`. `gh run view 46762497860` (PR, success) and `46789939373` (push to main, success): "JS budget (deploy build)" and "JS budget (analytics-on build)" each have a step with conclusion success (the other same-named steps are the skipped legs of the matrix jobs, as expected). svelte is `5.58.0` in `package.json`, `apps/web/package.json`, `apps/extension/package.json` (none at or above 5.58.1). `.github/dependabot.yml` ignores `svelte` `versions: ['>=5.58.1']`, with a pinning test `scripts/dependabot-config.test.ts` (passes in the scripts project). |
+
+**Score:** 4/4
+
+## Requirements coverage
+
+| ID | Description | Status | Evidence |
+|----|-------------|--------|----------|
+| BUDGET-01 | Oracle counts what a route loads under Kit 3; agrees with browser within tolerance; planted undercount turns a test red; limit not raised | SATISFIED | Truths 1, 2 and the unchanged limit; `initialJs` now follows the Kit 3 boot closure (nodes 0, 1, node_ids, static-import closure). |
+| BUDGET-02 | Every gated route under 60 KB by corrected count with at least 2 KB headroom | SATISFIED as written (D-03 "by the corrected count"); see WR-03 | Truth 3. |
+| BUDGET-03 | Weekly Dependabot update passes CI: PR #18 or successor green on two budget steps and merged | SATISFIED | Truth 4. |
+
+All three IDs appear in REQUIREMENTS.md (lines 19 to 21, traceability rows 77 to 79) and are claimed by the phase plans; no orphaned requirement.
+
+## Judgement on the review findings
+
+- **WR-03 (headroom excludes the tracker):** Verified on my own builds: tracker chunk `CJG5g8Gp.js` is 875 B gz (review said 859 B; the figure moved slightly), so configured tools/affordability really transfers 59,521 B, 129 B over the 58 KB line and 1,919 B under the 60 KB limit. D-03 says "Headroom of at least 2 KB ... by the corrected count", and the corrected count is the oracle's, with the tracker an explicit, tested, named allowance (at most 1,024 B, asserted and subtracted in `js-transfer.ts`). So criterion 3 is met as the owner defined it, and I do not record a gap. It is a real, small shortfall against the spirit on one route of the shipping build, so it is a noted risk: the owner may want the tracker folded into the oracle or the line moved to 57.9 KB. Any future growth of the tracker eats the margin first.
+- **WR-01 (oracle fails open on an unrecognised boot shape):** Confirmed in code (`assert-budget.mjs:79` accepts only `"` and `'` quotes; the "layout not recognised" throw at line 93 is inside `if (app)`). It does not weaken a criterion today, because the browser cross-check (criterion 1) would flag any such undercount larger than 1,024 B on the nine routes, and Kit 3.4.1 output passes. Noted risk, not a gap.
+- **WR-02 (tolerance exceeds nodes 0+1):** Observed diff is 0 B, so the tolerance is pure slack. On the current post-merge configured build nodes 0 and 1 gzip to 690 B and 918 B (1,608 B total), now above the 1,024 B tolerance, so the cross-check alone would catch dropping both today; the earlier 902 B figure no longer applies. Dropping a single small eager chunk under 1 KB would still pass. The unit fixture (criterion 2) catches the node-dropping case, which is what the criterion asks. Noted risk, not a gap.
+- **WR-04 (hard-coded nine routes):** Confirmed (`GATED` literal in `js-transfer.ts`); today it equals the nine HARD routes in both builds. A new tool page would be gated at 60 KB by the script but not cross-checked or held to the 2 KB headroom. Criterion text says "every gated route" and holds for the current set; noted risk for future routes, not a gap.
+
+## Behavioral spot-checks and probes
+
+| Check | Result |
+|-------|--------|
+| `pnpm exec vitest run --project scripts` | 1367/1367 pass |
+| `pnpm build:root`, `pnpm build:configured`, `pnpm budget:assert` | exit 0, 9 gated routes pass on each |
+| `playwright test budget-transfer --project=root` / `--project=configured` | 10 passed / 10 passed |
+| Mutated oracle copy vs the unit tests | 8 red |
+| Probes | none declared by the phase |
+
+## Anti-patterns
+
+No TBD/FIXME/XXX introduced in `scripts/assert-budget.mjs`, `scripts/lib/transfer-compare.mjs` or `js-transfer.ts` that I saw while reading them in full. Review warnings WR-05 and WR-06 (shell chunk group depends on rolldown ordering; other items) were not part of the criteria; the 404 page test guards the former and passed in CI.
+
+## Human verification
+
+None required. Optional owner decision: whether to tighten the headroom rule to count the analytics tracker (WR-03).
+
+## Gaps
+
+None.
+
+---
+
+_Verified: 2026-12-02_
+_Verifier: Claude (gsd-verifier)_
+
+---
+
+## Delivery record (plan 19-06)
+
 
 Delivery record for plan 19-06: pre-flight at 6adce7c, then checkpoints 1 to 3 (push, Dependabot PR, merge) and the criteria evidence, completed 2026-12-02 at main 624f9e3.
 

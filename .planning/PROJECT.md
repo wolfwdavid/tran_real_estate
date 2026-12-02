@@ -153,6 +153,12 @@ Validated in Phase 17: Extension Release (2026-11-20) — 5/6 on the revised goa
 
 Not validated in v1.1: LIVE-05 (partial; the Search Console sitemap read is carried, HUMAN-UAT L86/L99) and EXT-09 (cut 2026-11-20, GitHub Release only).
 
+Validated in Phase 19: JS Budget Accuracy & Headroom (2026-12-02) — 4/4 success criteria verified (`19-VERIFICATION.md`), live at `624f9e3`.
+
+- ✓ BUDGET-01 — `scripts/assert-budget.mjs` counts the Kit 3 boot closure; a browser cross-check agrees with it at 0 B difference on all nine gated routes on both builds (Phase 19)
+- ✓ BUDGET-02 — Every gated route is at or under 58 KB by the corrected count with the 60 KB limit unchanged; tightest is `tools/affordability/` at 57.3 KB on the configured build. The analytics tracker chunk (about 0.9 KB) is a named allowance outside that count (Phase 19)
+- ✓ BUDGET-03 — Svelte held at 5.58.0 or lower for Dependabot; group PR #20 merged green on both JS budget steps (Phase 19)
+
 ### Active
 
 **Platform (shared)**
@@ -314,4 +320,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-21 at the start of milestone v1.2 (Maintenance & Release Hygiene); v1.1 shipped 2026-11-20 with tech debt carried per its audit*
+*Last updated: 2026-12-02 after Phase 19 (JS Budget Accuracy & Headroom) of milestone v1.2 (Maintenance & Release Hygiene)*
