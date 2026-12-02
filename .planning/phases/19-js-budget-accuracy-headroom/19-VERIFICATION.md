@@ -1,6 +1,6 @@
-# Phase 19 Verification (in progress)
+# Phase 19 Verification
 
-Status: pre-flight recorded at HEAD 6adce7c. Checkpoints 1 to 3 (push, Dependabot PR, merge) and the final criteria evidence are still to be added after owner approval.
+Delivery record for plan 19-06: pre-flight at 6adce7c, then checkpoints 1 to 3 (push, Dependabot PR, merge) and the criteria evidence, completed 2026-12-02 at main 624f9e3.
 
 ## Pre-flight (2026-11-30, fresh root, sub and configured builds)
 
@@ -84,3 +84,39 @@ e5b8cf4 docs(19): create phase plan
 - Svelte is in the PR as 5.57.3 to 5.58.0, which is inside the hold (the ignore starts at 5.58.1).
 - It also carries vite 8.3.5 to 8.4.0 and @sveltejs/kit 3.1.1 to 3.4.1, so the chunk grouping from 19-04 (experimental rolldown API, undocumented chunk-name ordering) is exercised by this PR: the 404 page test on root and sub and both JS budget steps are the checks that matter.
 - ci run 46530993173 on the PR fails at `pnpm lint` on all three legs: Prettier 3.10.1 with prettier-plugin-svelte 4.2.0 reports 119 files. The JS budget steps did not run.
+
+### Checkpoint 2 outcome (2026-12-01 to 2026-12-02, owner approved each push to the PR branch)
+
+- No `@dependabot recreate` comment was posted; Dependabot opened PR #20 on its own.
+- Formatting-only commit 0c59d38 (119 `.svelte` files, `prettier --write .` in a scratch worktree outside the repo) pushed to the PR branch. ci run 46760580939 then failed on the root leg at `pnpm audit:deps`: advisories published after the previous green run on main, cross-spawn below 7.1.0 (GHSA-ghv9-86vm-4v8m, critical, via eslint) and ws below 8.23.0 (GHSA-37g9-w4hg-h9qr, high, via vitest and happy-dom). The same audit failed on main, so this was not caused by the PR or by this phase.
+- Owner asked for pnpm overrides. Commit 9947f11 adds them to `pnpm-workspace.yaml` (above the `audit:` block, which `scripts/supply-chain.test.ts` requires to be last) and updates the lockfile; `pnpm audit:deps` then reports no known vulnerabilities (cross-spawn 7.1.2, ws 8.23.1).
+- ci run 46762497860 on 9947f11 concluded success on all three legs: `pnpm audit:deps` success, `JS budget (deploy build)` success on the root leg, `JS budget (analytics-on build)` success on the configured leg, "E2E + axe" success on root, sub and configured under vite 8.4.0 and @sveltejs/kit 3.4.1.
+
+## Checkpoint 3: merge (2026-12-02, owner approved, rebase strategy)
+
+- PR #20 merged by rebase at 2026-12-02T01:46:51Z. On main: 238305d (27 updates), be3bef4 (formatting only), 624f9e3 (overrides). Merge head 624f9e3.
+- Svelte moved 5.57.3 to 5.58.0, inside the hold; no svelte version at or above 5.58.1 is in any package.json.
+- ci run 46789939373 on 624f9e3 concluded success: all three legs, both JS budget steps, deploy.
+- Chained live-smoke run 46793076034: head SHA 624f9e3, concluded success, no HTTP 429 in the log.
+
+## ROADMAP success criteria
+
+| # | Criterion | Evidence | Result |
+|---|-----------|----------|--------|
+| 1 | Oracle agrees with a measured browser transfer within a stated tolerance on every gated route | `budget-transfer.spec.ts` and `budget-transfer.configured.spec.ts`, 1,024 B tolerance, observed difference 0 B on all nine routes on both builds (19-05); green in ci runs 46537036070, 46762497860 and 46789939373 | met |
+| 2 | A planted undercount in the oracle turns a test red | `scripts/assert-budget.test.ts` fixture: a node statically importing a 200 KB chunk that no modulepreload names; the pre-fix oracle passes it, the corrected oracle fails it (19-01) | met |
+| 3 | Every gated route under 60 KB with at least 2 KB headroom, limit unchanged | 2026-12-02 on main after the merge: tightest route `tools/affordability/` 57.1 KB root, 57.3 KB configured; the 2,048 B headroom rule is enforced by the budget-transfer specs; `scripts/assert-budget.mjs` limit line unchanged | met |
+| 4 | Dependabot PR #18 or its successor green on both budget steps and merged | PR #20 (successor of #18 and #19), ci run 46762497860, merged at 624f9e3 | met |
+
+Landing page (report-only, D-02): 58.7 KB on the root build on 2026-12-02, under 60 KB.
+
+## Svelte hold record (D-01)
+
+Dependabot ignores svelte from 5.58.1 because that release adds about 3.9 KB gzip to every route (measured in 19-RESEARCH.md). Revisit when a Svelte release shrinks the runtime or further cuts create headroom; lift it per the "JS budget" section of docs/RUNBOOK.md.
+
+## Known weaknesses carried forward
+
+- The `shell` chunk group depends on an experimental rolldown API and on undocumented chunk-name ordering (19-04). Guard: the 404 page test in `a11y.spec.ts` on root and sub.
+- After the grouping, nodes 0 and 1 total 902 B, inside the 1,024 B cross-check tolerance, so the cross-check alone would not catch an oracle that drops them (19-05). The unit fixture for criterion 2 still does.
+- Headroom under the 58 KB line is 0.7 to 0.9 KB on the tightest route.
+- The full configured E2E project was exercised in CI only, not locally.
