@@ -44,7 +44,7 @@ Live at `https://wolfwdavid.github.io/tran_real_estate/`. Requirements 39/41: LI
 ### 🔄 v1.2 Maintenance & Release Hygiene (In Progress)
 
 - [x] **Phase 18: Live Smoke Stability** - Live smoke stops hitting CDN 429s and stops false-failing on superseded pushes (completed 2026-11-25)
-- [ ] **Phase 19: JS Budget Accuracy & Headroom** - Budget oracle counts what a route really loads, routes get 2 KB headroom, Dependabot PR goes green
+- [x] **Phase 19: JS Budget Accuracy & Headroom** - Budget oracle counts what a route really loads, routes get 2 KB headroom, Dependabot PR goes green (completed 2026-12-02)
 - [ ] **Phase 20: CI & Release Gates** - Smoke before deploy, actionlint, verify/CI hygiene parity, extension release gated on ci
 - [ ] **Phase 21: Site, Docs & Rollback Drill** - Privacy contact, extension Releases link, README and stale records corrected, rollback drilled
 
@@ -132,6 +132,6 @@ Plans:
 | 16. Toolchain: pnpm 12 → SvelteKit 3 → Vitest 5 | v1.1 | 13/13 | Complete    | 2026-11-16 |
 | 17. Extension Release & Edge Add-ons Submission | v1.1 | 5/5 | Complete    | 2026-11-20 |
 | 18. Live Smoke Stability | v1.2 | 5/5 | Complete    | 2026-11-28 |
-| 19. JS Budget Accuracy & Headroom | v1.2 | 5/6 | In Progress|  |
+| 19. JS Budget Accuracy & Headroom | v1.2 | 6/6 | Complete    | 2026-12-02 |
 | 20. CI & Release Gates | v1.2 | 0/0 | Not started | - |
 | 21. Site, Docs & Rollback Drill | v1.2 | 0/0 | Not started | - |

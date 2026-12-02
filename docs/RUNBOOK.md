@@ -240,7 +240,8 @@ decision B (Phase 13), re-evaluated in Phase 14/16. If a major PR for one of the
 before the ignore list landed, close it by hand with a comment naming Phase 16.
 
 `svelte` is also held at 5.58.0 or lower (`versions: ['>=5.58.1']`, Phase 19 D-01): 5.58.1 and later add about
-4 KB gzip to every route and the JS budget has no room for it.
+3.9 KB gzip to every route (measured in `19-RESEARCH.md`) and the JS budget has no room for it. See
+[JS budget](#js-budget) for how to lift the hold.
 
 Weekly minor/patch updates arrive as one grouped PR. Review it through the `pnpm audit` gate and a
 green `ci` run; it is never merged blind. `pnpm-lock.yaml` has two YAML documents since pnpm 12
@@ -249,6 +250,38 @@ upstream on 2026-11-03, and the dependency graph under Insights is checked after
 change. A `github-actions` PR (an action pin bump) is merged only
 when its own CI is green: the workflow gate tests compare the pins across all workflows, so a bump
 that lands in one workflow and not another turns red by design and the PR needs a hand edit.
+
+### JS budget
+
+`pnpm budget:assert` (`scripts/assert-budget.mjs`) gates the nine tool, audience and feedback routes
+at 60 KB gzip of initial JS; the hard limit is unchanged. It counts the Kit 3 boot closure: the root
+layout (node 0), the root error node (node 1), the boot script's `node_ids`, and the static-import
+closure of every counted file. Dynamic imports are not counted. Anything the root `+error.svelte`
+imports therefore ships on every page.
+
+- **Browser cross-check.** `apps/web/tests/e2e/budget-transfer.spec.ts` and
+  `budget-transfer.configured.spec.ts` (helper `helpers/js-transfer.ts`) compare the oracle with the
+  JS Chromium actually transfers, within 1,024 B. They also enforce the headroom rule: every gated
+  route must sit at least 2,048 B under the limit (58 KB). The analytics tracker chunk is the one
+  named allowance the oracle does not count.
+- **Headroom is thin.** Point-in-time figures, 2026-12-02, after the Vite 8.4.0 and SvelteKit 3.4.1
+  bump: the tightest gated route is `tools/affordability/` on both builds, 57.1 KB on the root build
+  and 57.3 KB on the configured build. Rerun `pnpm build:root && pnpm build:configured && pnpm
+budget:assert` for current numbers.
+- **The `shell` chunk group.** `apps/web/vite.config.ts` has a rolldown `codeSplitting` group
+  (`shell`) that exists for this headroom, with Kit's payload module cut into its own `kit-payload`
+  chunk. The API is experimental and the fix depends on chunk-name ordering: if the payload module is
+  merged into `shell`, every error page reloads in a loop. On any Vite, rolldown or SvelteKit bump,
+  run `pnpm budget:assert`, the two budget-transfer specs, and the "axe on the 404 page" test in
+  `a11y.spec.ts` on the root and sub projects, and check that `entry/start.*.js` imports the payload
+  chunk separately. Root cause: `.planning/debug/resolved/shell-group-404-reload-loop.md`.
+- **Lifting the Svelte hold.** Remeasure with the two budget-transfer specs, then update the
+  Dependabot ignore in `.github/dependabot.yml` and its test, `scripts/dependabot-config.test.ts`,
+  in the same commit.
+- **Audit overrides.** `pnpm-workspace.yaml` has an `overrides` block for `cross-spawn` and `ws`
+  (dev-toolchain transitives flagged by `pnpm audit`, merged 2026-12-02). It must stay above the
+  `audit:` block, because `scripts/supply-chain.test.ts` appends to the end of the file and expects
+  the audit ignore list to be last. Drop each override once its parent ships the patched range.
 
 ## Analytics: synthetic pageviews
 
