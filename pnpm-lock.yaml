@@ -222,8 +222,8 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@lucide/svelte':
-        specifier: 1.82.0
-        version: 1.82.0(svelte@5.58.0(@typescript-eslint/types@8.74.0))
+        specifier: 1.84.0
+        version: 1.84.0(svelte@5.58.0(@typescript-eslint/types@8.74.0))
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -276,8 +276,8 @@ importers:
   apps/web:
     dependencies:
       layerchart:
-        specifier: 2.13.0
-        version: 2.13.0(svelte@5.58.0(@typescript-eslint/types@8.74.0))
+        specifier: 2.14.0
+        version: 2.14.0(svelte@5.58.0(@typescript-eslint/types@8.74.0))
       leaflet:
         specifier: 1.9.4
         version: 1.9.4
@@ -304,8 +304,8 @@ importers:
         specifier: 3.12.4
         version: 3.12.4
       '@lucide/svelte':
-        specifier: 1.82.0
-        version: 1.82.0(svelte@5.58.0(@typescript-eslint/types@8.74.0))
+        specifier: 1.84.0
+        version: 1.84.0(svelte@5.58.0(@typescript-eslint/types@8.74.0))
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -604,8 +604,8 @@ packages:
   '@layerstack/utils@2.0.0-next.19':
     resolution: {integrity: sha512-HyXCEz9pge4rFWklrSgFr3YIwdE1gP8WM6GPetmnKPDfYLF1/oetRFKI9FqiE+dw4brnULGPKJsVhjM3vQfD4A==}
 
-  '@lucide/svelte@1.82.0':
-    resolution: {integrity: sha512-IpYZspXMi5EsdxQyad9hSg90FZOCQyQhfIyHUWFZJei8OY0uS82rnBDpIo76765lEaMa3rtjAtv/+If8tlpXaQ==}
+  '@lucide/svelte@1.84.0':
+    resolution: {integrity: sha512-MdC8yG6N0Qc0vYlPa44KnFQ7Uaduy+YVsaNQy31C1gMvXTjyUTGvw/WlGfJLdnC11FM0jN4XSqPiwb1dZj9piw==}
     peerDependencies:
       svelte: ^5
 
@@ -1729,8 +1729,8 @@ packages:
   known-css-properties@0.37.0:
     resolution: {integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==}
 
-  layerchart@2.13.0:
-    resolution: {integrity: sha512-EE8NTCFnQL7txGM4sS1Zu/8oPZyABKyG/GemTYAowqeQmN9a2meVnmeXhmuWZqmQ87TVzcclnrOwPDGZGRv5SQ==}
+  layerchart@2.14.0:
+    resolution: {integrity: sha512-cnB5d7SVv7LWu8KS3fWJk3jkZPPy64PrsaGMyXFrgmrE5OCsWFRktIpctfBIqvVMxulVciScLJnvGhJqsIHnIw==}
     peerDependencies:
       svelte: ^5.57.0
 
@@ -2744,7 +2744,7 @@ snapshots:
       d3-time: 3.1.0
       d3-time-format: 4.1.0
 
-  '@lucide/svelte@1.82.0(svelte@5.58.0(@typescript-eslint/types@8.74.0))':
+  '@lucide/svelte@1.84.0(svelte@5.58.0(@typescript-eslint/types@8.74.0))':
     dependencies:
       svelte: 5.58.0(@typescript-eslint/types@8.74.0)
 
@@ -3758,7 +3758,7 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  layerchart@2.13.0(svelte@5.58.0(@typescript-eslint/types@8.74.0)):
+  layerchart@2.14.0(svelte@5.58.0(@typescript-eslint/types@8.74.0)):
     dependencies:
       '@dagrejs/dagre': 2.0.4
       '@layerstack/svelte-actions': 1.0.1-next.20
