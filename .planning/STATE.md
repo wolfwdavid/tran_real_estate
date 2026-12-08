@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
-stopped_at: "21-01 complete (83f2729); ready to execute 21-02"
+stopped_at: "21-03 complete (124ae62); ready to execute 21-04"
 last_updated: "2026-12-08T19:40:00.000Z"
-last_activity: 2026-12-08 -- 21-02 complete (stale audit exception removed, lane imports with .ts, Vitest 5 citations)
+last_activity: 2026-12-08 -- 21-03 complete (README corrected and pinned by scripts/readme.test.ts)
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 24
-  completed_plans: 19
+  completed_plans: 20
   percent: 79
 ---
 
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-11-20)
 ## Current Position
 
 Phase: 21
-Plan: 3 of 7
-Status: Ready to execute 21-03
+Plan: 4 of 7
+Status: Ready to execute 21-04
 Last activity: 2026-12-08 -- 21-02 complete (stale audit exception removed, lane imports with .ts, Vitest 5 citations)
 
 ## Performance Metrics
