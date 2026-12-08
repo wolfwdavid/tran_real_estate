@@ -328,6 +328,14 @@ Failures are fail-closed and each stops the job before anything is uploaded:
 - "zip entry not on allowlist": a stray file is in the extension output.
 - "privacy probe failed": the live site is down or the `BASE_PATH` variable is unset; re-run once.
 
+Release gate: the tag must sit on a commit with a green push-triggered `ci` run on `main`. `ci` runs
+only for the tip commit of each push, and a newer push cancels the older run, so tag the commit `ci`
+ran on (check with `gh run list --branch main --workflow ci.yml`). With no successful run the
+workflow refuses with a message; get `ci` green on that commit (re-run it or push again) and re-run
+the release workflow. Manual `workflow_dispatch` runs never create a release and are not gated.
+Optional owner check: a throwaway tag on a commit with no `ci` run must produce no draft release;
+delete that tag afterwards.
+
 A bad draft is deleted by the owner with `gh release delete ext-v0.1.0`. A tag that is already
 pushed is removed only with the owner's explicit approval.
 

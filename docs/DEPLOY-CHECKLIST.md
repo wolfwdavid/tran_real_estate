@@ -280,6 +280,14 @@ these in order, once. Record each result in `.planning/HUMAN-UAT.md`.
       git push origin ext-v0.1.0
       ```
 
+      The tag must go on the tip commit of a push to `main`, because only that commit has a
+      push-triggered `ci` run (a newer push cancels the older run). Check with
+      `gh run list --branch main --workflow ci.yml`. If there is no successful run for the tagged
+      commit the workflow refuses with a message: get `ci` green on that commit (re-run or push
+      again) and re-run the release workflow. Manual runs never create a release and are not gated.
+      Optional owner check: a throwaway tag on a commit with no `ci` run must produce no draft
+      release; delete that tag afterwards.
+
    4. The workflow creates a DRAFT release with the zip, `SHA256SUMS.txt` and the notes from
       `apps/extension/CHANGELOG.md`.
    5. Verify the draft: `gh release download ext-v0.1.0 --repo wolfwdavid/tran_real_estate --dir <empty folder>`,
