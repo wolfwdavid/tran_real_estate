@@ -81,9 +81,9 @@ Push only with the owner's approval, then watch `ci` and `live-smoke` as above.
 
 Alternative, when `main` cannot be changed right away: Actions > the previous green `ci` run >
 **Re-run all jobs**. This rebuilds the same commit and ref (about 27 minutes) and is possible up
-to 30 days after the run. Re-running only the `deploy` job works only within 1 day of that run,
+to 30 days after the run. Re-running only the `deploy` job works only within 7 days of that run,
 because `actions/upload-pages-artifact@v5.0.0` keeps the `github-pages` artifact for
-`retention-days: 1`; after that the deploy job has nothing to publish and the full re-run is the
+`retention-days: 7`; after that the deploy job has nothing to publish and the full re-run is the
 only option. Re-runs use the original actor's privileges. A completed re-run of `ci` also triggers
 `live-smoke` with the old `head_sha`; verify that on the first drill.
 

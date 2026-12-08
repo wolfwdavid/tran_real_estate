@@ -136,9 +136,9 @@ describe('Roll back', () => {
 
 	test('names the re-run alternative with its two windows', () => {
 		expect(s).toContain('Re-run all jobs');
-		expect(s).toContain('retention-days: 1');
+		expect(s).toContain('retention-days: 7');
 		expect(s).toMatch(/30 days/);
-		expect(s).toMatch(/1 day/);
+		expect(s).toMatch(/7 days/);
 		expect(s).toMatch(/original actor/);
 	});
 });

@@ -188,6 +188,7 @@ jobs:
         with:
           path: apps/web/build
           include-hidden-files: true
+          retention-days: 7
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'

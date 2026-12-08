@@ -84,6 +84,13 @@ describe('artifact', () => {
 		expect(quality.slice(upload)).toContain('include-hidden-files: true');
 		expect(quality.slice(upload)).toContain('path: apps/web/build');
 	});
+
+	test('upload-pages-artifact keeps the artifact 7 days so a deploy-only re-run works for a week', () => {
+		const quality = job('quality');
+		const upload = quality.indexOf('uses: actions/upload-pages-artifact@');
+		expect(upload).toBeGreaterThan(-1);
+		expect(quality.slice(upload)).toMatch(/^\s+retention-days: 7$/m);
+	});
 });
 
 describe('supply chain', () => {
