@@ -94,7 +94,7 @@ Plans:
   4. extension-release.yml creates no release unless ci concluded with success for the tagged commit, and extension-release-gate.test.ts covers it in the same commit
 **Research flag**: No (fix to existing code)
 **UI hint**: no
-**Plans**: TBD
+**Plans**: 1/6 complete (20-01 done)
 
 ### Phase 21: Site, Docs & Rollback Drill
 **Goal**: What the live site, the README, and the records say matches the repository, and the rollback path is proven on the live site
