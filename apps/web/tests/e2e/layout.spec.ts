@@ -95,6 +95,21 @@ for (const route of CHROME_ROUTES) {
 	});
 }
 
+for (const route of CHROME_ROUTES) {
+	test(`footer links the extension Releases page from ${JSON.stringify(route)}`, async ({
+		page
+	}) => {
+		await page.goto(route);
+		const link = page
+			.getByRole('contentinfo')
+			.getByRole('link', { name: 'Sponsored Listing Filter extension', exact: true });
+		await expect(link).toHaveAttribute(
+			'href',
+			'https://github.com/wolfwdavid/tran_real_estate/releases'
+		);
+	});
+}
+
 test('every route makes only same-origin requests and loads both brand fonts', async ({ page }) => {
 	// Timeout: measured 5.9 s for "every route makes only same-origin requests and loads both brand
 	// fonts" (root, 4 workers, e2e-report 449ecc5, 2026-11-06).

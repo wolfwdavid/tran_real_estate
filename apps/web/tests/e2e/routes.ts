@@ -140,5 +140,7 @@ export const EXTERNAL_HOSTS: readonly string[] = [
 	// detail's "Look it up elsewhere" links.
 	'www.openstreetmap.org',
 	'www.google.com',
-	'www.zillow.com'
+	'www.zillow.com',
+	// Phase 21: the repository issue tracker (privacy Contact) and the extension Releases page.
+	'github.com'
 ];

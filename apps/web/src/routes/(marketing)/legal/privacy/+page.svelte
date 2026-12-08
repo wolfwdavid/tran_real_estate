@@ -27,7 +27,7 @@
 	title="Privacy policy"
 	docTitle="Privacy policy: Tran Real Estate Tools"
 	{description}
-	updated="30 October 2026"
+	updated="8 December 2026"
 >
 	<h2>The short version</h2>
 	<p>
@@ -113,7 +113,13 @@
 	{/if}
 
 	<h2>Contact</h2>
-	<p>Contact details will be posted here before public launch.</p>
+	<p>
+		Questions and bug reports go to the <ExternalLink
+			href="https://github.com/wolfwdavid/tran_real_estate/issues"
+		>
+			Tran issue tracker on GitHub
+		</ExternalLink>. The issue tracker is public, so please leave out personal details or API keys.
+	</p>
 
 	<h2 id="browser-extension">Sponsored Listing Filter extension</h2>
 	<p>
@@ -129,5 +135,12 @@
 	<p>
 		Permissions: storage, and access to zillow.com pages. Not affiliated with or endorsed by Zillow
 		Group.
+	</p>
+	<p>
+		Download it from the <ExternalLink
+			href="https://github.com/wolfwdavid/tran_real_estate/releases"
+		>
+			Sponsored Listing Filter — for Zillow releases
+		</ExternalLink> page on GitHub.
 	</p>
 </LegalPage>

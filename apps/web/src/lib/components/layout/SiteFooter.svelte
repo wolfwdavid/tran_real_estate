@@ -98,6 +98,15 @@
 									Send feedback
 								</a>
 							</li>
+							<li>
+								<a
+									href="https://github.com/wolfwdavid/tran_real_estate/releases"
+									rel="external"
+									class={link}
+								>
+									Sponsored Listing Filter extension
+								</a>
+							</li>
 						</ul>
 					</div>
 				</div>

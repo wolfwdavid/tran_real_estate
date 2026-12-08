@@ -5,8 +5,8 @@ organic listings stand out. You can show any dimmed card with one click.
 
 ## Install from a release zip (Chrome, Edge, Brave)
 
-1. Open the project's GitHub Releases page and download two files from the latest `ext-v<version>`
-   release: `sponsored-listing-filter-<version>-chrome.zip` and `SHA256SUMS.txt`. The same zip
+1. Open the project's GitHub Releases page, https://github.com/wolfwdavid/tran_real_estate/releases,
+   and download two files from the latest `ext-v<version>` release: `sponsored-listing-filter-<version>-chrome.zip` and `SHA256SUMS.txt`. The same zip
    works in Chrome, Edge and Brave.
 2. Check that the zip is the one the release published. The hash you see must match the line for
    the zip in `SHA256SUMS.txt`.

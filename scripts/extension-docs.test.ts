@@ -88,6 +88,10 @@ describe('docs/EXTENSION-INSTALL.md', () => {
 	test('gives the live privacy URL on the project site', () => {
 		expect(doc).toContain(PRIVACY_URL);
 	});
+
+	test('step 1 gives the Releases URL', () => {
+		expect(doc).toContain('https://github.com/wolfwdavid/tran_real_estate/releases');
+	});
 });
 
 describe('apps/extension/store/edge-listing.md', () => {
