@@ -2,7 +2,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { ensureSystem32OnPath } from '../../scripts/lib/windows-path.mjs';
-import { MAX_WORKERS } from '../../tooling/vitest/lanes';
+import { MAX_WORKERS } from '../../tooling/vitest/lanes.ts';
 import { resolveSiteUrl } from '../web/src/lib/site-config.js';
 
 // Popup component tests in real Chromium (UI-SPEC Accessibility Contract: axe on every popup

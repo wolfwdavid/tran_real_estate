@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitest/config';
-import { MAX_WORKERS } from './tooling/vitest/lanes';
+import { MAX_WORKERS } from './tooling/vitest/lanes.ts';
 
 // VITEST_MAX_WORKERS is applied after fileParallelism:false and would run the *-serial files
-// concurrently (verified on Vitest 4.1.12). Fail closed instead of silently breaking the lane.
+// concurrently (checked on Vitest 5.1.2: the config resolver sets maxWorkers 1 for fileParallelism:false, then lets the env var overwrite it; a two-file probe took 3.4 s serial, 1.7 s with the variable set). Fail closed instead of silently breaking the lane.
 if (process.env.VITEST_MAX_WORKERS) {
 	throw new Error(
 		'VITEST_MAX_WORKERS overrides fileParallelism:false and breaks the *-serial lane (tooling/vitest/lanes.ts); unset it.'

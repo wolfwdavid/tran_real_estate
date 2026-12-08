@@ -13,7 +13,7 @@
 import ts from 'typescript';
 
 /**
- * Resolved defaults per API (Vitest 4.1.12 node/browser projects, Playwright 1.63.0). A timeout is
+ * Resolved defaults per API (checked against the installed Vitest 5.1.2 and Playwright 1.65.1 sources: test 5000/15000, hook 10000/30000, poll and waitFor 1000, Playwright test 30000, expect 5000). A timeout is
  * "raised" when it is above the default for its lane, or when its value is not a numeric literal.
  */
 export const DEFAULTS = Object.freeze({

@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { WxtVitest } from 'wxt/testing/vitest-plugin';
 import { resolveSiteUrl } from '../web/src/lib/site-config.js';
-import { MAX_WORKERS } from '../../tooling/vitest/lanes';
+import { MAX_WORKERS } from '../../tooling/vitest/lanes.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 

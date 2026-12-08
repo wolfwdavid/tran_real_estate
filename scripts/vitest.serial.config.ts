@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { serialTest } from '../tooling/vitest/lanes';
+import { serialTest } from '../tooling/vitest/lanes.ts';
 import base from './vitest.config';
 
 // scripts-serial: tests that spawn real git, gitleaks and ESLint processes. See tooling/vitest/lanes.ts.

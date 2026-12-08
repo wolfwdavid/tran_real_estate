@@ -116,7 +116,7 @@ export const files = (lane: Lane): string[] => SERIAL[lane].map((e) => e.file);
 /** The `test` overrides every *-serial project shares. Spread AFTER the base config's `test`. */
 export function serialTest(lane: Lane) {
 	// VITEST_MAX_WORKERS is applied after fileParallelism:false and would run the serial files
-	// concurrently (verified on Vitest 4.1.12). Every serial config calls this function, so each one
+	// concurrently (checked on Vitest 5.1.2: the env var overwrites the maxWorkers 1 that fileParallelism:false sets; see the root vitest.config.ts). Every serial config calls this function, so each one
 	// refuses to load, including `vitest run --config <lane>/vitest.serial.config.ts` run on its own;
 	// the root vitest.config.ts keeps its own check for the projects run.
 	if (process.env.VITEST_MAX_WORKERS !== undefined) {

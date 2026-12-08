@@ -3,7 +3,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import { files, MAX_WORKERS } from '../../tooling/vitest/lanes';
+import { files, MAX_WORKERS } from '../../tooling/vitest/lanes.ts';
 import kitOptions from './kit.options.js';
 import {
 	resolveAnalytics,

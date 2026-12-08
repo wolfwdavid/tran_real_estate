@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { MAX_WORKERS } from '../../tooling/vitest/lanes';
+import { MAX_WORKERS } from '../../tooling/vitest/lanes.ts';
 
 export default defineConfig({
 	test: {

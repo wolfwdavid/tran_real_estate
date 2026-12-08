@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { serialTest } from '../../tooling/vitest/lanes';
+import { serialTest } from '../../tooling/vitest/lanes.ts';
 import base from './vitest.browser.config';
 
 // web-browser-serial: load-sensitive component tests, one Chromium tab at a time, in its own group

@@ -4,7 +4,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { fileURLToPath } from 'node:url';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { ensureSystem32OnPath } from '../../scripts/lib/windows-path.mjs';
-import { files, MAX_WORKERS } from '../../tooling/vitest/lanes';
+import { files, MAX_WORKERS } from '../../tooling/vitest/lanes.ts';
 
 // Component tests in real Chromium (UI-SPEC: primitives get vitest-browser-svelte tests that assert
 // exact text, icon presence and an axe scan). The Node `web` project excludes *.browser.test.ts, so

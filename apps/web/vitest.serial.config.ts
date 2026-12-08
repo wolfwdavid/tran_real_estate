@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { serialTest } from '../../tooling/vitest/lanes';
+import { serialTest } from '../../tooling/vitest/lanes.ts';
 import base from './vite.config';
 
 // web-serial: Node tests with wall-clock budgets or annotated raised timeouts. See tooling/vitest/lanes.ts.
