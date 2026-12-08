@@ -49,6 +49,16 @@ describe('lane manifest imports (D-13)', () => {
 	test('every lane import ends in .ts', () => {
 		expect(specifiers.filter((s) => !s.spec.endsWith('.ts'))).toEqual([]);
 	});
+
+	// The serial configs import their sibling base config; the same warning fires there.
+	test('every relative import in a config file carries an extension', () => {
+		const bare = tracked.flatMap((f) =>
+			[...read(f).matchAll(/^import\b[^;]*?from '(\.{1,2}\/[^']*)'/gm)]
+				.filter((m) => !/\.(?:ts|js|mjs)$/.test(m[1]))
+				.map((m) => `${f}: ${m[1]}`)
+		);
+		expect(bare).toEqual([]);
+	});
 });
 
 describe('Vitest version citations (D-14)', () => {
