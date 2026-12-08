@@ -10,6 +10,7 @@ import { crc32 } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import {
 	checkAncestor,
+	checkCiGreen,
 	checkVersions,
 	extractNotes,
 	probePrivacyUrl,
@@ -204,6 +205,126 @@ describe('probePrivacyUrl', () => {
 		}) as unknown as typeof fetch;
 		const p = await probePrivacyUrl({ siteUrl: SITE, fetchImpl });
 		expect(p.join('\n')).toContain('boom');
+	});
+});
+
+describe('checkCiGreen', () => {
+	const REPO = 'owner/repo';
+	const SHA = 'a'.repeat(40);
+	const TOKEN = 'ghs_secrettoken123';
+	const run = (o: Record<string, unknown> = {}) => ({
+		status: 'completed',
+		conclusion: 'success',
+		event: 'push',
+		head_branch: 'main',
+		head_sha: SHA,
+		...o
+	});
+	const stub = (runs: unknown[], status = 200, total = runs.length) => {
+		const calls: Array<{ url: string; init: RequestInit }> = [];
+		const fetchImpl = (async (url: string, init: RequestInit) => {
+			calls.push({ url, init });
+			return new Response(JSON.stringify({ total_count: total, workflow_runs: runs }), { status });
+		}) as unknown as typeof fetch;
+		return { calls, fetchImpl };
+	};
+	const check = (s: { fetchImpl: typeof fetch }, o: Record<string, unknown> = {}) =>
+		checkCiGreen({ repo: REPO, sha: SHA, token: TOKEN, fetchImpl: s.fetchImpl, ...o });
+
+	test('one green push run on main for the SHA passes', async () => {
+		expect(await check(stub([run()]))).toEqual([]);
+	});
+
+	test('a success wins over an older failed attempt', async () => {
+		expect(await check(stub([run({ conclusion: 'failure' }), run()]))).toEqual([]);
+	});
+
+	test.each([
+		['in progress', { status: 'in_progress', conclusion: null }, 'in_progress/none'],
+		['cancelled', { conclusion: 'cancelled' }, 'completed/cancelled'],
+		['failure', { conclusion: 'failure' }, 'completed/failure'],
+		['timed out', { conclusion: 'timed_out' }, 'completed/timed_out']
+	])('%s fails and names status/conclusion', async (_n, o, seen) => {
+		const p = await check(stub([run(o)]));
+		expect(p).toHaveLength(1);
+		expect(p[0]).toContain(seen);
+	});
+
+	test.each([
+		['pull_request run', { event: 'pull_request' }],
+		['workflow_dispatch run', { event: 'workflow_dispatch' }],
+		['head_branch other than main', { head_branch: 'feature' }],
+		['different head_sha', { head_sha: 'b'.repeat(40) }]
+	])('%s does not count', async (_n, o) => {
+		expect(await check(stub([run(o)]))).toHaveLength(1);
+	});
+
+	test('an empty list says no run and carries the tip-commit hint', async () => {
+		const p = await check(stub([]));
+		expect(p[0]).toContain('no run');
+		expect(p[0]).toContain('tip commit');
+		expect(p[0]).toContain('re-run');
+	});
+
+	test('non-200 fails with the status', async () => {
+		expect((await check(stub([run()], 403)))[0]).toContain('403');
+	});
+
+	test('a thrown fetch fails with the message', async () => {
+		const fetchImpl = (async () => {
+			throw new Error('boom');
+		}) as unknown as typeof fetch;
+		expect((await check({ fetchImpl }))[0]).toContain('boom');
+	});
+
+	test('a truncated list fails even when the visible run is green', async () => {
+		const p = await check(stub([run()], 200, 101));
+		expect(p).toHaveLength(1);
+		expect(p[0]).toContain('truncated');
+	});
+
+	test.each([
+		['repo', { repo: 'not a repo' }],
+		['repo with path escape', { repo: 'a/b/../c' }],
+		['short sha', { sha: 'abc123' }],
+		['uppercase sha', { sha: 'A'.repeat(40) }]
+	])('bad %s fails without calling fetch', async (_n, o) => {
+		const s = stub([run()]);
+		expect(await check(s, o)).toHaveLength(1);
+		expect(s.calls).toHaveLength(0);
+	});
+
+	test('request carries the filters and the bearer header', async () => {
+		const s = stub([run()]);
+		await check(s);
+		const { url, init } = s.calls[0];
+		for (const q of [`head_sha=${SHA}`, 'branch=main', 'event=push', 'per_page=100']) {
+			expect(url).toContain(q);
+		}
+		expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${TOKEN}`);
+	});
+
+	test('the token never appears in a problem string', async () => {
+		const throwing = (async () => {
+			throw new Error('network down');
+		}) as unknown as typeof fetch;
+		const all = [
+			...(await check(stub([]))),
+			...(await check(stub([run()], 500))),
+			...(await check({ fetchImpl: throwing })),
+			...(await check(stub([run()]), { sha: 'x' }))
+		];
+		expect(all.join('\n')).not.toContain(TOKEN);
+	});
+});
+
+describe('CLI ci-status', () => {
+	test('a missing GITHUB_REPOSITORY exits 1 without network use', () => {
+		const env = { ...process.env, GH_TOKEN: 't' };
+		delete env.GITHUB_REPOSITORY;
+		const r = spawnSync(process.execPath, [CLI, 'ci-status'], { encoding: 'utf8', env });
+		expect(r.status).toBe(1);
+		expect(r.stderr).toContain('bad GITHUB_REPOSITORY');
 	});
 });
 

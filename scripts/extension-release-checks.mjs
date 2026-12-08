@@ -2,7 +2,7 @@
 // importable function returning string[] problems ([] means pass); the CLI below is what the
 // release workflow calls. Dependency-free: node builtins plus two relative imports.
 //
-// usage: node scripts/extension-release-checks.mjs <version|ancestor|probe|notes|summary> [flags]
+// usage: node scripts/extension-release-checks.mjs <version|ancestor|probe|ci-status|notes|summary> [flags]
 // exit codes: 0 pass, 1 problems, 2 usage
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -81,6 +81,51 @@ export async function probePrivacyUrl({ siteUrl, fetchImpl = fetch }) {
 		return [];
 	} catch (e) {
 		return [`${url} could not be fetched: ${e instanceof Error ? e.message : String(e)}`];
+	}
+}
+
+/**
+ * The tagged commit must have a green push-triggered `ci` run on main (D-10, D-11). Fail closed:
+ * anything but one completed/success run for exactly this SHA is a problem. ci only runs for the
+ * tip commit of a push to main, so the tag must sit on the commit ci ran on.
+ * @param {{ repo: string, sha: string, token?: string, fetchImpl?: typeof fetch }} a
+ * @returns {Promise<string[]>}
+ */
+export async function checkCiGreen({ repo, sha, token, fetchImpl = fetch }) {
+	if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo ?? '')) {
+		return [`bad GITHUB_REPOSITORY ${JSON.stringify(repo)}`];
+	}
+	if (!/^[0-9a-f]{40}$/.test(sha ?? '')) return [`bad commit SHA ${JSON.stringify(sha)}`];
+	const url = `https://api.github.com/repos/${repo}/actions/workflows/ci.yml/runs?head_sha=${sha}&branch=main&event=push&per_page=100`;
+	const hint =
+		'ci only runs for the tip commit of a push to main, so tag the commit ci ran on; re-run ci or push again once it is green, then re-run this workflow';
+	try {
+		// shortcut: single attempt, no polling per D-11; re-run the release workflow once ci is green
+		const res = await fetchImpl(url, {
+			headers: {
+				accept: 'application/vnd.github+json',
+				'x-github-api-version': '2022-11-28',
+				authorization: `Bearer ${token}`,
+				'user-agent': 'extension-release'
+			},
+			signal: AbortSignal.timeout(15_000)
+		});
+		if (res.status !== 200) return [`ci status lookup answered ${res.status}, expected 200`];
+		const { total_count, workflow_runs } = await res.json();
+		const runs = workflow_runs ?? [];
+		if (total_count > runs.length) {
+			return [`ci run list is truncated (${runs.length} of ${total_count}); ${hint}`];
+		}
+		// The query filters are not trusted alone: a fork PR can carry head_branch main, and
+		// workflow_dispatch runs are deliberately not accepted because they never deploy.
+		const mine = runs.filter(
+			(r) => r.event === 'push' && r.head_branch === 'main' && r.head_sha === sha
+		);
+		if (mine.some((r) => r.status === 'completed' && r.conclusion === 'success')) return [];
+		const seen = mine.map((r) => `${r.status}/${r.conclusion ?? 'none'}`).join(', ') || 'no run';
+		return [`no successful push-triggered ci run on main for ${sha} (${seen}); ${hint}`];
+	} catch (e) {
+		return [`ci status lookup failed: ${e instanceof Error ? e.message : String(e)}`];
 	}
 }
 
@@ -172,6 +217,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 		const problems = await probePrivacyUrl({ siteUrl });
 		if (problems.length) fail(problems);
 		console.log(`probed ${siteUrl}/legal/privacy/`);
+	} else if (cmd === 'ci-status') {
+		const sha = spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+		const problems = await checkCiGreen({
+			repo: process.env.GITHUB_REPOSITORY,
+			sha,
+			token: process.env.GH_TOKEN || process.env.GITHUB_TOKEN
+		});
+		if (problems.length) fail(problems);
+		console.log(`ci is green for ${sha}`);
 	} else if (cmd === 'notes') {
 		const out = flag('out');
 		if (!out) {
@@ -194,7 +248,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 		);
 	} else {
 		console.error(
-			'usage: node scripts/extension-release-checks.mjs <version|ancestor|probe|notes|summary>'
+			'usage: node scripts/extension-release-checks.mjs <version|ancestor|probe|ci-status|notes|summary>'
 		);
 		process.exit(2);
 	}
