@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
-stopped_at: "21-04 complete (7e391b0); ready to execute 21-05"
+stopped_at: "Completed 21-05 (push 1 live at 4ee9176: ci 48185498606, live-smoke 48189896957) - 21-06 RUNBOOK rewrite committed locally, push 2 next"
 last_updated: "2026-12-08T19:40:00.000Z"
-last_activity: 2026-12-08 -- 21-04 complete (Pages artifact retention 7 days, gated and in RUNBOOK)
+last_activity: 2026-12-08 -- Completed 21-05
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 24
-  completed_plans: 21
+  completed_plans: 22
   percent: 79
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-11-20)
 ## Current Position
 
 Phase: 21
-Plan: 5 of 7
+Plan: 6 of 7
 Status: Ready to execute 21-05
 Last activity: 2026-12-08 -- 21-02 complete (stale audit exception removed, lane imports with .ts, Vitest 5 citations)
 
