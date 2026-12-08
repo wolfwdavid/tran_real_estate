@@ -94,7 +94,7 @@ Plans:
   4. extension-release.yml creates no release unless ci concluded with success for the tagged commit, and extension-release-gate.test.ts covers it in the same commit
 **Research flag**: No (fix to existing code)
 **UI hint**: no
-**Plans**: 2/6 complete (20-01, 20-02 done)
+**Plans**: 3/6 complete (20-01, 20-02, 20-03 done)
 
 ### Phase 21: Site, Docs & Rollback Drill
 **Goal**: What the live site, the README, and the records say matches the repository, and the rollback path is proven on the live site
@@ -133,5 +133,5 @@ Plans:
 | 17. Extension Release & Edge Add-ons Submission | v1.1 | 5/5 | Complete    | 2026-11-20 |
 | 18. Live Smoke Stability | v1.2 | 5/5 | Complete    | 2026-11-28 |
 | 19. JS Budget Accuracy & Headroom | v1.2 | 6/6 | Complete    | 2026-12-02 |
-| 20. CI & Release Gates | v1.2 | 2/6 | In progress | - |
+| 20. CI & Release Gates | v1.2 | 3/6 | In progress | - |
 | 21. Site, Docs & Rollback Drill | v1.2 | 0/0 | Not started | - |
