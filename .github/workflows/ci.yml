@@ -138,6 +138,17 @@ jobs:
           PUBLIC_ANALYTICS_WEBSITE_ID: ${{ matrix.target == 'root' && vars.PUBLIC_ANALYTICS_WEBSITE_ID || '' }}
           PUBLIC_WEB3FORMS_KEY: ${{ matrix.target == 'root' && vars.PUBLIC_WEB3FORMS_KEY || '' }}
           PUBLIC_CONTACT_EMAIL: ${{ matrix.target == 'root' && vars.PUBLIC_CONTACT_EMAIL || '' }}
+      # The smoke env must equal the Build env so the build stamp and site URL it checks match the
+      # build under test. A red smoke fails quality, so no Pages artifact is uploaded and deploy is skipped.
+      - name: Smoke (local Pages emulator)
+        run: node scripts/smoke.mjs --local --target ${{ matrix.target }}
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          BASE_PATH: ${{ matrix.target == 'root' && vars.BASE_PATH || '' }}
+          PUBLIC_ANALYTICS_HOST: ${{ matrix.target == 'root' && vars.PUBLIC_ANALYTICS_HOST || '' }}
+          PUBLIC_ANALYTICS_WEBSITE_ID: ${{ matrix.target == 'root' && vars.PUBLIC_ANALYTICS_WEBSITE_ID || '' }}
+          PUBLIC_WEB3FORMS_KEY: ${{ matrix.target == 'root' && vars.PUBLIC_WEB3FORMS_KEY || '' }}
+          PUBLIC_CONTACT_EMAIL: ${{ matrix.target == 'root' && vars.PUBLIC_CONTACT_EMAIL || '' }}
       # A red or flaky E2E keeps its first-attempt trace (trace: retain-on-failure) so it can be
       # root-caused instead of retried; same first-party action and SHA as live-smoke.yml.
       - name: Upload E2E traces on failure

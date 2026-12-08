@@ -136,8 +136,8 @@ describe('quality matrix', () => {
 	test('the Build step runs the build-targets script for the matrix target', () => {
 		const quality = job('quality');
 		expect(quality).toContain('run: pnpm run build:${{ matrix.target }}');
-		// BASE_PATH is the owner knob (D-02): gated to the root leg in the four matrix env blocks.
-		expect(count(quality, GATED_BASE_PATH)).toBe(4);
+		// BASE_PATH is the owner knob (D-02): gated to the root leg in the five matrix env blocks.
+		expect(count(quality, GATED_BASE_PATH)).toBe(5);
 		expect(quality).not.toContain('BUILD_DIR:');
 	});
 
@@ -159,10 +159,10 @@ describe('quality matrix', () => {
 	test('owner variables reach only the root leg, in every env block', () => {
 		const quality = job('quality');
 		const blocks = count(quality, '\n        env:\n');
-		// Build, CSP oracle, SEO oracle and E2E carry every owner setting and BASE_PATH; the fifth
-		// block, the extension build, carries the site origin and BASE_PATH (D-04).
-		expect(blocks).toBe(5);
-		const ownerBlocks = 4;
+		// Build, CSP oracle, SEO oracle, E2E and smoke carry every owner setting and BASE_PATH; the
+		// sixth block, the extension build, carries the site origin and BASE_PATH (D-04).
+		expect(blocks).toBe(6);
+		const ownerBlocks = 5;
 		for (const name of OWNER_KEYS) {
 			const gated = `${name}: \${{ matrix.target == 'root' && vars.${name} || '' }}`;
 			expect(count(quality, gated), name).toBe(ownerBlocks);
@@ -171,9 +171,9 @@ describe('quality matrix', () => {
 		}
 		expect(count(quality, 'PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}')).toBe(blocks);
 		expect(count(text, 'vars.PUBLIC_SITE_URL')).toBe(blocks);
-		// BASE_PATH: gated in the four matrix blocks, plain in the root-only extension step.
-		expect(count(quality, GATED_BASE_PATH)).toBe(4);
-		expect(count(text, 'vars.BASE_PATH')).toBe(5);
+		// BASE_PATH: gated in the five matrix blocks, plain in the root-only extension step.
+		expect(count(quality, GATED_BASE_PATH)).toBe(5);
+		expect(count(text, 'vars.BASE_PATH')).toBe(6);
 	});
 
 	test('the CSP oracle and E2E run for the matching target', () => {
@@ -263,6 +263,53 @@ describe('quality matrix', () => {
 		expect(step).toContain('if: failure()');
 		expect(step).toMatch(/uses: actions\/upload-artifact@[0-9a-f]{40} /);
 		expect(step).toContain('path: apps/web/test-results/');
+	});
+
+	describe('smoke gate (CI-01)', () => {
+		const NAME = 'name: Smoke (local Pages emulator)';
+		const stepAt = (quality: string, start: number) =>
+			quality.slice(start, quality.indexOf('- name:', start + 1));
+		const envLines = (step: string) => step.split('\n').filter((l) => /^ {10}[A-Z0-9_]+: /.test(l));
+
+		test('exactly one smoke step runs the local emulator for the matrix target', () => {
+			const quality = job('quality');
+			expect(count(quality, NAME)).toBe(1);
+			expect(count(text, 'scripts/smoke.mjs --local --target')).toBe(1);
+			expect(stepAt(quality, quality.indexOf(NAME))).toContain(
+				'run: node scripts/smoke.mjs --local --target ${{ matrix.target }}'
+			);
+		});
+
+		test('smoke runs after E2E and before the Pages artifact upload', () => {
+			const quality = job('quality');
+			const smoke = quality.indexOf(NAME);
+			expect(smoke).toBeGreaterThan(quality.indexOf('name: E2E + axe'));
+			expect(smoke).toBeLessThan(quality.indexOf('name: Upload Pages artifact'));
+			expect(smoke).toBeLessThan(quality.indexOf('uses: actions/upload-pages-artifact@'));
+		});
+
+		test('smoke is blocking: no if, continue-on-error, || true, flaky or retry flag', () => {
+			const quality = job('quality');
+			const step = stepAt(quality, quality.indexOf(NAME));
+			expect(step).not.toMatch(/^\s*(- )?if:/m);
+			expect(step).not.toContain('continue-on-error');
+			expect(step).not.toMatch(/\|\|\s*true/);
+			expect(step).not.toContain('fail-on-flaky');
+			expect(step).not.toMatch(new RegExp('--re' + 'tr(y|ies)'));
+			expect(quality).not.toContain('continue-on-error');
+		});
+
+		test('smoke env equals the Build env, line for line', () => {
+			const quality = job('quality');
+			const build = stepAt(quality, quality.indexOf('- name: Build\n'));
+			const smoke = stepAt(quality, quality.indexOf(NAME));
+			expect(envLines(smoke)).toHaveLength(6);
+			expect(envLines(smoke)).toEqual(envLines(build));
+		});
+
+		test('a red quality job blocks deploy', () => {
+			expect(job('deploy')).toContain('needs: [hygiene, quality]');
+		});
 	});
 
 	test('quality runs check, lint and unit before the build', () => {
