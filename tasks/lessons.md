@@ -176,3 +176,11 @@
   stays green. After any change that grows shared code, check the landing row with `audit:launch`, not only the gated
   pages (Kit 3 took the landing from 59,261 to 61,819 bytes; the hero contours moved out of the page script into an
   `?no-inline` SVG asset used as a CSS mask).
+
+## 2026-12-08: Phase 20 push
+
+- Rule: `pnpm audit:deps` is part of the pre-push proof even when no dependency changed. Advisories are published
+  between pushes: the Phase 20 push (ci 48158499782) went red on the root leg at `pnpm audit:deps` because a new
+  minimatch advisory (GHSA-3924-r96c-gp9w, fixed in 11.0.10) had landed since the last green main, and the local
+  pre-push list had every other gate but that one. Before asking for a push, also look at the open Dependabot
+  security PRs: an open, green one is the fix that main is missing.
