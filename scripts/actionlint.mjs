@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { versionVerdict } from './lib/actionlint-version.mjs';
 
 const PINNED_VERSION = '1.7.12';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,9 +54,12 @@ function resolveBinary() {
 }
 
 const { bin, version } = resolveBinary();
-if (version !== PINNED_VERSION) {
-	console.warn(`actionlint ${version} found; pinned version is ${PINNED_VERSION}`);
+const verdict = versionVerdict(version, PINNED_VERSION, process.env);
+if (verdict.level === 'fail') {
+	console.error(verdict.message);
+	process.exit(1);
 }
+if (verdict.level === 'warn') console.warn(verdict.message);
 
 function listWorkflows() {
 	const dir = join(repoRoot, '.github/workflows');
