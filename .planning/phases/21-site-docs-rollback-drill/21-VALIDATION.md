@@ -86,4 +86,4 @@ Requirement-level map (task IDs are assigned by the planner; every task cites a 
 - [x] Feedback latency < 30s
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending plan check
+**Approval:** plan check passed 2026-12-08 (one revision)
