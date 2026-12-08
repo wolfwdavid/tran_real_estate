@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
-stopped_at: "Completed 20-04 (actionlint in hygiene) - next 20-05"
+stopped_at: "Completed 20-05 (verify/CI parity) - next 20-06"
 last_updated: "2026-12-08T19:40:00.000Z"
-last_activity: 2026-12-08 -- Completed 20-04
+last_activity: 2026-12-08 -- Completed 20-05
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 17
-  completed_plans: 15
+  completed_plans: 16
   percent: 50
 ---
 
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-11-20)
 ## Current Position
 
 Phase: 20
-Plan: 5 of 6 (20-01, 20-02, 20-03, 20-04 done)
-Status: Ready to execute 20-05
+Plan: 6 of 6 (20-01..20-05 done)
+Status: Ready to execute 20-06
 Last activity: 2026-12-08 -- Completed 20-01
 
 ## Performance Metrics
