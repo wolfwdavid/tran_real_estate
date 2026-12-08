@@ -51,9 +51,10 @@ and config corrections, and one operational drill. No new feature, no new route,
   script cannot leave the README stale.
 
 ### DOCS-03: stale records
-- D-12: `pnpm audit` ignored count equals the recorded exceptions: the stale entry is removed from
-  whichever of `scripts/lib/audit-exceptions.mjs` / `pnpm-workspace.yaml` is wrong, and the existing
-  test that ties the two together covers it.
+- D-12: `pnpm audit` ignored count equals the recorded exceptions: the stale minimatch entry
+  GHSA-g3hv-75wg-m249 (the lockfile has no minimatch 10.x; main is on 11.0.10 since PR #24) is removed
+  from both `scripts/lib/audit-exceptions.mjs` and `pnpm-workspace.yaml`; `supply-chain.test.ts` ties
+  the two together. `pnpm audit:deps` is part of every pre-push proof (tasks/lessons.md 2026-12-08).
 - D-13: The Vitest configs import the lane manifest with an explicit file extension so the Vite
   native-loader warning is gone; the unit run output is checked for the warning.
 - D-14: Guard comments that cite Vitest 4.1.12 cite Vitest 5 (the version in the lockfile).
@@ -61,11 +62,15 @@ and config corrections, and one operational drill. No new feature, no new route,
 ### SMOKE-09: rollback drill
 - D-15: The drill runs after the site and docs changes are pushed and green, through the deploy path
   as it stands after Phase 20.
-- D-16: The drill is: redeploy the previous commit's build to Pages, confirm the live
-  `_app/version.json` reports the previous SHA, then roll forward to the current commit and confirm
-  the current SHA and a green live smoke. The exact mechanism (re-run of the previous `ci` run's
-  deploy, or the method the RUNBOOK already documents) is settled by research against the RUNBOOK
-  and GitHub's artifact retention.
+- D-16: Mechanism (research 2026-12-08, owner-approved): re-run only the `deploy` job of the previous
+  green `ci` run (`gh run rerun <run> --job <deploy-job-id>`), confirm the live `_app/version.json`
+  reports the previous SHA and that run's chained live-smoke is green, then roll forward by re-running
+  the newest run's `deploy` job and confirm the current SHA and a green live smoke. "Re-run all jobs"
+  and `workflow_dispatch` do not work for rollback and the RUNBOOK must say so. No other push or
+  `ci` run on `main` during the drill; roll forward only after the rollback's own smoke has finished.
+- D-22: The `Upload Pages artifact` step gets `retention-days: 7` (owner decision 2026-12-08) so a
+  deploy from the last week can be re-run; `workflow-gate.test.ts` and the pinned tokens in
+  `runbook.test.ts` change in the same commit, and the RUNBOOK states the 7-day window.
 - D-17: Each live action (roll back, roll forward) needs the owner's explicit approval at the time;
   the site is never left on the old commit at the end of the drill.
 - D-18: The result (date, SHAs, run ids, how long the old build was live, anything that did not work
@@ -73,9 +78,11 @@ and config corrections, and one operational drill. No new feature, no new route,
   to what worked.
 
 ### Process
-- D-19: One push for the site, docs and records changes, owner-approved, judged by a green `ci`
-  (including the new smoke step) and a green chained live-smoke; the drill follows as its own
-  checkpoint. The RUNBOOK record of the drill is a second, docs-only push, also owner-approved.
+- D-19: Three pushes, each owner-approved and judged by a green `ci` and a green chained live-smoke
+  (owner-approved sequence 2026-12-08): push 1 = site, docs, records and the retention change; push 2 =
+  docs-only RUNBOOK rollback corrections (gives two consecutive deploys with live artifacts); then the
+  drill (roll back to push 1's deploy, forward to push 2's), each live step approved at the time;
+  push 3 = the drill record.
 - D-20: Plans are fully serial (one working tree). Full `pnpm test:unit` before any push; builds and
   `pnpm smoke:local` plus `pnpm budget:assert` before the push because site code changes.
 - D-21: New gates are mutation-proved as in earlier phases.
@@ -114,7 +121,10 @@ the docs plans.
 ## Specific Ideas
 
 - Owner chose the GitHub issues link over an email address or the feedback form (2026-12-08).
-- Tightest JS headroom after Phase 19: tools/affordability on the configured build, 0.27 KB under 58.00 KB.
+- Tightest recorded JS headroom is on tools/affordability (configured build), under 1 KB by the oracle;
+  re-measure with `pnpm budget:assert` and the transfer specs after the footer change (see RESEARCH).
+- EXT-11 fallback note: the landing page has no extension mention, so if the footer link must be dropped
+  for budget reasons, stop and ask the owner rather than degrade to two clicks.
 
 </specifics>
 
