@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
-stopped_at: "Completed 20-05 (verify/CI parity) - next 20-06"
+stopped_at: "Completed 20-06 (ci 48162908487 and live-smoke 48168194839 green at b79fc02) - phase 20 verification next"
 last_updated: "2026-12-08T19:40:00.000Z"
-last_activity: 2026-12-08 -- Completed 20-05
+last_activity: 2026-12-08 -- Completed 20-06
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 17
-  completed_plans: 16
+  completed_plans: 17
   percent: 50
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-11-20)
 ## Current Position
 
 Phase: 20
-Plan: 6 of 6 (20-01..20-05 done)
-Status: Ready to execute 20-06
-Last activity: 2026-12-08 -- Completed 20-01
+Plan: 6 of 6 (all done)
+Status: Executed, verification pending
+Last activity: 2026-12-08 -- Completed 20-06
 
 ## Performance Metrics
 
