@@ -67,6 +67,9 @@ function ciGateProblems(src: string): string[] {
 	if (src.indexOf(CI_STATUS) < src.indexOf(ANCESTOR)) problems.push('before ancestor');
 	if (src.indexOf(CI_STATUS) > src.indexOf('gh release create')) problems.push('after release');
 	if (src.includes('continue-on-error')) problems.push('can fail open');
+	// The run line is exactly the command: no `|| true`, `;` or `&&` suffix can soften its exit code.
+	if (/^ +run: (.*)$/m.exec(step)?.[1] !== CI_STATUS)
+		problems.push('run line is not exactly ci-status');
 	if (!src.includes('      contents: write\n      actions: read\n'))
 		problems.push('actions: read missing');
 	return problems;
@@ -294,6 +297,9 @@ describe('dry-run and draft (EXT-08)', () => {
 		expect(
 			ciGateProblems(text.replace(CI_STATUS, `${CI_STATUS}\n        continue-on-error: true`))
 		).toContain('can fail open');
+		expect(ciGateProblems(text.replace(CI_STATUS, `${CI_STATUS} || true`))).toContain(
+			'run line is not exactly ci-status'
+		);
 	});
 });
 
