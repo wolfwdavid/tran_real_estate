@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
-stopped_at: "Completed 20-06 (ci 48162908487 and live-smoke 48168194839 green at b79fc02) - phase 20 verification next"
+stopped_at: "Phase 20 complete (6/6, verified, review warnings fixed); Phase 21 planned (7 serial plans) - ready to execute 21-01"
 last_updated: "2026-12-08T19:40:00.000Z"
-last_activity: 2026-12-08 -- Completed 20-06
+last_activity: 2026-12-08 -- Phase 20 complete, Phase 21 planned
 progress:
   total_phases: 4
-  completed_phases: 2
-  total_plans: 17
+  completed_phases: 3
+  total_plans: 24
   completed_plans: 17
-  percent: 50
+  percent: 75
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-20)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 20 — ci & release gates
+**Current focus:** Phase 21 — site, docs & rollback drill
 
 ## Current Position
 
-Phase: 20
-Plan: 6 of 6 (all done)
-Status: Executed, verification pending
-Last activity: 2026-12-08 -- Completed 20-06
+Phase: 21
+Plan: 1 of 7
+Status: Ready to execute 21-01
+Last activity: 2026-12-08 -- Phase 20 complete, Phase 21 planned
 
 ## Performance Metrics
 

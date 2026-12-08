@@ -146,3 +146,8 @@ decided 2 (P13-3, P13-4).
 Phase 13 evidence: the green live-smoke runs are 41149881068 (f070c74, the first green trio) and
 41202355014 (f169749, the deployed commit audited by docs/LAUNCH-AUDIT.md); the proof bundle is
 `docs/launch-proof/2026-10-30/` (README.md indexes every file and run).
+
+Phase 20 (2026-12-08): one owner check is open. EXT-10: push a throwaway `ext-v*` tag on a commit with no green
+push-triggered `ci` run and confirm the `Tag commit has a green ci run` step refuses and no draft release appears,
+then delete the tag. Until then the step is proven by unit and gate tests and by a read-only run of the same check
+against the GitHub API, not with the workflow token (`actions: read`). Source: `phases/20-ci-release-gates/20-VERIFICATION.md`.

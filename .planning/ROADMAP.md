@@ -45,7 +45,7 @@ Live at `https://wolfwdavid.github.io/tran_real_estate/`. Requirements 39/41: LI
 
 - [x] **Phase 18: Live Smoke Stability** - Live smoke stops hitting CDN 429s and stops false-failing on superseded pushes (completed 2026-11-25)
 - [x] **Phase 19: JS Budget Accuracy & Headroom** - Budget oracle counts what a route really loads, routes get 2 KB headroom, Dependabot PR goes green (completed 2026-12-02)
-- [ ] **Phase 20: CI & Release Gates** - Smoke before deploy, actionlint, verify/CI hygiene parity, extension release gated on ci
+- [x] **Phase 20: CI & Release Gates** - Smoke before deploy, actionlint, verify/CI hygiene parity, extension release gated on ci (completed 2026-12-08)
 - [ ] **Phase 21: Site, Docs & Rollback Drill** - Privacy contact, extension Releases link, README and stale records corrected, rollback drilled
 
 ## Phase Details
@@ -108,7 +108,7 @@ Plans:
   5. The rollback (re-run the deploy on the previous commit) is performed once on the live site and the result is recorded in docs/RUNBOOK.md
 **Research flag**: No
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 0/7 complete (21-01 to 21-07, serial)
 
 ## Progress
 
@@ -133,5 +133,5 @@ Plans:
 | 17. Extension Release & Edge Add-ons Submission | v1.1 | 5/5 | Complete    | 2026-11-20 |
 | 18. Live Smoke Stability | v1.2 | 5/5 | Complete    | 2026-11-28 |
 | 19. JS Budget Accuracy & Headroom | v1.2 | 6/6 | Complete    | 2026-12-02 |
-| 20. CI & Release Gates | v1.2 | 6/6 | Executed, verification pending | - |
-| 21. Site, Docs & Rollback Drill | v1.2 | 0/0 | Not started | - |
+| 20. CI & Release Gates | v1.2 | 6/6 | Complete    | 2026-12-08 |
+| 21. Site, Docs & Rollback Drill | v1.2 | 0/7 | Planned | - |

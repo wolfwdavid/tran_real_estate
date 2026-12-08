@@ -22,13 +22,13 @@ Source: `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (warnings W1 to W5, info 
 
 ### CI and workflows (CI)
 
-- [ ] **CI-01**: `ci.yml` runs the smoke suite against the local build before the deploy job, and a smoke failure blocks the deploy (audit W3)
-- [ ] **CI-02**: actionlint runs in CI over every workflow file and fails the run on an error (audit I1)
-- [ ] **CI-03**: `pnpm verify` runs the same commit-hygiene history check that CI runs, with the parity pinned by a test (audit I2)
+- [x] **CI-01**: `ci.yml` runs the smoke suite against the local build before the deploy job, and a smoke failure blocks the deploy (audit W3)
+- [x] **CI-02**: actionlint runs in CI over every workflow file and fails the run on an error (audit I1)
+- [x] **CI-03**: `pnpm verify` runs the same commit-hygiene history check that CI runs, with the parity pinned by a test (audit I2)
 
 ### Extension release (EXT)
 
-- [ ] **EXT-10**: `extension-release.yml` refuses to create a release unless `ci` concluded with success for the tagged commit, with `extension-release-gate.test.ts` updated in the same commit (audit W4)
+- [x] **EXT-10**: `extension-release.yml` refuses to create a release unless `ci` concluded with success for the tagged commit, with `extension-release-gate.test.ts` updated in the same commit (audit W4)
 - [ ] **EXT-11**: A visitor can reach the extension's GitHub Releases page from the site in one click, and `docs/EXTENSION-INSTALL.md` gives the Releases URL; the copy passes the existing banned-word and non-affiliation tests (audit I8)
 
 ### Site and docs (DOCS)
@@ -77,10 +77,10 @@ Which phases cover which requirements. Filled during roadmap creation.
 | BUDGET-01 | Phase 19 | Complete |
 | BUDGET-02 | Phase 19 | Complete |
 | BUDGET-03 | Phase 19 | Complete |
-| CI-01 | Phase 20 | Pending |
-| CI-02 | Phase 20 | Pending |
-| CI-03 | Phase 20 | Pending |
-| EXT-10 | Phase 20 | Pending |
+| CI-01 | Phase 20 | Complete |
+| CI-02 | Phase 20 | Complete |
+| CI-03 | Phase 20 | Complete |
+| EXT-10 | Phase 20 | Complete |
 | EXT-11 | Phase 21 | Pending |
 | DOCS-01 | Phase 21 | Pending |
 | DOCS-02 | Phase 21 | Pending |
