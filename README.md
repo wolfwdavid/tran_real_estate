@@ -24,8 +24,8 @@ This repository is a pnpm workspace:
 - **pnpm 12.18.0**. `package.json` pins `packageManager`. A plain `pnpm` (global 11 or 12) reads the
   pin and switches itself to 12.18.0; `corepack pnpm` also runs 12.18.0, but the package scripts
   call `pnpm` internally, so with corepack the `pnpm` on `PATH` must be 12.x too (a global pnpm 11
-  refuses to run under corepack with a version-mismatch error). Every `corepack pnpm` command
-  below works the same as plain `pnpm` once that holds. pnpm 12 is a native binary, and
+  refuses to run under corepack with a version-mismatch error). Every command below uses plain
+  `pnpm`; `corepack pnpm` works the same once that holds. pnpm 12 is a native binary, and
   `pnpm-lock.yaml` now starts with a small boot document for pnpm itself, followed by the
   project document.
 - **gitleaks 8.30.1** on `PATH`. The pre-commit hook and the unit suite fail closed without it.
@@ -34,27 +34,27 @@ This repository is a pnpm workspace:
 
 ## Setup
 
-All four steps are required before `corepack pnpm verify` can pass end to end, because `verify`
+All four steps are required before `pnpm verify` can pass end to end, because `verify`
 runs browser component tests and `test:e2e` (both need Chromium) and finishes with
 `lint:workflows` (needs actionlint). Do them in this order.
 
 1. Install dependencies:
 
    ```sh
-   corepack pnpm install
+   pnpm install
    ```
 
 2. Install the pre-commit hook (gitleaks on staged files plus the real-data guard):
 
    ```sh
-   corepack pnpm hooks:install
+   pnpm hooks:install
    ```
 
 3. Install the Chromium build that Playwright expects, for the `web-browser` Vitest project and
    `test:e2e`:
 
    ```sh
-   corepack pnpm --filter web exec playwright install chromium
+   pnpm --filter web exec playwright install chromium
    ```
 
 4. Install actionlint 1.7.12 into the gitignored `.tools/` directory, for `lint:workflows`:
@@ -70,40 +70,60 @@ runs browser component tests and `test:e2e` (both need Chromium) and finishes wi
 Then run the whole gate:
 
 ```sh
-corepack pnpm verify
+pnpm verify
 ```
 
 ## Commands
 
-| Command                        | What it does                                                                                                                         |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `corepack pnpm dev`            | Vite dev server for `apps/web`                                                                                                       |
-| `corepack pnpm check`          | `svelte-kit sync` plus `svelte-check` and `tsc --noEmit` across the workspace                                                        |
-| `corepack pnpm lint`           | Prettier check and ESLint (import boundaries, `fetch` and `{@html}` bans)                                                            |
-| `corepack pnpm banned`         | Banned marketing/legal terms check over routes, components and content                                                               |
-| `corepack pnpm ui:guard`       | Class guard over the shadcn-svelte primitives: brand tokens only, no `dark:`, every animation `motion-safe:`                         |
-| `corepack pnpm test:unit`      | Vitest across the `web`, `web-browser`, `core`, `brand`, and `scripts` projects                                                      |
-| `corepack pnpm build:root`     | Build for the root origin into `apps/web/build`                                                                                      |
-| `corepack pnpm build:sub`      | Build under `BASE_PATH=/tran_real_estate` into `apps/web/build-sub`                                                                  |
-| `corepack pnpm csp:assert`     | Assert the CSP contract on every page of both builds                                                                                 |
-| `corepack pnpm test:e2e`       | Playwright: routing, CSP, framing, layout, marketing content, settings, data status and RentCast usage, axe WCAG A/AA on both builds |
-| `corepack pnpm guard`          | Real-data and CoStar guard over every tracked file                                                                                   |
-| `corepack pnpm fixtures:gen`   | Regenerate the synthetic sample data in `apps/web/src/lib/data/fixtures/` from `scripts/gen-fixtures.mjs`                            |
-| `corepack pnpm fixtures:check` | Drift check: fail if the committed sample data differs from what the generator produces (part of `verify`)                           |
-| `corepack pnpm secrets:canary` | Prove the gitleaks config rejects the repository's canary pattern                                                                    |
-| `corepack pnpm secrets:scan`   | gitleaks over the full git history                                                                                                   |
-| `corepack pnpm lint:workflows` | actionlint over `.github/workflows`                                                                                                  |
-| `corepack pnpm verify`         | All of the above in order, as one gate                                                                                               |
+| Command                 | What it does                                                                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`              | Vite dev server for `apps/web`                                                                                                                                                                                                        |
+| `pnpm hooks:install`    | Install the pre-commit hook (the same command `prepare` runs on install)                                                                                                                                                              |
+| `pnpm check`            | `svelte-kit sync` plus `svelte-check` and `tsc --noEmit` across the workspace                                                                                                                                                         |
+| `pnpm lint`             | Prettier check and ESLint (import boundaries, `fetch` and `{@html}` bans)                                                                                                                                                             |
+| `pnpm format`           | Prettier write over the repository                                                                                                                                                                                                    |
+| `pnpm banned`           | Banned marketing/legal terms check over routes, components and content                                                                                                                                                                |
+| `pnpm ui:guard`         | Class guard over the shadcn-svelte primitives: brand tokens only, no `dark:`, every animation `motion-safe:`                                                                                                                          |
+| `pnpm test:unit`        | Vitest across the `web`, `core`, `brand`, `scripts`, `web-browser` and `extension` projects plus the `core-serial`, `web-serial`, `web-browser-serial` and `scripts-serial` lanes (`extension-browser` runs under `ext:test:browser`) |
+| `pnpm build:root`       | Build for the root origin into `apps/web/build`                                                                                                                                                                                       |
+| `pnpm build:sub`        | Build under `BASE_PATH=/tran_real_estate` into `apps/web/build-sub`                                                                                                                                                                   |
+| `pnpm build:configured` | Build with the test owner settings (form key, analytics host and website id, contact email) into `apps/web/build-configured`                                                                                                          |
+| `pnpm csp:assert`       | Assert the CSP contract on every page of all three builds                                                                                                                                                                             |
+| `pnpm seo:assert`       | Assert sitemap, robots, canonical URLs and share cards on all three builds                                                                                                                                                            |
+| `pnpm budget:assert`    | Assert the initial-JavaScript budget on the root and configured builds                                                                                                                                                                |
+| `pnpm test:e2e`         | Playwright on the `root`, `sub` and `configured` projects: routing, CSP, framing, layout, content, settings, data status, axe WCAG A/AA                                                                                               |
+| `pnpm smoke`            | Read-only smoke suite against a deployed origin (`SMOKE_BASE_URL`, `SMOKE_EXPECT_VERSION`)                                                                                                                                            |
+| `pnpm smoke:local`      | The same smoke suite against the local Pages emulator, on all three builds                                                                                                                                                            |
+| `pnpm audit:deps`       | `pnpm audit` at level low over the dependency tree                                                                                                                                                                                    |
+| `pnpm guard`            | Real-data and CoStar guard over every tracked file                                                                                                                                                                                    |
+| `pnpm fixtures:gen`     | Regenerate the synthetic sample data in `apps/web/src/lib/data/fixtures/` from `scripts/gen-fixtures.mjs`                                                                                                                             |
+| `pnpm fixtures:check`   | Drift check: fail if the committed sample data differs from what the generator produces (part of `verify`)                                                                                                                            |
+| `pnpm hygiene:commits`  | Commit-message hygiene check over the repository history                                                                                                                                                                              |
+| `pnpm secrets:canary`   | Prove the gitleaks config rejects the repository's canary pattern                                                                                                                                                                     |
+| `pnpm secrets:scan`     | gitleaks over the full git history                                                                                                                                                                                                    |
+| `pnpm lint:workflows`   | actionlint over `.github/workflows`                                                                                                                                                                                                   |
+| `pnpm ext:build`        | Build and zip the browser extension in `apps/extension`                                                                                                                                                                               |
+| `pnpm ext:assert`       | Assert the extension manifest and zip in `apps/extension/.output`                                                                                                                                                                     |
+| `pnpm ext:test:browser` | The `extension-browser` Vitest project                                                                                                                                                                                                |
+| `pnpm ext:e2e`          | Playwright specs for the extension                                                                                                                                                                                                    |
+| `pnpm evidence:clean`   | Empty the gitignored `.tools/audit-evidence/` directory used by the launch audit                                                                                                                                                      |
+| `pnpm evidence:e2e`     | Run one Playwright shard and keep its reports in `.tools/audit-evidence/`                                                                                                                                                             |
+| `pnpm evidence:unit`    | Run one Vitest shard and keep its reports in `.tools/audit-evidence/`                                                                                                                                                                 |
+| `pnpm evidence:merge`   | Merge the kept shard reports into `apps/web/test-results/`                                                                                                                                                                            |
+| `pnpm audit:launch`     | Regenerate `docs/LAUNCH-AUDIT.md` from the oracles and the merged reports                                                                                                                                                             |
+| `pnpm verify`           | The gates above in the order listed below, as one chain                                                                                                                                                                               |
 
-`verify` is `check`, `lint`, `banned`, `ui:guard`, `test:unit`, `build:root`, `build:sub`, `csp:assert`, `test:e2e`,
-`guard`, `fixtures:check`, `secrets:canary`, `secrets:scan`, `lint:workflows`. It runs in about
-ten minutes on a warm machine; the two Playwright projects (about 1,060 tests, seven and a half
-minutes) and the two builds are the bulk of it. CI runs the same steps, split across a hygiene
-job and a two-leg quality matrix (root and sub base paths).
+The `verify` chain, in order: `pnpm check`, `pnpm lint`, `pnpm banned`, `pnpm ui:guard`, `pnpm test:unit`,
+`pnpm build:root`, `pnpm build:sub`, `pnpm build:configured`, `pnpm csp:assert`, `pnpm seo:assert`,
+`pnpm budget:assert`, `pnpm test:e2e`, `pnpm smoke:local`, `pnpm audit:deps`, `pnpm guard`,
+`pnpm fixtures:check`, `pnpm hygiene:commits`, `pnpm secrets:canary`, `pnpm secrets:scan`,
+`pnpm lint:workflows`, `pnpm ext:build`, `pnpm ext:assert`, `pnpm ext:test:browser`, `pnpm ext:e2e`.
+There are three builds (root, sub, configured), and CI runs the same steps, split across a hygiene
+job and a quality matrix with one leg per build.
 
 The browser component tests (`*.browser.test.ts`, the `web-browser` project) run inside
-`corepack pnpm test:unit` in real Chromium, so `test:unit` also needs
-`corepack pnpm --filter web exec playwright install chromium`.
+`pnpm test:unit` in real Chromium, so `test:unit` also needs
+`pnpm --filter web exec playwright install chromium`.
 
 ## Local data, API keys and backups
 
@@ -112,7 +132,7 @@ The browser component tests (`*.browser.test.ts`, the `web-browser` project) run
 - **Backups never contain keys.** Export writes a `tran-backup-v1` JSON file from the registered app tables only, and refuses to download if any key-shaped value or known key appears. Import shows a preview and offers Merge (newer edit wins) or Replace (after a confirmation).
 - **The PWA service worker never touches API traffic.** It precaches same-origin build assets only and ignores every cross-origin request.
 - **Where the code lives:** `apps/web/src/lib/storage/` (Dexie database, persistence, backup; the key vault is in `storage/secrets/`), `packages/core/src/backup/` (envelope, migrations, merge/replace diff, key scan), and `apps/web/src/service-worker.ts`.
-- **UI gate:** `corepack pnpm ui:guard` scans the copied-in shadcn-svelte primitives in `apps/web/src/lib/components/ui/` and fails on raw palette colors, `dark:` variants, `ring-ring/*` focus styles and animations without `motion-safe:`. Before running `shadcn-svelte add` in a later phase, follow the add procedure in `.planning/phases/03-local-platform-storage-key-vault-backup/03-06-SUMMARY.md` (back up `app.css` and `package.json`, add with `--no-deps-install`, restore `app.css`, re-pin exact versions), then run `ui:guard` before committing.
+- **UI gate:** `pnpm ui:guard` scans the copied-in shadcn-svelte primitives in `apps/web/src/lib/components/ui/` and fails on raw palette colors, `dark:` variants, `ring-ring/*` focus styles and animations without `motion-safe:`. Before running `shadcn-svelte add` in a later phase, follow the add procedure in `.planning/phases/03-local-platform-storage-key-vault-backup/03-06-SUMMARY.md` (back up `app.css` and `package.json`, add with `--no-deps-install`, restore `app.css`, re-pin exact versions), then run `ui:guard` before committing.
 
 ## Data layer (RentCast, sample data, budget)
 
@@ -150,8 +170,9 @@ The browser component tests (`*.browser.test.ts`, the `web-browser` project) run
 
 ## Routes
 
-Every page is prerendered with a trailing slash. Thirty-one pages ship today, plus the `404.html`
-fallback (32 HTML files per build, all checked by `csp:assert`):
+Every page is prerendered with a trailing slash. The table lists the app, marketing and legal
+pages; the complete, tested list is `apps/web/tests/e2e/routes.ts`, and `csp:assert` checks every HTML
+file of each build:
 
 | Route                    | Group                                                                |
 | ------------------------ | -------------------------------------------------------------------- |
@@ -255,8 +276,8 @@ only third-party hosts the app ever contacts are the providers the user brings a
   AI host; with a key it costs exactly 6 calls (2 autofill, 1 watched ZIP, 1 buy-box check,
   2 Deep analyze). Proven by `apps/web/tests/e2e/investor/demo.spec.ts`; `sweep.spec.ts` checks
   every investor route for axe at 1280 and 375px, CSP and calls in both modes. Run the investor
-  E2E subset after both builds with
-  `corepack pnpm --filter web exec playwright test tests/e2e/investor`.
+  E2E subset after the builds with
+  `pnpm --filter web exec playwright test tests/e2e/investor`.
 - **Owner checks** that need a real key, a real AI key, real devices or the deployed origin are in
   `.planning/phases/07-investor-portal/07-HUMAN-UAT.md`.
 
@@ -303,20 +324,16 @@ unknown path serves `404.html` with status 404, and `.nojekyll` is honoured.
   web-server teardown appears to hang. `apps/web/playwright.config.ts` guards this inside the
   runner, so no machine change is required for the suite.
 - Never set `BASE_PATH` from Git Bash: MSYS rewrites a leading `/` as a Windows path. Use
-  `corepack pnpm build:root` and `corepack pnpm build:sub`, which set it internally.
+  `pnpm build:root` and `pnpm build:sub`, which set it internally.
 - `pnpm install` reporting "Already up to date" skips the `prepare` step. On a stale checkout
-  run `corepack pnpm check` (which runs `svelte-kit sync`) before `corepack pnpm test:unit`.
+  run `pnpm check` (which runs `svelte-kit sync`) before `pnpm test:unit`.
 
-## Not wired yet
+## Live site and operations
 
-- **No remote.** This repository has no `origin` and is never pushed by automation. Adding the
-  remote is an owner step.
-- **No Pages deploy.** The `deploy` job in `.github/workflows/ci.yml` is dormant until the
-  repository variable `PAGES_ENABLED` is set to `true`, and even then it runs only for pushes to
-  `main` after every other job passes.
-- **No analytics host, no provider keys.** The analytics beacon host joins `connect-src` in
-  Phase 10; RentCast and Web3Forms keys are entered by each user in the browser and never live
-  in this repository.
+The site is live at <https://wolfwdavid.github.io/tran_real_estate/>. Every push to `main` runs the
+`ci` workflow, whose `deploy` job publishes the root build to GitHub Pages. RentCast and Web3Forms
+keys are entered by each user in the browser and never live in this repository.
 
-The ordered owner runbook for the hosting steps, and the live-origin checks to record once the
-site is up, is in [`docs/DEPLOY-CHECKLIST.md`](docs/DEPLOY-CHECKLIST.md).
+Redeploying, rolling back, reading a smoke result and the repository variables are in
+[`docs/RUNBOOK.md`](docs/RUNBOOK.md); the hosting steps and live-origin checks are in
+[`docs/DEPLOY-CHECKLIST.md`](docs/DEPLOY-CHECKLIST.md).
