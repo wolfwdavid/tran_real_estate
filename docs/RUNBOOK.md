@@ -79,13 +79,58 @@ git commit -m "revert: roll back <migration name>"
 
 Push only with the owner's approval, then watch `ci` and `live-smoke` as above.
 
-Alternative, when `main` cannot be changed right away: Actions > the previous green `ci` run >
-**Re-run all jobs**. This rebuilds the same commit and ref (about 27 minutes) and is possible up
-to 30 days after the run. Re-running only the `deploy` job works only within 7 days of that run,
-because `actions/upload-pages-artifact@v5.0.0` keeps the `github-pages` artifact for
-`retention-days: 7`; after that the deploy job has nothing to publish and the full re-run is the
-only option. Re-runs use the original actor's privileges. A completed re-run of `ci` also triggers
-`live-smoke` with the old `head_sha`; verify that on the first drill.
+The revert is the path when the fix must stay, or when the artifact of the last good run has
+expired. It deploys a new SHA. When the site must go back to the old commit at once, and keep that
+commit's SHA, use the deploy-only re-run below. A rollback or a roll forward needs the owner's
+approval.
+
+### Fast rollback: re-run only the deploy job
+
+Take the previous green `ci` run on `main` and re-run only its `deploy` job. That republishes the
+`github-pages` artifact the run already built and tested, with no rebuild and no new commit:
+
+```bash
+gh run list --repo wolfwdavid/tran_real_estate --workflow ci.yml --branch main --limit 10
+gh run view <run-id> --repo wolfwdavid/tran_real_estate --json jobs --jq '.jobs[] | [.name, .databaseId] | @tsv'
+gh run rerun <run-id> --repo wolfwdavid/tran_real_estate --job <deploy-job-id>
+```
+
+The same works from the Actions page: open that run, then the `deploy` job, then Re-run job. It is
+possible for 7 days after the run, because `actions/upload-pages-artifact@v5.0.0` keeps the
+`github-pages` artifact for `retention-days: 7`; after that the deploy job has nothing to publish.
+Re-runs use the original actor's privileges.
+
+Then check the result, in this order:
+
+1. `_app/version.json` on the live site reports the rolled-back SHA. Add a query string to bust the
+   cache (`?_=<n>`); Pages sends `max-age=600`, so the first answer can lag.
+2. The chained `live-smoke` for that run is green and not superseded. Read its log: a superseded
+   result is exit 0 with a `::notice::` and no tests run, and a superseded result is not proof. In
+   that case run one manual `workflow_dispatch` of `live-smoke` with `base_url` and `expect_version`
+   set to the rolled-back SHA (a dispatch is never superseded). Whether a re-run of `ci` chains
+   `live-smoke` for the old head SHA is verified on the first drill; the "Rollback drill" record
+   holds what was observed once it exists.
+
+### Safety rules
+
+- Do the rollback only when no other `ci` run is queued or running on `main`. The re-run joins the
+  `ci` concurrency group, a newer push cancels or collides with it, and a newer `live-smoke` goes
+  red with exit 3 while an older SHA is served.
+- Never leave the old build live unintentionally. Decide at the start whether the rollback is
+  temporary (roll forward) or permanent (revert and push).
+- Roll forward only after the rollback's smoke has concluded: re-run the `deploy` job of the newest
+  green `ci` run inside its 7 days (or push), then repeat the two checks above for that SHA.
+
+### What is not a rollback
+
+**Re-run all jobs** (Actions > the run) is a last resort for a run older than 7 days, possible up
+to 30 days after the run; it rebuilds from scratch (about 20 to 27 minutes), does
+not redeploy the tested artifact, and re-runs `pnpm audit:deps` against today's advisory database,
+so it can fail on an advisory published after the original run, for reasons unrelated to the build.
+
+A `workflow_dispatch` of `ci` never deploys: the deploy job requires a push event on `main`.
+
+The procedure is drilled in the "Rollback drill" record, once that record exists.
 
 ## Read a live-smoke result
 

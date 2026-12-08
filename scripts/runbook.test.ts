@@ -141,6 +141,35 @@ describe('Roll back', () => {
 		expect(s).toMatch(/7 days/);
 		expect(s).toMatch(/original actor/);
 	});
+
+	test('the fast rollback re-runs only the deploy job of a previous green run', () => {
+		const flat = s.replace(/\s+/g, ' ');
+		expect(s).toMatch(/gh run rerun <run-id> (--repo \S+ )?--job <deploy-job-id>/);
+		expect(flat).toMatch(/no rebuild/);
+		expect(flat).toMatch(/possible for 7 days after the run, because .{0,120}`retention-days: 7`/);
+		expect(s).toContain('_app/version.json');
+		expect(flat).toMatch(/rolled-back SHA/);
+		// the window sits after the mechanism, never before the revert path
+		expect(s.indexOf('gh run rerun')).toBeGreaterThan(s.indexOf('<first-sha>^..<last-sha>'));
+	});
+
+	test('says what is not a rollback: Re-run all jobs rebuilds and re-audits, a dispatch never deploys', () => {
+		const flat = s.replace(/\s+/g, ' ');
+		expect(flat).toMatch(/Re-run all jobs[^.]*rebuilds/);
+		expect(s).toContain('pnpm audit:deps');
+		expect(flat).toMatch(/advisor(y|ies)/);
+		expect(flat).toMatch(/`workflow_dispatch` of `ci` never deploys/);
+	});
+
+	test('the safety rules: no other ci run, superseded is not proof, roll forward after the smoke', () => {
+		const flat = s.replace(/\s+/g, ' ');
+		expect(flat).toMatch(/no other `ci` run is queued or running on `main`/);
+		expect(flat).toMatch(/not superseded/);
+		expect(flat).toMatch(/a superseded result is not proof/);
+		expect(flat).toContain('`base_url` and `expect_version`');
+		expect(flat).toMatch(/Roll forward only after the rollback's smoke has concluded/);
+		expect(flat).toMatch(/Never leave the old build live unintentionally/);
+	});
 });
 
 describe('Read a live-smoke result', () => {
