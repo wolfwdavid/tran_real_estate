@@ -16,6 +16,7 @@ const GATE =
 	"github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAGES_ENABLED == 'true'";
 const GITLEAKS_DOWNLOAD = 'gitleaks_${GITLEAKS_VERSION}_linux_x64';
 const GATED_BASE_PATH = "BASE_PATH: ${{ matrix.target == 'root' && vars.BASE_PATH || '' }}";
+const ACTIONLINT_SHA256 = '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8';
 const GITLEAKS_SHA256 = '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb';
 
 function count(haystack: string, needle: string): number {
@@ -458,15 +459,60 @@ describe('hygiene job', () => {
 	});
 });
 
+describe('actionlint in hygiene', () => {
+	const INSTALL = '- name: Install actionlint (pinned, checksum-verified)';
+	const LINT = 'run: node scripts/actionlint.mjs';
+
+	test('the workflow version equals PINNED_VERSION and the sha256 is a full digest', () => {
+		const pinned = /PINNED_VERSION = '([^']+)'/.exec(
+			readFileSync(join(import.meta.dirname, 'actionlint.mjs'), 'utf8')
+		)?.[1];
+		expect(pinned).toBeDefined();
+		expect(text).toContain(`ACTIONLINT_VERSION: ${pinned}\n`);
+		const sha = /ACTIONLINT_SHA256: (\S+)/.exec(text)?.[1];
+		expect(sha).toMatch(/^[0-9a-f]{64}$/);
+		expect(sha).toBe(ACTIONLINT_SHA256);
+	});
+
+	test('hygiene installs the checksum-verified binary before the Lint workflows step', () => {
+		const hygiene = job('hygiene');
+		expect(job('quality')).not.toContain('actionlint');
+		expect(hygiene).toContain('actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz');
+		expect(hygiene).toContain('rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/');
+		expect(hygiene).toContain(
+			'echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/actionlint.tgz" | sha256sum -c -'
+		);
+		expect(hygiene).toContain('>> "$GITHUB_PATH"');
+		expect(hygiene).toContain('- name: Lint workflows\n');
+		const install = hygiene.indexOf(INSTALL);
+		expect(install).toBeGreaterThan(-1);
+		const lint = hygiene.indexOf(LINT);
+		expect(lint).toBeGreaterThan(install);
+		expect(count(hygiene, LINT)).toBe(1);
+		// sha256sum -c must sit between the download and the extraction.
+		const sum = hygiene.indexOf('sha256sum -c -', install);
+		expect(sum).toBeGreaterThan(install);
+		expect(sum).toBeLessThan(hygiene.indexOf('tar -xzf "$RUNNER_TEMP/actionlint.tgz"'));
+	});
+
+	test('no action is used for actionlint', () => {
+		expect(text).not.toMatch(/uses: \S*(actionlint|rhysd)/i);
+	});
+});
+
 describe('no remote side effects', () => {
 	test('the workflow never pushes, creates a repo, or hard-codes a repository URL', () => {
 		expect(text).not.toContain('git push');
 		expect(text).not.toContain('gh repo create');
 		expect(text).not.toContain('git@github.com:');
 		expect(text).not.toMatch(/tranrealestate\.github\.io|wolfwdavid/i);
-		// The only github.com URL allowed is the pinned gitleaks release download.
+		// The only github.com URLs allowed are the pinned gitleaks and actionlint release downloads.
 		const urls = [...text.matchAll(/https:\/\/github\.com\/\S+/g)].map((m) => m[0]);
-		for (const url of urls) expect(url).toContain('/gitleaks/gitleaks/releases/download/');
+		for (const url of urls) {
+			expect(url).toMatch(
+				/^https:\/\/github\.com\/(gitleaks\/gitleaks|rhysd\/actionlint)\/releases\/download\//
+			);
+		}
 	});
 
 	test('workflow-level permissions are read-only', () => {
