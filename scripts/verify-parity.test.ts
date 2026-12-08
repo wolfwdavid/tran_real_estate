@@ -35,11 +35,12 @@ function hygieneCommands(text: string): { commands: string[]; problems: string[]
 	const problems: string[] = [];
 	for (const step of hygieneSteps(text)) {
 		const name = /^ {6}- name: (.*)$/.exec(step[0])?.[1] ?? step[0].trim();
-		const run = step.map((l) => /^ {8}run: ?(.*)$/.exec(l)).find(Boolean);
+		// `- run:` (unnamed step) and `  run:` (under a named step) are both a hygiene command.
+		const run = step.map((l) => /^ {6}- run: ?(.*)$|^ {8}run: ?(.*)$/.exec(l)).find(Boolean);
 		if (!run || /^Install /.test(name)) continue;
-		if (/^[|>]/.test(run[1]) || run[1] === '')
-			problems.push(`${name}: block run cannot be compared`);
-		else commands.push(run[1].trim());
+		const cmd = run[1] ?? run[2];
+		if (/^[|>]/.test(cmd) || cmd === '') problems.push(`${name}: block run cannot be compared`);
+		else commands.push(cmd.trim());
 	}
 	return { commands, problems };
 }
@@ -85,6 +86,16 @@ describe('verify parity with the CI hygiene job', () => {
 		expect(unmatched(m.commands, pkg.scripts.verify, pkg.scripts)).toEqual([
 			'node scripts/new-gate.mjs'
 		]);
+	});
+
+	test('mutant: an unnamed `- run:` hygiene step is reported', () => {
+		const mutant = ci.replace(
+			'      - name: Lint workflows\n',
+			'      - run: node scripts/x.mjs\n      - name: Lint workflows\n'
+		);
+		expect(mutant).not.toBe(ci);
+		const m = hygieneCommands(mutant);
+		expect(unmatched(m.commands, pkg.scripts.verify, pkg.scripts)).toEqual(['node scripts/x.mjs']);
 	});
 
 	test('mutant: verify without hygiene:commits is reported', () => {
