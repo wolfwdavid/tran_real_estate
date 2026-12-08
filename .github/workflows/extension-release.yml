@@ -24,6 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +39,11 @@ jobs:
       - name: Tag commit is on main
         if: github.event_name == 'push'
         run: node scripts/extension-release-checks.mjs ancestor
+      - name: Tag commit has a green ci run
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/extension-release-checks.mjs ci-status
       - run: pnpm vitest run --project extension
       # The zip and its oracle read the same site URL (PUBLIC_SITE_URL + BASE_PATH through
       # resolveSiteUrl: the popup's PRIVACY_URL and the oracle's URL allowlist). Unset values expand

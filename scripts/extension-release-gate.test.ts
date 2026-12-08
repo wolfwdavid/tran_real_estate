@@ -18,6 +18,7 @@ const GATE = "vars.EXTENSION_RELEASES_ENABLED == 'true'";
 
 const INSTALL = 'run: pnpm install --frozen-lockfile';
 const ANCESTOR = 'node scripts/extension-release-checks.mjs ancestor';
+const CI_STATUS = 'node scripts/extension-release-checks.mjs ci-status';
 const VITEST = 'run: pnpm vitest run --project extension';
 const ZIP = 'run: pnpm --filter extension zip';
 const ORACLE =
@@ -51,6 +52,23 @@ function publishProblems(src: string): string[] {
 	if (!step.includes(`${PUSH_ONLY}\n        env:\n          GH_TOKEN`))
 		problems.push('not push-only');
 	if (!step.includes(DRAFT_PUBLISH)) problems.push('not a draft');
+	return problems;
+}
+
+// EXT-10: the ci-status step must exist, be push-only, hold GH_TOKEN, sit after the ancestor step
+// and before the draft publish, never be allowed to fail open, and the job must hold actions: read.
+function ciGateProblems(src: string): string[] {
+	if (!src.includes(CI_STATUS)) return ['ci-status step missing'];
+	const problems: string[] = [];
+	const step = stepOf(src, CI_STATUS);
+	const head = '- name: Tag commit has a green ci run\n';
+	if (!step.includes(`${head}        ${PUSH_ONLY}\n        env:\n          GH_TOKEN`))
+		problems.push('not exactly push-only');
+	if (src.indexOf(CI_STATUS) < src.indexOf(ANCESTOR)) problems.push('before ancestor');
+	if (src.indexOf(CI_STATUS) > src.indexOf('gh release create')) problems.push('after release');
+	if (src.includes('continue-on-error')) problems.push('can fail open');
+	if (!src.includes('      contents: write\n      actions: read\n'))
+		problems.push('actions: read missing');
 	return problems;
 }
 
@@ -97,15 +115,21 @@ describe('permissions', () => {
 	});
 
 	test('the release job alone gets contents: write; no id-token, no pages', () => {
-		expect(releaseJob()).toContain('    permissions:\n      contents: write\n');
+		expect(releaseJob()).toContain(
+			'    permissions:\n      contents: write\n      actions: read\n'
+		);
 		expect(count(text, 'contents: write')).toBe(1);
+		expect(count(text, 'actions: read')).toBe(1);
+		expect(text).not.toContain('actions: write');
 		expect(text).not.toContain('id-token');
 		expect(text).not.toMatch(/pages: /);
 	});
 
-	test('the only token is github.token in GH_TOKEN; no secrets, no pushes', () => {
-		expect(count(text, 'GH_TOKEN: ${{ github.token }}')).toBe(1);
-		expect(count(text, 'github.token')).toBe(1);
+	test('the only token is github.token in GH_TOKEN, on the ci-status and draft steps only; no secrets, no pushes', () => {
+		expect(count(text, 'GH_TOKEN: ${{ github.token }}')).toBe(2);
+		expect(count(text, 'github.token')).toBe(2);
+		expect(stepOf(text, CI_STATUS)).toContain('GH_TOKEN: ${{ github.token }}');
+		expect(stepOf(text, 'gh release create')).toContain('GH_TOKEN: ${{ github.token }}');
 		expect(text).not.toContain('secrets.');
 		expect(text).not.toContain('git push');
 		expect(text).not.toContain('gh repo create');
@@ -144,6 +168,7 @@ describe('steps', () => {
 	const ORDER = [
 		INSTALL,
 		ANCESTOR,
+		CI_STATUS,
 		VITEST,
 		ZIP,
 		ORACLE,
@@ -156,7 +181,7 @@ describe('steps', () => {
 		DRAFT_PUBLISH
 	];
 
-	test('install, ancestor, tests, zip, oracle, versions, probe, checksums, notes, summary, draft run in that order', () => {
+	test('install, ancestor, ci-status, tests, zip, oracle, versions, probe, checksums, notes, summary, draft run in that order', () => {
 		const job = releaseJob();
 		const idx = ORDER.map((s) => job.indexOf(s));
 		ORDER.forEach((s, i) => expect(idx[i], s).toBeGreaterThan(-1));
@@ -202,9 +227,10 @@ describe('dry-run and draft (EXT-08)', () => {
 		expect(checkoutProblems(text)).toEqual([]);
 	});
 
-	test('only the ancestor step and the draft publish step are push-only', () => {
-		expect(count(text, PUSH_ONLY)).toBe(2);
+	test('only the ancestor, ci-status and draft publish steps are push-only', () => {
+		expect(count(text, PUSH_ONLY)).toBe(3);
 		expect(stepOf(text, ANCESTOR)).toContain(PUSH_ONLY);
+		expect(stepOf(text, CI_STATUS)).toContain(PUSH_ONLY);
 		expect(stepOf(text, DRAFT_PUBLISH)).toContain(PUSH_ONLY);
 	});
 
@@ -237,15 +263,37 @@ describe('dry-run and draft (EXT-08)', () => {
 		expect(count(text, 'uses: ')).toBe(3);
 	});
 
+	test('the ci-status gate is present, push-only, ordered, fail-closed and permitted (EXT-10)', () => {
+		expect(ciGateProblems(text)).toEqual([]);
+	});
+
 	// Non-vacuity: each predicate must actually fail on a planted mutant.
 	test('planted mutants are caught', () => {
 		expect(publishProblems(text.replace(' --draft', ''))).toContain('not a draft');
+		const draftStep = stepOf(text, DRAFT_PUBLISH);
 		expect(
 			publishProblems(
-				text.replace(`${PUSH_ONLY}\n        env:\n          GH_TOKEN`, 'env:\n          GH_TOKEN')
+				text.replace(draftStep, draftStep.replace(`${PUSH_ONLY}\n        env:`, 'env:'))
 			)
 		).toContain('not push-only');
 		expect(checkoutProblems(text.replace('fetch-depth: 0\n', ''))).toContain('shallow checkout');
+		const ciStep = stepOf(text, CI_STATUS);
+		expect(ciGateProblems(text.replace(ciStep, ''))).toContain('ci-status step missing');
+		expect(
+			ciGateProblems(
+				text.replace(
+					`${PUSH_ONLY}\n        env:\n          GH_TOKEN`,
+					`${PUSH_ONLY} || true\n        env:\n          GH_TOKEN`
+				)
+			)
+		).toContain('not exactly push-only');
+		expect(ciGateProblems(text.replace(ciStep, '') + ciStep)).toContain('after release');
+		expect(ciGateProblems(text.replace('      actions: read\n', ''))).toContain(
+			'actions: read missing'
+		);
+		expect(
+			ciGateProblems(text.replace(CI_STATUS, `${CI_STATUS}\n        continue-on-error: true`))
+		).toContain('can fail open');
 	});
 });
 
