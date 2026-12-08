@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
-stopped_at: "Phase 20 complete (6/6, verified, review warnings fixed); Phase 21 planned (7 serial plans) - ready to execute 21-01"
+stopped_at: "21-01 complete (83f2729); ready to execute 21-02"
 last_updated: "2026-12-08T19:40:00.000Z"
-last_activity: 2026-12-08 -- Phase 20 complete, Phase 21 planned
+last_activity: 2026-12-08 -- 21-01 complete (privacy contact, extension Releases links)
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 24
-  completed_plans: 17
+  completed_plans: 18
   percent: 75
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-11-20)
 ## Current Position
 
 Phase: 21
-Plan: 1 of 7
-Status: Ready to execute 21-01
-Last activity: 2026-12-08 -- Phase 20 complete, Phase 21 planned
+Plan: 2 of 7
+Status: Ready to execute 21-02
+Last activity: 2026-12-08 -- 21-01 complete (privacy contact, extension Releases links)
 
 ## Performance Metrics
 
