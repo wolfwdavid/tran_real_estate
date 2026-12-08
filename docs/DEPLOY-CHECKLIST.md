@@ -101,8 +101,9 @@ rehearsal push and the go-live push are recorded in `docs/launch-proof/` (Phase 
    This is the switch that un-gates the deploy. Both the `Upload Pages artifact` step and the
    `deploy` job carry `vars.PAGES_ENABLED == 'true'` in their `if` condition, alongside the
    `push` to `main` condition and `needs: [hygiene, quality]`. A failing typecheck, lint, unit,
-   build, CSP, end-to-end, accessibility, secret-scan, or real-data check therefore still blocks
-   the deploy after the variable exists.
+   build, CSP, end-to-end, accessibility, smoke (it blocks the Pages artifact upload), secret-scan,
+   workflow lint (actionlint, in the hygiene job), or real-data check therefore still blocks the
+   deploy after the variable exists.
 
    Setting the variable alone deploys nothing: the deploy runs only on a push to `main`
    (`workflow_dispatch` is excluded from the gate). Push an empty commit to trigger it:
