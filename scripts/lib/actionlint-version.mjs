@@ -10,5 +10,7 @@
 export function versionVerdict(version, pinned, env) {
 	if (version === pinned) return { level: 'ok', message: '' };
 	const message = `actionlint ${version} found; pinned version is ${pinned}`;
-	return { level: env.CI ? 'fail' : 'warn', message };
+	// Unset, empty, `false` and `0` mean "not CI"; GitHub Actions sets exactly `CI=true`.
+	const ci = !/^(|false|0)$/i.test((env.CI ?? '').trim());
+	return { level: ci ? 'fail' : 'warn', message };
 }

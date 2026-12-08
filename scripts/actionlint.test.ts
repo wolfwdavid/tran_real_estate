@@ -20,7 +20,11 @@ describe('versionVerdict', () => {
 		expect(versionVerdict('1.7.11', '1.7.12', { CI: '' }).level).toBe('warn');
 	});
 
-	test.each(['true', '1'])('mismatch with CI=%s fails', (ci) => {
+	test.each(['false', 'FALSE', '0', ' false '])('mismatch with CI=%j warns', (ci) => {
+		expect(versionVerdict('1.7.11', '1.7.12', { CI: ci }).level).toBe('warn');
+	});
+
+	test.each(['true', 'TRUE', '1'])('mismatch with CI=%s fails', (ci) => {
 		const v = versionVerdict('1.7.11', '1.7.12', { CI: ci });
 		expect(v.level).toBe('fail');
 		expect(v.message).toContain('1.7.11');
