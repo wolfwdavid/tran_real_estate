@@ -118,7 +118,8 @@ export default defineConfig(
 			'**/test-results/',
 			'**/.wxt/',
 			'**/.output/',
-			'.planning/'
+			'.planning/',
+			'.tools/'
 		]
 	},
 	js.configs.recommended,
