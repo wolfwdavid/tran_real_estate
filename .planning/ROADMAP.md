@@ -108,7 +108,7 @@ Plans:
   5. The rollback (re-run the deploy on the previous commit) is performed once on the live site and the result is recorded in docs/RUNBOOK.md
 **Research flag**: No
 **UI hint**: yes
-**Plans**: 3/7 complete (21-01 to 21-07, serial)
+**Plans**: 4/7 complete (21-01 to 21-07, serial)
 
 ## Progress
 
@@ -134,4 +134,4 @@ Plans:
 | 18. Live Smoke Stability | v1.2 | 5/5 | Complete    | 2026-11-28 |
 | 19. JS Budget Accuracy & Headroom | v1.2 | 6/6 | Complete    | 2026-12-02 |
 | 20. CI & Release Gates | v1.2 | 6/6 | Complete    | 2026-12-08 |
-| 21. Site, Docs & Rollback Drill | v1.2 | 3/7 | In progress | - |
+| 21. Site, Docs & Rollback Drill | v1.2 | 4/7 | In progress | - |
