@@ -5,6 +5,7 @@
 - ✅ **v1.0 MVP** — Phases 1-11 (shipped 2026-10-29) — full details in `milestones/v1.0-ROADMAP.md`
 - ✅ **v1.1 Launch & Hardening** — Phases 12-17 (shipped 2026-11-20) — full details in `milestones/v1.1-ROADMAP.md`
 - ✅ **v1.2 Maintenance & Release Hygiene** — Phases 18-21 (shipped 2026-12-08; final push pending) — full details in `milestones/v1.2-ROADMAP.md`
+- 🚧 **v1.3 Portal Features** — Phases 22-26 (in progress)
 
 ## Phases
 
@@ -53,6 +54,82 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 
 </details>
 
+### 🚧 v1.3 Portal Features (Phases 22-26)
+
+- [ ] **Phase 22: Public Pages (Fair Housing Checker, Trust, Extension Install)** - Three indexable marketing pages, registered once, inside the 60 KB route budget
+- [ ] **Phase 23: Renter Price Badges & Agent Calendar Export** - Price-drop and no-longer-listed badges from stored history; follow-up tasks to an `.ics` file
+- [ ] **Phase 24: Investor Sensitivity Sliders** - Rent, rate and vacancy sliders with baseline vs adjusted results and break-evens
+- [ ] **Phase 25: Owned Portfolio** - Owned properties, rollups, debt and equity, lease ends, and backup coverage (the milestone's only Dexie bump)
+- [ ] **Phase 26: HUD Fair Market Rent** - Static same-origin HUD benchmark beside the RentCast estimate, with a staleness gate
+
+## Phase Details
+
+### Phase 22: Public Pages (Fair Housing Checker, Trust, Extension Install)
+**Goal**: A visitor can use a zero-network Fair Housing checker, read what Tran never does, and install the extension from the site, with all three pages indexable and inside the existing gates
+**Depends on**: Nothing (independent of the other v1.3 phases; edits the shared page registries once)
+**Requirements**: PUB-01, PUB-02, PUB-03, PUB-04, PUB-05
+**Success Criteria** (what must be TRUE):
+  1. Visitor pastes ad copy into the checker page and sees flagged phrases with reasons and suggested alternatives, and the browser network log shows no request while checking
+  2. The checker states its scope and lexicon version, and an input with no findings reads "no listed phrases found", never "pass" or "compliant"
+  3. Visitor reads the "What Tran never does" page with specific statements, a table of what does leave the browser and how to verify it, and each statement is bound to a test or gate
+  4. Visitor follows the extension install page: separate Chrome and Edge load-unpacked steps, the GitHub Releases link, checksum steps, the permissions statement and a not-affiliated-with-Zillow line
+  5. All three pages are reachable from the footer, appear in the sitemap, are indexable, pass axe WCAG 2.2 AA, stay under 60 KB JS per route, and the CSP host list is unchanged
+**Plans**: TBD
+**UI hint**: yes
+**Note**: First task is a JS-size measurement of the checker page (lexicon about 5 KB gz; research estimates 8 to 10 KB gz for the island) before committing to the lazy-island design.
+
+### Phase 23: Renter Price Badges & Agent Calendar Export
+**Goal**: Renters see honest price-change and delisting evidence on listings they already hold, and agents can move follow-up tasks into their own calendar
+**Depends on**: Nothing (schema-free; the two halves can be planned in parallel)
+**Requirements**: RENT-09, RENT-10, AGT-08, AGT-09
+**Success Criteria** (what must be TRUE):
+  1. Renter sees a "Price dropped" badge on a listing whose rent fell within its current listing episode, with amount, percent, date and an "as of" stamp, and viewing it spends no RentCast call
+  2. Renter sees "No longer listed" with its evidence and date on a shortlisted or saved listing only when a stored delisted event or inactive status exists; a listing merely missing from a search never gets it
+  3. Agent exports one follow-up task or all open tasks to a `.ics` file that imports as all-day events, and importing the file again updates those events instead of duplicating them
+  4. Agent sees a preview of the calendar file contents before download, and contact details are absent unless the agent opts in
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 24: Investor Sensitivity Sliders
+**Goal**: An investor can test rent, rate and vacancy changes against a saved deal without disturbing the saved deal
+**Depends on**: Nothing (schema-free; lands before Phase 26 because both touch the analyzer and estimate components)
+**Requirements**: INV-07, INV-08, INV-09
+**Success Criteria** (what must be TRUE):
+  1. Investor moves rent, interest rate and vacancy sliders (each paired with a number input) and sees baseline and adjusted results side by side with deltas
+  2. While sliders are moved, the saved deal, autosave, memo and print stay on the baseline until the investor presses "Apply to deal"
+  3. Pressing reset returns the sliders to the baseline, and the displayed results equal the saved result exactly
+  4. Investor sees the rent, vacancy and rate at which cash flow is zero, and the rent at which DSCR is 1.0
+**Plans**: TBD
+**UI hint**: yes
+**Note**: First task measures the `/investor/analyze/` JS budget before and after the shadcn slider; fall back to native range inputs only if headroom is too small.
+
+### Phase 25: Owned Portfolio
+**Goal**: An investor can track the properties they own, see what the portfolio is worth and earning from their own entries, and keep it in their backup
+**Depends on**: Phase 24 (shared analyzer surface; the schema bump is otherwise independent)
+**Requirements**: INV-10, INV-11, INV-12, INV-13, INV-14
+**Success Criteria** (what must be TRUE):
+  1. Investor adds, edits and removes owned properties by manual entry or "Mark as owned" from a saved deal, and each shows per-property results from the same analyzer math
+  2. Investor sees portfolio totals for rent, expenses, cash flow and occupancy, labelled as coming from their own entries
+  3. Investor records a loan balance and their own value estimate per property and sees total debt and equity
+  4. Investor sees upcoming lease end dates across all owned properties
+  5. The portfolio is in the JSON backup export, restores on import, and a backup made before this phase (with no portfolio) still imports
+**Plans**: TBD
+**UI hint**: yes
+**Note**: The only Dexie schema bump of the milestone; the backup registry and its pinned tests change in the same phase.
+
+### Phase 26: HUD Fair Market Rent
+**Goal**: A user sees the HUD Fair Market Rent for a listing's area and bedroom count as a clearly separate, correctly caveated benchmark, with no live third-party call and no spent RentCast call
+**Depends on**: Phase 24 (both touch the estimate and analyzer components)
+**Requirements**: DATA-06, DATA-07, DATA-08, DATA-09
+**Success Criteria** (what must be TRUE):
+  1. User sees a separately labelled HUD Fair Market Rent line (fiscal year, area, bedroom count) beside the RentCast estimate, never merged or scored against it
+  2. User opens a caveat explaining that the figure is a 40th-percentile gross rent benchmark for voucher programs, not a market rent
+  3. The figure appears with no network call to HUD or any third party, no token and no RentCast call; sample mode shows invented figures for the invented metros
+  4. The build fails when the bundled HUD file's fiscal year is stale, and the yearly refresh is a documented single command
+**Plans**: TBD
+**UI hint**: yes
+**Note**: Needs its own research before planning: HUD terms and attribution wording, FY2026 vs FY2027 availability, the listing-to-FMR-area crosswalk (ZIP shards vs county name), shard size, and whether the JSON is committed or generated in CI.
+
 ## Progress
 
 | Phase | Milestone | Plans Complete | Status | Completed |
@@ -78,3 +155,8 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 | 19. JS Budget Accuracy & Headroom | v1.2 | 6/6 | Complete    | 2026-12-02 |
 | 20. CI & Release Gates | v1.2 | 6/6 | Complete    | 2026-12-08 |
 | 21. Site, Docs & Rollback Drill | v1.2 | 7/7 | Complete    | 2026-12-08 |
+| 22. Public Pages (Fair Housing Checker, Trust, Extension Install) | v1.3 | 0/TBD | Not started | - |
+| 23. Renter Price Badges & Agent Calendar Export | v1.3 | 0/TBD | Not started | - |
+| 24. Investor Sensitivity Sliders | v1.3 | 0/TBD | Not started | - |
+| 25. Owned Portfolio | v1.3 | 0/TBD | Not started | - |
+| 26. HUD Fair Market Rent | v1.3 | 0/TBD | Not started | - |

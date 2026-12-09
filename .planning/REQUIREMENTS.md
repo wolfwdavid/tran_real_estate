@@ -101,11 +101,32 @@ Which phases cover which requirements. Filled during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| PUB-01 | Phase 22 | Pending |
+| PUB-02 | Phase 22 | Pending |
+| PUB-03 | Phase 22 | Pending |
+| PUB-04 | Phase 22 | Pending |
+| PUB-05 | Phase 22 | Pending |
+| RENT-09 | Phase 23 | Pending |
+| RENT-10 | Phase 23 | Pending |
+| AGT-08 | Phase 23 | Pending |
+| AGT-09 | Phase 23 | Pending |
+| INV-07 | Phase 24 | Pending |
+| INV-08 | Phase 24 | Pending |
+| INV-09 | Phase 24 | Pending |
+| INV-10 | Phase 25 | Pending |
+| INV-11 | Phase 25 | Pending |
+| INV-12 | Phase 25 | Pending |
+| INV-13 | Phase 25 | Pending |
+| INV-14 | Phase 25 | Pending |
+| DATA-06 | Phase 26 | Pending |
+| DATA-07 | Phase 26 | Pending |
+| DATA-08 | Phase 26 | Pending |
+| DATA-09 | Phase 26 | Pending |
 
 **Coverage:**
 - v1 requirements: 21 total
-- Mapped to phases: 0
-- Unmapped: 21
+- Mapped to phases: 21
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-09 at the start of milestone v1.3*
