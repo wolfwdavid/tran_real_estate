@@ -477,6 +477,40 @@ describe('checkSeo JSON-LD rules on tool pages', () => {
 	});
 });
 
+describe('checkSeo covers the Fair Housing checker slug', () => {
+	const SLUG = 'tools/fair-housing-checker/index.html';
+	const ld = LD.replace('Cap rate calculator', 'Fair Housing copy checker');
+	const addChecker = (f: Files, body: string) => {
+		f[SLUG] = page(
+			head({
+				path: '/tools/fair-housing-checker/',
+				title: 'Fair Housing copy checker | Tran Real Estate Tools',
+				description: 'Paste ad copy and see which listed phrases appear.',
+				image: 'default'
+			}) +
+				`
+		<script type="application/ld+json">${ld}</script>`,
+			`<main><h1>Fair Housing copy checker</h1>${body}</main>`
+		);
+		f['sitemap.xml'] = sitemap([
+			`${SITE}/`,
+			`${SITE}/tools/cap-rate/`,
+			`${SITE}/tools/fair-housing-checker/`
+		]);
+	};
+
+	test('a checker page with matching WebApplication, FAQPage and h3s passes', () => {
+		expect(run((f) => addChecker(f, FAQ))).toEqual([]);
+	});
+
+	test('a checker page without section#questions is reported', () => {
+		expectFault(
+			run((f) => addChecker(f, '')),
+			/^tools\/fair-housing-checker\/index\.html: no visible FAQ <section id="questions"/
+		);
+	});
+});
+
 describe('checkSeo URL hygiene on every HTML file', () => {
 	test("'..' inside an absolute URL attribute is reported", () => {
 		expectFault(
