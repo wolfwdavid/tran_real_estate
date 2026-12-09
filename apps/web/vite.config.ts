@@ -1,6 +1,7 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { files, MAX_WORKERS } from '../../tooling/vitest/lanes.ts';
@@ -21,6 +22,18 @@ const isVitest = process.env.VITEST === 'true';
 // Phase 10 owner settings, validated once (src/lib/site-config.js). Read them in app code only
 // through #lib/site; absolute URLs come from __SITE_URL__, never from the relative `base`.
 const analytics = resolveAnalytics();
+
+// The extension page shows the packaged version, so the build reads it from the package (D-10).
+function readExtensionVersion(): string {
+	const pkg: unknown = JSON.parse(
+		readFileSync(new URL('../extension/package.json', import.meta.url), 'utf8')
+	);
+	const version = (pkg as { version?: unknown }).version;
+	if (typeof version !== 'string') {
+		throw new Error('apps/extension/package.json has no string "version" field');
+	}
+	return version;
+}
 
 export default defineConfig({
 	plugins: isVitest ? [svelte()] : [tailwindcss(), sveltekit(kitOptions)],
@@ -68,6 +81,7 @@ export default defineConfig({
 	// Top level, so dev, build, SSR/prerender and the Vitest branch all get the same constants.
 	define: {
 		__BUILD_YEAR__: JSON.stringify(new Date().getFullYear()),
+		__EXTENSION_VERSION__: JSON.stringify(readExtensionVersion()),
 		__SITE_URL__: JSON.stringify(resolveSiteUrl()),
 		__ANALYTICS_HOST__: JSON.stringify(analytics.host),
 		__ANALYTICS_WEBSITE_ID__: JSON.stringify(analytics.websiteId),
