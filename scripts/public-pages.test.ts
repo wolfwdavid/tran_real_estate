@@ -39,9 +39,10 @@ const PAGES = {
 	}
 } as const;
 
-// (?<!-) skips Tailwind variants such as motion-safe: in class strings.
 const FORBIDDEN =
-	/(?<!-)\b(pass|passes|passed|compliant|clear|safe|safely|approved|verified|certified)\b/i;
+	/\b(pass|passes|passed|compliant|clear|safe|safely|approved|verified|certified)\b/i;
+/** The Tailwind variant motion-safe: is class syntax, not copy; it is the only thing removed. */
+const noVariants = (s: string): string => s.replace(/\bmotion-safe:(?=[\w[-])/g, '');
 const SIDE_EFFECTS =
 	/\bfetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage|\{@html|\bhistory\.|\blocation\./;
 
@@ -61,6 +62,23 @@ describe('scan regexes are not vacuous', () => {
 		]) {
 			expect(`This copy is ${w} now.`, w).toMatch(FORBIDDEN);
 		}
+	});
+
+	test('hyphenated pass-state wording is caught; only the motion-safe: variant is ignored', () => {
+		for (const s of [
+			'Fair Housing-compliant copy',
+			'The all-clear for your ad',
+			'pre-approved wording',
+			'FHA-approved',
+			'fail-safe',
+			're-verified',
+			'This is motion-safe: wording in a sentence.'
+		]) {
+			expect(noVariants(s), s).toMatch(FORBIDDEN);
+		}
+		const cls = 'ease-out motion-safe:active:translate-y-px sm:w-auto';
+		expect(cls).toMatch(FORBIDDEN);
+		expect(noVariants(cls)).not.toMatch(FORBIDDEN);
 	});
 
 	test('side-effect patterns each match', () => {
@@ -86,7 +104,9 @@ describe('scan regexes are not vacuous', () => {
 
 describe('fair housing checker page', () => {
 	const { page, island, content } = PAGES.checker;
-	const all = collapse(code([page, island, content].join('\n')));
+	// page + island + content module hold every string the route can show or emit: the meta
+	// description, ogAlt and JSON-LD text, and the loading, noscript, failed and findings copy.
+	const all = collapse(noVariants(code([page, island, content].join('\n'))));
 
 	test('all three sources exist', () => {
 		for (const [name, src] of Object.entries(PAGES.checker)) expect(src, name).not.toBe('');
