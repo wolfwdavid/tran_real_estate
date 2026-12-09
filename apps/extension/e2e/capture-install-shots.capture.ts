@@ -130,7 +130,7 @@ for (const t of TARGETS) {
 			await ctx.route(/^https?:/i, (route) => route.abort());
 			// Nothing was navigated before the recorder attached: the only page is the blank start page.
 			expect(ctx.pages().map((p) => p.url())).toEqual(['about:blank']);
-			const page = ctx.pages()[0];
+			const page = ctx.pages()[0]!;
 			await page.goto(t.url);
 			expect(ctx.pages(), 'no other tab or window opened').toHaveLength(1);
 
