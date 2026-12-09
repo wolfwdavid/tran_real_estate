@@ -34,10 +34,14 @@
 	let { result, debts, savings, tried = $bindable(null), idPrefix = 'afford' }: Props = $props();
 
 	let Slider = $state<typeof SliderComponent | null>(null);
+	let sliderFailed = $state(false);
+	let sliderRequested = false; // plain on purpose: one attempt per lifetime, never re-runs the effect
 	$effect(() => {
-		if (result !== null && Slider === null) {
-			void import('#lib/components/ui/slider/index.js').then((m) => (Slider = m.Slider));
-		}
+		if (result === null || sliderRequested) return;
+		sliderRequested = true;
+		import('#lib/components/ui/slider/index.js')
+			.then((m) => (Slider = m.Slider))
+			.catch(() => (sliderFailed = true)); // the paired number input stays the way to try a rent
 	});
 
 	const EMPTY = 'Enter your income to see a rent range.';
@@ -190,7 +194,7 @@
 						'aria-describedby': feedbackId
 					}}
 				/>
-			{:else}
+			{:else if !sliderFailed}
 				<div class="h-11" aria-hidden="true"></div>
 			{/if}
 			{#if feedback}
