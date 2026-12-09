@@ -56,7 +56,7 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 
 ### 🚧 v1.3 Portal Features (Phases 22-26)
 
-- [ ] **Phase 22: Public Pages (Fair Housing Checker, Trust, Extension Install)** - Three indexable marketing pages, registered once, inside the 60 KB route budget
+- [x] **Phase 22: Public Pages (Fair Housing Checker, Trust, Extension Install)** - Three indexable marketing pages, registered once, inside the 60 KB route budget (completed 2026-12-09)
 - [ ] **Phase 23: Renter Price Badges & Agent Calendar Export** - Price-drop and no-longer-listed badges from stored history; follow-up tasks to an `.ics` file
 - [ ] **Phase 24: Investor Sensitivity Sliders** - Rent, rate and vacancy sliders with baseline vs adjusted results and break-evens
 - [ ] **Phase 25: Owned Portfolio** - Owned properties, rollups, debt and equity, lease ends, and backup coverage (the milestone's only Dexie bump)
@@ -155,7 +155,7 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 | 19. JS Budget Accuracy & Headroom | v1.2 | 6/6 | Complete    | 2026-12-02 |
 | 20. CI & Release Gates | v1.2 | 6/6 | Complete    | 2026-12-08 |
 | 21. Site, Docs & Rollback Drill | v1.2 | 7/7 | Complete    | 2026-12-08 |
-| 22. Public Pages (Fair Housing Checker, Trust, Extension Install) | v1.3 | 6/7 | In Progress|  |
+| 22. Public Pages (Fair Housing Checker, Trust, Extension Install) | v1.3 | 7/7 | Complete   | 2026-12-09 |
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 0/TBD | Not started | - |
 | 24. Investor Sensitivity Sliders | v1.3 | 0/TBD | Not started | - |
 | 25. Owned Portfolio | v1.3 | 0/TBD | Not started | - |

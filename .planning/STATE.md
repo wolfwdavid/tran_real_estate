@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
-status: executing
-stopped_at: Completed 22-05-PLAN.md
-last_updated: "2026-12-09T20:04:30.590Z"
+status: verifying
+stopped_at: Completed 22-07-PLAN.md
+last_updated: "2026-12-09T21:01:53.096Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 5
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 7
-  completed_plans: 6
-  percent: 0
+  completed_plans: 7
+  percent: 20
 ---
 
 # Project State
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 Phase: 22 (public-pages-fair-housing-checker-trust-extension-install) — EXECUTING
 Plan: 7 of 7
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-09
 
 ## Performance Metrics
@@ -297,6 +297,7 @@ Last activity: 2026-12-09
 | Phase 22 P04 | 25min | 2 tasks | 10 files |
 | Phase 22 P05 | 20min | 3 tasks | 10 files |
 | Phase 22 P06 | 35min | 3 tasks | 16 files |
+| Phase 22 P07 | n/a | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -795,6 +796,7 @@ Recent decisions affecting current work:
 - [Phase 22]: 22-02: checker scope para 3 omits 'reviewed by hand' (lexicon still needs legal review); checker is a fifth hub card, hub h1 unchanged
 - [Phase 22]: 22-03: 60 KB route budget is the initial shell only; lazy checker capped separately at 12 KB gz (72 KB total), owner decision
 - [Phase 22]: 22-06: extension version is a Vite define from apps/extension/package.json (0.1.0); footer Learn link points at /extension/, Releases link only on install and privacy pages
+- [Phase 22]: 60 KB gz budget covers the initial shell; checker lazy island capped separately at 12 KB and kept out of the budget-transfer GATED list — its onMount chunk is counted by browser transfer but not by the oracle
 
 ### Pending Todos
 
@@ -828,8 +830,8 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-09T20:04:25.085Z
-Stopped at: Completed 22-05-PLAN.md
+Last session: 2026-12-09T21:01:53.085Z
+Stopped at: Completed 22-07-PLAN.md
 Resume file: None
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 

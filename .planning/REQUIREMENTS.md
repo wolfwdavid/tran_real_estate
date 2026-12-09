@@ -33,8 +33,8 @@ Requirements for milestone v1.3. Each maps to one roadmap phase. IDs continue fr
 - [x] **PUB-01**: Visitor can paste ad copy into a public Fair Housing checker page and see flagged phrases with reasons and suggested alternatives, with nothing sent over the network
 - [x] **PUB-02**: The checker page states its scope and lexicon version and never shows a pass or compliant state (zero findings reads "no listed phrases found")
 - [x] **PUB-03**: Visitor can read a "What Tran never does" trust page with specific statements, a table of what does leave the browser, and how to verify; each statement is bound to a test or gate
-- [ ] **PUB-04**: Visitor can follow an on-site extension install page with separate Chrome and Edge load-unpacked steps, the GitHub Releases link, checksum steps, the permissions statement and a not-affiliated-with-Zillow line
-- [ ] **PUB-05**: The three new pages are linked from the footer, listed in the sitemap and indexable, pass axe WCAG 2.2 AA, and stay within the 60 KB per-route JS budget with no change to the CSP host list
+- [x] **PUB-04**: Visitor can follow an on-site extension install page with separate Chrome and Edge load-unpacked steps, the GitHub Releases link, checksum steps, the permissions statement and a not-affiliated-with-Zillow line
+- [x] **PUB-05**: The three new pages are linked from the footer, listed in the sitemap and indexable, pass axe WCAG 2.2 AA, and stay within the 60 KB per-route JS budget with no change to the CSP host list
 
 ### Data
 
@@ -104,8 +104,8 @@ Which phases cover which requirements. Filled during roadmap creation.
 | PUB-01 | Phase 22 | Complete |
 | PUB-02 | Phase 22 | Complete |
 | PUB-03 | Phase 22 | Complete |
-| PUB-04 | Phase 22 | Pending |
-| PUB-05 | Phase 22 | Pending |
+| PUB-04 | Phase 22 | Complete |
+| PUB-05 | Phase 22 | Complete |
 | RENT-09 | Phase 23 | Pending |
 | RENT-10 | Phase 23 | Pending |
 | AGT-08 | Phase 23 | Pending |
