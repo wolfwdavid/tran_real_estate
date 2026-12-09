@@ -310,12 +310,12 @@ Render text via `segmentText(text, findings)`; for `text` segments output `{seg.
 | A5 | Static (non-lazy) checker would land at about 56 to 60 KB | Summary | Low; the spike resolves it. Based on a stale local build (2026-12-08) and an isolated bundle measurement |
 | A6 | Island UI code is about 2 to 3 KB gz | Existing checker | Low; spike measures |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Does the owner want the SEO oracle satisfied (FAQ + `WebApplication`) or narrowed for the checker?** Recommendation: satisfy it (Pitfall 2).
-2. **Example ad location (core vs route).** D-03 says "narrow exemption"; placing the string in core removes the need. Confirm the planner may choose that and still call D-03 met, or implement an exemption mechanism.
-3. **Analytics statement on the trust page.** Needs the live build's analytics state and the privacy page wording (A4).
-4. **Chrome/Edge screenshot capture feasibility** (A3).
+1. (RESOLVED, plan 22-02 and 22-03) **Does the owner want the SEO oracle satisfied (FAQ + `WebApplication`) or narrowed for the checker?** Recommendation: satisfy it (Pitfall 2). Resolved: the oracle is satisfied, not narrowed (22-02 page, 22-03 seo case).
+2. **Example ad location (core vs route).** D-03 says "narrow exemption"; placing the string in core removes the need. Confirm the planner may choose that and still call D-03 met, or implement an exemption mechanism. (RESOLVED, plan 22-01: example ad lives in `packages/core`, no allowlist, with a non-vacuity test in `banned-terms.test.ts`. The banned-terms rules do not ban Fair Housing phrases, so no exemption is needed. Owner confirmation of this reading of D-03 is requested at plan handoff.)
+3. **Analytics statement on the trust page.** Needs the live build's analytics state and the privacy page wording (A4). (RESOLVED, plan 22-04: the executor reads the privacy page and the analytics config and states what they say, with a source-scan test.)
+4. **Chrome/Edge screenshot capture feasibility** (A3). (RESOLVED, plan 22-05: capture script plus a blocking human-action task to confirm or supply the six screenshots; fallback is manual capture.)
 
 ## Environment Availability
 

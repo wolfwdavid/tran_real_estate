@@ -1,9 +1,9 @@
 ---
 phase: 22
 slug: public-pages-fair-housing-checker-trust-extension-install
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: ready
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-12-09
 ---
 
@@ -37,23 +37,23 @@ created: 2026-12-09
 
 ## Per-Task Verification Map
 
-Task IDs are assigned by the planner; rows are keyed by requirement until plans exist.
+Task IDs are `{plan}-T{n}`, assigned from the final plans 22-01..22-07 (waves 1 to 7, serial).
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| TBD | TBD | TBD | PUB-01 | — | Check returns marked phrases, reason and alternative; read-only (no apply/copy buttons) | e2e | `playwright test fair-housing-checker.spec.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | PUB-01 | TBD | Zero network requests during a check, with a non-vacuity control | e2e | `playwright test fair-housing-checker.spec.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | PUB-01 | — | `segmentText` in core behaves as before the move | unit | `pnpm exec vitest run packages/core/src/fair-housing/segment.test.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | PUB-02 | — | Version and entry count render from constants; zero findings reads "no listed phrases found"; page text has none of pass/compliant/clear/safe | e2e + built-HTML scan | spec above + `pnpm exec vitest run scripts/public-pages.test.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | PUB-02 | — | Lexicon content change without a version bump fails (mutation-proven) | unit | `pnpm exec vitest run packages/core/src/fair-housing/version.test.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | PUB-03 | — | Every claim has an evidence path and every path exists | unit | `pnpm exec vitest run scripts/trust-claims.test.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | PUB-03 | TBD | Destinations table equals `CONNECT` plus img-src hosts, both directions, non-vacuous | unit | `pnpm exec vitest run scripts/trust-claims.test.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | PUB-04 | TBD | Install page facts match `docs/EXTENSION-INSTALL.md`; version equals `apps/extension/package.json`; Releases list link (not `latest`); non-affiliation sentence; Chrome and Edge lists; image alt text | unit (source scan) | `pnpm exec vitest run scripts/extension-install-page.test.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | PUB-05 | — | Footer has the three links; Releases anchor gone from footer, still on the privacy page | unit + e2e | `privacy-contact.test.ts`, `layout.spec.ts` | ✅ needs edit | ⬜ pending |
-| TBD | TBD | TBD | PUB-05 | — | In sitemap, indexable, unique head tags | build oracle + e2e | `pnpm seo:assert`, `seo.spec.ts` | ✅ | ⬜ pending |
-| TBD | TBD | TBD | PUB-05 | — | axe WCAG 2.2 AA on the three routes and on the checker-with-findings state | e2e | `a11y.spec.ts` + new state test | ✅ partial | ⬜ pending |
-| TBD | TBD | TBD | PUB-05 | TBD | JS under 60 KB gz per route; CSP host list unchanged | build oracles | `pnpm budget:assert`, `pnpm csp:assert`, `provider-hosts.test.ts` | ✅ needs edit | ⬜ pending |
-| TBD | TBD | TBD | PUB-05 | — | Route list has no drift | e2e | `routes-drift.spec.ts` | ✅ needs edit | ⬜ pending |
+| 22-01-T2 (core), 22-02-T1 (island) | 22-01 | 1 | PUB-01 | — | Check returns marked phrases, reason and alternative; read-only (no apply/copy buttons) | e2e | `playwright test fair-housing-checker.spec.ts` | ❌ W0 | ⬜ pending |
+| 22-03-T1 (spec, W3) | 22-03 | 3 | PUB-01 | — | Zero network requests during a check, with a non-vacuity control | e2e | `playwright test fair-housing-checker.spec.ts` | ❌ W0 | ⬜ pending |
+| 22-01-T2 | 22-01 | 1 | PUB-01 | — | `segmentText` in core behaves as before the move | unit | `pnpm exec vitest run packages/core/src/fair-housing/segment.test.ts` | ❌ W0 | ⬜ pending |
+| 22-03-T1, 22-03-T2 | 22-03 | 3 | PUB-02 | — | Version and entry count render from constants; zero findings reads "no listed phrases found"; page text has none of pass/compliant/clear/safe | e2e + built-HTML scan | spec above + `pnpm exec vitest run scripts/public-pages.test.ts` | ❌ W0 | ⬜ pending |
+| 22-01-T2 | 22-01 | 1 | PUB-02 | — | Lexicon content change without a version bump fails (mutation-proven) | unit | `pnpm exec vitest run packages/core/src/fair-housing/version.test.ts` | ❌ W0 | ⬜ pending |
+| 22-04-T1 | 22-04 | 4 | PUB-03 | — | Every claim has an evidence path and every path exists | unit | `pnpm exec vitest run scripts/trust-claims.test.ts` | ❌ W0 | ⬜ pending |
+| 22-04-T1 | 22-04 | 4 | PUB-03 | — | Destinations table equals `CONNECT` plus img-src hosts, both directions, non-vacuous | unit | `pnpm exec vitest run scripts/trust-claims.test.ts` | ❌ W0 | ⬜ pending |
+| 22-06-T3 | 22-06 | 6 | PUB-04 | — | Install page facts match `docs/EXTENSION-INSTALL.md`; version equals `apps/extension/package.json`; Releases list link (not `latest`); non-affiliation sentence; Chrome and Edge lists; image alt text | unit (source scan) | `pnpm exec vitest run scripts/extension-install-page.test.ts` | ❌ W0 | ⬜ pending |
+| 22-06-T3, 22-02-T2, 22-04-T2 | 22-06 | 6 | PUB-05 | — | Footer has the three links; Releases anchor gone from footer, still on the privacy page | unit + e2e | `privacy-contact.test.ts`, `layout.spec.ts` | ✅ needs edit | ⬜ pending |
+| 22-03-T2, 22-06-T3 | 22-03 | 3 | PUB-05 | — | In sitemap, indexable, unique head tags | build oracle + e2e | `pnpm seo:assert`, `seo.spec.ts` | ✅ | ⬜ pending |
+| 22-03-T1 (checker states), 22-07-T3 | 22-03 | 3 | PUB-05 | — | axe WCAG 2.2 AA on the three routes and on the checker-with-findings state | e2e | `a11y.spec.ts` + new state test | ✅ partial | ⬜ pending |
+| 22-03-T1 (60 KB total), 22-07-T3 | 22-03 | 3 | PUB-05 | — | JS under 60 KB gz per route; CSP host list unchanged | build oracles | `pnpm budget:assert`, `pnpm csp:assert`, `provider-hosts.test.ts` | ✅ needs edit | ⬜ pending |
+| 22-02-T2, 22-04-T2, 22-06-T3 | 22-02 | 2 | PUB-05 | — | Route list has no drift | e2e | `routes-drift.spec.ts` | ✅ needs edit | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -81,11 +81,11 @@ Task IDs are assigned by the planner; rows are keyed by requirement until plans 
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 120s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 120s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** planner-approved pending checker re-run
