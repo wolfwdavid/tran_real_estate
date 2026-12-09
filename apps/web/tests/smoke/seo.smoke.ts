@@ -13,7 +13,8 @@ test('sitemap lists exactly the indexable URLs on the site URL', async ({ reques
 	expect(res.headers()['content-type']).toContain('xml');
 	const locs = [...(await res.text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
 	expect(new Set(locs)).toEqual(new Set(INDEXABLE.map((r) => site + r)));
-	expect(locs.length).toBe(14);
+	// No duplicates: as many <loc> entries as distinct indexable routes (17 after Phase 22).
+	expect(locs.length).toBe(INDEXABLE.length);
 });
 
 test('robots.txt points at the sitemap', async ({ request }) => {
