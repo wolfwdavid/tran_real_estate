@@ -1,6 +1,6 @@
 // Drift gate for the /trust/ page: every evidence path exists, and the destinations table lists
 // exactly the hosts the CSP allows (connect-src plus img-src), in both directions.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
@@ -58,6 +58,39 @@ describe('trust claims', () => {
 			ANALYTICS_ROW('https://count.example.test')
 		]);
 		for (const re of BANNED_PHRASES) expect(text).not.toMatch(re);
+	});
+});
+
+describe('statements say no more than their evidence', () => {
+	const src = (p: string) => readFileSync(join(ROOT, p), 'utf8');
+	const claim = (evidence: string) => CLAIMS.find((c) => c.evidence.includes(evidence))!;
+
+	test('the fetch rule statement counts every place the rule is switched off', () => {
+		const off = [
+			...src('eslint.config.js').matchAll(
+				/files: \[([^\]]*)\],\s*rules: \{ 'no-restricted-syntax': 'off' \}/g
+			)
+		].flatMap((m) => m[1].match(/`[^`]+`/g) ?? []);
+		// Four adapter folders and one exact file (the service worker).
+		expect(off.filter((f) => f.endsWith('/**`'))).toHaveLength(4);
+		expect(off.filter((f) => !f.endsWith('/**`'))).toEqual(['`${WEB}/service-worker/index.ts`']);
+		const c = claim('eslint.config.js');
+		expect(c.statement).toMatch(/four adapter folders/);
+		expect(c.statement).toMatch(/and the service worker file/);
+		// The rule bans fetch calls only, and the text must say so.
+		expect(c.context).toMatch(/fetch calls only/);
+		expect(JSON.stringify(c)).not.toMatch(/cannot make a request/);
+	});
+
+	test('the checker statement matches what its browser test records', () => {
+		const spec = src('apps/web/tests/e2e/fair-housing-checker.spec.ts');
+		expect(spec).toContain('const SETTLE_MS = 1000;');
+		expect(spec).toContain("page.on('websocket'");
+		// The recorder has no resource-type or origin filter beyond data: and blob: URLs.
+		expect(spec).toMatch(/if \(!\/\^\(data\|blob\):\/\.test\(req\.url\(\)\)\) seen\.push/);
+		const c = claim('apps/web/tests/e2e/fair-housing-checker.spec.ts');
+		expect(c.statement).toMatch(/^Pressing Check copy/);
+		expect(c.context).toMatch(/waits one second/);
 	});
 });
 

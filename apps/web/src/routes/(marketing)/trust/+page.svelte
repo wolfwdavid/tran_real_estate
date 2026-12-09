@@ -51,8 +51,10 @@
 	<div class="max-w-reading">
 		<h2>What leaves your browser</h2>
 		<p>
-			Tran Real Estate Tools has no server of its own for your searches or drafts. These are the
-			only places your browser sends anything, and what triggers each one.
+			Tran Real Estate Tools has no server of its own for your searches or drafts. Your browser
+			loads the pages and their files from this site's own address. Apart from that, the hosts below
+			are the only ones the pages' content security policy lets your browser contact, and a test
+			compares this table with that list. Each row says what triggers the request.
 		</p>
 	</div>
 

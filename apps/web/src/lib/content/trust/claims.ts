@@ -23,9 +23,9 @@ export interface Destination {
 export const CLAIMS: readonly Claim[] = [
 	{
 		statement:
-			'A lint rule stops page code from calling fetch outside four adapter folders: RentCast, AI providers, lead forms and first-party analytics.',
+			'A lint rule rejects a fetch call in the site code outside four adapter folders (RentCast, AI providers, lead forms and the usage counter) and the service worker file.',
 		context:
-			'The calculators and checks live outside those folders, so they cannot make a request of their own.',
+			'The calculators and the Fair Housing checker live outside those places, so a fetch call written in them fails the lint check. The rule looks for fetch calls only; it does not cover other ways a page can make a request.',
 		evidence: ['eslint.config.js', 'scripts/eslint-rules.test.ts']
 	},
 	{
@@ -46,8 +46,9 @@ export const CLAIMS: readonly Claim[] = [
 		evidence: ['scripts/assert-extension.mjs', 'scripts/assert-extension.test.ts']
 	},
 	{
-		statement: 'The Fair Housing checker sends nothing.',
-		context: 'A browser test pastes text, presses Check copy and fails on any request.',
+		statement: 'Pressing Check copy on the Fair Housing checker sends nothing.',
+		context:
+			'A browser test fills in an example ad, presses Check copy, waits one second and fails if the page made any request in that time, to this site or any other.',
 		evidence: ['apps/web/tests/e2e/fair-housing-checker.spec.ts']
 	},
 	{

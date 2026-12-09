@@ -185,6 +185,12 @@ describe('trust page source', () => {
 		expect(page + claims).not.toContain('releases/latest');
 	});
 
+	test('the table intro accounts for the site host and claims no "only places"', () => {
+		const text = collapse(code(page));
+		expect(text).toContain("from this site's own address");
+		expect(text).not.toMatch(/only places/i);
+	});
+
 	test('routes, footer and CSP oracle know the page', () => {
 		expect(read(WEB, 'tests', 'e2e', 'routes.ts')).toMatch(/PUBLIC_PAGE_ROUTES[^\]]*'trust\/'/);
 		expect(read(WEB, 'src', 'lib', 'components', 'layout', 'SiteFooter.svelte')).toContain(
