@@ -82,8 +82,8 @@ export const CLAIMS: readonly Claim[] = [
 const provider = (host: string, who: string, filter: string): Destination => ({
 	host,
 	who,
-	sent: 'The text of the draft request you write, which can include details of a listing or contact you chose, and your own key.',
-	when: `You press a draft button after adding a key for ${who}.`,
+	sent: 'The text of the draft request you write, which can include details of a listing or contact you chose, and your own key. A key test sends your key without any draft text.',
+	when: `You press a draft button, or test your key, after adding a key for ${who}.`,
 	seeIt: `Filter the Network tab by "${filter}".`
 });
 
@@ -92,7 +92,7 @@ export const DESTINATIONS: readonly Destination[] = [
 		host: 'api.rentcast.io',
 		who: 'RentCast',
 		sent: 'The place or address you search for, and your own RentCast key in a request header.',
-		when: 'You run a search or lookup with your own key. Sample data makes no request.',
+		when: 'You run a search or lookup with your own key, or test your key. Saved searches that are due also run when you open a portal with your key added; the app asks first when more than three are due. Sample data makes no request.',
 		seeIt: 'Filter the Network tab by "rentcast".'
 	},
 	provider('api.anthropic.com', 'Anthropic', 'anthropic'),
@@ -115,13 +115,17 @@ export const DESTINATIONS: readonly Destination[] = [
 	}
 ];
 
-/** First-party usage counter row, shown only on builds that configure an analytics host. */
+/**
+ * Usage counter row, shown only on builds that configure an analytics host. The code posts in
+ * Umami's /api/send format to that host; who operates the host is not known to the code, so the
+ * label names the software and the row shows the host itself.
+ */
 export const ANALYTICS_ROW = (host: string): Destination => {
 	const name = new URL(host).host;
 	return {
 		host: name,
-		who: 'This site’s own usage counter',
-		sent: 'The page path without anything after a ? or #, which portal it belongs to, the domain of the site that linked you here, and a screen size group. Never your keys or anything you type.',
+		who: 'Umami usage counter',
+		sent: 'This site’s host name and counter id, the page path without anything after a ? or #, which portal it belongs to, the domain of the site that linked you here, and a screen size group. Never your keys or anything you type.',
 		when: 'Each page view. Nothing is sent if your browser sends Do Not Track or Global Privacy Control.',
 		seeIt: `Filter the Network tab by "${name}".`
 	};

@@ -10,6 +10,7 @@ import {
 	DESTINATIONS,
 	REPO_BLOB
 } from '../apps/web/src/lib/content/trust/claims.ts';
+import { CONFIRM_ABOVE } from '../packages/core/src/alerts/schedule.ts';
 import { CONNECT, EXACT } from './assert-csp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -141,5 +142,30 @@ describe('destinations table vs CSP', () => {
 
 	test('analytics row is built from the configured host', () => {
 		expect(ANALYTICS_ROW('https://count.example.test/').host).toBe('count.example.test');
+	});
+
+	test('analytics row names the software and does not say who runs the host', () => {
+		const row = ANALYTICS_ROW('https://count.example.test/');
+		expect(row.who).toBe('Umami usage counter');
+		expect(JSON.stringify([row, CLAIMS])).not.toMatch(/first-party|site’s own usage|our own/i);
+		// Every field of the payload is named (lib/analytics/payload.ts: website, hostname, url,
+		// referrer, screen, data.portal).
+		for (const part of ['host name', 'counter id', 'page path', 'portal', 'linked you', 'screen'])
+			expect(row.sent, part).toContain(part);
+	});
+
+	test('"When" cells name every trigger: key tests, and saved searches that run on open', () => {
+		const when = (host: string) => DESTINATIONS.find((d) => d.host === host)!.when;
+		const ai = DESTINATIONS.filter((d) => /draft button/.test(d.when));
+		expect(ai).toHaveLength(4);
+		for (const d of ai) {
+			expect(d.when, d.host).toMatch(/or test your key/);
+			expect(d.sent, d.host).toMatch(/key test sends your key/);
+		}
+		expect(when('api.rentcast.io')).toMatch(/or test your key/);
+		expect(when('api.rentcast.io')).toMatch(/Saved searches that are due also run when you open/);
+		// "asks first when more than three are due" is the scheduler's confirm threshold.
+		expect(CONFIRM_ABOVE).toBe(3);
+		expect(when('api.rentcast.io')).toMatch(/more than three are due/);
 	});
 });
