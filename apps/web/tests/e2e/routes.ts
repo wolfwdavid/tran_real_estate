@@ -8,12 +8,15 @@ export const TOOL_ROUTES = [
 	'tools/cash-on-cash/',
 	'tools/dscr/'
 ] as const;
+/** Public pages that are not calculators (Phase 22); kept out of TOOL_ROUTES, which means four calculators. */
+export const PUBLIC_PAGE_ROUTES = ['tools/fair-housing-checker/'] as const;
 export const MARKETING_ROUTES = [
 	'',
 	'for-renters/',
 	'for-investors/',
 	'for-agents/',
 	...TOOL_ROUTES,
+	...PUBLIC_PAGE_ROUTES,
 	// Feedback form (10-18, GTM-02).
 	'feedback/'
 ] as const;

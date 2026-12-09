@@ -30,7 +30,12 @@
 			id: '/(marketing)/tools/cash-on-cash'
 		},
 		{ href: resolve('tools/dscr/'), label: 'DSCR', id: '/(marketing)/tools/dscr' },
-		{ href: resolve('tools/'), label: 'All calculators', id: '/(marketing)/tools' }
+		{
+			href: resolve('tools/fair-housing-checker/'),
+			label: 'Fair Housing checker',
+			id: '/(marketing)/tools/fair-housing-checker'
+		},
+		{ href: resolve('tools/'), label: 'All tools', id: '/(marketing)/tools' }
 	] satisfies FooterLink[];
 	const legal = [
 		{ href: resolve('legal/privacy/'), label: 'Privacy', id: '/(marketing)/legal/privacy' },

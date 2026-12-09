@@ -47,7 +47,9 @@ export interface ToolRow {
 export interface ToolCardContent {
 	title: string;
 	body: string;
-	icon: 'wallet' | 'percent' | 'banknote' | 'landmark';
+	icon: 'wallet' | 'percent' | 'banknote' | 'landmark' | 'scan-text';
+	/** Link text; defaults to "Open the calculator". */
+	cta?: string;
 }
 
 export interface ToolContent {

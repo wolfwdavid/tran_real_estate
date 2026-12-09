@@ -9,7 +9,7 @@
 		TOOL_SLUGS,
 		type ToolSlug
 	} from '#lib/content/tools/meta.ts';
-	import { TOOL_CARDS, TOOLS_HUB } from '#lib/content/tools/hub.ts';
+	import { CHECKER_CARD, TOOL_CARDS, TOOLS_HUB } from '#lib/content/tools/hub.ts';
 
 	// Typed literal paths keep resolve() checked.
 	const hrefs: Record<ToolSlug, string> = {
@@ -44,5 +44,8 @@
 				<ToolCard {...TOOL_CARDS[slug]} href={hrefs[slug]} />
 			</li>
 		{/each}
+		<li>
+			<ToolCard {...CHECKER_CARD} href={resolve('tools/fair-housing-checker/')} />
+		</li>
 	</ul>
 </div>

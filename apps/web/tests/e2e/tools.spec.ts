@@ -284,7 +284,7 @@ for (const slug of TOOL_PAGES) {
 	}
 }
 
-test('footer Tools links: five links in the Footer landmark, each resolving with 200', async ({
+test('footer Tools links: six links in the Footer landmark, each resolving with 200', async ({
 	page
 }) => {
 	await open(page, '');
@@ -294,7 +294,8 @@ test('footer Tools links: five links in the Footer landmark, each resolving with
 		'Cap rate',
 		'Cash-on-cash return',
 		'DSCR',
-		'All calculators'
+		'Fair Housing checker',
+		'All tools'
 	];
 	const tools = nav.getByRole('heading', { name: 'Tools' });
 	await expect(tools).toBeVisible();

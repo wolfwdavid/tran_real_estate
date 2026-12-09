@@ -6,21 +6,30 @@
 	import Percent from '@lucide/svelte/icons/percent';
 	import Banknote from '@lucide/svelte/icons/banknote';
 	import Landmark from '@lucide/svelte/icons/landmark';
+	import ScanText from '@lucide/svelte/icons/scan-text';
 
 	let {
 		title,
 		body,
 		href,
-		icon
+		icon,
+		cta
 	}: {
 		title: string;
 		body: string;
 		/** resolve() output. */
 		href: string;
-		icon: 'wallet' | 'percent' | 'banknote' | 'landmark';
+		icon: 'wallet' | 'percent' | 'banknote' | 'landmark' | 'scan-text';
+		cta?: string;
 	} = $props();
 
-	const icons = { wallet: Wallet, percent: Percent, banknote: Banknote, landmark: Landmark };
+	const icons = {
+		wallet: Wallet,
+		percent: Percent,
+		banknote: Banknote,
+		landmark: Landmark,
+		'scan-text': ScanText
+	};
 	const Icon = $derived(icons[icon]);
 </script>
 
@@ -35,7 +44,7 @@
 		{href}
 		class="mt-auto inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline decoration-1 underline-offset-[3px] after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
 	>
-		Open the calculator<ArrowRight size={16} aria-hidden="true" />
+		{cta ?? 'Open the calculator'}<ArrowRight size={16} aria-hidden="true" />
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 </article>

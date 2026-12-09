@@ -28,6 +28,14 @@ export const TOOL_CARDS: Readonly<Record<ToolSlug, ToolCardContent>> = {
 	}
 };
 
+/** The fifth hub card: the Fair Housing copy checker (not a calculator, so not in TOOL_SLUGS). */
+export const CHECKER_CARD: ToolCardContent = {
+	title: 'Fair Housing copy checker',
+	body: 'Paste ad copy and see which listed phrases appear, why they are listed and what to say instead. Nothing leaves your browser.',
+	icon: 'scan-text',
+	cta: 'Open the checker'
+};
+
 export const TOOLS_HUB = {
 	h1: 'Free real estate calculators',
 	docTitle: 'Free real estate calculators: Tran Real Estate Tools',

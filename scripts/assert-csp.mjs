@@ -47,6 +47,7 @@ export const EXPECTED_PAGES = [
 	'legal/terms/index.html',
 	'legal/fair-housing/index.html',
 	'legal/data-coverage/index.html',
+	'tools/fair-housing-checker/index.html',
 	// Phase 7 investor portal sub-pages and the memo printout.
 	'investor/analyze/index.html',
 	'investor/deals/index.html',

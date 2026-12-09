@@ -494,8 +494,10 @@ describe('checkBuild over a temp directory', () => {
 		]) {
 			expect(EXPECTED_PAGES).toContain(page);
 		}
-		// 38 entries after Phase 9, plus seven Phase 10 pages and three SEO / share-card files.
-		expect(EXPECTED_PAGES).toHaveLength(48);
+		expect(EXPECTED_PAGES).toContain('tools/fair-housing-checker/index.html');
+		// 38 entries after Phase 9, plus seven Phase 10 pages and three SEO / share-card files, plus
+		// the Phase 22 Fair Housing checker page.
+		expect(EXPECTED_PAGES).toHaveLength(49);
 		expect(EXPECTED_PAGES).toHaveLength(new Set(EXPECTED_PAGES).size);
 	});
 });
