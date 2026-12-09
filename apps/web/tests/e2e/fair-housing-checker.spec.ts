@@ -245,6 +245,32 @@ for (const width of [375, 1280]) {
 	});
 }
 
+test('when the island chunk cannot load, the shell shows the failure alert and stays axe clean', async ({
+	page
+}) => {
+	// The island is the only JS file carrying the marker, so find it by body and abort just that one.
+	let aborted = 0;
+	await page.route('**/_app/immutable/**/*.js', async (route) => {
+		const res = await route.fetch();
+		if ((await res.text()).includes('data-fh-checker')) {
+			aborted++;
+			await route.abort('failed');
+		} else {
+			await route.fulfill({ response: res });
+		}
+	});
+	const res = await page.goto(ROUTE);
+	expect(res?.status()).toBe(200);
+	await expectHydrated(page);
+	const alert = page.locator('main [role="alert"]');
+	await expect(alert).toContainText('The checker could not load');
+	await expect(alert).toContainText('Reload the page to try again. Nothing was sent.');
+	expect(aborted, 'the island request was intercepted').toBeGreaterThan(0);
+	await expect(page.getByRole('button', { name: 'Check copy' })).toHaveCount(0);
+	const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+	expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+});
+
 test.describe('lazy island size and timing (D-17)', () => {
 	test.use({ serviceWorkers: 'block' });
 
