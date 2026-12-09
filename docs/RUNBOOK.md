@@ -265,19 +265,19 @@ Requests per run on the root build, measured at build `2aeff6b72877f89c35444e4e3
 (the before column at `8f4541ced2fd2e473d19b0f88e38a43352a20b08`, the suite as it was before the
 cut):
 
-| Spec           | Before    | After     | Live sample note                                                                   |
-| -------------- | --------- | --------- | ---------------------------------------------------------------------------------- |
-| third-party    | 3,337     | 576       | 9 page loads live (one per route group); 44 loads and 3,337 requests locally       |
-| pwa            | 841       | 421       | one shared service worker install; hashed-asset statuses read from the cache       |
-| assets         | 742       | 0         | spec removed; its check moved into pwa                                             |
-| seo            | 504       | 19        | share tags read from prerendered HTML, no page loads                               |
-| routing        | 225       | 225       | unchanged; varies by a few requests between runs                                   |
-| a11y           | 177       | 177       | unchanged                                                                          |
-| csp            | 45        | 45        | unchanged                                                                          |
-| analytics      | 38        | 38        | unchanged                                                                          |
-| extension-link | 33        | 33        | unchanged                                                                          |
-| version        | 1         | 1         | unchanged                                                                          |
-| **Total**      | **5,939** | **1,535** | before is the full-suite run (the rows sum to 5,943); after is the live projection |
+| Spec           | Before    | After     | Live sample note                                                                                                               |
+| -------------- | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| third-party    | 3,337     | 576       | 9 page loads live (one per route group); 47 loads locally (3,073 requests at 1aa52b4; 3,337 was 44 loads at the table's build) |
+| pwa            | 841       | 421       | one shared service worker install; hashed-asset statuses read from the cache                                                   |
+| assets         | 742       | 0         | spec removed; its check moved into pwa                                                                                         |
+| seo            | 504       | 19        | share tags read from prerendered HTML, no page loads                                                                           |
+| routing        | 225       | 225       | unchanged; varies by a few requests between runs                                                                               |
+| a11y           | 177       | 177       | unchanged                                                                                                                      |
+| csp            | 45        | 45        | unchanged                                                                                                                      |
+| analytics      | 38        | 38        | unchanged                                                                                                                      |
+| extension-link | 33        | 33        | unchanged                                                                                                                      |
+| version        | 1         | 1         | unchanged                                                                                                                      |
+| **Total**      | **5,939** | **1,535** | before is the full-suite run (the rows sum to 5,943); after is the live projection                                             |
 
 - **The live figure is a projection.** 1,535 is arithmetic over local emulator measurements; no
   live run counts requests, so the live evidence is the proof runs below finishing with no 429
@@ -289,7 +289,7 @@ cut):
   orchestrator's one `version.json` poll. Give the file as a Windows-style absolute path
   (`$(pwd -W)/...` in Git Bash). An empty or missing count file is a failed measurement to redo,
   never zero.
-- **The three levers.** A 9-route third-party sample live (one per route group) and 44 locally;
+- **The three levers.** A 9-route third-party sample live (one per route group) and 47 locally;
   one shared service worker install; share tags read from HTML.
 - **A fourth lever** is `workers: 1` in the smoke config, only if a 429 still appears.
 - **Changing the ceiling** means re-measuring, then updating this table and `LIVE_REQUEST_CEILING`
