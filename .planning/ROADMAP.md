@@ -46,7 +46,7 @@ Live at `https://wolfwdavid.github.io/tran_real_estate/`. Requirements 39/41: LI
 - [x] **Phase 18: Live Smoke Stability** - Live smoke stops hitting CDN 429s and stops false-failing on superseded pushes (completed 2026-11-25)
 - [x] **Phase 19: JS Budget Accuracy & Headroom** - Budget oracle counts what a route really loads, routes get 2 KB headroom, Dependabot PR goes green (completed 2026-12-02)
 - [x] **Phase 20: CI & Release Gates** - Smoke before deploy, actionlint, verify/CI hygiene parity, extension release gated on ci (completed 2026-12-08)
-- [ ] **Phase 21: Site, Docs & Rollback Drill** - Privacy contact, extension Releases link, README and stale records corrected, rollback drilled
+- [x] **Phase 21: Site, Docs & Rollback Drill** - Privacy contact, extension Releases link, README and stale records corrected, rollback drilled (completed 2026-12-08)
 
 ## Phase Details
 
@@ -134,4 +134,4 @@ Plans:
 | 18. Live Smoke Stability | v1.2 | 5/5 | Complete    | 2026-11-28 |
 | 19. JS Budget Accuracy & Headroom | v1.2 | 6/6 | Complete    | 2026-12-02 |
 | 20. CI & Release Gates | v1.2 | 6/6 | Complete    | 2026-12-08 |
-| 21. Site, Docs & Rollback Drill | v1.2 | 7/7 | Executed, verification pending | - |
+| 21. Site, Docs & Rollback Drill | v1.2 | 7/7 | Complete    | 2026-12-08 |

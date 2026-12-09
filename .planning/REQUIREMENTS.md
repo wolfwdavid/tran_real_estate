@@ -12,7 +12,7 @@ Source: `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (warnings W1 to W5, info 
 
 - [x] **SMOKE-07**: The live smoke that follows a deploy finishes green without being rate-limited by the Pages CDN: the suite's request volume against the live origin is measured and kept under the observed limit (fewer or paced navigations), with zero retries kept, proven by three consecutive pushes whose chained live-smoke runs are green
 - [x] **SMOKE-08**: Two pushes in quick succession do not produce a false-red live smoke (the superseded-SHA case from audit item I3), pinned by a test on the workflow or the smoke entry script
-- [ ] **SMOKE-09**: The runbook's rollback path (re-run the deploy on the previous commit) is drilled once on the live site and the result is recorded in `docs/RUNBOOK.md`
+- [x] **SMOKE-09**: The runbook's rollback path (re-run the deploy on the previous commit) is drilled once on the live site and the result is recorded in `docs/RUNBOOK.md`
 
 ### JS size budget (BUDGET)
 
@@ -29,13 +29,13 @@ Source: `.planning/milestones/v1.1-MILESTONE-AUDIT.md` (warnings W1 to W5, info 
 ### Extension release (EXT)
 
 - [x] **EXT-10**: `extension-release.yml` refuses to create a release unless `ci` concluded with success for the tagged commit, with `extension-release-gate.test.ts` updated in the same commit (audit W4)
-- [ ] **EXT-11**: A visitor can reach the extension's GitHub Releases page from the site in one click, and `docs/EXTENSION-INSTALL.md` gives the Releases URL; the copy passes the existing banned-word and non-affiliation tests (audit I8)
+- [x] **EXT-11**: A visitor can reach the extension's GitHub Releases page from the site in one click, and `docs/EXTENSION-INSTALL.md` gives the Releases URL; the copy passes the existing banned-word and non-affiliation tests (audit I8)
 
 ### Site and docs (DOCS)
 
-- [ ] **DOCS-01**: The live privacy page no longer says contact details will be posted before public launch; it shows the contact route the owner chooses (audit W5)
-- [ ] **DOCS-02**: `README.md` matches the repository after phases 12 to 17 (verify chain, `test:unit` project list, build count, script table) (audit I4)
-- [ ] **DOCS-03**: Stale records are corrected: `pnpm audit` ignored count equals the recorded exceptions, the Vitest configs import the lane manifest without the native-loader warning, and the guard comments cite Vitest 5 (audit I5, I6)
+- [x] **DOCS-01**: The live privacy page no longer says contact details will be posted before public launch; it shows the contact route the owner chooses (audit W5)
+- [x] **DOCS-02**: `README.md` matches the repository after phases 12 to 17 (verify chain, `test:unit` project list, build count, script table) (audit I4)
+- [x] **DOCS-03**: Stale records are corrected: `pnpm audit` ignored count equals the recorded exceptions, the Vitest configs import the lane manifest without the native-loader warning, and the guard comments cite Vitest 5 (audit I5, I6)
 
 ## Future Requirements
 
@@ -73,7 +73,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 |-------------|-------|--------|
 | SMOKE-07 | Phase 18 | Complete |
 | SMOKE-08 | Phase 18 | Complete |
-| SMOKE-09 | Phase 21 | Pending |
+| SMOKE-09 | Phase 21 | Complete |
 | BUDGET-01 | Phase 19 | Complete |
 | BUDGET-02 | Phase 19 | Complete |
 | BUDGET-03 | Phase 19 | Complete |
@@ -81,10 +81,10 @@ Which phases cover which requirements. Filled during roadmap creation.
 | CI-02 | Phase 20 | Complete |
 | CI-03 | Phase 20 | Complete |
 | EXT-10 | Phase 20 | Complete |
-| EXT-11 | Phase 21 | Pending |
-| DOCS-01 | Phase 21 | Pending |
-| DOCS-02 | Phase 21 | Pending |
-| DOCS-03 | Phase 21 | Pending |
+| EXT-11 | Phase 21 | Complete |
+| DOCS-01 | Phase 21 | Complete |
+| DOCS-02 | Phase 21 | Complete |
+| DOCS-03 | Phase 21 | Complete |
 
 **Coverage:** 14 requirements, 14 mapped to phases 18-21, 0 unmapped.
 

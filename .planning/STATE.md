@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
 status: executing
-stopped_at: "Completed 21-07 (rollback drilled on the live site, recorded in the RUNBOOK) - phase 21 verification next, push 3 pending"
+stopped_at: "Phase 21 complete (7/7, verified, review warnings fixed) - all v1.2 phases done; milestone audit next; final docs push pending owner approval"
 last_updated: "2026-12-08T19:40:00.000Z"
-last_activity: 2026-12-08 -- Completed 21-07
+last_activity: 2026-12-08 -- Phase 21 complete
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 24
   completed_plans: 24
-  percent: 79
+  percent: 100
 ---
 
 # Project State
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-11-20)
 
 Phase: 21
 Plan: 7 of 7 (all done)
-Status: Executed, verification pending
-Last activity: 2026-12-08 -- Completed 21-07
+Status: Phase complete, milestone audit next
+Last activity: 2026-12-08 -- Phase 21 complete
 
 ## Performance Metrics
 
