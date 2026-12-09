@@ -41,9 +41,13 @@ export const CLAIMS: readonly Claim[] = [
 	},
 	{
 		statement:
-			'The browser extension is checked on every build for network calls, and for permissions beyond storage and zillow.com pages.',
+			'The browser extension is checked in CI for network calls, and for permissions beyond storage and zillow.com pages.',
 		context: "The check reads the built extension and its manifest, not the source's intentions.",
-		evidence: ['scripts/assert-extension.mjs', 'scripts/assert-extension.test.ts']
+		evidence: [
+			'scripts/assert-extension.mjs',
+			'scripts/assert-extension.test.ts',
+			'.github/workflows/ci.yml'
+		]
 	},
 	{
 		statement: 'Pressing Check copy on the Fair Housing checker sends nothing.',
@@ -53,8 +57,9 @@ export const CLAIMS: readonly Claim[] = [
 	},
 	{
 		statement: 'Secret scanning runs in CI, with a check that it catches a planted test secret.',
-		context: 'This is how API keys are kept out of the public repository.',
-		evidence: ['scripts/gitleaks.mjs', 'scripts/gitleaks-canary.mjs']
+		context:
+			'The scan reads the full repository history and is there to catch a committed API key. A scanner cannot show that none exists.',
+		evidence: ['.github/workflows/ci.yml', 'scripts/gitleaks-canary.mjs', 'scripts/gitleaks.mjs']
 	},
 	{
 		statement:
@@ -64,9 +69,13 @@ export const CLAIMS: readonly Claim[] = [
 	},
 	{
 		statement:
-			'Site copy is scanned during the build for banned claims, such as presenting Tran as a brokerage or promising results.',
-		context: 'A hit fails the build.',
-		evidence: ['scripts/banned-terms.mjs', 'scripts/banned-terms.test.ts']
+			'Site copy is scanned in CI for banned claims, such as presenting Tran as a brokerage or promising results.',
+		context: 'A hit fails the CI run.',
+		evidence: [
+			'scripts/banned-terms.mjs',
+			'scripts/banned-terms.test.ts',
+			'.github/workflows/ci.yml'
+		]
 	}
 ];
 

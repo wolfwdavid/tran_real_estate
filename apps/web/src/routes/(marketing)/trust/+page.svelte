@@ -26,9 +26,9 @@
 			advice.
 		</p>
 		<p>
-			Each statement below is backed by a test or a build check in the public repository. Follow the
-			link under a statement to read the file that checks it. If a file stops existing, the build
-			fails.
+			Each statement below is backed by a test or an automated check in the public repository.
+			Follow a link under a statement to read a file that checks it. If one of those files stops
+			existing, a test fails in CI.
 		</p>
 
 		<h2>What we do not do, and how that is checked</h2>

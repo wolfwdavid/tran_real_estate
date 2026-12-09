@@ -82,6 +82,29 @@ describe('statements say no more than their evidence', () => {
 		expect(JSON.stringify(c)).not.toMatch(/cannot make a request/);
 	});
 
+	test('a statement that says CI cites the workflow, and the workflow runs that check', () => {
+		const ci = src('.github/workflows/ci.yml');
+		const saysCi = CLAIMS.filter((c) => /\bCI\b/.test(c.statement + c.context));
+		expect(saysCi.length).toBeGreaterThan(0);
+		for (const c of saysCi) expect(c.evidence, c.statement).toContain('.github/workflows/ci.yml');
+		for (const [script, step] of [
+			['scripts/gitleaks-canary.mjs', 'node scripts/gitleaks-canary.mjs'],
+			['scripts/gitleaks-canary.mjs', 'gitleaks git '],
+			['scripts/banned-terms.mjs', 'node scripts/banned-terms.mjs'],
+			['scripts/assert-extension.mjs', 'pnpm ext:assert']
+		] as const) {
+			expect(claim(script).evidence, script).toContain('.github/workflows/ci.yml');
+			expect(ci, step).toContain(step);
+		}
+		// These checks are CI steps, not part of the site build.
+		expect(JSON.stringify(CLAIMS)).not.toMatch(/\b(every|the) build\b/i);
+		// The drift test itself runs with the unit tests in CI.
+		expect(ci).toContain('pnpm test:unit');
+		const page = src('apps/web/src/routes/(marketing)/trust/+page.svelte').replace(/\s+/g, ' ');
+		expect(page).toContain('a test fails in CI');
+		expect(page).not.toMatch(/the build fails/);
+	});
+
 	test('the checker statement matches what its browser test records', () => {
 		const spec = src('apps/web/tests/e2e/fair-housing-checker.spec.ts');
 		expect(spec).toContain('const SETTLE_MS = 1000;');
