@@ -1,0 +1,118 @@
+// Copy for the /trust/ page only. Kept out of shared modules so other pages do not ship it.
+// Every statement is no stronger than the files named in its evidence list prove, and
+// scripts/trust-claims.test.ts fails when one of those files stops existing.
+
+/** Public blob URL prefix for "How this is checked" links (default branch: main). */
+export const REPO_BLOB = 'https://github.com/wolfwdavid/tran_real_estate/blob/main/';
+
+export interface Claim {
+	statement: string;
+	context: string;
+	/** Repo-relative paths of files that exist today. */
+	evidence: readonly string[];
+}
+
+export interface Destination {
+	host: string;
+	who: string;
+	sent: string;
+	when: string;
+	seeIt: string;
+}
+
+export const CLAIMS: readonly Claim[] = [
+	{
+		statement:
+			'A lint rule stops page code from calling fetch outside four adapter folders: RentCast, AI providers, lead forms and first-party analytics.',
+		context:
+			'The calculators and checks live outside those folders, so they cannot make a request of their own.',
+		evidence: ['eslint.config.js', 'scripts/eslint-rules.test.ts']
+	},
+	{
+		statement: 'Built pages are checked against a fixed list of hosts they may connect to.',
+		context: 'The list is a build check, not a promise made on this page.',
+		evidence: ['scripts/assert-csp.mjs', 'scripts/provider-hosts.test.ts']
+	},
+	{
+		statement: 'No page loads a script from another site.',
+		context:
+			'A browser test reads the script tags of every page and compares each one with the page origin.',
+		evidence: ['apps/web/tests/e2e/third-party.spec.ts']
+	},
+	{
+		statement:
+			'The browser extension is checked on every build for network calls, and for permissions beyond storage and zillow.com pages.',
+		context: "The check reads the built extension and its manifest, not the source's intentions.",
+		evidence: ['scripts/assert-extension.mjs', 'scripts/assert-extension.test.ts']
+	},
+	{
+		statement: 'The Fair Housing checker sends nothing.',
+		context: 'A browser test pastes text, presses Check copy and fails on any request.',
+		evidence: ['apps/web/tests/e2e/fair-housing-checker.spec.ts']
+	},
+	{
+		statement: 'Secret scanning runs in CI, with a check that it catches a planted test secret.',
+		context: 'This is how API keys are kept out of the public repository.',
+		evidence: ['scripts/gitleaks.mjs', 'scripts/gitleaks-canary.mjs']
+	},
+	{
+		statement:
+			'Sample data in the repository is checked to use invented places, example email domains and fictional phone numbers.',
+		context: 'A repository check rejects data that looks real.',
+		evidence: ['scripts/guard-real-data.mjs', 'scripts/real-data-rules.test.ts']
+	},
+	{
+		statement:
+			'Site copy is scanned during the build for banned claims, such as presenting Tran as a brokerage or promising results.',
+		context: 'A hit fails the build.',
+		evidence: ['scripts/banned-terms.mjs', 'scripts/banned-terms.test.ts']
+	}
+];
+
+const provider = (host: string, who: string, filter: string): Destination => ({
+	host,
+	who,
+	sent: 'The text of the draft request you write, which can include details of a listing or contact you chose, and your own key.',
+	when: `You press a draft button after adding a key for ${who}.`,
+	seeIt: `Filter the Network tab by "${filter}".`
+});
+
+export const DESTINATIONS: readonly Destination[] = [
+	{
+		host: 'api.rentcast.io',
+		who: 'RentCast',
+		sent: 'The place or address you search for, and your own RentCast key in a request header.',
+		when: 'You run a search or lookup with your own key. Sample data makes no request.',
+		seeIt: 'Filter the Network tab by "rentcast".'
+	},
+	provider('api.anthropic.com', 'Anthropic', 'anthropic'),
+	provider('api.openai.com', 'OpenAI', 'openai'),
+	provider('generativelanguage.googleapis.com', 'Google Gemini', 'googleapis'),
+	provider('openrouter.ai', 'OpenRouter', 'openrouter'),
+	{
+		host: 'api.web3forms.com',
+		who: 'Web3Forms',
+		sent: 'The fields of a form you submit, such as the waitlist, feedback and lead forms.',
+		when: "You press the form's send button.",
+		seeIt: 'Filter the Network tab by "web3forms".'
+	},
+	{
+		host: 'tile.openstreetmap.org',
+		who: 'OpenStreetMap',
+		sent: 'Map tile requests, which include the area you are viewing and your IP address.',
+		when: 'You open the live map.',
+		seeIt: 'Filter the Network tab by "openstreetmap".'
+	}
+];
+
+/** First-party usage counter row, shown only on builds that configure an analytics host. */
+export const ANALYTICS_ROW = (host: string): Destination => {
+	const name = new URL(host).host;
+	return {
+		host: name,
+		who: 'This site’s own usage counter',
+		sent: 'The page path without anything after a ? or #, which portal it belongs to, the domain of the site that linked you here, and a screen size group. Never your keys or anything you type.',
+		when: 'Each page view. Nothing is sent if your browser sends Do Not Track or Global Privacy Control.',
+		seeIt: `Filter the Network tab by "${name}".`
+	};
+};
