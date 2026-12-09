@@ -130,6 +130,11 @@ test('example shows marked phrases with reasons and no action controls beyond Ch
 	await open(page);
 	await page.getByRole('button', { name: 'Try an example' }).click();
 	await expect(box(page)).toHaveValue(EXAMPLE_AD);
+	// Focus moves to the box with the caret at the start of the example (22-UI-SPEC).
+	await expect(box(page)).toBeFocused();
+	expect(
+		await box(page).evaluate((el: HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd])
+	).toEqual([0, 0]);
 	await expect(status(page)).toHaveText('');
 	await expect(results(page).locator('ol')).toHaveCount(0);
 

@@ -77,11 +77,13 @@
 		resultsHeading?.scrollIntoView({ block: 'nearest' });
 	}
 
-	function fillExample() {
+	async function fillExample() {
 		text = EXAMPLE_AD;
 		findings = null;
 		message = '';
 		isError = false;
+		// Writing the value moves the caret to the end, so place it after the DOM has the new text.
+		await tick();
 		textarea?.focus();
 		textarea?.setSelectionRange(0, 0);
 	}
