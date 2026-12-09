@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { gzipSync } from 'node:zlib';
 import { checkFairHousing } from '@tran/core/fair-housing/check';
 import { EXAMPLE_AD, EXAMPLE_PHRASES } from '@tran/core/fair-housing/example';
@@ -7,8 +7,8 @@ import { LEXICON_ENTRY_COUNT, LEXICON_VERSION } from '@tran/core/fair-housing/ve
 import { expectHydrated } from './helpers/hydration';
 
 // PUB-01, PUB-02, PUB-05 end to end for /tools/fair-housing-checker/ (22-03). The trust page cites
-// this file for "pasted text is never sent": the zero-network test below and its non-vacuity control
-// are the evidence. Runs on root and sub.
+// this file for "the Fair Housing checker sends nothing": the zero-network test below and its
+// non-vacuity controls are the evidence, within the limits its recorder states. Runs on root and sub.
 
 const ROUTE = 'tools/fair-housing-checker/';
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -43,19 +43,23 @@ const check = (page: Page) => page.getByRole('button', { name: 'Check copy', exa
 const status = (page: Page) => page.locator('main [role="status"]');
 const results = (page: Page) => page.locator('section[aria-labelledby="results-heading"]');
 
-/** Requests that would break "sends nothing": any XHR-class request or any other origin. */
-function offending(page: Page, req: Request): boolean {
-	if (['fetch', 'xhr', 'websocket', 'eventsource'].includes(req.resourceType())) return true;
-	const url = req.url();
-	if (url.startsWith('data:') || url.startsWith('blob:')) return false;
-	return new URL(url).origin !== new URL(page.url()).origin;
-}
+// How long the zero-network test keeps listening after the last press, so a send put off with a
+// timer or an idle callback is still seen. A send deferred longer than this is not covered.
+const SETTLE_MS = 1000;
 
-function recordOffending(page: Page): string[] {
+/**
+ * Every request the page makes from now on breaks "sends nothing": any resource type (fetch, XHR,
+ * beacon ping, image, script, EventSource, ...) to any origin, this site included. data: and blob:
+ * URLs never leave the browser. WebSocket connections are not `request` events in Playwright, so
+ * they have their own listener. Call it only after the island has loaded and the network is idle.
+ * Not covered: service-worker requests (never page events) and WebRTC.
+ */
+function recordRequests(page: Page): string[] {
 	const seen: string[] = [];
 	page.on('request', (req) => {
-		if (offending(page, req)) seen.push(`${req.resourceType()} ${req.url()}`);
+		if (!/^(data|blob):/.test(req.url())) seen.push(`${req.resourceType()} ${req.url()}`);
 	});
+	page.on('websocket', (ws) => seen.push(`websocket ${ws.url()}`));
 	return seen;
 }
 
@@ -67,27 +71,57 @@ test('the neutral sentence has no listed phrase in the real lexicon', () => {
 test('zero network: pasting and checking copy sends nothing (PUB-01)', async ({ page }) => {
 	await open(page);
 	await page.waitForLoadState('networkidle');
-	const seen = recordOffending(page);
+	const seen = recordRequests(page);
 	await box(page).fill(EXAMPLE_AD);
 	await check(page).click();
 	await expect(status(page)).toHaveText(/\d+ listed phrases? found/);
 	await page.getByRole('button', { name: 'Try an example' }).click();
 	await check(page).click();
 	await expect(status(page)).toHaveText(/\d+ listed phrases? found/);
+	await page.waitForTimeout(SETTLE_MS);
 	expect(seen).toEqual([]);
 });
 
-test('zero-network recorder is not vacuous: a same-origin fetch is caught', async ({ page }) => {
-	await open(page);
-	await page.waitForLoadState('networkidle');
-	const seen = recordOffending(page);
-	await page.evaluate(() =>
+// Non-vacuity: each control plants one same-origin send of a kind the page could use, and the
+// recorder must report it. The deferred one fires inside the settle window, not before it.
+const CONTROLS: [string, RegExp, () => void][] = [
+	[
+		'fetch',
+		/^fetch /,
 		// eslint-disable-next-line no-restricted-syntax -- control request proving the recorder catches fetches
-		fetch(new URL('../../sitemap.xml', location.href)).then((r) => r.status)
-	);
-	await expect.poll(() => seen.length).toBe(1);
-	expect(seen[0]).toMatch(/^fetch .*\/sitemap\.xml$/);
-});
+		() => void fetch(new URL('../../sitemap.xml', location.href))
+	],
+	[
+		'beacon',
+		/^ping /,
+		() => void navigator.sendBeacon(new URL('../../sitemap.xml', location.href))
+	],
+	[
+		'image',
+		/^image /,
+		() => void (new Image().src = new URL('../../sitemap.xml', location.href).href)
+	],
+	[
+		'deferred beacon',
+		/^ping /,
+		() =>
+			void setTimeout(() => navigator.sendBeacon(new URL('../../sitemap.xml', location.href)), 500)
+	]
+];
+for (const [name, shape, plant] of CONTROLS) {
+	test(`zero-network recorder is not vacuous: a same-origin ${name} is caught`, async ({
+		page
+	}) => {
+		await open(page);
+		await page.waitForLoadState('networkidle');
+		const seen = recordRequests(page);
+		await page.evaluate(plant);
+		await page.waitForTimeout(SETTLE_MS);
+		expect(seen).toHaveLength(1);
+		expect(seen[0]).toMatch(shape);
+		expect(seen[0]).toMatch(/\/sitemap\.xml$/);
+	});
+}
 
 test('example shows marked phrases with reasons and no action controls beyond Check copy (D-02, D-03)', async ({
 	page
