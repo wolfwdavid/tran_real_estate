@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { collectFiles } from './banned-terms.mjs';
+import { EXAMPLE_AD } from '../packages/core/src/fair-housing/example.ts';
 import {
 	AGENT_BANNED,
 	AGENT_SCOPES,
@@ -626,5 +627,21 @@ describe('Phase 10 scope (10-UI-SPEC Planner Note 9)', () => {
 			expect(r.status).toBe(1);
 			expect(r.out).toContain('guarantee');
 		});
+	});
+});
+
+describe('Fair Housing example ad (D-03)', () => {
+	const EXAMPLE_FILE = 'packages/core/src/fair-housing/example.ts';
+
+	test('the example text has no banned hit', () => {
+		expect(findBanned('x.svelte', EXAMPLE_AD)).toEqual([]);
+	});
+
+	test('the same scan still flags a banned word (non-vacuity)', () => {
+		expect(findBanned('x.svelte', `${EXAMPLE_AD} Guaranteed.`).length).toBeGreaterThanOrEqual(1);
+	});
+
+	test('the example file is outside every scanned folder', () => {
+		expect(SCOPE.some((dir) => EXAMPLE_FILE.startsWith(`${dir}/`))).toBe(false);
 	});
 });

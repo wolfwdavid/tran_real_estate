@@ -15,7 +15,6 @@ import {
 	findingsTitle,
 	nextAck,
 	runChecks,
-	segmentText,
 	usageLine,
 	warnSignature,
 	type ExitKind,
@@ -307,42 +306,5 @@ describe('payloads', () => {
 		expect(exitPayload('Hi', undefined)).toBe('Hi');
 		expect(exitPayload('Hi', { text: 'FOOT', label: 'L' }, fmt)).toBe('Hi|FOOT');
 		expect(exitPayload('Hi', undefined, fmt)).toBe('Hi|');
-	});
-});
-
-describe('segmentText', () => {
-	const join = (segs: ReturnType<typeof segmentText>, text: string): string =>
-		segs
-			.map((s) => (s.kind === 'text' ? s.value : text.slice(s.finding.start, s.finding.end)))
-			.join('');
-
-	it('splits around findings and reproduces the input', () => {
-		const text = 'a no kids b';
-		const f = fh('block', 2, 9, 'no kids');
-		const segs = segmentText(text, [f]);
-		expect(segs).toEqual([
-			{ kind: 'text', value: 'a ' },
-			{ kind: 'finding', finding: f },
-			{ kind: 'text', value: ' b' }
-		]);
-		expect(join(segs, text)).toBe(text);
-	});
-
-	it('returns one text segment with no findings', () => {
-		expect(segmentText('hello', [])).toEqual([{ kind: 'text', value: 'hello' }]);
-	});
-
-	it('produces no empty text segments at the edges', () => {
-		const text = 'no kids and adults only';
-		const a = fh('block', 0, 7, 'no kids');
-		const b = fh('block', 12, 23, 'adults only');
-		const segs = segmentText(text, [b, a]);
-		expect(segs).toEqual([
-			{ kind: 'finding', finding: a },
-			{ kind: 'text', value: ' and ' },
-			{ kind: 'finding', finding: b }
-		]);
-		expect(segs.every((s) => s.kind !== 'text' || s.value !== '')).toBe(true);
-		expect(join(segs, text)).toBe(text);
 	});
 });

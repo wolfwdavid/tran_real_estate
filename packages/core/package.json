@@ -9,6 +9,7 @@
 		"./numbers": "./src/numbers/index.ts",
 		"./markets": "./src/markets/index.ts",
 		"./*": "./src/*/index.ts",
+		"./fair-housing/*": "./src/fair-housing/*.ts",
 		"./renter/*": "./src/renter/*.ts",
 		"./agent/*": "./src/agent/*.ts",
 		"./leads/*": "./src/leads/*.ts",

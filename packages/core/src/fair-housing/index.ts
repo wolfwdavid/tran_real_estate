@@ -5,3 +5,6 @@ export * from './lexicon.js';
 export * from './check.js';
 export * from './apply.js';
 export * from './suite.js';
+export * from './segment.js';
+export * from './version.js';
+export * from './example.js';
