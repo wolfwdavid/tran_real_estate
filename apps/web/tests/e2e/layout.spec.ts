@@ -102,16 +102,23 @@ for (const route of CHROME_ROUTES) {
 }
 
 for (const route of CHROME_ROUTES) {
-	test(`footer links the extension Releases page from ${JSON.stringify(route)}`, async ({
+	test(`footer links the extension install page from ${JSON.stringify(route)}`, async ({
 		page
 	}) => {
 		await page.goto(route);
-		const link = page
-			.getByRole('contentinfo')
-			.getByRole('link', { name: 'Sponsored Listing Filter extension', exact: true });
-		await expect(link).toHaveAttribute(
-			'href',
-			'https://github.com/wolfwdavid/tran_real_estate/releases'
+		const footer = page.getByRole('contentinfo');
+		const link = footer.getByRole('link', {
+			name: 'Sponsored Listing Filter extension',
+			exact: true
+		});
+		expect(new URL((await link.getAttribute('href'))!, page.url()).pathname).toMatch(
+			/\/extension\/$/
+		);
+		// The Releases list now lives on the install page and the privacy page, not the footer.
+		await expect(footer.locator('a[href*="tran_real_estate/releases"]')).toHaveCount(0);
+		await link.click();
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+			'Install the Sponsored Listing Filter extension'
 		);
 	});
 }

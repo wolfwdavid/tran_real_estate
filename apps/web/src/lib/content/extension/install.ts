@@ -5,7 +5,8 @@
 export const RELEASES_URL = 'https://github.com/wolfwdavid/tran_real_estate/releases';
 export const NOT_AFFILIATED = 'Not affiliated with or endorsed by Zillow Group.';
 export const SUMS_NAME = 'SHA256SUMS.txt';
-export const zipName = (version: string): string => `sponsored-listing-filter-${version}-chrome.zip`;
+export const zipName = (version: string): string =>
+	`sponsored-listing-filter-${version}-chrome.zip`;
 
 export function checksumCommands(version: string): readonly { label: string; command: string }[] {
 	return [
@@ -30,7 +31,8 @@ export const PAGE = {
 	downloadHeading: 'Download the release',
 	checkHeading: 'Check the download',
 	checkBody: 'The hash your computer calculates must match the line for the zip in',
-	checkMismatch: 'If the values do not match, delete the zip and download it again. Do not install it.',
+	checkMismatch:
+		'If the values do not match, delete the zip and download it again. Do not install it.',
 	managed:
 		'Managed or work devices may not allow developer-mode extensions. If Developer mode is greyed out, ask your administrator.',
 	updatingHeading: 'Updating',
@@ -90,7 +92,8 @@ const EDGE_STEPS: readonly Step[] = CHROME_STEPS.map((s, i) => {
 		return {
 			text: 'Go to',
 			code: 'edge://extensions',
-			after: 'in the address bar, or open Settings and more, then Extensions, then Manage extensions.'
+			after:
+				'in the address bar, or open Settings and more, then Extensions, then Manage extensions.'
 		};
 	}
 	if (i === 2) return { ...s, text: 'Turn on Developer mode, on the left side.' };

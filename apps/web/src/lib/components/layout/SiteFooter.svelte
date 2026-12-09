@@ -15,7 +15,12 @@
 	const learn = [
 		{ href: resolve('for-renters/'), label: 'For renters', id: '/(marketing)/for-renters' },
 		{ href: resolve('for-investors/'), label: 'For investors', id: '/(marketing)/for-investors' },
-		{ href: resolve('for-agents/'), label: 'For agents', id: '/(marketing)/for-agents' }
+		{ href: resolve('for-agents/'), label: 'For agents', id: '/(marketing)/for-agents' },
+		{
+			href: resolve('extension/'),
+			label: 'Sponsored Listing Filter extension',
+			id: '/(marketing)/extension'
+		}
 	] satisfies FooterLink[];
 	const tools = [
 		{
@@ -102,15 +107,6 @@
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve('feedback/') + ?portal= -->
 								<a href={feedbackHref} aria-current={current('/(marketing)/feedback')} class={link}>
 									Send feedback
-								</a>
-							</li>
-							<li>
-								<a
-									href="https://github.com/wolfwdavid/tran_real_estate/releases"
-									rel="external"
-									class={link}
-								>
-									Sponsored Listing Filter extension
 								</a>
 							</li>
 						</ul>

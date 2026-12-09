@@ -193,3 +193,32 @@ describe('trust page source', () => {
 		expect(read(ROOT, 'scripts', 'assert-csp.mjs')).toContain("'trust/index.html'");
 	});
 });
+
+describe('extension install page source', () => {
+	const page = read(WEB, 'src', 'routes', '(marketing)', 'extension', '+page.svelte');
+	const hasOrderedLists = (src: string) => (src.match(/<ol\b/g) ?? []).length;
+
+	test('the chrome and edge sections are separate headings with their own list', () => {
+		expect(page).toMatch(/<h2 id=\{b\.id\}>/);
+		expect(page).toContain("id: 'chrome'");
+		expect(page).toContain("id: 'edge'");
+		// One <ol> inside the per-browser loop, one for Updating.
+		expect(hasOrderedLists(page)).toBe(2);
+		expect(hasOrderedLists('<main></main>')).toBe(0);
+	});
+
+	test('the h1 comes from the content module and is exact', () => {
+		expect(page).toContain('title={PAGE.h1}');
+		expect(read(WEB, 'src', 'lib', 'content', 'extension', 'install.ts')).toContain(
+			"h1: 'Install the Sponsored Listing Filter extension'"
+		);
+	});
+
+	test('routes, footer and CSP oracle know the page', () => {
+		expect(read(WEB, 'tests', 'e2e', 'routes.ts')).toMatch(/PUBLIC_PAGE_ROUTES[^\]]*'extension\/'/);
+		expect(read(WEB, 'src', 'lib', 'components', 'layout', 'SiteFooter.svelte')).toContain(
+			"id: '/(marketing)/extension'"
+		);
+		expect(read(ROOT, 'scripts', 'assert-csp.mjs')).toContain("'extension/index.html'");
+	});
+});

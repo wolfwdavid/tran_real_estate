@@ -1,5 +1,5 @@
 // Plan 21-01 (DOCS-01, EXT-11): the privacy contact route, the extension Releases links, the footer
-// anchor and the e2e external-host allowlist. Text oracle over the sources.
+// link to the on-site extension page and the e2e external-host allowlist. Text oracle over the sources.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -56,12 +56,10 @@ describe('extension Releases links (D-04, D-05, D-07, D-08)', () => {
 		expect(at).toBeLessThan(privacy.indexOf('</LegalPage>'));
 	});
 
-	test('footer has a literal Releases anchor, rel=external, no target', () => {
-		const m = /<a\b[^>]*tran_real_estate\/releases[^>]*>/.exec(footer);
-		expect(m, 'footer Releases anchor').not.toBeNull();
-		expect(m![0]).toContain(`href="${RELEASES}"`);
-		expect(m![0]).toContain('rel="external"');
-		expect(m![0]).not.toContain('target=');
+	test('footer links the on-site extension page, not Releases', () => {
+		expect(footer).toContain("resolve('extension/')");
+		expect(footer).toContain("id: '/(marketing)/extension'");
+		expect(footer).not.toContain(RELEASES);
 	});
 
 	test('github.com is an allowed external host', () => {

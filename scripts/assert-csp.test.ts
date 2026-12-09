@@ -498,7 +498,7 @@ describe('checkBuild over a temp directory', () => {
 		// 38 entries after Phase 9, plus seven Phase 10 pages and three SEO / share-card files, plus
 		// the Phase 22 Fair Housing checker and trust pages.
 		expect(EXPECTED_PAGES).toContain('trust/index.html');
-		expect(EXPECTED_PAGES).toHaveLength(50);
+		expect(EXPECTED_PAGES).toHaveLength(51);
 		expect(EXPECTED_PAGES).toHaveLength(new Set(EXPECTED_PAGES).size);
 	});
 });
