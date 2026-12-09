@@ -434,6 +434,12 @@ The `extension-release` workflow needs the extension variable set to true and th
    `Get-FileHash -Algorithm SHA256 <zip>` and compare with the file).
 5. Publish, owner only: `gh release edit ext-v0.1.0 --draft=false`.
 
+The site's `/extension/` page prints the version from `apps/extension/package.json` on `main` (file
+names in its checksum commands included) and sends visitors to the newest release on the Releases
+list. Nothing checks that a release for that version is published: the site test only checks that
+`CHANGELOG.md` has a heading for it. Publish the draft (step 5) before, or together with, the
+deploy that carries a version bump; until then the page names a zip that is not on the list.
+
 Failures are fail-closed and each stops the job before anything is uploaded:
 
 - "not an ancestor of origin/main": push `main` first, then tag.

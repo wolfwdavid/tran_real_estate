@@ -105,6 +105,13 @@ describe('copy policy', () => {
 		expect(pageSrc).toContain('{NOT_AFFILIATED}');
 	});
 
+	test('the page does not say a release for the built version exists', () => {
+		const text = collapse(pageSrc);
+		expect(text).not.toMatch(/ext-v\{EXTENSION_VERSION\}/);
+		expect(text).toContain('the newest release listed there');
+		expect(text).toContain('If the newest release on the list has a different version number');
+	});
+
 	test('the page takes the version from build-info and images through asset()', () => {
 		expect(pageSrc).toContain("import { EXTENSION_VERSION } from '#lib/build-info.ts'");
 		expect(pageSrc).toContain('asset(');

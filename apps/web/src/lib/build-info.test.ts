@@ -21,7 +21,9 @@ describe('EXTENSION_VERSION', () => {
 		expect(EXTENSION_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
 	});
 
-	test('is a released version: the changelog has its heading', () => {
+	// A heading is all this proves. Whether a GitHub release for the version is published is not
+	// checked anywhere (no API call, D-18), so the install page must not say that it is.
+	test('the changelog has a heading for this version', () => {
 		const changelog = readFileSync(join(EXT, 'CHANGELOG.md'), 'utf8');
 		expect(changelog).toContain(`## [${EXTENSION_VERSION}]`);
 	});

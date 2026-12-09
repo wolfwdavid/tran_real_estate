@@ -42,8 +42,12 @@
 
 	<h2>{PAGE.downloadHeading}</h2>
 	<p>
-		Open the releases page and download two files from the newest ext-v{EXTENSION_VERSION} release:
-		{zipName(EXTENSION_VERSION)} and {SUMS_NAME}. The same zip works in Chrome and Edge.
+		Open the releases page and download two files from the newest release listed there: the zip,
+		named like {zipName(EXTENSION_VERSION)}, and {SUMS_NAME}. The same zip works in Chrome and Edge.
+	</p>
+	<p>
+		This page was built from version {EXTENSION_VERSION} of the extension. If the newest release on the
+		list has a different version number, use its file name in the commands below.
 	</p>
 	<p>
 		<a href={RELEASES_URL} rel="external" class={cta}>
