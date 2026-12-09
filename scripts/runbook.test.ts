@@ -170,6 +170,88 @@ describe('Roll back', () => {
 		expect(flat).toMatch(/Roll forward only after the rollback's smoke has concluded/);
 		expect(flat).toMatch(/Never leave the old build live unintentionally/);
 	});
+
+	describe('Rollback drill record (21-07, D-18)', () => {
+		const start = s.indexOf('\n### Rollback drill\n');
+		const drill =
+			start === -1
+				? ''
+				: s.slice(
+						start,
+						s.indexOf('\n### ', start + 1) === -1 ? undefined : s.indexOf('\n### ', start + 1)
+					);
+		const flatDrill = drill.replace(/\s+/g, ' ');
+		const flat = s.replace(/\s+/g, ' ');
+		/** Value of a `- **Label:** value` field (continuation lines joined). */
+		const field = (label: string): string => {
+			const m = new RegExp(
+				`^- \\*\\*${label}:\\*\\* ([\\s\\S]*?)(?=\\n- \\*\\*|\\n\\n|$)`,
+				'm'
+			).exec(drill);
+			return (m?.[1] ?? '').replace(/\s+/g, ' ').trim();
+		};
+		const SHA_FIELDS = ['Rolled back to \\(SHA\\)', 'Rolled forward to \\(SHA\\)'];
+		const ID_FIELDS = [
+			'Rollback ci run',
+			'Rollback deploy job',
+			'Rollback live-smoke run',
+			'Roll-forward ci run',
+			'Roll-forward deploy job',
+			'Roll-forward live-smoke run'
+		];
+
+		test('the subsection sits under Roll back, after the fast rollback steps, with every labelled field', () => {
+			expect(start).toBeGreaterThan(s.indexOf('### Fast rollback'));
+			for (const label of [
+				'Date',
+				'Time the old build was live',
+				'Deviations',
+				...SHA_FIELDS,
+				...ID_FIELDS
+			])
+				expect(field(label), label).not.toBe('');
+		});
+
+		test('SHA fields are full SHAs, id fields are digits, nothing is a placeholder', () => {
+			for (const label of SHA_FIELDS) expect(field(label), label).toMatch(/^`[0-9a-f]{40}`$/);
+			for (const label of ID_FIELDS) expect(field(label), label).toMatch(/^`?\d{9,}`?\b/);
+			expect(field(SHA_FIELDS[0])).toBe('`4ee9176a1538e7c52f72bc5b8b1bd5110bc71d3a`');
+			expect(field(SHA_FIELDS[1])).toBe('`dfd76154c6802f1bcfb10c34deba4f87b16ef7c3`');
+			expect(field('Rollback ci run')).toMatch(/^`48185498606`/);
+			expect(field('Roll-forward ci run')).toMatch(/^`48192295287`/);
+			expect(drill).not.toMatch(/TBD|TODO|placeholder|<[^>]+>/);
+			expect(field('Rolled back to \\(SHA\\)')).not.toBe(field('Rolled forward to \\(SHA\\)'));
+		});
+
+		test('records the measured outage and the outcome', () => {
+			expect(field('Time the old build was live')).toMatch(/5 minutes 46 seconds/);
+			expect(flatDrill).toMatch(/ended on .{0,40}with a green live smoke/);
+		});
+
+		test('the unverified-chaining marker is gone and the observed chaining is stated', () => {
+			expect(DOC).not.toMatch(/verif\w* on the first drill/);
+			expect(flat).toMatch(
+				/A re-run of `ci` does chain `live-smoke`, with the old SHA as the expected version/
+			);
+		});
+
+		test('a failed re-run with a 5xx changes nothing: check the attempt number, retry once', () => {
+			expect(flat).toMatch(/failed `gh run rerun` with a 5xx changes nothing/);
+			expect(flat).toMatch(/[Cc]heck the run's attempt number, then retry once/);
+			expect(flat).toMatch(/retry once/);
+			expect(field('Deviations')).toMatch(/HTTP 502/);
+		});
+
+		test('each re-run is a new attempt; --job takes the deploy job id of the attempt being re-run', () => {
+			expect(flat).toMatch(/Each re-run creates a new attempt with a new deploy job id/);
+			expect(flat).toMatch(/the deploy job id of the attempt being re-run/);
+		});
+
+		test('gh run list shows the default-branch tip as the head SHA of the chained live-smoke', () => {
+			expect(flat).toMatch(/`gh run list` shows .{0,60}head SHA as the default-branch tip/);
+			expect(flat).toMatch(/expected version in the log is what proves which commit was tested/);
+		});
+	});
 });
 
 describe('Read a live-smoke result', () => {

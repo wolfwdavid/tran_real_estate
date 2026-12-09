@@ -100,6 +100,13 @@ possible for 7 days after the run, because `actions/upload-pages-artifact@v5.0.0
 `github-pages` artifact for `retention-days: 7`; after that the deploy job has nothing to publish.
 Re-runs use the original actor's privileges.
 
+Each re-run creates a new attempt with a new deploy job id. The id to pass to `--job` is
+the deploy job id of the attempt being re-run; the id of the original attempt keeps working.
+
+A failed `gh run rerun` with a 5xx changes nothing (the drill got `failed to get job: HTTP 502`):
+the run stays at its attempt number and the live site does not change. Check the run's attempt
+number, then retry once. A second failure is a stop, not a loop.
+
 Then check the result, in this order:
 
 1. `_app/version.json` on the live site reports the rolled-back SHA. Add a query string to bust the
@@ -107,9 +114,11 @@ Then check the result, in this order:
 2. The chained `live-smoke` for that run is green and not superseded. Read its log: a superseded
    result is exit 0 with a `::notice::` and no tests run, and a superseded result is not proof. In
    that case run one manual `workflow_dispatch` of `live-smoke` with `base_url` and `expect_version`
-   set to the rolled-back SHA (a dispatch is never superseded). Whether a re-run of `ci` chains
-   `live-smoke` for the old head SHA is verified on the first drill; the "Rollback drill" record
-   holds what was observed once it exists.
+   set to the rolled-back SHA (a dispatch is never superseded). A re-run of `ci` does chain
+   `live-smoke`, with the old SHA as the expected version (`SMOKE_EXPECT_VERSION` in its log), so a
+   dispatch is only the fallback. `gh run list` shows that live-smoke run's head SHA as the
+   default-branch tip, not the SHA under test; the expected version in the log is what proves which
+   commit was tested.
 
 ### Safety rules
 
@@ -130,7 +139,26 @@ so it can fail on an advisory published after the original run, for reasons unre
 
 A `workflow_dispatch` of `ci` never deploys: the deploy job requires a push event on `main`.
 
-The procedure is drilled in the "Rollback drill" record, once that record exists.
+The procedure was drilled once; the record follows.
+
+### Rollback drill
+
+Run on 2026-12-09 (UTC, just after midnight; the local working day was 2026-12-08), against the live
+origin, with the owner's approval for each live step. Pre-flight before each step: no run queued or
+in progress on `main`, and the live `_app/version.json` was the newer SHA. Push 2 was docs-only, so
+both builds serve identical site content.
+
+- **Date:** 2026-12-09 (UTC)
+- **Rolled back to (SHA):** `4ee9176a1538e7c52f72bc5b8b1bd5110bc71d3a`
+- **Rolled forward to (SHA):** `dfd76154c6802f1bcfb10c34deba4f87b16ef7c3`
+- **Rollback ci run:** `48185498606` (attempt 2 at 01:48:24; Pages artifact created 2026-12-08T23:46:15Z)
+- **Rollback deploy job:** `147914490814` (original attempt; the re-run attempt's job is `147976335069`, 01:48:24 to 01:48:33, 9 s)
+- **Rollback live-smoke run:** `48207933492` (chained by the re-run, event `workflow_run`, success at about 01:50:21; log shows `SMOKE_EXPECT_VERSION` = `4ee9176a1538e7c52f72bc5b8b1bd5110bc71d3a`, 84 passed, not superseded, no 429)
+- **Roll-forward ci run:** `48192295287` (attempt 2 at 01:54:02)
+- **Roll-forward deploy job:** `147935344885` (original attempt; the re-run attempt's job is `147978925658`, 01:54:02 to 01:54:19)
+- **Roll-forward live-smoke run:** `48208706381` (chained, created 01:54:22, success at about 01:55:49; `SMOKE_EXPECT_VERSION` = `dfd76154c6802f1bcfb10c34deba4f87b16ef7c3`, 84 passed)
+- **Time the old build was live:** 5 minutes 46 seconds (01:48:33 to 01:54:19). The site ended on the newer SHA with a green live smoke.
+- **Deviations:** the first rollback attempt at 01:47:07 failed with `failed to get job: HTTP 502: Server Error` from the GitHub API; the run stayed at attempt 1 and the live site did not change; the same command succeeded at 01:48:17. The re-run chained `live-smoke` on its own (the 21-06 text left that open), so no manual dispatch was needed. The rollback was confirmed by the live `_app/version.json` (cache-busted) reporting the old SHA at 01:49:08, its first check after the deploy. The steps above were corrected for these points: the transient-failure rule, the chaining answer, the `gh run list` head-SHA caveat, and the per-attempt deploy job id.
 
 ## Read a live-smoke result
 
