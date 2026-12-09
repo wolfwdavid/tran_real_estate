@@ -88,6 +88,50 @@
 
 ---
 
+## Milestone: v1.2 — Maintenance & Release Hygiene
+
+**Shipped:** 2026-12-08 (final push pending the owner)
+**Phases:** 4 (18-21) | **Plans:** 24 | **Commits:** 105 | **Calendar:** 17 days (2026-11-21 → 2026-12-08)
+
+### What Was Built
+- A paced live smoke (84 tests) that never ignores a 429 and ends green with a notice when a newer commit superseded the pushed one; three consecutive green chained runs.
+- A JS budget oracle that counts the Kit 3 boot closure, cross-checked against browser transfer at 0 B difference on nine routes, and 2 KB of headroom on every gated route with the 60 KB limit unchanged.
+- Smoke before deploy, actionlint, verify/CI hygiene parity and an extension release gated on a green `ci` run; the privacy contact route, the extension Releases link, a README that matches the repository, and a rollback drilled on the live site.
+
+### What Worked
+- **Measuring before cutting.** The emulator request counter gave Phase 18 a per-spec volume before any test was changed, and the browser cross-check gave Phase 19 a number to hold the oracle to.
+- **Mutation proofs on every gate.** Planting the failure (a removed superseded rule, an undercount, a missing ci check) found pins that were too weak three times, before a review or the runner did.
+- **Plan check on parallelism.** Parallel plan waves that would have shared one working tree were caught at plan check and made serial.
+- **Drilling the procedure.** The rollback was researched and then performed once on the live site; the drill changed the RUNBOOK and the artifact retention.
+- **One owner approval per push, tag and live step**, with run links recorded in the summary.
+
+### What Was Inefficient
+- **A new advisory turned the first Phase 20 push red.** `pnpm audit:deps` was the one gate missing from the pre-push list; Dependabot PR #24 had to be merged to clear a minimatch advisory published between pushes. Phase 19 hit the same pattern (cross-spawn and ws).
+- **The rollback in the RUNBOOK could not work as written.** With a 1-day artifact retention and "Re-run all jobs" rebuilding, the documented path was not a rollback; it took research, a retention change and a rewrite before the drill.
+- **A defect only a leg without the root build could show** (`budget-transfer.spec.ts` on the sub leg) cost a second Phase 19 push.
+- **A subagent spawn for the push plan was declined by the permission classifier**, and the orchestrator ran the proof inline.
+- **Audit-found debt after the phases were verified:** a product bug in the slider import (Phase 19 review WR-06) and stale records only surfaced at the milestone audit, and one requirement (SMOKE-08) never reached a SUMMARY frontmatter again.
+
+### Patterns Established
+- `pnpm audit:deps` and a look at open Dependabot security PRs are part of the pre-push proof.
+- Rollback is a deploy-only re-run of the tested artifact within the 7-day retention; "Re-run all jobs" and a `workflow_dispatch` of `ci` are not rollbacks.
+- A superseded live-smoke result is not proof; a manual dispatch with `base_url` and `expect_version` is.
+- The release gate accepts only a push-triggered green `ci` run on `main` for the exact tagged SHA.
+
+### Key Lessons
+1. Put `pnpm audit:deps` in the pre-push list even when no dependency changed; advisories land between pushes (captured in `tasks/lessons.md`, 2026-12-08).
+2. Do not trust a documented recovery procedure until it has been drilled once; check what the platform actually keeps (artifact retention) before writing it down.
+3. Make parallel plan waves serial when they share one working tree, and catch it at plan check.
+4. Mutation-prove each new pin; a weak pin looks identical to a strong one until it is planted against.
+5. Run any spec that reads a build against every CI leg's build set, not only the root build.
+
+### Cost Observations
+- Model mix: not recorded for this milestone.
+- Sessions: not counted.
+- Notable: the permission classifier declined one subagent spawn; single inline runs were enough for the push proof.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -96,6 +140,7 @@
 |-----------|----------|--------|------------|
 | v1.0 | ~12 | 11 | Wave-parallel executors with contracts-first wave 1; evidence-derived launch audit; audit exceptions module |
 | v1.1 | not counted | 6 | Live smoke after every deploy; one tool per plan with a gate and a push; one owner UAT ledger; owner approval dialog for every push, tag and publish |
+| v1.2 | not counted | 4 | Every gate proven by mutation; deploy-only rollback drilled on the live site; pre-push list gains the dependency audit; owner approval for every push and live step |
 
 ### Cumulative Quality
 
@@ -103,8 +148,10 @@
 |-----------|-------|----------|-------------------|
 | v1.0 | 6,647 unit + 2,327 E2E + 261 extension | not measured (oracles + axe per route instead) | assert-csp, assert-seo, assert-budget, assert-extension, serve-pages, guard-real-data, launch-audit, audit-evidence |
 | v1.1 | totals not re-counted at close (last full gate: Phase 16 plan 13; scripts project 1,258 and extension unit 242 on 2026-11-20) | not measured | smoke.mjs and the smoke specs, live-smoke gate, lane guard, origin-parity, release check scripts (version, ancestor, probe, notes, zip allowlist) |
+| v1.2 | 7,655 unit tests in 382 files at `e88d511`; E2E and extension totals not re-counted at close | not measured | budget cross-check (browser transfer vs oracle), superseded-SHA rule in smoke.mjs, ci-status release gate, actionlint version guard, README and RUNBOOK oracles |
 
 ### Top Lessons (Verified Across Milestones)
 
 1. Verify the gate inputs (audit, memory, third-party DOM) before the long chain, not after it fails.
 2. Instant reads of asynchronously-set state are the dominant source of "flaky" E2E failures; poll them.
+3. Gates need a planted failure to count: mutation-prove every new pin, and put the dependency audit in the pre-push list.

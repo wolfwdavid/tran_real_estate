@@ -184,3 +184,8 @@
   minimatch advisory (GHSA-3924-r96c-gp9w, fixed in 11.0.10) had landed since the last green main, and the local
   pre-push list had every other gate but that one. Before asking for a push, also look at the open Dependabot
   security PRs: an open, green one is the fix that main is missing.
+
+## 2026-12-09: Phase 21 rollback drill
+
+- Rule: a documented recovery procedure is not proven until it has been performed once. The RUNBOOK's rollback ("re-run the deploy on the previous commit") could not work as written: the Pages artifact kept 1 day by default, and "Re-run all jobs" rebuilds and re-runs `pnpm audit:deps` against today's advisories. The working path is `gh run rerun <run-id> --job <deploy-job-id>` within the 7-day `retention-days`, followed by a check that live `_app/version.json` equals the rolled-back SHA and a live smoke that is not superseded. A 5xx from `gh run rerun` changes nothing; retry once.
+- Rule: a spec that reads a build directory must work on every CI leg's build set (the sub leg has only `build-sub`); `budget-transfer.spec.ts` read the root build at collection time and cost a second Phase 19 push.

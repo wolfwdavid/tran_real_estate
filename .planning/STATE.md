@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Maintenance & Release Hygiene
-status: executing
-stopped_at: "Phase 21 complete (7/7, verified, review warnings fixed) - all v1.2 phases done; milestone audit next; final docs push pending owner approval"
-last_updated: "2026-12-08T19:40:00.000Z"
-last_activity: 2026-12-08 -- Phase 21 complete
+status: Awaiting next milestone
+stopped_at: "v1.2 archived (milestone complete, tagged locally); next: owner-approved final push, then /gsd-new-milestone"
+last_updated: "2026-12-08T23:30:00.000Z"
+last_activity: 2026-12-08 -- v1.2 milestone archived
 progress:
   total_phases: 4
   completed_phases: 4
@@ -18,17 +18,17 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-20)
+See: .planning/PROJECT.md (updated 2026-12-08)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 21 — site, docs & rollback drill
+**Current focus:** Planning the next milestone (after the owner-approved final push)
 
 ## Current Position
 
-Phase: 21
-Plan: 7 of 7 (all done)
-Status: Phase complete, milestone audit next
-Last activity: 2026-12-08 -- Phase 21 complete
+Phase: Milestone v1.2 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-08 — Milestone v1.2 completed and archived
 
 ## Performance Metrics
 
@@ -817,26 +817,28 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-11-30T22:14:32.900Z
-Stopped at: Completed 18-04-PLAN.md (RUNBOOK volume table and LIVE_REQUEST_CEILING 1600 tied by a test; superseded outcome documented; scripts projects, lint:workflows, check and smoke:local green at c84cc6e, builds stamped c84cc6e). Next: 18-05 (owner-gated proof pushes; rebuild first).
+Last session: 2026-12-08T23:30:00.000Z
+Stopped at: v1.2 archived (archive files, collapsed ROADMAP, MILESTONES, RETROSPECTIVE, PROJECT evolved, REQUIREMENTS.md removed; tag `v1.2` created locally, not pushed). The live origin serves `dfd7615`; the local commits (drill record, review fixes, audit, slider fix `e88d511`, stale records `9657700`, the archive commit) are not pushed.
 Resume file: None
-Next: Phase 13 closed 2026-11-01 on the green 7372b61 trio (ci 41218226897, live-smoke 41220812811). Carried: Search Console sitemap read (LIVE-05, ledger L86/L99, owner target 2026-11-04; when it lands add 41-search-console-sitemap.png, set L86/L99 passed, tick LIVE-05; if still "Couldn't fetch" on 2026-11-04 resubmit once with the full URL, then investigate). Open quick task: map HTTP 429 on live-smoke navigation to the exit-2 precondition path. Then Phase 14 (Carried Debt).
+Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
 ## Deferred Items
 
-Items acknowledged and deferred at milestone close on 2026-11-20 (owner chose to complete v1.1 and carry the debt):
+Items carried at milestone close on 2026-12-08 (owner chose to complete v1.2 with the debt after fixing `e88d511` and `9657700`; details in `.planning/milestones/v1.2-MILESTONE-AUDIT.md`):
 
 | Category | Item | Status |
 |----------|------|--------|
-| uat_gap | 02-HUMAN-UAT.md (3 open scenarios) | superseded by .planning/HUMAN-UAT.md |
-| uat_gap | 03-HUMAN-UAT.md (9 open scenarios) | superseded by .planning/HUMAN-UAT.md |
-| uat_gap | 12-HUMAN-UAT.md (1 open scenario) | superseded by .planning/HUMAN-UAT.md |
-| uat_gap | 01, 04 to 11 HUMAN-UAT.md (9 files, 0 open scenarios) | superseded |
-| verification_gap | 01 to 13 VERIFICATION.md (13 files) | human_needed (owner rows in .planning/HUMAN-UAT.md: 68 pending, 2 carried) |
-| verification_gap | 17-VERIFICATION.md | gaps_found; the one records gap was closed after the report (closure note in the file) |
-
-Tech debt W1 to W5 and I1 to I8: .planning/milestones/v1.1-MILESTONE-AUDIT.md.
+| code_review | Phase 19 WR-01..WR-05 and IN-01..IN-06 (oracle fails open on a changed Kit boot shape, slack tolerance, tracker chunk outside the headroom rule, hard-coded nine routes, rolldown chunk-name ordering) | open (WR-06 fixed in `e88d511`) |
+| code_review | Phase 20 IN-01..IN-04 and Phase 21 IN-01..IN-07 | open (info) |
+| test_gap | Affordability slider once-only guard (`e88d511`) not mutation-proven | open |
+| verification_gap | EXT-10: `ci-status` never run on a real `ext-v*` tag push with the workflow token | owner check in HUMAN-UAT.md |
+| verification_gap | 20-VERIFICATION.md and 21-VERIFICATION.md `human_needed` | 20: the real tag; 21: the final push |
+| dependabot | PRs #23 (green on an old base), #21 and #13 (red, stale), #11 (green, stale) | open |
+| docs | README Routes table lacks about 13 of 44 routes | open |
+| records | Phase 18: SMOKE-08 not in a SUMMARY frontmatter, `18-VALIDATION.md` `nyquist_compliant: false`, no `18-REVIEW.md`, 18-VERIFICATION W1/W2/W3/W5 open; live request figure is an emulator projection | open |
+| uat_gap | `.planning/HUMAN-UAT.md`: 67 owner rows pending; L86/L99 (Search Console sitemap read, LIVE-05) carried | owner |
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Approve and run the final push of `main` (and the `v1.2` tag, if wanted); check ci, the deploy and the chained live-smoke on the pushed SHA
+- Start the next milestone with /gsd-new-milestone (candidate scope: `Next Milestone Goals` in `.planning/PROJECT.md`)

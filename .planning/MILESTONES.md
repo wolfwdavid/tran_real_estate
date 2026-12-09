@@ -1,5 +1,36 @@
 # Milestones
 
+## v1.2 Maintenance & Release Hygiene (Shipped: 2026-12-08)
+
+**Delivered:** The live smoke is a trustworthy signal (paced, no ignored 429, no false red on a superseded push), the JS size gate counts what a route really loads under SvelteKit 3 with 2 KB of headroom, a broken build, a malformed workflow or an unverified tag can no longer reach deploy or release, the privacy page and README say what is true, and the rollback is proven on the live site. No new portal features. Delivery state: the live origin serves `dfd7615`; the drill record, review fixes, milestone audit, slider fix and this archive are pending the final owner-approved push.
+
+**Phases completed:** 4 phases (18-21), 24 plans (task count not recorded in the summaries)
+**Timeline:** 2026-11-21 → 2026-12-08 (17 days), 105 commits, 276 files changed (+15,153 / −1,877; 76 of them under `.planning/`)
+**Git range:** `f91b91b` (chore: remove REQUIREMENTS.md for v1.1 milestone) → `e88d511` (fix(web): load the affordability slider once and survive a failed import)
+**Audit:** `milestones/v1.2-MILESTONE-AUDIT.md` (status `tech_debt`: 14/14 requirements, 4/4 phases verified, 0 broken integration, 4/4 flows)
+
+**Key accomplishments:**
+
+1. **Live smoke stability (Phase 18).** A nine-route third-party sample, one shared service worker install and SEO share tags read from HTML cut the live suite from 121 to 84 tests (projected 1,535 requests against a 1,600 ceiling pinned in the RUNBOOK); a 429 is never ignored and a superseded SHA ends green with a notice; three consecutive pushes each had a green chained live-smoke run (45464746530, 45474914496, 45541492177).
+2. **Honest JS budget (Phase 19).** `assert-budget` counts the Kit 3 boot closure and a browser cross-check agrees at 0 B on all nine gated routes; error-node, slider and shell-chunk cuts put every route at or under 58 KB with the 60 KB limit unchanged; Dependabot group PR #20 merged green on both budget steps (`624f9e3`).
+3. **Release and deploy gates (Phase 20).** The smoke suite runs on all three CI legs before deploy, actionlint runs over every workflow, `pnpm verify` runs the same commit-hygiene check as CI under a parity test, and `extension-release.yml` creates no release unless a push-triggered `ci` run on `main` is green for the tagged commit; delivered on ci 48162908487 and live-smoke 48168194839 at `b79fc02`.
+4. **Site and records match the repository (Phase 21).** The privacy page shows the GitHub issues contact route, the footer and install guide link to the extension Releases page, the README matches the verify chain, test projects, builds and scripts, and the audit ignore list, lane-manifest import and guard comments are corrected (ci 48192295287 and live-smoke 48195914670 at `dfd7615`).
+5. **Rollback drilled on the live site (Phase 21).** Pages artifact retention set to 7 days; the RUNBOOK's rollback was found unworkable as first written (1-day retention, "Re-run all jobs" rebuilds) and rewritten as a deploy-only re-run of the tested artifact; drilled on 2026-12-09 UTC (live-smoke 48207933492 expecting `4ee9176`, then 48208706381 expecting `dfd7615`; old build live 5 min 46 s).
+
+### Known Gaps
+
+Accepted as tech debt at completion (owner choice 2026-12-08, after fixing the affordability slider bug in `e88d511` and the stale records in `9657700`; full list in `milestones/v1.2-MILESTONE-AUDIT.md`):
+
+- **Phase 19 review.** Warnings WR-01 to WR-05 (the budget oracle fails open if Kit's boot script changes shape; the shell chunk split depends on rolldown chunk-name ordering) and the info items are open; the slider fix's once-only guard is not mutation-proven.
+- **EXT-10 never run on a real tag.** The `ci-status` step has not run on an `ext-v*` tag push with the workflow token.
+- **Dependabot PRs #23, #21, #13 and #11 open** (#23 green only on a base that predates the Phase 20 gates; #13 targets an adapter-static major the repo has left).
+- **README Routes table** lacks about 13 of 44 routes.
+- **Owner rows.** 67 HUMAN-UAT rows pending; LIVE-05 (Search Console sitemap read, L86/L99) still carried.
+- **Phase 18.** SMOKE-08 is not in any SUMMARY frontmatter, `18-VALIDATION.md` has `nyquist_compliant: false`, no code review exists, and the live request figure is a projection from the emulator.
+- **Info findings** in the Phase 20 and 21 reviews are open.
+
+Archives: `milestones/v1.2-ROADMAP.md`, `milestones/v1.2-REQUIREMENTS.md`, `milestones/v1.2-MILESTONE-AUDIT.md`.
+
 ## v1.1 Launch & Hardening (Shipped: 2026-11-20)
 
 **Delivered:** The v1.0 build is live at `https://wolfwdavid.github.io/tran_real_estate/`, every deploy is followed by a read-only live smoke, the debt carried out of v1.0 is closed, the test suites are deterministic under load, the toolchain is on pnpm 12, SvelteKit 3 and Vitest 5, and the Zillow extension is published as the `ext-v0.1.0` GitHub Release. No new portal features.

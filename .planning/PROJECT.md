@@ -153,11 +153,31 @@ Validated in Phase 17: Extension Release (2026-11-20) — 5/6 on the revised goa
 
 Not validated in v1.1: LIVE-05 (partial; the Search Console sitemap read is carried, HUMAN-UAT L86/L99) and EXT-09 (cut 2026-11-20, GitHub Release only).
 
+Validated in Phase 18: Live Smoke Stability (2026-11-28) — 4/4 success criteria verified (`18-VERIFICATION.md`, criterion 1 by owner override: volume counted on the emulator and projected to 1,535 requests, not counted on the live origin). Three consecutive pushes each had a green chained live-smoke run: 45464746530 (`e9fbb74`), 45474914496 (`5a68c3f`), 45541492177 (`dac9e51`), 84 tests each, zero retries.
+
+- ✓ SMOKE-07 — The live smoke is paced (nine-route third-party sample, one shared service worker install, SEO share tags from HTML; 121 tests cut to 84, ceiling 1,600 requests pinned in the RUNBOOK), maps no 429 to a pass, and keeps zero retries (Phase 18)
+- ✓ SMOKE-08 — A push superseded by a newer deploy ends the chained live smoke green with a notice instead of a false red, pinned by tests on `scripts/smoke.mjs` and `live-smoke.yml` (Phase 18)
+
 Validated in Phase 19: JS Budget Accuracy & Headroom (2026-12-02) — 4/4 success criteria verified (`19-VERIFICATION.md`), live at `624f9e3`.
 
 - ✓ BUDGET-01 — `scripts/assert-budget.mjs` counts the Kit 3 boot closure; a browser cross-check agrees with it at 0 B difference on all nine gated routes on both builds (Phase 19)
 - ✓ BUDGET-02 — Every gated route is at or under 58 KB by the corrected count with the 60 KB limit unchanged; tightest is `tools/affordability/` at 57.3 KB on the configured build. The analytics tracker chunk (about 0.9 KB) is a named allowance outside that count (Phase 19)
 - ✓ BUDGET-03 — Svelte held at 5.58.0 or lower for Dependabot; group PR #20 merged green on both JS budget steps (Phase 19)
+
+Validated in Phase 20: CI & Release Gates (2026-12-08) — 4/4 must-haves verified (`20-VERIFICATION.md`, `human_needed` for one runner-only item); ci 48162908487 and live-smoke 48168194839 green at `b79fc02` after a first push went red on a new minimatch advisory (cleared by merging Dependabot PR #24).
+
+- ✓ CI-01 — `ci.yml` runs the smoke suite against the local build on all three legs before the deploy job, and a failing smoke blocks the deploy (Phase 20)
+- ✓ CI-02 — actionlint runs over every workflow file in the hygiene job and a workflow error fails the run (Phase 20)
+- ✓ CI-03 — `pnpm verify` runs the same commit-hygiene history check as CI, with the parity pinned by a test (Phase 20)
+- ✓ EXT-10 — `extension-release.yml` creates no release unless a push-triggered `ci` run on `main` concluded success for the tagged commit; covered by `extension-release-gate.test.ts`; never run on a real `ext-v*` tag (Phase 20)
+
+Validated in Phase 21: Site, Docs & Rollback Drill (2026-12-08) — 5/5 must-haves verified (`21-VERIFICATION.md`, `human_needed` for the final push); ci 48185498606 and live-smoke 48189896957 at `4ee9176`, ci 48192295287 and live-smoke 48195914670 at `dfd7615`.
+
+- ✓ SMOKE-09 — Rollback by deploy-only re-run of the tested Pages artifact drilled on the live site on 2026-12-09 UTC (live-smoke 48207933492 expecting `4ee9176`, then 48208706381 expecting `dfd7615`; old build live 5 min 46 s) and recorded in `docs/RUNBOOK.md`; artifact retention set to 7 days (Phase 21)
+- ✓ EXT-11 — The footer and privacy page link to the extension's GitHub Releases page; `docs/EXTENSION-INSTALL.md` gives the URL (Phase 21)
+- ✓ DOCS-01 — The privacy page shows the GitHub issues link as the contact route and no longer says contact details will be posted before launch (Phase 21)
+- ✓ DOCS-02 — `README.md` matches the verify chain, `test:unit` project list, build count and script table (pinned by `scripts/readme.test.ts`); the Routes table still omits about 13 pages (Phase 21)
+- ✓ DOCS-03 — Audit ignore list equals the recorded exceptions, Vitest configs import the lane manifest without the native-loader warning, guard comments cite Vitest 5 (Phase 21)
 
 ### Active
 
@@ -235,30 +255,27 @@ Validated in Phase 19: JS Budget Accuracy & Headroom (2026-12-02) — 4/4 succes
 
 **Phase 15 complete (2026-11-11): unit and E2E runs are deterministic under parallel load.** Eleven plans; serial lanes for timing-budget tests, a mechanical guard against unannotated timeout raises and retries, capped workers, and a dated evidence file. ci 42947670555 is green on `11b58f9`. Open items: the advisory code review (`15-REVIEW.md`) found guard bypasses (1 critical: a timeout of `0` passes every rule; 9 warnings), none exploited by a file in the tree today, not yet fixed; the live smoke fails on HTTP 429 from the live site (open quick task); the Search Console sitemap read is still carried from Phase 13.
 
-**Shipped v1.1 Launch & Hardening on 2026-11-20** (6 phases, 72 plans, 143 tasks, 332 commits). The site is live at `https://wolfwdavid.github.io/tran_real_estate/` with a read-only live smoke after every deploy; the toolchain is pnpm 12, SvelteKit 3.1 and Vitest 5 (Phase 16, 2026-11-16); the extension is published as the `ext-v0.1.0` GitHub Release (Phase 17; no store listing, owner decision 2026-11-20). Last proven state: ci 44809028792 and live-smoke 44812409812 green on `ae7f163`. Requirements 39/41 (LIVE-05 partial, EXT-09 cut). The milestone audit closed with status `tech_debt` and no blocker; the open items are the scope of milestone v1.2 below.
+**Shipped v1.1 Launch & Hardening on 2026-11-20** (6 phases, 72 plans, 143 tasks, 332 commits). The site is live at `https://wolfwdavid.github.io/tran_real_estate/` with a read-only live smoke after every deploy; the toolchain is pnpm 12, SvelteKit 3.1 and Vitest 5 (Phase 16, 2026-11-16); the extension is published as the `ext-v0.1.0` GitHub Release (Phase 17; no store listing, owner decision 2026-11-20). Last proven state: ci 44809028792 and live-smoke 44812409812 green on `ae7f163`. Requirements 39/41 (LIVE-05 partial, EXT-09 cut). The milestone audit closed with status `tech_debt` and no blocker; the open items became the scope of milestone v1.2.
 
-Archive: `.planning/milestones/v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-MILESTONE-AUDIT.md`, `v1.0-ROADMAP.md`, `v1.0-REQUIREMENTS.md`, `v1.0-MILESTONE-AUDIT.md`; summary in `.planning/MILESTONES.md`; lessons in `.planning/RETROSPECTIVE.md` and `tasks/lessons.md`.
+**Shipped v1.2 Maintenance & Release Hygiene on 2026-12-08** (4 phases, 24 plans, 105 commits). The live smoke is paced and trustworthy (84 tests, no ignored 429, superseded pushes end green), the JS budget oracle counts what Kit 3 ships with 2 KB of headroom under an unchanged 60 KB limit, smoke runs before deploy, actionlint and the hygiene parity run in CI, the extension release is gated on a green `ci` run, the privacy page names the GitHub issues contact route, and the rollback (deploy-only re-run, 7-day artifact retention) is drilled on the live site. Requirements 14/14; the milestone audit closed `tech_debt` and the owner chose to close with the debt on 2026-12-08 after fixing the affordability slider bug (`e88d511`) and the stale records (`9657700`). Last proven state on the live origin: ci 48192295287 and live-smoke 48195914670 green at `dfd7615`; the rollback drill ended on the same build. **The final push is pending:** the drill record, review fixes, milestone audit, slider fix, stale-record corrections and the v1.2 archive commit exist locally only (11 commits ahead of `origin/main` before the archive commit), and the `v1.2` tag is local.
 
-## Current Milestone: v1.2 Maintenance & Release Hygiene
+Archive: `.planning/milestones/v1.2-ROADMAP.md`, `v1.2-REQUIREMENTS.md`, `v1.2-MILESTONE-AUDIT.md`, `v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-MILESTONE-AUDIT.md`, `v1.0-ROADMAP.md`, `v1.0-REQUIREMENTS.md`, `v1.0-MILESTONE-AUDIT.md`; summary in `.planning/MILESTONES.md`; lessons in `.planning/RETROSPECTIVE.md` and `tasks/lessons.md`.
 
-**Goal:** Clear the debt carried out of v1.1 so routine dependency updates and deploys pass without manual help. No new portal features.
+## Next Milestone Goals
 
-**Target features:**
-- Live smoke and rate limits: the live smoke stays green when the Pages CDN rate-limits (HTTP 429). Both runs on the v1.1 archive push `f91b91b` failed this way (chained run 44932727516 with 25 navigations at 429, the one permitted re-dispatch 44959696791 with 26), while ci 44930906984 and the deploy were green and the site serves `f91b91b`
-- JS size budget: restore headroom on `tools/cash-on-cash` (0.06 KB today; the weekly Dependabot PR #18 fails CI on it) and make the budget oracle count what Kit 3 actually ships (59.78 KB counted against 62.85 KB measured)
-- Deploy order: run the smoke suite in CI before the deploy; actionlint in CI; `pnpm verify` and CI run the same hygiene checks
-- Release workflow: a release is refused unless ci was green for the tagged commit
-- Site and docs: privacy page contact text, a link from the site to the extension Releases page, README refresh after phases 12-17, stale records (roadmap host name, stale audit exception, Vitest guard comments)
+Not yet defined; `/gsd-new-milestone` starts it, after the owner-approved final push of the local v1.2 commits. Candidates, from the carried v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the existing Future items:
 
-**Owner items riding along (not phase work):** the Search Console sitemap read (LIVE-05, HUMAN-UAT L86/L99), 67 pending HUMAN-UAT rows, the decision on Dependabot PRs #10 and #13.
-
-**Out of this milestone:** new portal features, monetization (hosted tier, accounts, billing; needs a host other than GitHub Pages), any store listing for the extension.
+- **Budget oracle hardening:** make the oracle fail closed if Kit's boot script changes shape (WR-01), tighten the 1,024 B cross-check tolerance (WR-02), count the tracker chunk in the headroom rule (WR-03), derive the nine-route list from the gated set (WR-04), and guard the `shell` chunk split against rolldown ordering (WR-05).
+- **Release proof:** run the `ci-status` gate on a real `ext-v*` tag push (EXT-10); decide Dependabot PRs #23, #21, #13 and #11; mutation-prove the affordability slider's once-only guard.
+- **Docs and records:** complete the README Routes table (about 13 of 44 routes missing); close the Phase 18 record items (SMOKE-08 frontmatter, `nyquist_compliant`) and the info findings in the Phase 20 and 21 reviews.
+- **Owner items (no phase work):** the Search Console sitemap read (LIVE-05, HUMAN-UAT L86/L99), the 67 pending HUMAN-UAT rows, the Zillow terms "Updated" date and quoted section 5 wording (L93), and the live Zillow checks not run in v1.1 (reveal click, popup count line, Edge).
+- **Future requirements already tracked:** GTM-04 (Umami usage counts), new portal features, monetization (needs a host other than GitHub Pages).
 
 ## Constraints
 
-- **Tech stack**: SvelteKit 2 (Svelte 5) + adapter-static, TypeScript pinned to 6.x, Tailwind 4 + shadcn-svelte, Dexie, pnpm workspace — user requirement (Svelte) + research
+- **Tech stack**: SvelteKit 3 (Svelte 5) + adapter-static, TypeScript pinned to 6.x, Tailwind 4 + shadcn-svelte, Dexie, pnpm workspace — user requirement (Svelte) + research
 - **Workflow**: GSD for planning/execution; UI/UX Pro Max skill active for all UI work — user requirement
-- **Hosting**: GitHub Pages under a dedicated free GitHub organization (own origin); Hugging Face only if needed — user decision, $0
+- **Hosting**: GitHub Pages project site under the owner's account at https://wolfwdavid.github.io/tran_real_estate/ (shared origin accepted); Hugging Face only if needed — user decision, $0
 - **Budget**: $0/month — RentCast free tier + BYOK; no paid infra, no paid store listings
 - **No backend**: browser-only; secrets user-supplied and stored client-side; nothing secret committed (public repo); CSP via meta tag restricting connect-src to provider hosts
 - **Legal/compliance**: legitimate data only — no scraping, no MLS without authorization, no CoStar, respect RentCast terms, human-in-the-loop outreach, Fair Housing-safe AI copy, not-a-brokerage disclaimers
@@ -301,6 +318,12 @@ Archive: `.planning/milestones/v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-M
 | Studio disclosure keeps the fixed NY-safe title "Licensed Real Estate Salesperson"; the Phase 8 email footer keeps per-state titles | Owner decision D-02, 2026-11-05 (UAT-7, L80): the conservative label is lawful everywhere; re-open L80 only if counsel asks | ✓ Phase 14 (owner, 2026-11-05; pending counsel) |
 | A phrase that is both an advertising claim and advice language keeps both reasons in the investor memo gate; `memo-checks.ts` unchanged | Owner decision D-03, 2026-11-05 (UAT-8, L81): the duplicate is harmless and both reasons are true | ✓ Phase 14 (owner, 2026-11-05) |
 | Zillow "Showcase" placements stay excluded by default from the extension's sponsored filter (REQUIREMENTS EXT-F3) | Owner decision D-04, taken 2026-10-29 (11-HUMAN-UAT row 3, ledger L92); recorded here so Phase 17 cites one place | ✓ decided 2026-10-29 (recorded Phase 14) |
+| Privacy contact route = the GitHub issues link; no email address published | Owner decision 2026-12-08: no public mailbox to maintain at $0; the page names a route that exists | ✓ Phase 21 (live at `dfd7615`) |
+| Pages artifact retention 7 days (`retention-days: 7` on the upload) | Owner decision 2026-12-08: the action default of 1 day made any rollback after a day impossible; 7 days keeps the tested artifact available to re-run | ✓ Phase 21 (drilled) |
+| Rollback = deploy-only re-run (`gh run rerun <run-id> --job <deploy-job-id>`), not "Re-run all jobs" | Owner decision 2026-12-08 after the procedure as first written was found unworkable: a full re-run rebuilds and re-runs the dependency audit; the deploy-only re-run republishes the tested artifact | ✓ Phase 21 (drilled 2026-12-09 UTC) |
+| Merge Dependabot PR #24 to clear a new minimatch advisory | A new advisory published between pushes turned the first Phase 20 `ci` run red at `pnpm audit:deps`; the green Dependabot PR was the fix main was missing, and the audit exception it replaced no longer exists | ✓ Phase 20 |
+| Extension release gate accepts only a push-triggered green `ci` run on `main` for the exact tagged SHA | A cancelled run, a `workflow_dispatch` run or a tag on a non-tip commit must not release; fails closed and is documented in the RUNBOOK | ✓ Phase 20 in code and tests; ⚠️ Revisit: never run on a real `ext-v*` tag |
+| Close v1.2 with tech debt | Owner decision 2026-12-08 after the audit: fix the slider bug (`e88d511`) and the stale records (`9657700`), carry the rest (review warnings, Dependabot PRs, README Routes table, owner rows) | ✓ v1.2 |
 
 ## Evolution
 
@@ -320,4 +343,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-02 after Phase 19 (JS Budget Accuracy & Headroom) of milestone v1.2 (Maintenance & Release Hygiene)*
+*Last updated: 2026-12-08 after v1.2 milestone (Maintenance & Release Hygiene); the final push is pending*
