@@ -86,19 +86,27 @@ approval.
 
 ### Fast rollback: re-run only the deploy job
 
-Take the previous green `ci` run on `main` and re-run only its `deploy` job. That republishes the
-`github-pages` artifact the run already built and tested, with no rebuild and no new commit:
+Take a previous `ci` run on `main` and re-run only its `deploy` job. That republishes the
+`github-pages` artifact the run already built and tested, with no rebuild and no new commit.
+
+A run qualifies only if all of these hold:
+
+- it is a `ci` run triggered by a push to `main` (not a pull request, not a `workflow_dispatch`);
+- it concluded `success` and its `deploy` job succeeded (a green run with `PAGES_ENABLED` off or a
+  run that skipped the Pages upload has nothing to republish);
+- its `github-pages` artifact has not expired: 7 days for runs built after the retention change of
+  2026-12-08 (`retention-days: 7` on the upload), 1 day for older runs (the action default).
 
 ```bash
-gh run list --repo wolfwdavid/tran_real_estate --workflow ci.yml --branch main --limit 10
-gh run view <run-id> --repo wolfwdavid/tran_real_estate --json jobs --jq '.jobs[] | [.name, .databaseId] | @tsv'
+gh run list --repo wolfwdavid/tran_real_estate --workflow ci.yml --branch main --event push --status success --limit 10
+gh api repos/wolfwdavid/tran_real_estate/actions/runs/<run-id>/artifacts --jq '.artifacts[] | "\(.name) expired=\(.expired) expires \(.expires_at)"'
+gh run view <run-id> --repo wolfwdavid/tran_real_estate --json jobs --jq '.jobs[] | [.name, .databaseId, .conclusion] | @tsv'
 gh run rerun <run-id> --repo wolfwdavid/tran_real_estate --job <deploy-job-id>
 ```
 
-The same works from the Actions page: open that run, then the `deploy` job, then Re-run job. It is
-possible for 7 days after the run, because `actions/upload-pages-artifact@v5.0.0` keeps the
-`github-pages` artifact for `retention-days: 7`; after that the deploy job has nothing to publish.
-Re-runs use the original actor's privileges.
+The `github-pages` artifact must show `expired=false`, and the `deploy` job must show `success`. The
+same works from the Actions page: open that run, then the `deploy` job, then Re-run job. If no run
+qualifies, use the revert path above. Re-runs use the original actor's privileges.
 
 Each re-run creates a new attempt with a new deploy job id. The id to pass to `--job` is
 the deploy job id of the attempt being re-run; the id of the original attempt keeps working.
@@ -109,16 +117,38 @@ number, then retry once. A second failure is a stop, not a loop.
 
 Then check the result, in this order:
 
-1. `_app/version.json` on the live site reports the rolled-back SHA. Add a query string to bust the
-   cache (`?_=<n>`); Pages sends `max-age=600`, so the first answer can lag.
+1. `_app/version.json` on the live site reports the rolled-back SHA:
+
+   ```bash
+   curl -s -H 'Cache-Control: no-cache' "https://wolfwdavid.github.io/tran_real_estate/_app/version.json?_=$(date +%s)"
+   ```
+
+   This is the request `scripts/smoke.mjs` polls with. The `?_=` query only defeats a browser or
+   proxy cache; the Pages CDN ignores it (see the CDN note under Read a live-smoke result) and
+   serves `max-age=600`, so a stale SHA can persist for up to 10 minutes after the deploy. Repeat
+   the check until it reports the rolled-back SHA or 10 minutes have passed since the deploy job
+   finished; only then treat it as failed.
+
 2. The chained `live-smoke` for that run is green and not superseded. Read its log: a superseded
-   result is exit 0 with a `::notice::` and no tests run, and a superseded result is not proof. In
-   that case run one manual `workflow_dispatch` of `live-smoke` with `base_url` and `expect_version`
-   set to the rolled-back SHA (a dispatch is never superseded). A re-run of `ci` does chain
-   `live-smoke`, with the old SHA as the expected version (`SMOKE_EXPECT_VERSION` in its log), so a
-   dispatch is only the fallback. `gh run list` shows that live-smoke run's head SHA as the
+   result is exit 0 with a `::notice::` and no tests run, and a superseded result is not proof.
+   A re-run of `ci` does chain `live-smoke`, with the old SHA as the expected version
+   (`SMOKE_EXPECT_VERSION` in its log). `gh run list` shows that live-smoke run's head SHA as the
    default-branch tip, not the SHA under test; the expected version in the log is what proves which
    commit was tested.
+3. A superseded result during a rollback means the origin now serves a commit ahead of the
+   rolled-back one: a newer deploy replaced the rollback. Do nothing else first. Re-check step 1 and
+   the Actions page for the push or re-run that deployed, and decide from that.
+4. Fallback only, when the chained run is missing: dispatch `live-smoke` by hand with BOTH inputs.
+   Without `expect_version` it waits for the default-branch tip, which is the bad build, and ends in
+   exit 3 after 10 minutes.
+
+   ```bash
+   gh workflow run live-smoke.yml --repo wolfwdavid/tran_real_estate -f base_url=https://wolfwdavid.github.io/tran_real_estate/ -f expect_version=<rolled-back-sha>
+   ```
+
+   A dispatch checks out the default-branch tip, so it runs the tip's smoke suite against the old
+   build. A spec added after the old build can fail for that reason alone; read the failure before
+   treating it as a regression. A dispatch is never superseded.
 
 ### Safety rules
 
@@ -213,7 +243,9 @@ newer commit's own chained run judges the site.
 A skipped run means Pages is off (`PAGES_ENABLED` is not `true`) or the `ci` run it followed was
 not a green push to `main`; nothing was deployed, so there was nothing to smoke.
 
-Dispatch a smoke by hand (it targets the live origin and still requires `PAGES_ENABLED=true`):
+Dispatch a smoke by hand (it targets the live origin and still requires `PAGES_ENABLED=true`). This form
+expects the default-branch tip and is for a current deploy only; after a rollback it ends in exit 3, so
+use the two-input form under Fast rollback:
 
 ```bash
 gh workflow run live-smoke.yml --repo wolfwdavid/tran_real_estate -f base_url=https://wolfwdavid.github.io/tran_real_estate/

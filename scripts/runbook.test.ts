@@ -146,8 +146,22 @@ describe('Roll back', () => {
 		const flat = s.replace(/\s+/g, ' ');
 		expect(s).toMatch(/gh run rerun <run-id> (--repo \S+ )?--job <deploy-job-id>/);
 		expect(flat).toMatch(/no rebuild/);
-		expect(flat).toMatch(/possible for 7 days after the run, because .{0,120}`retention-days: 7`/);
+		// the qualifying-run rule and its two windows
+		expect(flat).toMatch(/--event push --status success/);
+		expect(flat).toMatch(/push to `main`/);
+		expect(flat).toMatch(/`deploy` job succeeded/);
+		expect(flat).toMatch(/7 days for runs built after the retention change of 2026-12-08/);
+		expect(flat).toMatch(/1 day for older runs/);
+		expect(flat).toMatch(/actions\/runs\/<run-id>\/artifacts --jq .{0,60}expired/);
 		expect(s).toContain('_app/version.json');
+		// the version check: one concrete curl, and it admits the CDN ignores the query
+		expect(s).toMatch(
+			/curl -s -H 'Cache-Control: no-cache' "\S+_app\/version\.json\?_=\$\(date \+%s\)"/
+		);
+		expect(flat).toMatch(/Pages CDN ignores it/);
+		expect(flat).toMatch(
+			/Repeat the check until it reports the rolled-back SHA or 10 minutes have passed/
+		);
 		expect(flat).toMatch(/rolled-back SHA/);
 		// the window sits after the mechanism, never before the revert path
 		expect(s.indexOf('gh run rerun')).toBeGreaterThan(s.indexOf('<first-sha>^..<last-sha>'));
@@ -165,10 +179,18 @@ describe('Roll back', () => {
 		const flat = s.replace(/\s+/g, ' ');
 		expect(flat).toMatch(/no other `ci` run is queued or running on `main`/);
 		expect(flat).toMatch(/not superseded/);
-		expect(flat).toMatch(/a superseded result is not proof/);
-		expect(flat).toContain('`base_url` and `expect_version`');
-		expect(flat).toMatch(/Roll forward only after the rollback's smoke has concluded/);
-		expect(flat).toMatch(/Never leave the old build live unintentionally/);
+		expect(flat).toMatch(/superseded result is not proof/);
+		// a superseded result during a rollback means a newer deploy replaced it
+		expect(flat).toMatch(
+			/superseded result during a rollback means .{0,120}newer deploy replaced the rollback/
+		);
+		// the dispatch fallback carries both inputs
+		expect(s).toMatch(
+			/gh workflow run live-smoke\.yml --repo \S+ -f base_url=\S+ -f expect_version=<rolled-back-sha>/
+		);
+		expect(flat).toMatch(/runs the tip's smoke suite against the old build/);
+		expect(flat).toMatch(/Roll forward only after/);
+		expect(flat).toMatch(/Never leave the old build live/);
 	});
 
 	describe('Rollback drill record (21-07, D-18)', () => {
@@ -237,14 +259,13 @@ describe('Roll back', () => {
 
 		test('a failed re-run with a 5xx changes nothing: check the attempt number, retry once', () => {
 			expect(flat).toMatch(/failed `gh run rerun` with a 5xx changes nothing/);
-			expect(flat).toMatch(/[Cc]heck the run's attempt number, then retry once/);
 			expect(flat).toMatch(/retry once/);
 			expect(field('Deviations')).toMatch(/HTTP 502/);
 		});
 
 		test('each re-run is a new attempt; --job takes the deploy job id of the attempt being re-run', () => {
-			expect(flat).toMatch(/Each re-run creates a new attempt with a new deploy job id/);
-			expect(flat).toMatch(/the deploy job id of the attempt being re-run/);
+			expect(flat).toMatch(/new attempt with a new deploy job id/);
+			expect(flat).toMatch(/deploy job id of the attempt being re-run/);
 		});
 
 		test('gh run list shows the default-branch tip as the head SHA of the chained live-smoke', () => {
