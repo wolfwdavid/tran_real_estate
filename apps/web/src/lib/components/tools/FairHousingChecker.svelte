@@ -93,7 +93,7 @@
 	}
 </script>
 
-<div class="space-y-12 md:space-y-16">
+<div data-fh-checker class="space-y-12 md:space-y-16">
 	<section aria-labelledby="checker-heading" class="space-y-4">
 		<div class="space-y-4 rounded-lg border border-border bg-card p-4 shadow-card sm:p-6">
 			<h2 id="checker-heading" class="font-display text-heading font-semibold">{C.cardHeading}</h2>
