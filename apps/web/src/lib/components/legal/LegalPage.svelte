@@ -54,6 +54,14 @@
 		list-style: disc;
 		padding-left: 24px;
 	}
+	.legal :global(ol) {
+		list-style: decimal;
+		padding-left: 24px;
+		margin-top: 16px;
+	}
+	.legal :global(li + li) {
+		margin-top: 8px;
+	}
 	.legal :global(a) {
 		color: var(--color-primary);
 		text-decoration: underline;

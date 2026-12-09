@@ -133,8 +133,9 @@
 			</li>
 		</ol>
 		<p>
-			Read the <a href={resolve('legal/privacy/')}>privacy policy</a> or the
-			<a href={resolve('legal/fair-housing/')}>Fair Housing statement</a>.
+			Read the <a href={resolve('legal/privacy/')}>privacy policy</a>, the
+			<a href={resolve('legal/fair-housing/')}>Fair Housing statement</a> or the
+			<a href={resolve('extension/')}>extension install page</a>.
 		</p>
 	</div>
 </article>
