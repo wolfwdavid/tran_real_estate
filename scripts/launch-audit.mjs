@@ -154,10 +154,13 @@ export const PERF_ROUTES = [
 	'tools/cap-rate/index.html',
 	'tools/cash-on-cash/index.html',
 	'tools/dscr/index.html',
+	'tools/fair-housing-checker/index.html',
 	'feedback/index.html',
 	'for-agents/index.html',
 	'for-investors/index.html',
-	'for-renters/index.html'
+	'for-renters/index.html',
+	'trust/index.html',
+	'extension/index.html'
 ];
 const CLS_LIMIT = 0.1;
 

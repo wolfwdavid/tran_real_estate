@@ -223,9 +223,10 @@ function evidenceFixtures() {
 const ALL_COMMANDS = Object.fromEntries(
 	COMMAND_GATES.map((g: { id: string }) => [g.id, { exitCode: 0, output: 'ok' }])
 );
-const CALCS = ['affordability', 'cap-rate', 'cash-on-cash', 'dscr'];
+// The checker is a tools/<slug> page, listed after the calculators.
+const CALCS = ['affordability', 'cap-rate', 'cash-on-cash', 'dscr', 'fair-housing-checker'];
 /** The marketing routes gated since Phase 14 (DEBT-09), in PERF_ROUTES order. */
-const MARKETING = ['feedback', 'for-agents', 'for-investors', 'for-renters'];
+const MARKETING = ['feedback', 'for-agents', 'for-investors', 'for-renters', 'trust', 'extension'];
 const marketingRows = (jsGz: number) =>
 	MARKETING.map((m) => ({
 		route: `${m}/index.html`,
@@ -568,6 +569,11 @@ describe('renderAudit', () => {
 			(r: { route: string }) => r.route !== 'tools/dscr/index.html'
 		);
 		expect(summary(renderAudit(missing))['Performance budget'].result).toBe('FAIL');
+		const noTrust = baseData();
+		noTrust.budget.rows = noTrust.budget.rows.filter(
+			(r: { route: string }) => r.route !== 'trust/index.html'
+		);
+		expect(summary(renderAudit(noTrust))['Performance budget'].result).toBe('FAIL');
 	});
 
 	test('the analytics-on build is gated too: a miss, an error or no measurement fails Performance', () => {
