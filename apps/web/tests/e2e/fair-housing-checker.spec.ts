@@ -14,7 +14,8 @@ const ROUTE = 'tools/fair-housing-checker/';
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // The route budget (60 KB, 58 KB page cap in the oracle) measures the INITIAL shell only. The lazy
 // checker (island + lexicon + icons) is capped separately at 12 KB, so the whole page is at most
-// 72 KB gz. This gate is not stricter than that.
+// 72 KB gz. This gate is not stricter than that. The analytics tracker chunk (configured builds
+// only) is in neither figure; budget-transfer caps it at 1,024 B on the other gated routes.
 const INITIAL_CAP = 58 * 1024;
 const ISLAND_CAP = 12 * 1024;
 const TOTAL_CAP = 72 * 1024;
@@ -311,9 +312,9 @@ test.describe('lazy island size and timing (D-17)', () => {
 	test('initial shell, lazy checker and total stay in budget; nothing is fetched after Check copy', async ({
 		page
 	}) => {
-		const order: string[] = []; // .js request paths in the order the browser asked for them
+		const order: string[] = []; // .js request paths, kept only to count requests
 		const gz = new Map<string, number>();
-		const islandHits: string[] = [];
+		const text = new Map<string, string>();
 		const reads: Promise<void>[] = [];
 		page.on('request', (req) => {
 			const path = new URL(req.url()).pathname;
@@ -325,7 +326,7 @@ test.describe('lazy island size and timing (D-17)', () => {
 			reads.push(
 				res.body().then((b) => {
 					gz.set(path, gzipSync(b, { level: 9 }).length);
-					if (b.toString('utf8').includes('data-fh-checker')) islandHits.push(path);
+					text.set(path, b.toString('utf8'));
 				})
 			);
 		});
@@ -333,30 +334,72 @@ test.describe('lazy island size and timing (D-17)', () => {
 		await page.waitForLoadState('networkidle');
 		await Promise.all(reads);
 
+		const requested = [...new Set(order)];
+		// A request with no measured body would count as zero bytes: fail instead.
+		for (const p of requested) expect(gz.has(p), `no measured size for ${p}`).toBe(true);
+		const size = (p: string): number => {
+			const n = gz.get(p);
+			if (n === undefined) throw new Error(`no measured size for ${p}`);
+			return n;
+		};
+		const sum = (paths: Iterable<string>) => [...paths].reduce((n, p) => n + size(p), 0);
+		const withBody = (marker: string) => requested.filter((p) => text.get(p)!.includes(marker));
+
+		const islandHits = withBody('data-fh-checker');
 		expect(islandHits, 'exactly one chunk carries the island marker').toHaveLength(1);
 		const islandPath = islandHits[0];
+		// Same rule as helpers/js-transfer.ts findTracker: the analytics tracker is the one chunk
+		// holding the beacon endpoint. It exists only on a build with analytics configured, loads
+		// after hydration, and belongs to neither the shell budget nor the island.
+		const tracker = withBody('/api/send');
+		expect(tracker.length, 'at most one analytics tracker chunk').toBeLessThanOrEqual(1);
 
-		// Lazy = the island chunk and everything the browser asked for after it (its lexicon, check
-		// engine and icon chunks). The island is imported from onMount, so it is the first lazy request.
-		const lazy = order.slice(order.indexOf(islandPath));
-		const initial = order.slice(0, order.indexOf(islandPath));
-		const sum = (paths: string[]) => paths.reduce((n, p) => n + (gz.get(p) ?? 0), 0);
+		// Buckets follow the import graph, never the order of requests. A file's static imports are
+		// read from its body; the closure of a set is everything reachable that way.
+		const staticImports = (p: string): string[] =>
+			[...text.get(p)!.matchAll(/(?:\bfrom|\bimport)\s*["'](\.{1,2}\/[^"']+\.js)["']/g)].map(
+				(m) => new URL(m[1], new URL(p, page.url())).pathname
+			);
+		const closure = (roots: string[]): Set<string> => {
+			const seen = new Set<string>();
+			const todo = [...roots];
+			for (let p = todo.pop(); p !== undefined; p = todo.pop()) {
+				if (seen.has(p)) continue;
+				expect(text.has(p), `${p} is imported statically but was never fetched`).toBe(true);
+				seen.add(p);
+				todo.push(...staticImports(p));
+			}
+			return seen;
+		};
+		// Shell = every script the prerendered HTML names (modulepreload links and the boot import),
+		// with their static imports.
+		const html = await (await page.request.get(ROUTE)).text();
+		const named = [...html.matchAll(/["'(]([^"'()\s]+\.js)["')]/g)].map(
+			(m) => new URL(m[1], page.url()).pathname
+		);
+		expect(named.length, 'the prerendered HTML names its scripts').toBeGreaterThan(0);
+		const shell = closure(named.filter((p) => text.has(p)));
+		expect(shell.has(islandPath), 'the island is a dynamic import, not part of the shell').toBe(
+			false
+		);
+		// Lazy = the island and the chunks it imports that the shell did not already load.
+		const lazy = [...closure([islandPath])].filter((p) => !shell.has(p));
+		expect(text.get(islandPath), 'the island has no dynamic import of its own').not.toMatch(
+			/\bimport\s*\(/
+		);
+		// Initial = everything else the page fetched (the shell plus files the shell loads at run
+		// time, such as the root error node), without the tracker.
+		const initial = requested.filter((p) => !lazy.includes(p) && !tracker.includes(p));
 		const lazyBytes = sum(lazy);
 		const initialBytes = sum(initial);
 		console.log(
-			`CHECKER island=${gz.get(islandPath)} lazy=${lazyBytes} initial=${initialBytes} total=${lazyBytes + initialBytes} lazyFiles=${JSON.stringify(lazy.map((p) => [p.split('/').pop(), gz.get(p)]))}`
+			`CHECKER island=${size(islandPath)} lazy=${lazyBytes} initial=${initialBytes} total=${lazyBytes + initialBytes} tracker=${sum(tracker)} lazyFiles=${JSON.stringify(lazy.map((p) => [p.split('/').pop(), size(p)]))}`
 		);
-
-		// The lazy chunks are a dynamic import: none is named in the prerendered HTML.
-		const html = await (await page.request.get(ROUTE)).text();
-		for (const p of lazy) {
-			expect(html, `prerendered HTML references lazy chunk ${p}`).not.toContain(
-				p.split('/').pop()!
-			);
-		}
 
 		expect(initialBytes, 'initial shell gz JS').toBeLessThanOrEqual(INITIAL_CAP);
 		expect(lazyBytes, 'island plus the chunks it pulls in, gz').toBeLessThanOrEqual(ISLAND_CAP);
+		// Backstop only: 58 KB + 12 KB is 70 KB, so this cannot fail while the two caps above hold.
+		// It is kept because 72 KB is the owner's stated total for the page.
 		expect(initialBytes + lazyBytes, 'total gz JS up to network idle').toBeLessThanOrEqual(
 			TOTAL_CAP
 		);
