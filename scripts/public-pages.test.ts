@@ -20,6 +20,10 @@ const code = (s: string): string =>
 		.replace(/(^|[\s;{}])\/\/.*$/gm, '$1');
 
 const PAGES = {
+	trust: {
+		page: read(WEB, 'src', 'routes', '(marketing)', 'trust', '+page.svelte'),
+		claims: read(WEB, 'src', 'lib', 'content', 'trust', 'claims.ts')
+	},
 	checker: {
 		page: read(
 			WEB,
@@ -142,5 +146,50 @@ describe('fair housing checker page', () => {
 		expect(read(ROOT, 'scripts', 'assert-csp.mjs')).toContain(
 			"'tools/fair-housing-checker/index.html'"
 		);
+	});
+});
+
+describe('trust page source', () => {
+	const { page, claims } = PAGES.trust;
+	const ONLY_SENTENCE = 'This site has no analytics switched on at the moment.';
+	const checks = [
+		['caption', /<caption/],
+		['column headers', /scope="col"/],
+		['row headers', /scope="row"/],
+		['analytics gate', /ANALYTICS\.host/],
+		['claims import', /content\/trust\/claims/]
+	] as const;
+
+	test.each(checks)('page has %s', (_n, re) => {
+		expect(page).toMatch(re);
+	});
+
+	test('non-vacuity: the checks reject an empty page', () => {
+		for (const [, re] of checks) expect('<main></main>').not.toMatch(re);
+	});
+
+	test('the h1 is exactly the page name', () => {
+		expect(/<h1\b[^>]*>([^<]*)<\/h1>/.exec(page)?.[1]).toBe('What Tran never does');
+	});
+
+	test('no tracking or analytics claim outside the single conditional sentence', () => {
+		const re = /no tracking|no analytics/i;
+		const stripped = collapse(code(page)).replace(ONLY_SENTENCE, '');
+		expect(page).toContain(ONLY_SENTENCE);
+		expect(stripped).not.toMatch(re);
+		expect(code(claims)).not.toMatch(re);
+		expect(re.test('We do no tracking')).toBe(true);
+	});
+
+	test('no releases/latest link', () => {
+		expect(page + claims).not.toContain('releases/latest');
+	});
+
+	test('routes, footer and CSP oracle know the page', () => {
+		expect(read(WEB, 'tests', 'e2e', 'routes.ts')).toMatch(/PUBLIC_PAGE_ROUTES[^\]]*'trust\/'/);
+		expect(read(WEB, 'src', 'lib', 'components', 'layout', 'SiteFooter.svelte')).toContain(
+			"id: '/(marketing)/trust'"
+		);
+		expect(read(ROOT, 'scripts', 'assert-csp.mjs')).toContain("'trust/index.html'");
 	});
 });

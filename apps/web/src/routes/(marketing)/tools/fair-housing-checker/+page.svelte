@@ -126,10 +126,17 @@
 		<h2 id="questions-heading" class="font-display text-heading font-semibold">
 			{C.questionsHeading}
 		</h2>
-		{#each faq as item (item.q)}
+		{#each faq as item, i (item.q)}
 			<div class="space-y-2">
 				<h3 class="text-body font-semibold">{item.q}</h3>
-				<p>{item.a}</p>
+				<p>
+					{item.a}
+					{#if i === 1}
+						<a href={resolve('trust/')} class="text-primary underline underline-offset-4">
+							What Tran never does
+						</a>
+					{/if}
+				</p>
 			</div>
 		{/each}
 	</section>

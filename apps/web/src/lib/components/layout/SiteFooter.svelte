@@ -49,7 +49,8 @@
 			href: resolve('legal/data-coverage/'),
 			label: 'Data coverage',
 			id: '/(marketing)/legal/data-coverage'
-		}
+		},
+		{ href: resolve('trust/'), label: 'What Tran never does', id: '/(marketing)/trust' }
 	] satisfies FooterLink[];
 
 	// Send feedback: on a portal route the link pre-selects that portal's topic. Computed from the

@@ -16,7 +16,13 @@ import {
 // Relative page.goto paths keep one spec valid under the root and /tran_real_estate/ bases.
 
 const ATTACKER = Number(process.env.E2E_PORT_ATTACKER ?? 4275);
-const LEGAL_LINKS = ['Privacy', 'Terms', 'Fair Housing', 'Data coverage'] as const;
+const LEGAL_LINKS = [
+	'Privacy',
+	'Terms',
+	'Fair Housing',
+	'Data coverage',
+	'What Tran never does'
+] as const;
 
 /** Requests whose origin differs from the page's own origin (third-party traffic). */
 const foreign = (urls: readonly string[], origin: string) =>
