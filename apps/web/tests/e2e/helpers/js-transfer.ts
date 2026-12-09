@@ -70,11 +70,17 @@ export function errorNodeName(dir: string): string {
 	return m[1];
 }
 
+// tools/fair-housing-checker/ is intentionally absent: its island chunk is fetched from onMount,
+// which budget-transfer counts and the oracle does not, so the 1,024 B tolerance would fail. Its
+// initial JS is still gated by the oracle's tools pattern and its chunk is capped at 12 KB gz by
+// fair-housing-checker.spec.ts.
 const GATED = [
 	'feedback/',
 	'for-agents/',
 	'for-investors/',
 	'for-renters/',
+	'extension/',
+	'trust/',
 	'tools/',
 	'tools/affordability/',
 	'tools/cap-rate/',

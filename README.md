@@ -174,43 +174,48 @@ Every page is prerendered with a trailing slash. The table lists the app, market
 pages; the complete, tested list is `apps/web/tests/e2e/routes.ts`, and `csp:assert` checks every HTML
 file of each build:
 
-| Route                    | Group                                                                |
-| ------------------------ | -------------------------------------------------------------------- |
-| `/`                      | Marketing (landing)                                                  |
-| `/for-renters/`          | Marketing                                                            |
-| `/for-investors/`        | Marketing                                                            |
-| `/for-agents/`           | Marketing                                                            |
-| `/legal/privacy/`        | Legal                                                                |
-| `/legal/terms/`          | Legal                                                                |
-| `/legal/fair-housing/`   | Legal                                                                |
-| `/legal/data-coverage/`  | Legal                                                                |
-| `/renter/`               | Renter: search, filters, list/map/split view, saved searches         |
-| `/renter/listing/`       | Renter: listing detail (`?id=`), fair-rent check, outreach draft     |
-| `/renter/shortlist/`     | Renter: shortlist with status and notes                              |
-| `/renter/affordability/` | Renter: affordability check (no data, no storage, no network)        |
-| `/investor/`             | Investor: overview (saved deals, new buy-box matches, watched ZIPs)  |
-| `/investor/analyze/`     | Investor: deal analyzer (`?id=` saved deal, `?sample=1`)             |
-| `/investor/deals/`       | Investor: saved deals, sort, select 2-3 to compare                   |
-| `/investor/compare/`     | Investor: side-by-side comparison (`?ids=`)                          |
-| `/investor/memo/`        | Investor: investment memo draft (`?id=`)                             |
-| `/investor/buy-boxes/`   | Investor: buy boxes over for-sale listings, quick metrics            |
-| `/investor/markets/`     | Investor: up to 5 watched ZIP codes                                  |
-| `/investor/market/`      | Investor: one ZIP's rent trend and price-to-rent dashboard (`?zip=`) |
-| `/agent/`                | Agent: home with the due-today queue, pipeline summary, get set up   |
-| `/agent/today/`          | Agent: today's follow-up tasks (overdue, due today, upcoming)        |
-| `/agent/pipeline/`       | Agent: pipeline board New to Closed (drag or Move menu)              |
-| `/agent/contacts/`       | Agent: contacts list, search, smart lists, CSV export                |
-| `/agent/contact/`        | Agent: one contact (`?id=`): stage, tasks, notes, follow-up draft    |
-| `/agent/import/`         | Agent: paste a lead email or import a CSV, with duplicate review     |
-| `/agent/profile/`        | Agent: profile, disclosures, logo, colors, inquiry share link        |
-| `/agent/inquire/`        | Public, noindex inquiry form a lead fills in; posts to Web3Forms     |
-| `/settings/`             | App: keys, RentCast usage, key security, backup, storage, install    |
-| `/print/`                | Chrome-free print surface                                            |
-| `/print/memo/`           | Chrome-free memo printout (`?id=&memo=`), print or save as PDF       |
+| Route                          | Group                                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `/`                            | Marketing (landing)                                                                                  |
+| `/for-renters/`                | Marketing                                                                                            |
+| `/for-investors/`              | Marketing                                                                                            |
+| `/for-agents/`                 | Marketing                                                                                            |
+| `/tools/fair-housing-checker/` | Marketing: paste ad copy, listed Fair Housing phrases with reasons and suggested wording, no network |
+| `/trust/`                      | Marketing: what Tran never does, with the file that checks each statement, and where data goes       |
+| `/extension/`                  | Marketing: install the Sponsored Listing Filter extension in Chrome or Edge from a release zip       |
+| `/legal/privacy/`              | Legal                                                                                                |
+| `/legal/terms/`                | Legal                                                                                                |
+| `/legal/fair-housing/`         | Legal                                                                                                |
+| `/legal/data-coverage/`        | Legal                                                                                                |
+| `/renter/`                     | Renter: search, filters, list/map/split view, saved searches                                         |
+| `/renter/listing/`             | Renter: listing detail (`?id=`), fair-rent check, outreach draft                                     |
+| `/renter/shortlist/`           | Renter: shortlist with status and notes                                                              |
+| `/renter/affordability/`       | Renter: affordability check (no data, no storage, no network)                                        |
+| `/investor/`                   | Investor: overview (saved deals, new buy-box matches, watched ZIPs)                                  |
+| `/investor/analyze/`           | Investor: deal analyzer (`?id=` saved deal, `?sample=1`)                                             |
+| `/investor/deals/`             | Investor: saved deals, sort, select 2-3 to compare                                                   |
+| `/investor/compare/`           | Investor: side-by-side comparison (`?ids=`)                                                          |
+| `/investor/memo/`              | Investor: investment memo draft (`?id=`)                                                             |
+| `/investor/buy-boxes/`         | Investor: buy boxes over for-sale listings, quick metrics                                            |
+| `/investor/markets/`           | Investor: up to 5 watched ZIP codes                                                                  |
+| `/investor/market/`            | Investor: one ZIP's rent trend and price-to-rent dashboard (`?zip=`)                                 |
+| `/agent/`                      | Agent: home with the due-today queue, pipeline summary, get set up                                   |
+| `/agent/today/`                | Agent: today's follow-up tasks (overdue, due today, upcoming)                                        |
+| `/agent/pipeline/`             | Agent: pipeline board New to Closed (drag or Move menu)                                              |
+| `/agent/contacts/`             | Agent: contacts list, search, smart lists, CSV export                                                |
+| `/agent/contact/`              | Agent: one contact (`?id=`): stage, tasks, notes, follow-up draft                                    |
+| `/agent/import/`               | Agent: paste a lead email or import a CSV, with duplicate review                                     |
+| `/agent/profile/`              | Agent: profile, disclosures, logo, colors, inquiry share link                                        |
+| `/agent/inquire/`              | Public, noindex inquiry form a lead fills in; posts to Web3Forms                                     |
+| `/settings/`                   | App: keys, RentCast usage, key security, backup, storage, install                                    |
+| `/print/`                      | Chrome-free print surface                                                                            |
+| `/print/memo/`                 | Chrome-free memo printout (`?id=&memo=`), print or save as PDF                                       |
 
 Adding or removing a page means updating two lists as well: `apps/web/tests/e2e/routes.ts`
 (a drift test fails if the build and the list disagree) and `EXPECTED_PAGES` in
-`scripts/assert-csp.mjs`.
+`scripts/assert-csp.mjs`. Gated pages also join the HARD list in `scripts/assert-budget.mjs`. The
+60 KB gz budget covers each page's initial shell; the Fair Housing checker's lazy island is capped
+separately at 12 KB gz by its e2e spec.
 
 The fonts (Fraunces for headings, Inter for body text) are self-hosted through Fontsource. The
 only third-party hosts the app ever contacts are the providers the user brings a key for

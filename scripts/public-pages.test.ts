@@ -222,3 +222,28 @@ describe('extension install page source', () => {
 		expect(read(ROOT, 'scripts', 'assert-csp.mjs')).toContain("'extension/index.html'");
 	});
 });
+
+describe('budget gate lists (PUB-05, D-19)', () => {
+	const transfer = read(WEB, 'tests', 'e2e', 'helpers', 'js-transfer.ts');
+	const gated = /const GATED = \[([\s\S]*?)\];/.exec(transfer)?.[1] ?? '';
+	const hard =
+		/export const HARD = \[([\s\S]*?)\];/.exec(read(ROOT, 'scripts', 'assert-budget.mjs'))?.[1] ??
+		'';
+
+	test('transfer cross-check gates trust and extension but not the lazy checker', () => {
+		expect(gated).toContain("'trust/'");
+		expect(gated).toContain("'extension/'");
+		expect(gated).not.toContain('fair-housing-checker');
+		// non-vacuity: the extraction sees the known entries
+		expect(gated).toContain("'tools/dscr/'");
+	});
+
+	test('the oracle HARD list matches trust, extension and the checker', () => {
+		const patterns = [...hard.matchAll(/\/(.+)\/,?\s*$/gm)].map((m) => new RegExp(m[1]));
+		const gatedRoute = (r: string) => patterns.some((p) => p.test(r));
+		expect(gatedRoute('trust/index.html')).toBe(true);
+		expect(gatedRoute('extension/index.html')).toBe(true);
+		expect(gatedRoute('tools/fair-housing-checker/index.html')).toBe(true);
+		expect(gatedRoute('legal/privacy/index.html')).toBe(false);
+	});
+});

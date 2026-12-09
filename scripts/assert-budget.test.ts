@@ -275,6 +275,26 @@ describe('checkBudget', () => {
 		});
 	});
 
+	test.each([
+		['trust', 'trust/index.html'],
+		['extension', 'extension/index.html'],
+		['the Fair Housing checker (tools pattern)', 'tools/fair-housing-checker/index.html']
+	])('%s over 60 KB is a HARD FAIL naming the route (PUB-05)', (_n, route) => {
+		const files = golden(randomBytes(1024));
+		files['_app/immutable/chunks/big.js'] = randomBytes(200 * 1024);
+		files[route] = page('../'.repeat(route.split('/').length - 1), [
+			'_app/immutable/chunks/big.js'
+		]);
+		const { rows, errors } = checkBudget(build(files));
+		expect(errors).toHaveLength(1);
+		expect(errors[0].startsWith(`${route}: initial JS `)).toBe(true);
+		expect(errors[0]).toContain('exceeds the 60 KB budget');
+		expect(rows.find((r) => r.route === route)).toMatchObject({
+			budget: BUDGET_BYTES,
+			result: 'FAIL'
+		});
+	});
+
 	test('the landing and legal pages over 60 KB stay REPORT rows and do not fail', () => {
 		const files = golden(randomBytes(1024));
 		files['_app/immutable/chunks/landing.js'] = randomBytes(200 * 1024);
