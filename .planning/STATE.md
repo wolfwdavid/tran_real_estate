@@ -4,13 +4,13 @@ milestone: v1.3
 milestone_name: Portal Features
 status: executing
 stopped_at: Phase 22 UI-SPEC approved
-last_updated: "2026-12-09T16:56:14.654Z"
+last_updated: "2026-12-09T19:20:13.358Z"
 last_activity: 2026-12-09
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 7
-  completed_plans: 2
+  completed_plans: 3
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 ## Current Position
 
 Phase: 22 (public-pages-fair-housing-checker-trust-extension-install) — EXECUTING
-Plan: 3 of 7
+Plan: 4 of 7
 Status: Ready to execute
 Last activity: 2026-12-09
 
@@ -293,6 +293,7 @@ Last activity: 2026-12-09
 | Phase 18 P04 | 10min | 2 tasks | 4 files |
 | Phase 22 P01 | 25m | 2 tasks | 13 files |
 | Phase 22 P02 | 25min | 2 tasks | 12 files |
+| Phase 22 P03 | 2h | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -789,6 +790,7 @@ Recent decisions affecting current work:
 - [Phase 22-01]: Lazy island confirmed: checker route 47.3 KB gz lazy vs 53.0 static, island about 6.2 KB
 - [Phase 22-01]: Example ad lives in packages/core outside banned-terms SCOPE with non-vacuity test, no allowlist (D-03)
 - [Phase 22]: 22-02: checker scope para 3 omits 'reviewed by hand' (lexicon still needs legal review); checker is a fifth hub card, hub h1 unchanged
+- [Phase 22]: 22-03: 60 KB route budget is the initial shell only; lazy checker capped separately at 12 KB gz (72 KB total), owner decision
 
 ### Pending Todos
 
@@ -822,7 +824,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-09T16:56:06.636Z
+Last session: 2026-12-09T19:20:07.722Z
 Stopped at: Phase 22 UI-SPEC approved
 Resume file: None
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
