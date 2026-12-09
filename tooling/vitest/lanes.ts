@@ -29,6 +29,10 @@ export const SERIAL = {
 			reason: 'timing: ReDoS budgets (fastest-of-5 < 50/500 ms); launch audit pins this path'
 		},
 		{
+			file: 'src/fair-housing/limits.test.ts',
+			reason: 'timing: 5,000-char ReDoS guard for the checker (< 1000 ms)'
+		},
+		{
 			file: 'src/numbers/numbers.property.test.ts',
 			reason: 'timing: property-test ReDoS budget (< 250 ms)'
 		},

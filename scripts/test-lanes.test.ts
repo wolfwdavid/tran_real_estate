@@ -51,6 +51,7 @@ const read = (rel: string): string => readFileSync(join(ROOT, rel), 'utf8');
  */
 const EXPECTED_ELAPSED = [
 	'apps/web/src/lib/storage/agent/import-commit.test.ts',
+	'packages/core/src/fair-housing/limits.test.ts',
 	'packages/core/src/fair-housing/mutation.test.ts',
 	'packages/core/src/leads/parse-freeform.test.ts',
 	'packages/core/src/numbers/number-words.test.ts',
