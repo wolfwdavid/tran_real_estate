@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.2
-milestone_name: Maintenance & Release Hygiene
-status: Awaiting next milestone
-stopped_at: "v1.2 archived (milestone complete, tagged locally); next: owner-approved final push, then /gsd-new-milestone"
-last_updated: "2026-12-08T23:30:00.000Z"
-last_activity: 2026-12-08 -- v1.2 milestone archived
+milestone: v1.3
+milestone_name: Portal Features
+status: planning
+last_updated: "2026-12-09T05:23:55.816Z"
+last_activity: 2026-12-09
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 24
-  completed_plans: 24
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -25,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 ## Current Position
 
-Phase: Milestone v1.2 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-08 — Milestone v1.2 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-09 — Milestone v1.3 started
 
 ## Performance Metrics
 

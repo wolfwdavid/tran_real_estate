@@ -209,6 +209,16 @@ Validated in Phase 21: Site, Docs & Rollback Drill (2026-12-08) — 5/5 must-hav
 - [x] Client CRM + follow-ups: track leads locally with AI follow-up reminders and drafted messages — shipped in Phase 8
 - [x] Market reports: branded market reports (no demographic/school/crime data) agents can export and send to clients — shipped in Phase 9 (Market Snapshot)
 
+**v1.3 Portal Features**
+- [ ] Renter listing badges: "price dropped" and "likely rented" from listing history
+- [ ] Investor sensitivity sliders for rent, rate and vacancy
+- [ ] Investor owned-portfolio tracking
+- [ ] Agent follow-up tasks exported to calendar (.ics)
+- [ ] Public Fair Housing copy checker page
+- [ ] "What Tran never does" trust page
+- [ ] On-site extension install page
+- [ ] HUD Fair Market Rent benchmarks next to RentCast estimates
+
 ### Out of Scope
 
 - MLS API / IDX / VOW data — no broker or agent sponsor; authorization cannot be obtained legitimately right now
@@ -257,19 +267,35 @@ Validated in Phase 21: Site, Docs & Rollback Drill (2026-12-08) — 5/5 must-hav
 
 **Shipped v1.1 Launch & Hardening on 2026-11-20** (6 phases, 72 plans, 143 tasks, 332 commits). The site is live at `https://wolfwdavid.github.io/tran_real_estate/` with a read-only live smoke after every deploy; the toolchain is pnpm 12, SvelteKit 3.1 and Vitest 5 (Phase 16, 2026-11-16); the extension is published as the `ext-v0.1.0` GitHub Release (Phase 17; no store listing, owner decision 2026-11-20). Last proven state: ci 44809028792 and live-smoke 44812409812 green on `ae7f163`. Requirements 39/41 (LIVE-05 partial, EXT-09 cut). The milestone audit closed with status `tech_debt` and no blocker; the open items became the scope of milestone v1.2.
 
-**Shipped v1.2 Maintenance & Release Hygiene on 2026-12-08** (4 phases, 24 plans, 105 commits). The live smoke is paced and trustworthy (84 tests, no ignored 429, superseded pushes end green), the JS budget oracle counts what Kit 3 ships with 2 KB of headroom under an unchanged 60 KB limit, smoke runs before deploy, actionlint and the hygiene parity run in CI, the extension release is gated on a green `ci` run, the privacy page names the GitHub issues contact route, and the rollback (deploy-only re-run, 7-day artifact retention) is drilled on the live site. Requirements 14/14; the milestone audit closed `tech_debt` and the owner chose to close with the debt on 2026-12-08 after fixing the affordability slider bug (`e88d511`) and the stale records (`9657700`). Last proven state on the live origin: ci 48192295287 and live-smoke 48195914670 green at `dfd7615`; the rollback drill ended on the same build. **The final push is pending:** the drill record, review fixes, milestone audit, slider fix, stale-record corrections and the v1.2 archive commit exist locally only (11 commits ahead of `origin/main` before the archive commit), and the `v1.2` tag is local.
+**Shipped v1.2 Maintenance & Release Hygiene on 2026-12-08** (4 phases, 24 plans, 105 commits). The live smoke is paced and trustworthy (84 tests, no ignored 429, superseded pushes end green), the JS budget oracle counts what Kit 3 ships with 2 KB of headroom under an unchanged 60 KB limit, smoke runs before deploy, actionlint and the hygiene parity run in CI, the extension release is gated on a green `ci` run, the privacy page names the GitHub issues contact route, and the rollback (deploy-only re-run, 7-day artifact retention) is drilled on the live site. Requirements 14/14; the milestone audit closed `tech_debt` and the owner chose to close with the debt on 2026-12-08 after fixing the affordability slider bug (`e88d511`) and the stale records (`9657700`). Last proven state on the live origin: ci 48192295287 and live-smoke 48195914670 green at `dfd7615`; the rollback drill ended on the same build. The final push is done: `main` and the `v1.2` tag are on GitHub at `28e21b1` (checked 2026-12-09).
 
 Archive: `.planning/milestones/v1.2-ROADMAP.md`, `v1.2-REQUIREMENTS.md`, `v1.2-MILESTONE-AUDIT.md`, `v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-MILESTONE-AUDIT.md`, `v1.0-ROADMAP.md`, `v1.0-REQUIREMENTS.md`, `v1.0-MILESTONE-AUDIT.md`; summary in `.planning/MILESTONES.md`; lessons in `.planning/RETROSPECTIVE.md` and `tasks/lessons.md`.
 
-## Next Milestone Goals
+## Current Milestone: v1.3 Portal Features
 
-Not yet defined; `/gsd-new-milestone` starts it, after the owner-approved final push of the local v1.2 commits. Candidates, from the carried v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the existing Future items:
+**Goal:** Give each portal its next useful feature and add public trust pages, all browser-only at $0.
+
+**Target features:**
+- Renter: "price dropped" and "likely rented" badges derived from listing history
+- Investor: live sensitivity sliders for rent, rate and vacancy in the deal analyzer
+- Investor: owned-portfolio tracking
+- Agent: follow-up tasks exported to a calendar file (.ics)
+- Public: standalone Fair Housing copy checker page
+- Public: "What Tran never does" trust page
+- Public: on-site extension install page
+- Platform: HUD Fair Market Rent benchmarks next to RentCast estimates (new data source; research first)
+
+**Key context:** started 2026-12-09; phase numbering continues at Phase 22; no carried v1.2 debt is in scope (owner decision 2026-12-09); every new page stays inside the 60 KB per-route JS budget.
+
+### Carried, not in this milestone
+
+From the v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the existing Future items:
 
 - **Budget oracle hardening:** make the oracle fail closed if Kit's boot script changes shape (WR-01), tighten the 1,024 B cross-check tolerance (WR-02), count the tracker chunk in the headroom rule (WR-03), derive the nine-route list from the gated set (WR-04), and guard the `shell` chunk split against rolldown ordering (WR-05).
 - **Release proof:** run the `ci-status` gate on a real `ext-v*` tag push (EXT-10); decide Dependabot PRs #23, #21, #13 and #11; mutation-prove the affordability slider's once-only guard.
 - **Docs and records:** complete the README Routes table (about 13 of 44 routes missing); close the Phase 18 record items (SMOKE-08 frontmatter, `nyquist_compliant`) and the info findings in the Phase 20 and 21 reviews.
 - **Owner items (no phase work):** the Search Console sitemap read (LIVE-05, HUMAN-UAT L86/L99), the 67 pending HUMAN-UAT rows, the Zillow terms "Updated" date and quoted section 5 wording (L93), and the live Zillow checks not run in v1.1 (reveal click, popup count line, Edge).
-- **Future requirements already tracked:** GTM-04 (Umami usage counts), new portal features, monetization (needs a host other than GitHub Pages).
+- **Future requirements already tracked:** GTM-04 (Umami usage counts), monetization (needs a host other than GitHub Pages).
 
 ## Constraints
 
@@ -343,4 +369,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-08 after v1.2 milestone (Maintenance & Release Hygiene); the final push is pending*
+*Last updated: 2026-12-09 at the start of milestone v1.3 (Portal Features)*
