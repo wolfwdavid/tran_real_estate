@@ -47,8 +47,7 @@ Deferred. Tracked but not in this roadmap.
 
 ### Owner items (no phase work)
 
-- 68 pending rows in `.planning/HUMAN-UAT.md`
-- Minimatch audit exception review due 2026-12-31
+- 67 pending rows in `.planning/HUMAN-UAT.md`
 - Decision on Dependabot PRs #10 and #13
 - Zillow terms "Updated" date and quoted section 5 wording for HUMAN-UAT L93
 - Live Zillow checks not run in v1.1: the reveal click, the popup count line, Edge

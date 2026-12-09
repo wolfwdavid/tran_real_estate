@@ -81,7 +81,7 @@ Plans:
   4. Dependabot PR #18 or its successor is green on both budget steps and merged
 **Research flag**: No (fix to existing code)
 **UI hint**: no
-**Plans**: TBD
+**Plans**: 6/6 complete
 
 ### Phase 20: CI & Release Gates
 **Goal**: A broken build, a malformed workflow, a hygiene violation, or an unverified tag can no longer reach deploy or release

@@ -11,7 +11,7 @@ Tran Real Estate is a go-to-market (GTM) SaaS platform: one Svelte web app with 
 
 - **Tech stack**: SvelteKit 3 (Svelte 5) + adapter-static, TypeScript pinned to 6.x, Tailwind 4 + shadcn-svelte, Dexie, pnpm workspace — user requirement (Svelte) + research
 - **Workflow**: GSD for planning/execution; UI/UX Pro Max skill active for all UI work — user requirement
-- **Hosting**: GitHub Pages under a dedicated free GitHub organization (own origin); Hugging Face only if needed — user decision, $0
+- **Hosting**: GitHub Pages project site under the owner's account at https://wolfwdavid.github.io/tran_real_estate/ (shared origin accepted); Hugging Face only if needed — user decision, $0
 - **Budget**: $0/month — RentCast free tier + BYOK; no paid infra, no paid store listings
 - **No backend**: browser-only; secrets user-supplied and stored client-side; nothing secret committed (public repo); CSP via meta tag restricting connect-src to provider hosts
 - **Legal/compliance**: legitimate data only — no scraping, no MLS without authorization, no CoStar, respect RentCast terms, human-in-the-loop outreach, Fair Housing-safe AI copy, not-a-brokerage disclaimers
@@ -27,17 +27,17 @@ Tran Real Estate is a go-to-market (GTM) SaaS platform: one Svelte web app with 
 ### Core Technologies
 | Technology | Version | Purpose | Why Recommended | Confidence |
 |------------|---------|---------|-----------------|------------|
-| SvelteKit (`@sveltejs/kit`) | **3.1.1** | App framework, file routing, prerendering | User constraint. Kit 3 stable since Phase 16 (plans 05 to 10); `$lib` is now `#lib`. | HIGH |
-| Svelte | **5.57.3** | UI runtime (runes) | Current stable. `vite-plugin-svelte@7` requires `svelte ^5.46.4`; bits-ui requires `^5.33`. | HIGH |
+| SvelteKit (`@sveltejs/kit`) | **3.4.1** | App framework, file routing, prerendering | User constraint. Kit 3 stable since Phase 16 (plans 05 to 10); `$lib` is now `#lib`. | HIGH |
+| Svelte | **5.58.0** | UI runtime (runes) | Current stable. `vite-plugin-svelte@7` requires `svelte ^5.46.4`; bits-ui requires `^5.33`. | HIGH |
 | `@sveltejs/adapter-static` | **4.0.1** | Emit static site for GitHub Pages | Official adapter, v4 for Kit 3. Supports `fallback: '404.html'` for client-routed deep links on Pages. | HIGH |
-| Vite | **8.3.5** | Build/dev server | `@sveltejs/vite-plugin-svelte@7.3.0` requires Vite 8. Kit 3.1, Tailwind 4.3, WXT, and CRXJS all accept Vite 8. | HIGH |
-| `@sveltejs/vite-plugin-svelte` | **7.3.1** | Svelte compilation in Vite | Required by Kit + Vite 8. Engines: Node `^20.19 \|\| ^22.12 \|\| >=24`. | HIGH |
+| Vite | **8.4.0** | Build/dev server | `@sveltejs/vite-plugin-svelte@7.3.0` requires Vite 8. Kit 3.1, Tailwind 4.3, WXT, and CRXJS all accept Vite 8. | HIGH |
+| `@sveltejs/vite-plugin-svelte` | **7.3.2** | Svelte compilation in Vite | Required by Kit + Vite 8. Engines: Node `^20.19 \|\| ^22.12 \|\| >=24`. | HIGH |
 | TypeScript | **6.0.3** (pin `~6.0.3`) | Types | See Headline 3. **Do not install 7.x.** | HIGH |
 | Node.js (CI + local) | **24 LTS** (24.21.0, "Krypton") | Runtime for tooling | Active LTS. WXT requires Node `>=22`; the OpenAI SDK's Node minimum is 22. 24 satisfies everything. | HIGH |
 | pnpm | **12.18.0** (pin via `packageManager`) | Package manager + workspace | User preference. Workspaces host the web app and extension in one repo. pnpm 12 is a native binary (Rust rewrite): `npm_execpath` points at `pnpm.exe`, so scripts spawn it through `scripts/lib/pnpm-cmd.mjs`, and `pnpm-lock.yaml` has a leading boot document (`packageManagerDependencies`) before the project document. | MEDIUM |
-| Tailwind CSS (+ `@tailwindcss/vite`) | **4.3.3** | Styling | Required by shadcn-svelte and LayerChart (depends on `@layerstack/tailwind`). v4's CSS-first `@theme` block *is* a design-token system, so "Tailwind vs vanilla CSS tokens" is a false choice: define warm editorial tokens (colors, serif/sans families, radii, spacing) once in `@theme` and they are both CSS variables and utilities. | HIGH |
-| bits-ui | **2.20.6** | Headless accessible primitives (Dialog, Popover, Tabs, Select, Combobox…) | Svelte 5-native, WAI-ARIA compliant. The primitive layer under shadcn-svelte. | HIGH |
-| shadcn-svelte (CLI) | **1.8.0** | Copy-in component source built on bits-ui + Tailwind v4 | Components live in *your* repo (`#lib/components/ui`), so the UI/UX Pro Max warm-editorial restyle is plain source edits, not theme-override fights. Supports Svelte 5 + Tailwind v4. | HIGH |
+| Tailwind CSS (+ `@tailwindcss/vite`) | **4.3.5** | Styling | Required by shadcn-svelte and LayerChart (depends on `@layerstack/tailwind`). v4's CSS-first `@theme` block *is* a design-token system, so "Tailwind vs vanilla CSS tokens" is a false choice: define warm editorial tokens (colors, serif/sans families, radii, spacing) once in `@theme` and they are both CSS variables and utilities. | HIGH |
+| bits-ui | **2.22.0** | Headless accessible primitives (Dialog, Popover, Tabs, Select, Combobox…) | Svelte 5-native, WAI-ARIA compliant. The primitive layer under shadcn-svelte. | HIGH |
+| shadcn-svelte (CLI) | **1.8.2** | Copy-in component source built on bits-ui + Tailwind v4 | Components live in *your* repo (`#lib/components/ui`), so the UI/UX Pro Max warm-editorial restyle is plain source edits, not theme-override fights. Supports Svelte 5 + Tailwind v4. | HIGH |
 ### Data, AI, and Integration Layer
 | Library | Version | Purpose | When to Use | Confidence |
 |---------|---------|---------|-------------|------------|
@@ -46,13 +46,13 @@ Tran Real Estate is a go-to-market (GTM) SaaS platform: one Svelte web app with 
 | `@anthropic-ai/sdk` | **0.125.0** | Claude calls (streaming) | `new Anthropic({ apiKey, dangerouslyAllowBrowser: true })`. **Load via dynamic `import()` only when the user picks Claude.** | HIGH |
 | `openai` | **7.15.0** | OpenAI calls | Use the **Responses API** (`client.responses.create`), which the official docs recommend over Chat Completions. `dangerouslyAllowBrowser: true`. Dynamic import. | HIGH |
 | `@google/genai` | **2.22.0** | Gemini calls | The current unified SDK with a `browser` export. Dynamic import. | HIGH |
-| Dexie | **4.4.6** | IndexedDB wrapper: saved searches, listing/response cache, quota ledger, CRM, alert "seen" state, drafts | IndexedDB is the only browser store with enough capacity and structured queries (compound indexes, e.g., `[searchId+firstSeenAt]`) for a CRM and a response cache. Dexie has typed tables, schema versioning/migrations, transactions, and `liveQuery`. Released 2026-09-10, actively maintained. | HIGH |
+| Dexie | **4.4.7** | IndexedDB wrapper: saved searches, listing/response cache, quota ledger, CRM, alert "seen" state, drafts | IndexedDB is the only browser store with enough capacity and structured queries (compound indexes, e.g., `[searchId+firstSeenAt]`) for a CRM and a response cache. Dexie has typed tables, schema versioning/migrations, transactions, and `liveQuery`. Released 2026-09-10, actively maintained. | HIGH |
 | runed | **0.38.0** | Svelte 5 utilities; `PersistedState` for small localStorage-backed prefs | Use `PersistedState` for tiny synchronous prefs only (active portal, chosen LLM provider/model, UI density). Everything else goes to Dexie. | HIGH |
-| LayerChart | **2.9.2** | Market dashboards (rent trends, price-to-rent, DOM, inventory) | Svelte 5-native, composable, SVG output. Stable 2.0.0 shipped 2026-07-01. The underlying lib for shadcn-svelte's `Chart` component. SVG output feeds straight into PDF export. **Note:** shadcn-svelte's chart docs still say `layerchart@next` (stale); install `layerchart@^2.9.2`. | HIGH (version) / MEDIUM (docs lag) |
+| LayerChart | **2.13.0** | Market dashboards (rent trends, price-to-rent, DOM, inventory) | Svelte 5-native, composable, SVG output. Stable 2.0.0 shipped 2026-07-01. The underlying lib for shadcn-svelte's `Chart` component. SVG output feeds straight into PDF export. **Note:** shadcn-svelte's chart docs still say `layerchart@next` (stale); install `layerchart@^2.9.2`. | HIGH (version) / MEDIUM (docs lag) |
 | pdfmake | **0.3.11** | Client-side PDF: agent market reports, investor memos | Declarative document definitions (headers, tables, columns, page breaks). Embeds custom TTF fonts (serif headings) and **renders SVG natively** (bundled `svg-to-pdfkit`, confirmed in tarball), so LayerChart SVGs go in as vectors with selectable text. **Always lazy-load** (large bundle with fonts). | HIGH |
 | Web3Forms (service, no npm package) | Free plan | Lead inbox delivery to agents | **250 submissions/month free** (vs Formspree 50), unlimited forms/domains, hCaptcha + honeypot `botcheck`. The access key is **public-safe by design**, so each agent pastes their own key (BYOK-consistent). **Client-side only on free.** A non-browser request returned `403 "Use our API in client side… (Pro plan is required)"` in testing, which is fine for this architecture. No file uploads or integrations on free; 30-day retention. | MEDIUM (limits from docs search + third-party comparisons; official pages 403'd automated fetch) |
 | `@fontsource-variable/fraunces` + `@fontsource-variable/inter` | **5.3.0** / **5.3.0** | Self-hosted serif headings + sans body | Self-hosting avoids a Google Fonts CDN (privacy, CSP simplicity, no FOUT from 3rd-party). Final pairing is a UI/UX Pro Max decision; Source Serif 4 (`@fontsource-variable/source-serif-4@5.3.0`) is the drop-in alternative. The same TTFs must be registered with pdfmake for on-brand PDFs. | MEDIUM |
-| `@lucide/svelte` | **1.45.0** | Icons | The Svelte 5 package shadcn-svelte uses. Tree-shakable. | HIGH |
+| `@lucide/svelte` | **1.82.0** | Icons | The Svelte 5 package shadcn-svelte uses. Tree-shakable. | HIGH |
 | svelte-sonner | **1.2.1** | Toasts ("3 new listings", "Draft copied") | shadcn-svelte's Sonner component. | HIGH |
 | date-fns | **4.4.0** | "New since last visit", listing age, follow-up due dates | Tree-shakable, immutable. | HIGH |
 ### Browser Extension (Zillow sponsored-card filter)
@@ -65,14 +65,14 @@ Tran Real Estate is a go-to-market (GTM) SaaS platform: one Svelte web app with 
 | Tool | Version | Purpose | Notes | Confidence |
 |------|---------|---------|-------|------------|
 | `sv` CLI | **0.17.0** | Scaffold (`sv create --add tailwindcss,vitest,playwright,eslint,prettier`) | Used for the original Kit 2 scaffold (Vitest 4, TS `^6.0.3`, Tailwind `^4.3.0`). The repo has since moved to Kit 3 and Vitest 5 (Phase 16); do not re-scaffold over it. | HIGH |
-| Vitest | **5.1.0** | Unit tests (deal math, cap rate, cache/quota ledger, RentCast client, prompt builders) | Vitest 5 since Phase 16 (plan 11): `toHaveTextContent` is exact (use `toMatchTextContent` for "contains"), `render` must be awaited, and every project sets `maxWorkers`. Deal-analyzer math is pure functions, so it should be the highest-coverage module. | HIGH |
-| `@vitest/browser-playwright` + `vitest-browser-svelte` | **5.1.0** + **3.1.0** | Component tests in a real browser | Match the Vitest major (5). Real browser = real IndexedDB, no jsdom quirks. | HIGH |
-| fake-indexeddb | **6.2.5** | Dexie tests in the Node Vitest project | For fast pure-logic tests of repositories/migrations without a browser. | HIGH |
-| `@playwright/test` | **1.65.0** | E2E across the 3 portals | Mock *all* outbound calls with `page.route()` + synthetic fixtures. CI must never hit RentCast (50 calls/month) or LLM providers. | HIGH |
-| `@axe-core/playwright` | **4.14.0** | Accessibility assertions (WCAG AA) inside E2E | Run `AxeBuilder` on every route in both empty-key (demo) and key-present states. | HIGH |
+| Vitest | **5.1.2** | Unit tests (deal math, cap rate, cache/quota ledger, RentCast client, prompt builders) | Vitest 5 since Phase 16 (plan 11): `toHaveTextContent` is exact (use `toMatchTextContent` for "contains"), `render` must be awaited, and every project sets `maxWorkers`. Deal-analyzer math is pure functions, so it should be the highest-coverage module. | HIGH |
+| `@vitest/browser-playwright` + `vitest-browser-svelte` | **5.1.2** + **3.1.0** | Component tests in a real browser | Match the Vitest major (5). Real browser = real IndexedDB, no jsdom quirks. | HIGH |
+| fake-indexeddb | **6.2.8** | Dexie tests in the Node Vitest project | For fast pure-logic tests of repositories/migrations without a browser. | HIGH |
+| `@playwright/test` | **1.65.1** | E2E across the 3 portals | Mock *all* outbound calls with `page.route()` + synthetic fixtures. CI must never hit RentCast (50 calls/month) or LLM providers. | HIGH |
+| `@axe-core/playwright` | **4.14.1** | Accessibility assertions (WCAG AA) inside E2E | Run `AxeBuilder` on every route in both empty-key (demo) and key-present states. | HIGH |
 | svelte-check | **4.7.8** | Type-check `.svelte` files in CI | Requires TS ≤6. | HIGH |
-| ESLint + eslint-plugin-svelte + typescript-eslint | **10.14.0** + **3.24.1** + **8.72.1** (peer TS `<6.1.0`) | Lint | Flat config as scaffolded by `sv`. | HIGH |
-| Prettier + prettier-plugin-svelte + prettier-plugin-tailwindcss | **3.9.6** + **4.1.1** + **0.8.1** | Formatting + class sorting | | HIGH |
+| ESLint + eslint-plugin-svelte + typescript-eslint | **10.16.0** + **3.24.1** + **8.74.0** (peer TS `<6.1.0`) | Lint | Flat config as scaffolded by `sv`. | HIGH |
+| Prettier + prettier-plugin-svelte + prettier-plugin-tailwindcss | **3.10.1** + **4.2.0** + **0.8.1** | Formatting + class sorting | | HIGH |
 | GitHub Actions | `actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5` | CI: lint → check → unit → E2E+axe → build → deploy Pages; extension: `wxt zip` → release artifact | Latest release tags verified via GitHub API. (The SvelteKit docs sample still shows `setup-node@v6`; v7 is current.) Set `BASE_PATH=/tran_real_estate` in the build step. | HIGH |
 ## Current LLM Model IDs (for the provider registry)
 | Provider | Default (quality/cost balance) | Cheap/fast | Premium | Notes |
@@ -131,7 +131,7 @@ Tran Real Estate is a go-to-market (GTM) SaaS platform: one Svelte web app with 
 | Avoid | Why | Use Instead |
 |-------|-----|-------------|
 | `typescript@7.x` (current `latest`) | Outside the peer ranges of `@sveltejs/kit@2`, `svelte-check@4`, `typescript-eslint`. Type-check and lint break. | `typescript@~6.0.3` |
-| `@sveltejs/kit@next` / prerelease Kit builds | The repo is on stable Kit 3; prereleases are outside the tested pins. | `@sveltejs/kit@3.1.1` |
+| `@sveltejs/kit@next` / prerelease Kit builds | The repo is on stable Kit 3; prereleases are outside the tested pins. | `@sveltejs/kit@3.4.1` |
 | `@google/generative-ai` (0.24.1) | Legacy Gemini SDK, superseded by `@google/genai`. | `@google/genai@2.22.0` |
 | `gemini-2.0-flash` / `gemini-2.0-flash-lite` model IDs | Shut down per official model page. | `gemini-3.8-flash` / `gemini-3.5-flash-lite` |
 | `claude-haiku-4-5` as a *default* | Retirement window opens 2026-10-15. | `claude-sonnet-5` default. Haiku only as a user-selected option. |
@@ -144,7 +144,7 @@ Tran Real Estate is a go-to-market (GTM) SaaS platform: one Svelte web app with 
 | Google Fonts CDN `<link>` | Third-party request (privacy), complicates CSP, and PDF export needs the TTFs locally anyway. | `@fontsource-variable/*` self-hosted. |
 | Svelte UI / shadow-root UI inside the Zillow content script | Unneeded weight on a third-party page. Hiding cards is a `MutationObserver` + class/`display:none`. More surface for Zillow DOM breakage. | Plain TS content script; Svelte only for the popup. |
 | Any Zillow data extraction in the extension (reading prices, sending DOM data to the app) | Crosses from "hide elements" into scraping, violating Zillow ToU and PROJECT.md constraints. Also triggers stricter Chrome Web Store review. | Content script reads only selectors/labels needed to identify sponsored cards; no network permissions, no `host_permissions` beyond Zillow match patterns, no messaging of page content. |
-| Mixed Vitest majors | Browser-mode companion packages must match the Vitest major exactly. | Vitest 5.1.0 with `@vitest/browser-playwright` 5.1.0 and `vitest-browser-svelte` 3.1.0. |
+| Mixed Vitest majors | Browser-mode companion packages must match the Vitest major exactly. | Vitest 5.1.2 with `@vitest/browser-playwright` 5.1.2 and `vitest-browser-svelte` 3.1.0. |
 | sveltekit-superforms / form actions | Built around server actions. There is no server on GitHub Pages. | Plain Svelte 5 forms + Zod validation client-side. |
 ## Stack Patterns by Variant
 - Swap the RentCast client for a `FixtureRentCastClient` behind the same interface (dependency-injected at app init).
@@ -160,18 +160,18 @@ Tran Real Estate is a go-to-market (GTM) SaaS platform: one Svelte web app with 
 ## Version Compatibility
 | Package A | Compatible With | Notes |
 |-----------|-----------------|-------|
-| `@sveltejs/kit@3.1.1` | `vite ^8`, `svelte ^5`, `typescript ^6`, `vite-plugin-svelte ^7`, `adapter-static ^4` | As installed in Phase 16; the lockfile is the source of truth for peer ranges. |
-| `@sveltejs/vite-plugin-svelte@7.3.0` | `vite ^8`, `svelte ^5.46.4`; Node `^20.19 \|\| ^22.12 \|\| >=24` | Forces Vite 8. |
+| `@sveltejs/kit@3.4.1` | `vite ^8`, `svelte ^5`, `typescript ^6`, `vite-plugin-svelte ^7`, `adapter-static ^4` | As installed in Phase 16; the lockfile is the source of truth for peer ranges. |
+| `@sveltejs/vite-plugin-svelte@7.3.2` | `vite ^8`, `svelte ^5.46.4`; Node `^20.19 \|\| ^22.12 \|\| >=24` | Forces Vite 8. |
 | `svelte-check@4.7.8` | `typescript ^5 \|\| ^6` | **Blocks TS 7.** |
 | `typescript-eslint` (latest) | `typescript >=4.8.4 <6.1.0`, `eslint ^8.57 \|\| ^9 \|\| ^10` | **Blocks TS 7**; pin TS `~6.0.3`. |
-| `@tailwindcss/vite@4.3.3` | `vite ^5.2 \|\| ^6 \|\| ^7 \|\| ^8` | OK. |
-| `bits-ui@2.20.6` | `svelte ^5.33`, `@internationalized/date ^3.8.1`; Node `>=20` | Install `@internationalized/date` (shadcn-svelte init does). |
-| `layerchart@2.9.2` | `svelte ^5`; depends on `runed`, `@layerstack/tailwind` | Keep the app's `runed` on the same minor to avoid duplicates. |
+| `@tailwindcss/vite@4.3.5` | `vite ^5.2 \|\| ^6 \|\| ^7 \|\| ^8` | OK. |
+| `bits-ui@2.22.0` | `svelte ^5.33`, `@internationalized/date ^3.8.1`; Node `>=20` | Install `@internationalized/date` (shadcn-svelte init does). |
+| `layerchart@2.13.0` | `svelte ^5`; depends on `runed`, `@layerstack/tailwind` | Keep the app's `runed` on the same minor to avoid duplicates. |
 | `runed@0.38.0` | `svelte ^5.7`, `zod ^4.1` | Installed alongside Kit 3. |
 | `wxt@0.21.5` | `vite ^6.3.4 \|\| ^7 \|\| ^8`, `typescript >=5.4`; Node `>=22` | CI Node 24 satisfies it. |
 | `@wxt-dev/module-svelte@2.0.5` | `wxt >=0.18.6`, `svelte >=5` | OK. |
 | `vitest-browser-svelte@3.1.0` | `vitest ^5` | Keep all Vitest-family packages on one major. |
-| `@vitest/browser-playwright@5.1.0` | `vitest 5.1.0` (exact) | Exact-match pin. |
+| `@vitest/browser-playwright@5.1.2` | `vitest 5.1.2` (exact) | Exact-match pin. |
 | `jspdf-autotable@5.0.8` | `jspdf ^2 \|\| ^3 \|\| ^4` | Only if choosing the jsPDF alternative. |
 | `openai@7.15.0` | TS `>=4.9`; Node 22+ (browser OK with flag) | Node minimum only affects running it in Node tests. |
 | `@anthropic-ai/sdk@0.125.0` | TS `>=5.0`; Node 20+ (browser OK with flag) | |

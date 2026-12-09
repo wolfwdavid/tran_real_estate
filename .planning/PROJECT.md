@@ -250,7 +250,7 @@ Archive: `.planning/milestones/v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-M
 - Release workflow: a release is refused unless ci was green for the tagged commit
 - Site and docs: privacy page contact text, a link from the site to the extension Releases page, README refresh after phases 12-17, stale records (roadmap host name, stale audit exception, Vitest guard comments)
 
-**Owner items riding along (not phase work):** the Search Console sitemap read (LIVE-05, HUMAN-UAT L86/L99), 68 pending HUMAN-UAT rows, the minimatch audit exception review due 2026-12-31, the decision on Dependabot PRs #10 and #13.
+**Owner items riding along (not phase work):** the Search Console sitemap read (LIVE-05, HUMAN-UAT L86/L99), 67 pending HUMAN-UAT rows, the decision on Dependabot PRs #10 and #13.
 
 **Out of this milestone:** new portal features, monetization (hosted tier, accounts, billing; needs a host other than GitHub Pages), any store listing for the extension.
 

@@ -1,7 +1,7 @@
 # Human UAT ledger (all phases)
 
 One file for every owner-run check from Phases 1-12, plus the Phase 13 live-origin checks.
-Updated: 2026-11-05 (Phase 14 close-out, L66/L89, plan 14-11); earlier 2026-11-05 (Phase 14 owner decisions L79-L81, plan 14-10); earlier 2026-11-01 (Phase 13 results, plan 13-19; L86/L99 carried for the sitemap read). Live origin: https://wolfwdavid.github.io/tran_real_estate/
+Updated: 2026-12-08 (L84 decided); earlier 2026-11-05 (Phase 14 close-out, L66/L89, plan 14-11); earlier 2026-11-05 (Phase 14 owner decisions L79-L81, plan 14-10); earlier 2026-11-01 (Phase 13 results, plan 13-19; L86/L99 carried for the sitemap read). Live origin: https://wolfwdavid.github.io/tran_real_estate/
 (go-live 2026-10-30, GO_LIVE_SHA ad5fd08; deployed commit f169749 at the time of writing).
 
 ## Counting rule
@@ -112,7 +112,7 @@ earlier "77" was a miscount: it counted the 06/07 owner lists as 8 rows instead 
 | L81 | 09-UAT-8 | Memo lists two block reasons | owner-decision | decided 2026-11-05: keep both reasons (D-03) | PROJECT.md Key Decisions (Phase 14, D-03); memo-checks.ts unchanged |
 | L82 | 10-1 | Umami counts arrive; GPC respected; IP not stored | cut | cut: GTM-04 moved to v2 by owner decision P13-4 (b) on 2026-10-30, taken before any Umami website, probe or analytics variable existed; no pageview data was ever collected | 13-14-SUMMARY.md (owner answers verbatim; no 10-/11- screenshot exists); live connect-src has no gateway.umami.is (0); REQUIREMENTS.md "### Analytics" future entry; `analytics.smoke.ts` stays in the suite for v2 |
 | L83 | 10-2 | Web3Forms waitlist + feedback arrive | human | passed 2026-10-31 | `docs/launch-proof/2026-10-30/20-web3forms-inbox.png` (subjects "Tran waitlist: Renter" and "Tran feedback: Free calculators"; crop of the result rows, no addresses); deployed on f169749 (ci 41200919587, live-smoke 41202355014); 13-15-SUMMARY.md Task 3 ("forms + walk pass") |
-| L84 | 10-3 | Contact email mailto fallbacks (optional) | owner-decision | pending (owner, target next owner session) | `PUBLIC_CONTACT_EMAIL` stayed unset through every Phase 13 deploy (variable lists in 13-13..13-18); unset state already E2E-verified; set it and verify, or record "unset" |
+| L84 | 10-3 | Contact email mailto fallbacks (optional) | owner-decision | decided 2026-12-08: privacy page links the GitHub issue tracker (https://github.com/wolfwdavid/tran_real_estate/issues), no contact email | `PUBLIC_CONTACT_EMAIL` stays unset; the privacy page link is live since ci run https://github.com/wolfwdavid/tran_real_estate/actions/runs/48185498606 |
 | L85 | 10-4 | Share cards in a link-preview debugger | human | passed 2026-10-31 | `docs/launch-proof/2026-10-30/30-linkedin-card.png` (LinkedIn Post Inspector, /tools/cap-rate/, redirect trail 206 Success, image + title) + `31-og-validator-card.png` (D-18 substitution: OpenGraph.xyz instead of the login-walled Facebook Sharing Debugger; 0 errors, og:image 1200x630 PNG 117 KB); tags by `seo.smoke.ts`; 13-16-SUMMARY.md |
 | L86 | 10-5 | Sitemap in Search Console; robots at the org root | human | carried (sitemap read; owner, target 2026-11-04): property verified 2026-10-31 by the HTML-tag method; sitemap submitted 2026-10-31 12:54Z, and Search Console still read "Couldn't fetch", 0 discovered, at every re-check through 2026-11-01 17:12Z (about 28 h); carried by owner decision 2026-11-01 ("Close now, sitemap carried"); robots at the host root not applicable on a project site (Pitfall 6) | `docs/launch-proof/2026-10-30/40-search-console-verified.png` + 13-17-SUMMARY.md + 13-19-SUMMARY.md; Googlebot-UA fetch of sitemap.xml (2026-10-31 20:02Z): 200, application/xml, 1272 bytes, 14 `<loc>`, every listed URL 200; URL Inspection live test of the home page: "URL is available to Google"; `41-search-console-sitemap.png` is added and the row set to passed when the read lands |
 | L87 | 10-6 | Live-origin checks (Step 7): deep route, redirect, 404 / provider keys / Safari | smoke + human | passed 2026-10-31 | routing half: `routing.smoke.ts` in live-smoke https://github.com/wolfwdavid/tran_real_estate/actions/runs/41149881068 + the owner's five fresh-profile checks "Fresh checks pass" (13-13-SUMMARY.md, D-15); keys half = L30/L36 (RentCast passed, AI providers carried to Phase 14); Safari half = L12 (still pending) |
@@ -138,9 +138,9 @@ earlier "77" was a miscount: it counted the 06/07 owner lists as 8 rows instead 
 By class: smoke 5 (L01, L02, L06, L64, L94), smoke + human 1 (L87), human 73, owner-decision 15,
 cut 5 (L23, L24, L71, L82, L97) = 99 origin rows, plus 4 Phase 13 rows.
 By result: passed 16 (L01, L02, L03, L06, L26, L36 RentCast part, L64, L83, L85, L87, L88, L90, L91, L94, L96, L98),
-decided 8 (L66, L79, L80, L81, L89, L92, L93, L95), cut 5, carried 2 (L86, L99; L86 and
+decided 9 (L66, L79, L80, L81, L84, L89, L92, L93, L95), cut 5, carried 2 (L86, L99; L86 and
 L99 wait on the Search Console sitemap read, owner target 2026-11-04; L36's AI-provider part is also
-carried to Phase 14), pending 68 origin rows (L84 waits on the contact-email decision). Phase 13 rows: passed 2 (P13-1, P13-2),
+carried to Phase 14), pending 67 origin rows. Phase 13 rows: passed 2 (P13-1, P13-2),
 decided 2 (P13-3, P13-4).
 
 Phase 13 evidence: the green live-smoke runs are 41149881068 (f070c74, the first green trio) and
