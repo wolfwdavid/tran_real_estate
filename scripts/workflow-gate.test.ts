@@ -85,11 +85,33 @@ describe('artifact', () => {
 		expect(quality.slice(upload)).toContain('path: apps/web/build');
 	});
 
+	// The Upload Pages artifact step alone: from its `- ` line to the next step at step indentation.
+	function uploadStep(body: string): string {
+		const at = body.indexOf('uses: actions/upload-pages-artifact@');
+		expect(at).toBeGreaterThan(-1);
+		const start = body.lastIndexOf('\n      - ', at) + 1;
+		const next = body.indexOf('\n      - ', at);
+		return body.slice(start, next === -1 ? undefined : next);
+	}
+
 	test('upload-pages-artifact keeps the artifact 7 days so a deploy-only re-run works for a week', () => {
+		expect(uploadStep(job('quality'))).toMatch(/^\s+retention-days: 7$/m);
+	});
+
+	test('the retention pin is scoped to the upload step: the line on another step does not count', () => {
 		const quality = job('quality');
-		const upload = quality.indexOf('uses: actions/upload-pages-artifact@');
-		expect(upload).toBeGreaterThan(-1);
-		expect(quality.slice(upload)).toMatch(/^\s+retention-days: 7$/m);
+		const upload = uploadStep(quality);
+		const stripped = upload.replace(/^\s+retention-days: 7\n?/m, '');
+		expect(stripped).not.toBe(upload);
+		const other =
+			'      - name: Other\n        run: true\n        with:\n          retention-days: 7\n';
+		// moved to a step after the upload step, and to one before it
+		const after = quality.replace(upload, stripped) + other;
+		const before = quality.replace(upload, other + stripped);
+		for (const mutant of [after, before]) {
+			expect(mutant).toContain('retention-days: 7');
+			expect(uploadStep(mutant)).not.toMatch(/retention-days: 7/);
+		}
 	});
 });
 
