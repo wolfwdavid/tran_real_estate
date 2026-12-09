@@ -233,6 +233,12 @@ describe('extension install page source', () => {
 		expect(hasOrderedLists('<main></main>')).toBe(0);
 	});
 
+	test('LegalPage list spacing added for the steps is scoped to ol, so legal pages keep their ul spacing', () => {
+		const legal = read(WEB, 'src', 'lib', 'components', 'legal', 'LegalPage.svelte');
+		expect(legal).toContain('.legal :global(ol > li + li)');
+		expect(legal).not.toMatch(/:global\(li \+ li\)/);
+	});
+
 	test('the h1 comes from the content module and is exact', () => {
 		expect(page).toContain('title={PAGE.h1}');
 		expect(read(WEB, 'src', 'lib', 'content', 'extension', 'install.ts')).toContain(

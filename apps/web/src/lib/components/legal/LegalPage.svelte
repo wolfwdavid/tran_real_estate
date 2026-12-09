@@ -59,7 +59,7 @@
 		padding-left: 24px;
 		margin-top: 16px;
 	}
-	.legal :global(li + li) {
+	.legal :global(ol > li + li) {
 		margin-top: 8px;
 	}
 	.legal :global(a) {
