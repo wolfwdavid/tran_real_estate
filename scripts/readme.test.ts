@@ -62,7 +62,8 @@ describe('README matches the repository', () => {
 	test('the build count equals the number of build targets and names each one', () => {
 		const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'];
 		expect(readme).toContain(`${words[TARGETS.length]} builds`);
-		for (const t of TARGETS) expect(readme).toContain(`build:${t}`);
+		// a Commands-table row, not a mention anywhere in the file (line 117 names them in prose)
+		for (const t of TARGETS) expect(rows, `build:${t}`).toContain(`build:${t}`);
 		expect(readme).not.toMatch(/two builds|both builds|two-leg|two Playwright projects/i);
 	});
 
