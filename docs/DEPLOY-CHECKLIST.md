@@ -236,7 +236,7 @@ serving the previous build's HTML and CSP.
    which sits directly after `%sveltekit.head%` (so the CSP meta stays first). The token is public.
    Run `pnpm vitest run --project scripts scripts/app-html.test.ts`, commit, push, wait for the
    deploy, then press Verify and submit
-   `https://wolfwdavid.github.io/tran_real_estate/sitemap.xml`; confirm it is read with 14 URLs.
+   `https://wolfwdavid.github.io/tran_real_estate/sitemap.xml`; confirm it is read with 17 URLs.
    A project site's `robots.txt` is ignored by crawlers (they read it only at the host root), so
    the sitemap must be submitted here; the pages that must stay out of search already carry
    `noindex`.

@@ -358,17 +358,26 @@ that lands in one workflow and not another turns red by design and the PR needs 
 
 ### JS budget
 
-`pnpm budget:assert` (`scripts/assert-budget.mjs`) gates the nine tool, audience and feedback routes
-at 60 KB gzip of initial JS; the hard limit is unchanged. It counts the Kit 3 boot closure: the root
+`pnpm budget:assert` (`scripts/assert-budget.mjs`) gates twelve routes at 60 KB gzip of initial JS:
+the tools hub, the four calculators, the Fair Housing checker, the three audience pages, feedback,
+trust and extension. The hard limit is unchanged. It counts the Kit 3 boot closure: the root
 layout (node 0), the root error node (node 1), the boot script's `node_ids`, and the static-import
 closure of every counted file. Dynamic imports are not counted. Anything the root `+error.svelte`
 imports therefore ships on every page.
 
 - **Browser cross-check.** `apps/web/tests/e2e/budget-transfer.spec.ts` and
   `budget-transfer.configured.spec.ts` (helper `helpers/js-transfer.ts`) compare the oracle with the
-  JS Chromium actually transfers, within 1,024 B. They also enforce the headroom rule: every gated
-  route must sit at least 2,048 B under the limit (58 KB). The analytics tracker chunk is the one
-  named allowance the oracle does not count.
+  JS Chromium actually transfers, within 1,024 B, on eleven of the twelve gated routes. They also
+  enforce the headroom rule: each of those routes must sit at least 2,048 B under the limit (58 KB).
+  The analytics tracker chunk is the one named allowance the oracle does not count.
+- **The Fair Housing checker's lazy island.** The 60 KB budget covers the initial shell only. The
+  checker loads its island (the island chunk plus the phrase list, check engine and icon chunks it
+  imports) from `onMount`, a dynamic import the oracle does not count. That is why
+  `tools/fair-housing-checker/` is the one gated route left out of the browser cross-check: the
+  browser transfers the island, the oracle does not count it, and the 1,024 B tolerance would fail.
+  `apps/web/tests/e2e/fair-housing-checker.spec.ts` gates the route in the browser instead: initial
+  shell at most 58 KB gz, island plus its chunks at most 12 KB gz, 72 KB gz in total (owner
+  decision, 2026-12-09). The tracker chunk is counted in neither figure.
 - **Headroom is thin.** Point-in-time figures, 2026-12-02, after the Vite 8.4.0 and SvelteKit 3.4.1
   bump: the tightest gated route is `tools/affordability/` on both builds, 57.1 KB on the root build
   and 57.3 KB on the configured build. Rerun `pnpm build:root && pnpm build:configured && pnpm

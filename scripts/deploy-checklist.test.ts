@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { LEGAL_ROUTES, MARKETING_ROUTES } from '../apps/web/tests/e2e/routes.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const DOC = readFileSync(join(ROOT, 'docs/DEPLOY-CHECKLIST.md'), 'utf8').replace(/\r\n/g, '\n');
@@ -152,7 +153,8 @@ describe('hosts and probes', () => {
 		expect(item4).toMatch(/google-site-verification/);
 		expect(item4).toMatch(/<!-- search-console: \.\.\. -->/);
 		expect(item4).toMatch(/sitemap\.xml/);
-		expect(item4).toMatch(/14 URLs/);
+		// The sitemap lists exactly the indexable routes (seo.smoke.ts), so the number follows them.
+		expect(item4).toContain(`${MARKETING_ROUTES.length + LEGAL_ROUTES.length} URLs`);
 	});
 });
 
