@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: planning
-stopped_at: Phase 22 context gathered
-last_updated: "2026-12-09T08:20:15.211Z"
+stopped_at: Phase 22 UI-SPEC approved
+last_updated: "2026-12-09T09:14:50.902Z"
 last_activity: 2026-12-09 — Roadmap created for v1.3 (Phases 22-26, 21/21 requirements mapped)
 progress:
   total_phases: 5
@@ -817,9 +817,9 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-09T08:20:15.196Z
-Stopped at: Phase 22 context gathered
-Resume file: .planning/phases/22-public-pages-fair-housing-checker-trust-extension-install/22-CONTEXT.md
+Last session: 2026-12-09T09:14:50.888Z
+Stopped at: Phase 22 UI-SPEC approved
+Resume file: .planning/phases/22-public-pages-fair-housing-checker-trust-extension-install/22-UI-SPEC.md
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
 ## Deferred Items
