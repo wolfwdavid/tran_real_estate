@@ -111,6 +111,16 @@ describe('CalendarExport', () => {
 		await vi.waitFor(() => expect(dialog()).toBeNull());
 	});
 
+	test('a double press on Download file downloads once', async () => {
+		await seed();
+		const made = vi.spyOn(URL, 'createObjectURL');
+		await openDialog();
+		// Two presses before the closing dialog is gone: both clicks reach the button.
+		await page.getByRole('button', { name: 'Download file' }).dblClick();
+		await vi.waitFor(() => expect(dialog()).toBeNull());
+		expect(made).toHaveBeenCalledTimes(1);
+	});
+
 	test('with no open tasks the empty line shows and no dialog opens', async () => {
 		await render(CalendarExport, { props: { siteUrl: SITE } });
 		await bulk().click();

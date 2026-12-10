@@ -86,9 +86,10 @@
 	}
 
 	function save() {
-		if (!result) return;
-		downloadText(result.filename, result.text, 'text/calendar;charset=utf-8');
+		// The closing dialog stays clickable until its animation ends: a second press must do nothing.
+		if (!open || !result) return;
 		open = false;
+		downloadText(result.filename, result.text, 'text/calendar;charset=utf-8');
 		announce(`Downloaded ${result.filename}.`);
 	}
 
