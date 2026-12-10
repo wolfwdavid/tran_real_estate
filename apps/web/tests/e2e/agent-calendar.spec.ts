@@ -157,9 +157,13 @@ test('phone and email are added only when ticked, and the box resets on reopen',
 	expect(flat).toContain(`Phone: ${PHONE}`);
 	expect(flat).toContain(`Email: ${EMAIL}`);
 
-	// Cancel, reopen: the choice was not kept and the file contents are closed again.
+	// Reopen after that ticked download: the choice was not kept.
 	await bulkButton(page).click();
 	await expect(dialog(page)).toBeVisible();
+	await expect(detailsBox(page)).not.toBeChecked();
+	await expect(dialog(page)).not.toContainText(`Phone: ${PHONE}`);
+
+	// Cancel, reopen: the choice was not kept and the file contents are closed again.
 	await detailsBox(page).check();
 	await dialog(page).getByRole('button', { name: 'Cancel' }).click();
 	await expect(dialog(page)).toHaveCount(0);
@@ -168,6 +172,24 @@ test('phone and email are added only when ticked, and the box resets on reopen',
 	await expect(detailsBox(page)).not.toBeChecked();
 	await expect(dialog(page).locator('[data-ics-details]')).not.toHaveAttribute('open', '');
 	await expect(dialog(page)).not.toContainText(`Phone: ${PHONE}`);
+});
+
+test('a double press on Download file downloads one file and announces once', async ({ page }) => {
+	await seed(page);
+	await openToday(page);
+	await bulkButton(page).click();
+	await expect(dialog(page)).toBeVisible();
+
+	const downloads: Download[] = [];
+	page.on('download', (d) => downloads.push(d));
+	await dialog(page).getByRole('button', { name: 'Download file' }).dblclick();
+	await expect(dialog(page)).toHaveCount(0);
+	await expect.poll(() => downloads.length).toBeGreaterThan(0);
+	// Give a second download time to start, if one were coming.
+	await page.waitForTimeout(500);
+	expect(downloads.map((d) => d.suggestedFilename())).toEqual([
+		`tran-followups-${localDate(0)}.ics`
+	]);
 });
 
 test('the per-task button exports exactly that task; queues and Done today have none', async ({

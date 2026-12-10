@@ -353,17 +353,27 @@ test('counts a shortlisted listing that left the search once a by-id refresh sto
 	expect(byId()).toBe(1);
 });
 
-test('sample searches show no count line even though the fixtures contain drops', async ({
+test('sample searches show no count line even when a sample drop is dated after the visit', async ({
 	page,
 	net
 }) => {
+	// Sample dates move with the clock: SAMPLE-74201-R017's drop is always dated 6 days before now.
+	// Saved today and reopened 10 days later, that drop is dated 4 days AFTER the visit, so only the
+	// sample gate keeps the count line away.
+	const real = Date.now();
+	await page.clock.setFixedTime(real);
 	await open(page);
 	await expectSampleMode(page);
-	await page.getByRole('button', { name: 'Try a sample search' }).click();
-	await expect(heading(page)).toHaveText(/^\d+ rentals? in (\d{5})$/);
-	const zip = (await heading(page).textContent())!.match(/(\d{5})$/)![1]!;
-	await saveCurrentSearch(page, zip);
-	await expect(savedRow(page, zip)).toBeVisible();
-	await expect(savedRow(page, zip).locator('[data-since-counts]')).toHaveCount(0);
+	await locationInput(page).fill('74201');
+	await searchButton(page).click();
+	await expect(heading(page)).toHaveText(/^\d+ rentals? in 74201$/);
+	await expect(page.locator('[data-listing-card="SAMPLE-74201-R017"]')).toBeVisible();
+	await saveCurrentSearch(page, '74201');
+
+	await reopenAt(page, real + 10 * DAY);
+	const row = savedRow(page, '74201');
+	await expect(row.locator('[data-provenance-chip="sample"]')).toHaveText('Sample data');
+	await expect(row.getByText(/\(sample data\)/)).toBeVisible();
+	await expect(row.locator('[data-since-counts]')).toHaveCount(0);
 	expect(rentcastCalls(net)).toBe(0);
 });
