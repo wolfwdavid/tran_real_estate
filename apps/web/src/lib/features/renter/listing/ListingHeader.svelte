@@ -3,12 +3,17 @@
 	// place line, then the chips row (Sample chip, or the live ProvenanceRow with Refresh (1 call),
 	// and the honest recency chip). The root carries data-provenance for the sample-chip check.
 	import type { Listing } from '@tran/core/listings';
+	import { historyEvents } from '@tran/core/renter/history';
+	import { priceBadgeState } from '@tran/core/renter/price-badge';
 	import type { Provenance } from '#lib/data/index.ts';
 	import ProvenanceChip from '#lib/features/shared/data/ProvenanceChip.svelte';
 	import ProvenanceRow from '#lib/features/shared/data/ProvenanceRow.svelte';
+	import DelistedBadge from '#lib/features/shared/listings/DelistedBadge.svelte';
 	import ListingStatusChip from '#lib/features/shared/listings/ListingStatusChip.svelte';
+	import PriceDropBadge from '#lib/features/shared/listings/PriceDropBadge.svelte';
 	import PropertyTypeMark from '#lib/features/shared/listings/PropertyTypeMark.svelte';
 	import { placeLine, streetLine } from './address';
+	import { toRawHistory } from './history';
 
 	interface Props {
 		row: Listing;
@@ -20,6 +25,8 @@
 	}
 
 	let { row, provenance, now, onRefresh, focusHeading = false }: Props = $props();
+
+	const badge = $derived(priceBadgeState(row, historyEvents(toRawHistory(row.history ?? [])), now));
 
 	let headingEl = $state<HTMLElement | null>(null);
 	$effect(() => {
@@ -46,7 +53,13 @@
 			{:else}
 				<ProvenanceRow {provenance} {onRefresh} />
 			{/if}
-			<ListingStatusChip {row} {now} context="detail" />
+			{#if !badge.evidence}<ListingStatusChip {row} {now} context="detail" />{/if}
 		</div>
+		{#if badge.evidence}
+			<DelistedBadge evidence={badge.evidence} {provenance} {now} />
+		{/if}
+		{#if badge.drop}
+			<PriceDropBadge drop={badge.drop} {provenance} />
+		{/if}
 	</div>
 </header>

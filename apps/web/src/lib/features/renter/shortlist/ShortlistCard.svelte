@@ -9,7 +9,9 @@
 	import X from '@lucide/svelte/icons/x';
 	import type { Listing } from '@tran/core/listings';
 	import { formatMonthDay, formatRent, formatSqft } from '@tran/core/renter/format';
+	import { historyEvents } from '@tran/core/renter/history';
 	import { listingStatus } from '@tran/core/renter/listing-status';
+	import { priceBadgeState } from '@tran/core/renter/price-badge';
 	import {
 		needsRemoveConfirm,
 		type ShortlistItem,
@@ -18,9 +20,12 @@
 	import type { DataGateway, Provenance } from '#lib/data/index.ts';
 	import ProvenanceChip from '#lib/features/shared/data/ProvenanceChip.svelte';
 	import { Button, ConfirmDialog, announce } from '#lib/features/shared/data/platform-ui.ts';
+	import DelistedBadge from '#lib/features/shared/listings/DelistedBadge.svelte';
 	import ListingStatusChip from '#lib/features/shared/listings/ListingStatusChip.svelte';
+	import PriceDropBadge from '#lib/features/shared/listings/PriceDropBadge.svelte';
 	import PropertyTypeMark from '#lib/features/shared/listings/PropertyTypeMark.svelte';
 	import { streetLine as toStreetLine } from '../listing/address';
+	import { toRawHistory } from '../listing/history';
 	import { getShortlistRepo } from '../storage/shortlist-repo';
 	import NotesEditor from './NotesEditor.svelte';
 	import StatusSelect from './StatusSelect.svelte';
@@ -122,6 +127,17 @@
 		removedDate: (newer?.listing.removedDate ?? row.removedDate) || null
 	});
 
+	// Badges read the newest row we hold: the cached one when newer, else the saved snapshot.
+	const now = new Date();
+	const badge = $derived(
+		priceBadgeState(
+			statusRow,
+			historyEvents(toRawHistory((newer?.listing.history ?? row.history) || [])),
+			now
+		)
+	);
+	const badgeProvenance = $derived(newer ? newer.provenance : provenance);
+
 	// Cards show the recency chip only when the listing is gone or has not been seen lately.
 	const showStatusChip = $derived(listingStatus(statusRow, new Date()).kind !== 'recent');
 
@@ -191,10 +207,15 @@
 		<p class="text-label text-muted-foreground tabular-nums">{facts}</p>
 	{/if}
 
-	{#if showStatusChip}
+	{#if badge.evidence}
+		<DelistedBadge evidence={badge.evidence} provenance={badgeProvenance} {now} />
+	{:else if showStatusChip}
 		<div class="flex flex-wrap gap-2">
 			<ListingStatusChip row={statusRow} context="card" />
 		</div>
+	{/if}
+	{#if badge.drop}
+		<PriceDropBadge drop={badge.drop} provenance={badgeProvenance} />
 	{/if}
 
 	{#if rentChange}

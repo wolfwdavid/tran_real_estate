@@ -121,6 +121,35 @@ describe('ListingCard', () => {
 		expect(card({ row: listing() })).toContain('data-property-mark="card"');
 	});
 
+	it('shows the price drop badge on a dropped row (stamped) and nothing on a row without history', () => {
+		const history = [
+			{ date: '2026-09-20', event: 'Rental Listing', price: 1750, removedDate: null },
+			{ date: '2026-09-28', event: 'Rental Listing', price: 1650, removedDate: null }
+		] as Listing['history'];
+		const h = html(
+			render(ListingCard, { props: { row: listing({ history }), provenance: LIVE, now: NOW } }).body
+		);
+		expect(h).toContain('data-price-drop');
+		expect(text(h)).toMatch(/Price dropped Down \$100 \(6%\) on Sep 28 \(as of Oct 5 ?\)\./);
+		const none = card({ row: listing({ history: [] }) });
+		expect(none).not.toContain('data-price-drop');
+		expect(none).not.toContain('data-delisted');
+		expect(text(none)).not.toMatch(/no price/i);
+	});
+
+	it('never shows the delisted badge on a search card and keeps the existing chip', () => {
+		const history = [
+			{ date: '2026-09-20', event: 'Rental Listing', price: 1750, removedDate: null },
+			{ date: '2026-09-28', event: 'Rental Listing', price: 1650, removedDate: null }
+		] as Listing['history'];
+		const h = card({
+			row: listing({ status: 'Inactive', removedDate: '2026-10-01T00:00:00.000Z', history })
+		});
+		expect(h).not.toContain('data-delisted');
+		expect(h).not.toContain('data-price-drop');
+		expect(text(h)).toContain('No longer listed in RentCast');
+	});
+
 	it('flags a listing RentCast has not seen lately, never claiming availability', () => {
 		const t = text(card({ row: listing({ lastSeenDate: '2026-09-01T00:00:00.000Z' }) }));
 		expect(t).toContain('Not seen lately');

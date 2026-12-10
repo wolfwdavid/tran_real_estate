@@ -17,12 +17,16 @@
 	import type { Listing } from '@tran/core/listings';
 	import { formatRent, formatSqft, relativeListed } from '@tran/core/renter/format';
 	import { propertyTypeLabel } from '@tran/core/renter';
+	import { historyEvents } from '@tran/core/renter/history';
 	import { listingStatus } from '@tran/core/renter/listing-status';
+	import { priceBadgeState } from '@tran/core/renter/price-badge';
 	import type { Provenance } from '#lib/data/index.ts';
 	import ProvenanceChip from '#lib/features/shared/data/ProvenanceChip.svelte';
 	import ListingStatusChip from '#lib/features/shared/listings/ListingStatusChip.svelte';
+	import PriceDropBadge from '#lib/features/shared/listings/PriceDropBadge.svelte';
 	import PropertyTypeMark from '#lib/features/shared/listings/PropertyTypeMark.svelte';
 	import { placeLine, streetLine } from '../listing/address';
+	import { toRawHistory } from '../listing/history';
 	import ShortlistToggle from '../shortlist/ShortlistToggle.svelte';
 
 	interface Props {
@@ -102,6 +106,7 @@
 	});
 
 	const status = $derived(listingStatus(row, now));
+	const badge = $derived(priceBadgeState(row, historyEvents(toRawHistory(row.history ?? [])), now));
 	const hasChips = $derived(provenance.source === 'sample' || isNew || status.kind !== 'recent');
 
 	function hoverCapable(): boolean {
@@ -195,6 +200,9 @@
 				{/if}
 				<ListingStatusChip {row} {now} context="card" />
 			</div>
+		{/if}
+		{#if badge.drop && !badge.evidence}
+			<PriceDropBadge drop={badge.drop} {provenance} />
 		{/if}
 	</div>
 </article>
