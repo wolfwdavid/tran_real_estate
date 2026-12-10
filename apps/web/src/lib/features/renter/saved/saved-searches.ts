@@ -23,6 +23,7 @@ import {
 	encodeSearchParams,
 	filteredNewIds,
 	locationDisplay,
+	matchRental,
 	savedSearchSummary,
 	type RentalFilters,
 	type RenterLocation,
@@ -30,20 +31,27 @@ import {
 	type RenterSortId,
 	type SearchUrlState
 } from '@tran/core/renter';
+import { historyEvents } from '@tran/core/renter/history';
+import { countsSince } from '@tran/core/renter/price-badge';
+import type { ShortlistItem } from '@tran/core/renter/records';
+import { toRawHistory } from '../listing/history';
 import { searchRequest } from '../data/requests';
 import { getSearchMetaRepo, type SearchMetaRepo } from '../storage/search-meta-repo';
+import { getShortlistRepo } from '../storage/shortlist-repo';
 
 /** Longest saved-search name (UI-SPEC Name field, maxlength 60). */
 export const NAME_MAX = 60;
 
 type Phase4Row = Awaited<ReturnType<SavedSearchRepo['list']>>[number];
-type GatewayLike = Pick<DataGateway, 'peek'>;
+type GatewayLike = Pick<DataGateway, 'peek'> & Partial<Pick<DataGateway, 'peekListingById'>>;
 
 export interface RenterSavedSearchDeps {
 	phase4: SavedSearchRepo;
 	meta: SearchMetaRepo;
 	/** The runtime's current gateway (peek only); null before the runtime starts. */
 	gateway: () => GatewayLike | null;
+	/** Live shortlist rows; only shortlisted listings can count as "no longer listed". */
+	shortlist?: () => Promise<readonly ShortlistItem[]>;
 	clock: () => number;
 }
 
@@ -71,6 +79,10 @@ export interface RenterSavedSearch {
 	/** "74201 · Up to $2,000 · 2 bd" */
 	summary: string;
 	newCount: number;
+	/** Price drops dated after the last visit (cached rows that still match the filters). */
+	dropCount: number;
+	/** Shortlisted listings from this search with stored delisted evidence dated after the last visit. */
+	delistedCount: number;
 	/** When Phase 4's scheduler (or the save) last checked it; null = never. */
 	checkedAt: number | null;
 	/** Due for a check (no check in the last 24 hours). With the cap reached it is waiting. */
@@ -133,19 +145,66 @@ export function createRenterSavedSearches(deps: RenterSavedSearchDeps) {
 		return new Map(data.map((l) => [l.id, l]));
 	}
 
-	async function newIdsFor(row: Phase4Row, m: RenterSearchMeta): Promise<Set<string>> {
+	async function newIdsFor(
+		row: Phase4Row,
+		m: RenterSearchMeta,
+		cached?: Map<string, Listing>
+	): Promise<Set<string>> {
 		const snap = await phase4.snapshot(row.id);
 		if (!snap) return new Set();
 		return filteredNewIds(
 			snap.items,
 			row.lastSeenAt,
-			await cachedRows(m.location),
+			cached ?? (await cachedRows(m.location)),
 			m.filters,
 			new Date(clock())
 		);
 	}
 
-	function toItem(row: Phase4Row, m: RenterSearchMeta, newCount: number): RenterSavedSearch {
+	type CountItem = Parameters<typeof countsSince>[0][number];
+	const eventsOf = (l: Pick<Listing, 'history'>) =>
+		historyEvents(toRawHistory((l.history as Listing['history'] | undefined) ?? []));
+
+	/** Cache peeks and local storage only. Absence from a search is never an input (D-19, D-24). */
+	async function countsFor(
+		row: Phase4Row,
+		m: RenterSearchMeta,
+		cached: Map<string, Listing>
+	): Promise<{ drops: number; delisted: number }> {
+		const snap = row.lastSeenAt === null ? null : await phase4.snapshot(row.id);
+		if (!snap) return { drops: 0, delisted: 0 };
+		const now = new Date(clock());
+		const items = new Map<string, CountItem>();
+		for (const [id, l] of cached) {
+			if (id in snap.items && matchRental(l, m.filters, now)) {
+				items.set(id, { row: l, events: eventsOf(l), countDelisted: false });
+			}
+		}
+		const gw = deps.gateway();
+		for (const it of (await deps.shortlist?.()) ?? []) {
+			if (!(it.listingId in snap.items)) continue;
+			let l = it.listing as unknown as Listing;
+			const fresh = await gw?.peekListingById?.(it.listingId);
+			if (fresh && fresh.provenance.fetchedAt > it.provenance.fetchedAt) l = fresh.listing;
+			items.set(it.listingId, {
+				row: {
+					status: l.status ?? null,
+					lastSeenDate: l.lastSeenDate ?? null,
+					removedDate: l.removedDate ?? null
+				},
+				events: eventsOf(l),
+				countDelisted: true
+			});
+		}
+		return countsSince([...items.values()], row.lastSeenAt, now);
+	}
+
+	function toItem(
+		row: Phase4Row,
+		m: RenterSearchMeta,
+		newCount: number,
+		counts: { drops: number; delisted: number } = { drops: 0, delisted: 0 }
+	): RenterSavedSearch {
 		const locationText = locationDisplay(m.location);
 		return {
 			id: row.id,
@@ -155,6 +214,8 @@ export function createRenterSavedSearches(deps: RenterSavedSearchDeps) {
 			sort: m.sort,
 			summary: savedSearchSummary(locationText, m.filters),
 			newCount,
+			dropCount: counts.drops,
+			delistedCount: counts.delisted,
 			checkedAt: row.lastRunAt,
 			due: isDue(row, clock()),
 			query: encodeSearchParams({
@@ -173,7 +234,10 @@ export function createRenterSavedSearches(deps: RenterSavedSearchDeps) {
 		for (const row of await renterRows()) {
 			const m = metas[row.id];
 			if (!m) continue;
-			out.push(toItem(row, m, (await newIdsFor(row, m)).size));
+			const cached = await cachedRows(m.location);
+			out.push(
+				toItem(row, m, (await newIdsFor(row, m, cached)).size, await countsFor(row, m, cached))
+			);
 		}
 		return out.sort(
 			(a, b) =>
@@ -297,6 +361,7 @@ export function getRenterSavedSearches(gateway: () => GatewayLike | null): Rente
 		phase4: savedSearchRepo(),
 		meta: getSearchMetaRepo(),
 		gateway,
+		shortlist: () => getShortlistRepo().liveAll(),
 		clock: () => Date.now()
 	});
 }

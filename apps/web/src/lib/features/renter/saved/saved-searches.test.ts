@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import type { Listing } from '@tran/core/listings';
 import { buildSnapshot } from '@tran/core/alerts';
+import type { ShortlistItem } from '@tran/core/renter/records';
 import {
 	DEFAULT_FILTERS,
 	MAX_SAVED_SEARCHES,
@@ -61,13 +62,21 @@ function setup(opts: { source?: Provenance['source'] } = {}) {
 		kind: 'data' as const,
 		result: { data: rows, provenance, truncated: false }
 	}));
+	let shortlist: ShortlistItem[] = [];
+	const peekListingById = vi.fn(async () => undefined);
 	const spend = vi.fn(() => {
 		throw new Error('the saved-search service must never spend');
 	});
-	const gateway = { peek, get: spend, refresh: spend } as unknown as DataGateway;
+	const gateway = { peek, peekListingById, get: spend, refresh: spend } as unknown as DataGateway;
 	const phase4 = savedSearchRepo({ db: dataDb, clock });
 	const meta = createSearchMetaRepo(tranDb, clock);
-	const svc = createRenterSavedSearches({ phase4, meta, gateway: () => gateway, clock });
+	const svc = createRenterSavedSearches({
+		phase4,
+		meta,
+		gateway: () => gateway,
+		shortlist: async () => shortlist,
+		clock
+	});
 	const base = () => ({
 		location: ZIP,
 		filters: MAX_2000,
@@ -96,7 +105,9 @@ function setup(opts: { source?: Provenance['source'] } = {}) {
 		base,
 		schedulerPass,
 		setNow: (t: number) => (now = t),
-		setRows: (r: Listing[]) => (rows = r)
+		setRows: (r: Listing[]) => (rows = r),
+		setShortlist: (s: ShortlistItem[]) => (shortlist = s),
+		peekListingById
 	};
 }
 
@@ -244,5 +255,144 @@ describe('new since last visit', () => {
 		if (!('id' in r)) throw new Error('expected a saved search');
 		expect((await t.svc.findMatching(ZIP, MAX_2000))?.id).toBe(r.id);
 		expect(await t.svc.findMatching(ZIP, DEFAULT_FILTERS)).toBeUndefined();
+	});
+});
+
+describe('since-last-visit counts (RENT-11)', () => {
+	const DAY = 86_400_000;
+	// Visit day is 2026-10-15 (T0). A drop must be dated strictly after it.
+	const withHistory = (r: Listing, drop: { on: string; from: number }): Listing =>
+		({
+			...r,
+			history: [
+				{ date: '2026-10-01', event: 'Rental Listing', price: drop.from },
+				{ date: drop.on, event: 'Rental Listing', price: r.price }
+			]
+		}) as unknown as Listing;
+	const shortlisted = (r: Partial<Listing> & { id: string }, fetchedAt = T0): ShortlistItem =>
+		({
+			listingId: r.id,
+			listing: { ...row(r.id, 1500), ...r },
+			provenance: { source: 'rentcast', fetchedAt }
+		}) as unknown as ShortlistItem;
+
+	async function saved(t: ReturnType<typeof setup>) {
+		const res = await t.svc.save({ name: 'S', ...t.base() });
+		if (!('id' in res)) throw new Error('expected a saved search');
+		t.setNow(T0 + 3 * DAY);
+		return res.id;
+	}
+	const counts = async (t: ReturnType<typeof setup>) => {
+		const [s] = await t.svc.listRenter();
+		return { drops: s!.dropCount, delisted: s!.delistedCount };
+	};
+
+	it('counts a drop dated strictly after the visit day, not one on the visit day', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([withHistory(row('a', 1500), { on: '2026-10-17', from: 1600 }), row('b', 1900)]);
+		expect(await counts(t)).toEqual({ drops: 1, delisted: 0 });
+		t.setRows([withHistory(row('a', 1500), { on: '2026-10-15', from: 1600 }), row('b', 1900)]);
+		expect(await counts(t)).toEqual({ drops: 0, delisted: 0 });
+	});
+
+	it('applies the 1% floor', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([withHistory(row('a', 1500), { on: '2026-10-17', from: 1507 })]);
+		expect((await counts(t)).drops).toBe(0);
+	});
+
+	it('ignores cached rows that do not match the saved filters', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([withHistory(row('c', 2500), { on: '2026-10-17', from: 2800 })]);
+		expect((await counts(t)).drops).toBe(0);
+	});
+
+	it('counts a delisted shortlisted listing dated after the visit, and not one that is not shortlisted', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([]);
+		t.setShortlist([shortlisted({ id: 'a', status: 'Inactive', removedDate: '2026-10-17' })]);
+		expect(await counts(t)).toEqual({ drops: 0, delisted: 1 });
+		// not shortlisted: the same stored row in the cache alone counts nothing
+		t.setShortlist([]);
+		t.setRows([{ ...row('a', 1500), status: 'Inactive', removedDate: '2026-10-17' } as Listing]);
+		expect(await counts(t)).toEqual({ drops: 0, delisted: 0 });
+	});
+
+	it('does not count undated or pre-visit delisting evidence', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([]);
+		t.setShortlist([shortlisted({ id: 'a', status: 'Inactive' })]);
+		expect((await counts(t)).delisted).toBe(0);
+		t.setShortlist([shortlisted({ id: 'a', status: 'Inactive', removedDate: '2026-10-10' })]);
+		expect((await counts(t)).delisted).toBe(0);
+	});
+
+	it('a listing absent from the cache never counts as delisted', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([]);
+		t.setShortlist([shortlisted({ id: 'a' })]);
+		expect(await counts(t)).toEqual({ drops: 0, delisted: 0 });
+	});
+
+	it('uses the newer cached row of a shortlisted listing when it was fetched later', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([]);
+		t.setShortlist([shortlisted({ id: 'a' }, T0)]);
+		t.peekListingById.mockResolvedValue({
+			listing: { ...row('a', 1500), status: 'Inactive', removedDate: '2026-10-17' },
+			provenance: { source: 'rentcast', fetchedAt: T0 + DAY, stale: false }
+		} as never);
+		expect((await counts(t)).delisted).toBe(1);
+	});
+
+	it('a shortlisted listing with a drop is counted once, as a drop', async () => {
+		const t = setup();
+		await saved(t);
+		const dropped = withHistory(row('a', 1500), { on: '2026-10-17', from: 1600 });
+		t.setRows([dropped]);
+		t.setShortlist([shortlisted(dropped)]);
+		expect(await counts(t)).toEqual({ drops: 1, delisted: 0 });
+	});
+
+	it('ignores shortlisted listings that are not in this search snapshot', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([]);
+		t.setShortlist([
+			shortlisted({ id: 'elsewhere', status: 'Inactive', removedDate: '2026-10-17' })
+		]);
+		expect((await counts(t)).delisted).toBe(0);
+	});
+
+	it('never visited (no snapshot) gives 0 and 0, and nothing spends', async () => {
+		const t = setup();
+		const created = await t.phase4.create({
+			portal: 'renter',
+			name: 'Never',
+			endpoint: 'rental-listings',
+			params: { zipCode: '74201' }
+		});
+		await t.meta.put(created.id, { location: ZIP, filters: MAX_2000, sort: 'newest' });
+		t.setShortlist([shortlisted({ id: 'a', status: 'Inactive', removedDate: '2026-10-17' })]);
+		t.setNow(T0 + 3 * DAY);
+		expect(await counts(t)).toEqual({ drops: 0, delisted: 0 });
+		expect(t.spend).not.toHaveBeenCalled();
+	});
+
+	it('computing the counts only peeks (zero spending calls)', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([withHistory(row('a', 1500), { on: '2026-10-17', from: 1600 })]);
+		t.setShortlist([shortlisted({ id: 'b' })]);
+		await t.svc.listRenter();
+		expect(t.spend).not.toHaveBeenCalled();
+		expect(t.peek).toHaveBeenCalled();
 	});
 });
