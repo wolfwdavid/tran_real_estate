@@ -38,7 +38,10 @@ function row(id: string, price: number): Listing {
 		daysOnMarket: 2,
 		status: 'Active',
 		removedDate: null,
-		formattedAddress: `${id} Main St, Tulsa, OK 74201`
+		formattedAddress: `${id} Main St, Tulsa, OK 74201`,
+		city: 'Tulsa',
+		state: 'OK',
+		zipCode: '74201'
 	} as unknown as Listing;
 }
 
@@ -276,8 +279,15 @@ describe('since-last-visit counts (RENT-11)', () => {
 			provenance: { source: 'rentcast', fetchedAt }
 		}) as unknown as ShortlistItem;
 
-	async function saved(t: ReturnType<typeof setup>) {
-		const res = await t.svc.save({ name: 'S', ...t.base() });
+	/** A by-id detail refresh a day after the save found the listing delisted (cache only). */
+	const refreshedGone = (t: ReturnType<typeof setup>, id: string, removedDate: string | null) =>
+		t.peekListingById.mockResolvedValue({
+			listing: { ...row(id, 1500), status: 'Inactive', removedDate },
+			provenance: { source: 'rentcast', fetchedAt: T0 + DAY, stale: false }
+		} as never);
+
+	async function saved(t: ReturnType<typeof setup>, location: RenterLocation = ZIP) {
+		const res = await t.svc.save({ name: 'S', ...t.base(), location });
 		if (!('id' in res)) throw new Error('expected a saved search');
 		t.setNow(T0 + 3 * DAY);
 		return res.id;
@@ -314,7 +324,8 @@ describe('since-last-visit counts (RENT-11)', () => {
 		const t = setup();
 		await saved(t);
 		t.setRows([]);
-		t.setShortlist([shortlisted({ id: 'a', status: 'Inactive', removedDate: '2026-10-17' })]);
+		t.setShortlist([shortlisted({ id: 'a' })]);
+		refreshedGone(t, 'a', '2026-10-17');
 		expect(await counts(t)).toEqual({ drops: 0, delisted: 1 });
 		// not shortlisted: the same stored row in the cache alone counts nothing
 		t.setShortlist([]);
@@ -326,9 +337,10 @@ describe('since-last-visit counts (RENT-11)', () => {
 		const t = setup();
 		await saved(t);
 		t.setRows([]);
-		t.setShortlist([shortlisted({ id: 'a', status: 'Inactive' })]);
+		t.setShortlist([shortlisted({ id: 'a' })]);
+		refreshedGone(t, 'a', null);
 		expect((await counts(t)).delisted).toBe(0);
-		t.setShortlist([shortlisted({ id: 'a', status: 'Inactive', removedDate: '2026-10-10' })]);
+		refreshedGone(t, 'a', '2026-10-10');
 		expect((await counts(t)).delisted).toBe(0);
 	});
 
@@ -361,13 +373,66 @@ describe('since-last-visit counts (RENT-11)', () => {
 		expect(await counts(t)).toEqual({ drops: 1, delisted: 0 });
 	});
 
-	it('ignores shortlisted listings that are not in this search snapshot', async () => {
+	it('still counts a delisted shortlisted listing after the scheduler pass drops it from the snapshot', async () => {
+		const t = setup();
+		const id = await saved(t);
+		t.setShortlist([shortlisted({ id: 'a' })]);
+		// The Active-only search no longer returns the delisted listing, so the new snapshot lacks it.
+		t.setRows([row('b', 1900), row('c', 2500)]);
+		await t.schedulerPass(id);
+		expect(Object.keys((await t.phase4.snapshot(id))!.items).sort()).toEqual(['b', 'c']);
+		refreshedGone(t, 'a', '2026-10-17');
+		expect(await counts(t)).toEqual({ drops: 0, delisted: 1 });
+		expect(t.spend).not.toHaveBeenCalled();
+	});
+
+	it('counts a shortlisted listing in the search location that matched the saved filters when saved', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([]);
+		t.setShortlist([shortlisted({ id: 'never-in-a-snapshot' })]);
+		refreshedGone(t, 'never-in-a-snapshot', '2026-10-17');
+		expect((await counts(t)).delisted).toBe(1);
+	});
+
+	it('ignores a shortlisted listing outside the search location', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([]);
+		t.setShortlist([shortlisted({ id: 'a', zipCode: '74999' })]);
+		refreshedGone(t, 'a', '2026-10-17');
+		expect((await counts(t)).delisted).toBe(0);
+	});
+
+	it('ignores a shortlisted listing that did not match the saved filters when saved', async () => {
+		const t = setup();
+		await saved(t);
+		t.setRows([]);
+		t.setShortlist([shortlisted({ id: 'c', price: 2500 })]);
+		refreshedGone(t, 'c', '2026-10-17');
+		expect((await counts(t)).delisted).toBe(0);
+	});
+
+	it('ignores a shortlisted listing that was not Active when it was saved', async () => {
 		const t = setup();
 		await saved(t);
 		t.setRows([]);
 		t.setShortlist([
-			shortlisted({ id: 'elsewhere', status: 'Inactive', removedDate: '2026-10-17' })
+			shortlisted({ id: 'a', status: 'Inactive', removedDate: '2026-10-17' } as Partial<Listing> & {
+				id: string;
+			})
 		]);
+		expect((await counts(t)).delisted).toBe(0);
+	});
+
+	it('a city search matches the stored city and state, not the ZIP', async () => {
+		const t = setup();
+		await saved(t, { kind: 'city', city: 'Tulsa', state: 'OK' });
+		t.setRows([]);
+		refreshedGone(t, 'a', '2026-10-17');
+		t.setShortlist([shortlisted({ id: 'a', city: 'tulsa', zipCode: '74999' })]);
+		expect((await counts(t)).delisted).toBe(1);
+		t.setShortlist([shortlisted({ id: 'a', city: 'Owasso' })]);
 		expect((await counts(t)).delisted).toBe(0);
 	});
 
@@ -380,7 +445,8 @@ describe('since-last-visit counts (RENT-11)', () => {
 			params: { zipCode: '74201' }
 		});
 		await t.meta.put(created.id, { location: ZIP, filters: MAX_2000, sort: 'newest' });
-		t.setShortlist([shortlisted({ id: 'a', status: 'Inactive', removedDate: '2026-10-17' })]);
+		t.setShortlist([shortlisted({ id: 'a' })]);
+		refreshedGone(t, 'a', '2026-10-17');
 		t.setNow(T0 + 3 * DAY);
 		expect(await counts(t)).toEqual({ drops: 0, delisted: 0 });
 		expect(t.spend).not.toHaveBeenCalled();

@@ -25,7 +25,7 @@ type Row = Record<string, unknown>;
 export interface MockRentCastOptions {
 	/** 'fixtures' (default): the matching fixture rows. 'many500': exactly 500 rows (clones). */
 	rows?: 'fixtures' | 'many500';
-	/** Rows appended to matching listing pages (e.g. "N new" tests); also served by id. */
+	/** Rows appended to matching listing pages of their status (e.g. "N new" tests); always served by id. */
 	extraRows?: Row[];
 	/** Rent-estimate comparables are sliced to this many (default: all fixture comps). */
 	estimateComps?: number;
@@ -78,13 +78,18 @@ function pageWindow(params: URLSearchParams): { offset: number; limit: number } 
 	};
 }
 
-/** Extra rows a listing query should include: same ZIP / city / state when those are given. */
+/**
+ * Extra rows a listing query should include: same ZIP / city / state when those are given, and
+ * the asked-for status (Active by default, as RentCast does), so a delisted row leaves a search.
+ */
 function matchingExtras(extra: Row[], params: URLSearchParams): Row[] {
 	const zip = params.get('zipCode');
 	const city = params.get('city');
 	const state = params.get('state');
+	const status = params.get('status') ?? 'Active';
 	return extra.filter(
 		(r) =>
+			(r.status === undefined || r.status === status) &&
 			(zip === null || r.zipCode === zip) &&
 			(city === null || r.city === city) &&
 			(state === null || r.state === state)

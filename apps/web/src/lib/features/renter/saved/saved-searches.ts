@@ -81,7 +81,10 @@ export interface RenterSavedSearch {
 	newCount: number;
 	/** Price drops dated after the last visit (cached rows that still match the filters). */
 	dropCount: number;
-	/** Shortlisted listings from this search with stored delisted evidence dated after the last visit. */
+	/**
+	 * Shortlisted listings with stored delisted evidence dated after the last visit. "From this
+	 * search" means the shortlisted row, as saved, is in the location and matched the filters.
+	 */
 	delistedCount: number;
 	/** When Phase 4's scheduler (or the save) last checked it; null = never. */
 	checkedAt: number | null;
@@ -116,6 +119,14 @@ const sameFilters = (a: RentalFilters, b: RentalFilters) =>
 
 const sameLocation = (a: RenterLocation, b: RenterLocation) =>
 	locationDisplay(a).toLowerCase() === locationDisplay(b).toLowerCase();
+
+/** Whether a listing row lies in a saved search's location (its ZIP, or its city and state). */
+function inLocation(l: Pick<Listing, 'zipCode' | 'city' | 'state'>, loc: RenterLocation): boolean {
+	const same = (a: string | null | undefined, b: string) => a?.toLowerCase() === b.toLowerCase();
+	return loc.kind === 'zip'
+		? l.zipCode === loc.zipCode
+		: same(l.city, loc.city) && same(l.state, loc.state);
+}
 
 /** Whether a saved search has this location and these filters (the "Saved search" state). */
 export function matchesSearch(
@@ -182,8 +193,11 @@ export function createRenterSavedSearches(deps: RenterSavedSearchDeps) {
 		}
 		const gw = deps.gateway();
 		for (const it of (await deps.shortlist?.()) ?? []) {
-			if (!(it.listingId in snap.items)) continue;
-			let l = it.listing as unknown as Listing;
+			// "From this search" = the row as it was saved (Active then) is in the location and matched
+			// the filters. The latest snapshot cannot say: an Active-only search drops a delisted listing.
+			const saved = it.listing as unknown as Listing;
+			if (!inLocation(saved, m.location) || !matchRental(saved, m.filters, now)) continue;
+			let l = saved;
 			const fresh = await gw?.peekListingById?.(it.listingId);
 			if (fresh && fresh.provenance.fetchedAt > it.provenance.fetchedAt) l = fresh.listing;
 			items.set(it.listingId, {

@@ -309,7 +309,7 @@ test('counts only drops dated after the visit day and at least 1%, clears after 
 	expect(listingCalls(net)).toBe(calls);
 });
 
-test('counts a shortlisted listing with stored removal evidence dated after the visit', async ({
+test('counts a shortlisted listing that left the search once a by-id refresh stores its removal', async ({
 	page,
 	net
 }) => {
@@ -329,13 +329,28 @@ test('counts a shortlisted listing with stored removal evidence dated after the 
 	await expect(card.getByRole('button', { name: /^Saved to shortlist: / })).toBeVisible();
 	await saveCurrentSearch(page, NAME);
 
+	// Delisted the next day: the Active-only search stops returning it (the mock drops it too).
 	gone.row.status = 'Inactive';
 	gone.row.removedDate = dayOf(real + DAY);
 	await reopenAt(page, real + 25 * HOUR);
-	await expect(savedRow(page, NAME).locator('[data-since-counts]')).toHaveText(
-		'Since your last visit: 1 shortlisted listing no longer listed'
-	);
+	const line = savedRow(page, NAME).locator('[data-since-counts]');
+	await expect.poll(() => listingCalls(net)).toBe(2); // the search plus exactly one scheduled check
+	await expect(savedRow(page, NAME).getByText('No new listings')).toBeVisible();
+	// Leaving the search results is not evidence: nothing is claimed yet.
+	await expect(line).toHaveCount(0);
+
+	// The renter refreshes the listing's own page (1 by-id call): the removal is now stored.
+	await page.goto('renter/listing/?id=GONE-SHORT');
+	await expectHydrated(page);
+	await page.getByRole('button', { name: /^Refresh/ }).click();
+	await expect(page.locator('[data-delisted]')).toBeVisible();
+	const byId = () => rentcastCalls(net, `${RENTAL_LISTINGS_PATH}/GONE-SHORT`);
+	expect(byId()).toBe(1);
+
+	await open(page);
+	await expect(line).toHaveText('Since your last visit: 1 shortlisted listing no longer listed');
 	expect(listingCalls(net)).toBe(2);
+	expect(byId()).toBe(1);
 });
 
 test('sample searches show no count line even though the fixtures contain drops', async ({
