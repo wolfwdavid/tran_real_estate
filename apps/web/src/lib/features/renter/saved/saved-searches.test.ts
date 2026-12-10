@@ -436,6 +436,35 @@ describe('since-last-visit counts (RENT-11)', () => {
 		expect((await counts(t)).delisted).toBe(0);
 	});
 
+	it('a shortlisted listing outside the saved filters adds no drop', async () => {
+		const t = setup();
+		await saved(t);
+		// Max $2,000 saved; c rents at $2,500 and dropped from $2,800 after the visit.
+		const dropped = withHistory(row('c', 2500), { on: '2026-10-17', from: 2800 });
+		t.setRows([dropped]);
+		t.setShortlist([shortlisted(dropped)]);
+		expect(await counts(t)).toEqual({ drops: 0, delisted: 0 });
+	});
+
+	it('a shortlisted listing whose newer row left the saved filters adds no drop', async () => {
+		const t = setup();
+		const res = await t.svc.save({
+			name: 'S',
+			...t.base(),
+			filters: { ...DEFAULT_FILTERS, priceMin: 1500 }
+		});
+		if (!('id' in res)) throw new Error('expected a saved search');
+		t.setNow(T0 + 3 * DAY);
+		t.setRows([]);
+		// Saved at $1,600 (inside Min $1,500); the newer by-id row dropped to $1,400 (outside).
+		t.setShortlist([shortlisted({ id: 'a', price: 1600 })]);
+		t.peekListingById.mockResolvedValue({
+			listing: withHistory(row('a', 1400), { on: '2026-10-17', from: 1600 }),
+			provenance: { source: 'rentcast', fetchedAt: T0 + DAY, stale: false }
+		} as never);
+		expect(await counts(t)).toEqual({ drops: 0, delisted: 0 });
+	});
+
 	it('never visited (no snapshot) gives 0 and 0, and nothing spends', async () => {
 		const t = setup();
 		const created = await t.phase4.create({

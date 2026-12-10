@@ -207,7 +207,9 @@ export function createRenterSavedSearches(deps: RenterSavedSearchDeps) {
 					removedDate: l.removedDate ?? null
 				},
 				events: eventsOf(l),
-				countDelisted: true
+				countDelisted: true,
+				// Same rule as the cached rows: a drop counts only while the row still matches the filters.
+				countDrop: matchRental(l, m.filters, now)
 			});
 		}
 		return countsSince([...items.values()], row.lastSeenAt, now);

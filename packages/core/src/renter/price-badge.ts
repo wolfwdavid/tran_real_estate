@@ -82,17 +82,23 @@ export function priceBadgeState(
 }
 
 export function countsSince(
-	items: readonly { row: StatusRow; events: readonly HistoryEvent[]; countDelisted: boolean }[],
+	items: readonly {
+		row: StatusRow;
+		events: readonly HistoryEvent[];
+		countDelisted: boolean;
+		/** False leaves this item's drop out (its delisting can still count). Default true. */
+		countDrop?: boolean;
+	}[],
 	lastSeenAt: number | null,
 	now: Date
 ): { drops: number; delisted: number } {
 	const out = { drops: 0, delisted: 0 };
 	if (lastSeenAt === null) return out;
 	const visitDay = new Date(lastSeenAt).toISOString().slice(0, 10);
-	for (const { row, events, countDelisted } of items) {
+	for (const { row, events, countDelisted, countDrop = true } of items) {
 		const evidence = delistedEvidence(row, events, now);
 		if (evidence === null) {
-			const drop = latestEpisodeDrop(events);
+			const drop = countDrop ? latestEpisodeDrop(events) : null;
 			if (drop && drop.on > visitDay) out.drops++;
 		} else if (countDelisted && evidence.on !== null && evidence.on > visitDay) {
 			out.delisted++;

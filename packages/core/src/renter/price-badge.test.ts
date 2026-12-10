@@ -151,6 +151,14 @@ describe('countsSince', () => {
 		expect(countsSince([item([], gone, false)], visit, now)).toEqual({ drops: 0, delisted: 0 });
 		expect(countsSince([item([], gone, true)], visit, now)).toEqual({ drops: 0, delisted: 1 });
 	});
+	it('does not count a drop when countDrop is false, and still counts its delisting', () => {
+		expect(countsSince([{ ...item(), countDrop: false }], visit, now).drops).toBe(0);
+		const gone = { status: 'Inactive', lastSeenDate: null, removedDate: '2026-12-05' };
+		expect(countsSince([{ ...item([], gone, true), countDrop: false }], visit, now)).toEqual({
+			drops: 0,
+			delisted: 1
+		});
+	});
 	it('does not count undated evidence', () => {
 		const gone = { status: 'Inactive', lastSeenDate: '2026-12-08' };
 		expect(countsSince([item([], gone, true)], visit, now).delisted).toBe(0);
