@@ -54,12 +54,16 @@ expected: run ONE live search with a real RentCast key. Check whether the result
 result: [pending]
 payload_has_history: [pending: yes | no]
 
+### 9. Confirm what "from this search" means for the no-longer-listed count
+expected: after the code review fix (c1f957b), a shortlisted listing counts toward a saved search when the listing, as it was when shortlisted, is in that search's location (same ZIP, or same city and state) and matched its filters. It no longer has to appear in the search's latest results, because an active-only search drops a delisted listing. The count still needs stored evidence, which in practice arrives when the renter presses Refresh on the listing's detail page. The owner accepts this rule, or asks for the count to be cut.
+result: [pending]
+
 ## Summary
 
-total: 8
+total: 9
 passed: 0
 issues: 0
-pending: 8
+pending: 9
 skipped: 0
 blocked: 0
 
