@@ -28,8 +28,8 @@ Written 2026-12-10. Phase 22 (public pages: Fair Housing checker, trust page, ex
 | `build:root`, `build:sub`, `build:configured` | pass |
 | `csp:assert`, `seo:assert`, `budget:assert` | pass (12 gated routes within 60 KB) |
 | Playwright `root` | 1,265 passed |
-| Playwright `sub` | PENDING — see "Results added later" |
-| Playwright `configured` | PENDING — see "Results added later" |
+| Playwright `sub` | 1,245 passed, 16 skipped |
+| Playwright `configured` | 56 passed |
 | Extension build, assert, browser tests, e2e | not re-run since the fixes |
 | `smoke:local`, `guard`, `fixtures:check`, `hygiene:commits`, secrets scans, `lint:workflows` | not re-run since the fixes |
 | `pnpm audit:deps` | not re-run; required before any push |
