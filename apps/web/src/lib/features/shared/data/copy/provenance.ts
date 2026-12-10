@@ -61,6 +61,20 @@ export function detailText(d: DiffCounts): string {
 	return parts.join(', ');
 }
 
+/** "Since your last visit: 2 price drops, 1 shortlisted listing no longer listed"; null when both are 0. */
+export function sinceCountsText(drops: number, delisted: number): string | null {
+	const parts: string[] = [];
+	if (drops > 0) parts.push(drops === 1 ? '1 price drop' : `${formatCount(drops)} price drops`);
+	if (delisted > 0) {
+		parts.push(
+			delisted === 1
+				? '1 shortlisted listing no longer listed'
+				: `${formatCount(delisted)} shortlisted listings no longer listed`
+		);
+	}
+	return parts.length ? 'Since your last visit: ' + parts.join(', ') : null;
+}
+
 export const CHECKED_PREFIX = 'Checked ';
 
 /** The words after `{relative}` in the checked line (lets the UI wrap `{relative}` in <time>). */

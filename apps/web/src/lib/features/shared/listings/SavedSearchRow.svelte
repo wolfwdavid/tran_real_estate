@@ -7,6 +7,7 @@
 	import CirclePause from '@lucide/svelte/icons/circle-pause';
 	import NewSinceBadge from '#lib/features/shared/data/NewSinceBadge.svelte';
 	import ProvenanceChip from '#lib/features/shared/data/ProvenanceChip.svelte';
+	import { sinceCountsText } from '#lib/features/shared/data/copy/provenance.ts';
 	import { Button, ConfirmDialog, buttonVariants } from '#lib/features/shared/data/platform-ui.ts';
 
 	interface Props {
@@ -16,6 +17,9 @@
 		/** Filter summary line, e.g. "74201 · Up to $2,000". */
 		summary: string;
 		newCount: number;
+		/** Price drops and shortlisted no-longer-listed counts since the last visit (RENT-11). */
+		dropCount?: number;
+		delistedCount?: number;
 		checkedAt: number | null;
 		source: 'rentcast' | 'sample';
 		/** Due, but the scheduler is holding it until there's room under the cap. */
@@ -33,6 +37,8 @@
 		name,
 		summary,
 		newCount,
+		dropCount = 0,
+		delistedCount = 0,
 		checkedAt,
 		source,
 		waiting,
@@ -42,6 +48,9 @@
 		onDeleteCloseAutoFocus
 	}: Props = $props();
 
+	const countsLine = $derived(
+		source === 'sample' ? null : sinceCountsText(dropCount, delistedCount)
+	);
 	let confirmOpen = $state(false);
 	const deleteBody = $derived([
 		`“${name}” and its record of listings you've seen will be removed from this browser. Listings on your shortlist stay there. This can't be undone.`
@@ -64,6 +73,9 @@
 		{checkedAt}
 		{source}
 	/>
+	{#if countsLine}
+		<p data-since-counts class="text-label text-muted-foreground tabular-nums">{countsLine}</p>
+	{/if}
 	{#if waiting}
 		<p class="flex items-center gap-1 text-label text-muted-foreground">
 			<CirclePause class="size-3.5 shrink-0" aria-hidden="true" />

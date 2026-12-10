@@ -84,6 +84,8 @@
 						name={s.name}
 						summary={s.summary}
 						newCount={s.newCount}
+						dropCount={s.dropCount}
+						delistedCount={s.delistedCount}
 						checkedAt={s.checkedAt}
 						{source}
 						waiting={source === 'rentcast' && s.due && atCap}
