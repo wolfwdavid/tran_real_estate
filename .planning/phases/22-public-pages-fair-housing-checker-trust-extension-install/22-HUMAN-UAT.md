@@ -8,7 +8,7 @@ updated: 2026-12-10T18:40:00Z
 
 ## Current Test
 
-[tests 2 and 3 awaiting owner; test 3 needs the push first]
+[test 2 awaiting owner]
 
 ## Tests
 
@@ -22,14 +22,14 @@ result: [pending]
 
 ### 3. Trust page evidence links after pushing
 expected: every evidence link on /trust/ opens the cited file on GitHub (they point at main and return 404 until these commits are pushed)
-result: [pending]
+result: passed (2026-12-10 after the push at 394ac23: the live page carries 15 evidence links and each returned HTTP 200 from GitHub; checked by script at the owner's request)
 
 ## Summary
 
 total: 3
-passed: 1
+passed: 2
 issues: 0
-pending: 2
+pending: 1
 skipped: 0
 blocked: 0
 
