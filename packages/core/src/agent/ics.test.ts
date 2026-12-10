@@ -71,6 +71,8 @@ function validateIcs(input: string | Uint8Array): string[] {
 }
 
 const unfold = (t: string) => t.split(CRLF + ' ').join('');
+/** Physical lines that end inside an escape pair (an odd run of backslashes at the end). */
+const splitPairs = (t: string) => t.split(CRLF).filter((l) => /(?<!\\)(?:\\\\)*\\$/.test(l));
 const lineOf = (t: string, prefix: string) =>
 	unfold(t)
 		.split(CRLF)
@@ -213,6 +215,29 @@ describe('folding', () => {
 		expect(lineOf(t, 'SUMMARY:')).toBe('SUMMARY:' + escapeText(`${title} (Dana Lee)`));
 	});
 
+	test('a title with an escaped comma on the 75-octet boundary keeps the pair on one line', () => {
+		// "SUMMARY:" is 8 octets, so 66 letters put the backslash of the escaped comma at octet 75.
+		const title = 'a'.repeat(66) + ',';
+		const t = buildIcs(input({}, [{ task: task({ title }), contact: contact() }]));
+		const physical = t.split(CRLF);
+		const first = physical.findIndex((l) => l.startsWith('SUMMARY:'));
+		expect(physical[first]).toBe('SUMMARY:' + 'a'.repeat(66));
+		expect(physical[first + 1]!.startsWith(' \\,')).toBe(true);
+		expect(splitPairs(t)).toEqual([]);
+		expect(validateIcs(t)).toEqual([]);
+		expect(lineOf(t, 'SUMMARY:')).toBe('SUMMARY:' + escapeText(`${title} (Dana Lee)`));
+	});
+
+	test.each([',', ';', '\\'])('no fold splits an escape pair for %s at any offset', (c) => {
+		for (let n = 0; n <= 160; n++) {
+			const title = 'a'.repeat(n) + c.repeat(8) + 'é'.repeat(40) + c;
+			const t = buildIcs(input({}, [{ task: task({ title }), contact: contact() }]));
+			expect(splitPairs(t), `n=${n}`).toEqual([]);
+			expect(validateIcs(t), `n=${n}`).toEqual([]);
+			expect(lineOf(t, 'SUMMARY:')).toBe('SUMMARY:' + escapeText(`${title} (Dana Lee)`));
+		}
+	});
+
 	test('foldLine leaves a short line alone', () => {
 		expect(foldLine('abc')).toBe('abc');
 	});
@@ -307,6 +332,7 @@ describe('property', () => {
 			fc.property(text, text, (title, name) => {
 				const t = buildIcs(input({}, [{ task: task({ title }), contact: contact({ name }) }]));
 				expect(validateIcs(t)).toEqual([]);
+				expect(splitPairs(t)).toEqual([]);
 				expect(t.split('BEGIN:VEVENT').length - 1).toBe(1);
 				expect(lineOf(t, 'SUMMARY:')).toBe(
 					'SUMMARY:' + escapeText(oneLine(title) + ' (' + oneLine(name) + ')')

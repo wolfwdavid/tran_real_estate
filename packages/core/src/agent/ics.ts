@@ -35,7 +35,7 @@ export function escapeText(s: string): string {
 		.replace(/\r\n|\r|\n/g, '\\n');
 }
 
-/** Fold to at most 75 octets per physical line, never splitting a code point. */
+/** Fold to at most 75 octets per physical line, never splitting a code point or an escape pair. */
 export function foldLine(line: string): string {
 	if (encoder.encode(line).length <= 75) return line;
 	const out: string[] = [];
@@ -45,9 +45,11 @@ export function foldLine(line: string): string {
 		const n = encoder.encode(ch).length;
 		const limit = out.length === 0 ? 75 : 74;
 		if (curBytes + n > limit) {
-			out.push(cur);
-			cur = '';
-			curBytes = 0;
+			// An odd run of trailing backslashes is half an escape pair: carry it to the next line.
+			const dangling = (/\\+$/.exec(cur)?.[0].length ?? 0) % 2 === 1;
+			out.push(dangling ? cur.slice(0, -1) : cur);
+			cur = dangling ? '\\' : '';
+			curBytes = cur.length;
 		}
 		cur += ch;
 		curBytes += n;
