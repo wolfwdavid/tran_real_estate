@@ -244,3 +244,111 @@ test('sample: rename and delete are storage-only, the shortlist stays, no fake "
 	await expect(page.getByText(shortlisted, { exact: false }).first()).toBeVisible();
 	expect(rentcastCalls(net)).toBe(0);
 });
+
+// RENT-11: "Since your last visit" counts. Rows come from the cached search and the shortlist only;
+// opening the section and re-checking cost no calls beyond the one scheduled check.
+const DAY = 24 * HOUR;
+const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+/** A 74201 row with a single listing event; `drop()` later adds a rent change dated `on`. */
+function historyRow(id: string, price: number, from: number) {
+	const row = newListing(id, price, Date.now()) as Record<string, unknown> & {
+		history: Record<string, unknown>;
+	};
+	row.history = { '2026-09-01': { event: 'Rental Listing', price: from, removedDate: null } };
+	return {
+		row,
+		drop: (on: string) => {
+			row.history[on] = { event: 'Rental Listing', price, removedDate: null };
+		}
+	};
+}
+
+async function searchAndSave(page: Page) {
+	await open(page);
+	await expectLiveMode(page);
+	await locationInput(page).fill('74201');
+	await searchButton(page).click();
+	await expect(heading(page)).toHaveText(/^\d+ rentals? in 74201$/);
+	await maxInput(page).fill('2000');
+	await saveCurrentSearch(page, NAME);
+	await expect(savedRow(page, NAME).locator('[data-since-counts]')).toHaveCount(0);
+}
+
+test('counts only drops dated after the visit day and at least 1%, clears after View results, 0 extra calls', async ({
+	page,
+	net
+}) => {
+	const real = Date.now();
+	const big = historyRow('DROP-BIG', 1500, 1600);
+	const small = historyRow('DROP-SMALL', 1500, 1507);
+	const sameDay = historyRow('DROP-SAMEDAY', 1500, 1600);
+	const extraRows = [big.row, small.row, sameDay.row];
+	await page.clock.setFixedTime(real);
+	await mockRentCast(page, net, { extraRows });
+	await withRentCastKey(page);
+	await searchAndSave(page);
+
+	const after = dayOf(real + DAY);
+	big.drop(after);
+	small.drop(after);
+	sameDay.drop(dayOf(real)); // the visit day itself is not "since"
+	await reopenAt(page, real + 25 * HOUR);
+	const line = savedRow(page, NAME).locator('[data-since-counts]');
+	await expect(line).toHaveText('Since your last visit: 1 price drop');
+	await expectNoViolations(page, 'saved searches with the count line');
+	const calls = listingCalls(net);
+	expect(calls).toBe(2); // the search plus exactly one scheduled check
+	await page.reload();
+	await expect(line).toHaveText('Since your last visit: 1 price drop');
+	expect(listingCalls(net)).toBe(calls);
+
+	await page.getByRole('link', { name: `View results for ${NAME}` }).click();
+	await expect(maxInput(page)).toHaveValue('2000');
+	await expect(savedRow(page, NAME).locator('[data-since-counts]')).toHaveCount(0);
+	expect(listingCalls(net)).toBe(calls);
+});
+
+test('counts a shortlisted listing with stored removal evidence dated after the visit', async ({
+	page,
+	net
+}) => {
+	const real = Date.now();
+	const gone = historyRow('GONE-SHORT', 1500, 1500);
+	await page.clock.setFixedTime(real);
+	await mockRentCast(page, net, { extraRows: [gone.row] });
+	await withRentCastKey(page);
+	await open(page);
+	await expectLiveMode(page);
+	await locationInput(page).fill('74201');
+	await searchButton(page).click();
+	await expect(heading(page)).toHaveText(/^\d+ rentals? in 74201$/);
+	await maxInput(page).fill('2000');
+	const card = page.locator('[data-listing-card="GONE-SHORT"]');
+	await card.getByRole('button', { name: /^Save .+ to shortlist$/ }).click();
+	await expect(card.getByRole('button', { name: /^Saved to shortlist: / })).toBeVisible();
+	await saveCurrentSearch(page, NAME);
+
+	gone.row.status = 'Inactive';
+	gone.row.removedDate = dayOf(real + DAY);
+	await reopenAt(page, real + 25 * HOUR);
+	await expect(savedRow(page, NAME).locator('[data-since-counts]')).toHaveText(
+		'Since your last visit: 1 shortlisted listing no longer listed'
+	);
+	expect(listingCalls(net)).toBe(2);
+});
+
+test('sample searches show no count line even though the fixtures contain drops', async ({
+	page,
+	net
+}) => {
+	await open(page);
+	await expectSampleMode(page);
+	await page.getByRole('button', { name: 'Try a sample search' }).click();
+	await expect(heading(page)).toHaveText(/^\d+ rentals? in (\d{5})$/);
+	const zip = (await heading(page).textContent())!.match(/(\d{5})$/)![1]!;
+	await saveCurrentSearch(page, zip);
+	await expect(savedRow(page, zip)).toBeVisible();
+	await expect(savedRow(page, zip).locator('[data-since-counts]')).toHaveCount(0);
+	expect(rentcastCalls(net)).toBe(0);
+});
