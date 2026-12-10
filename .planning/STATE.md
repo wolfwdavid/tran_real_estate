@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: executing
-stopped_at: Phase 23 UI-SPEC approved
-last_updated: "2026-12-10T22:29:22.105Z"
+stopped_at: Completed 23-04-PLAN.md
+last_updated: "2026-12-10T22:37:07.889Z"
 last_activity: 2026-12-10
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 14
-  completed_plans: 10
+  completed_plans: 11
   percent: 20
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 ## Current Position
 
 Phase: 23 (renter-price-badges-agent-calendar-export) — EXECUTING
-Plan: 4 of 7
+Plan: 5 of 7
 Status: Ready to execute
 Last activity: 2026-12-10
 
@@ -799,6 +799,7 @@ Recent decisions affecting current work:
 - [Phase 22]: 22-03: 60 KB route budget is the initial shell only; lazy checker capped separately at 12 KB gz (72 KB total), owner decision
 - [Phase 22]: 22-06: extension version is a Vite define from apps/extension/package.json (0.1.0); footer Learn link points at /extension/, Releases link only on install and privacy pages
 - [Phase 22]: 60 KB gz budget covers the initial shell; checker lazy island capped separately at 12 KB and kept out of the budget-transfer GATED list — its onMount chunk is counted by browser transfer but not by the oracle
+- [Phase 23-04]: Saved-search counts share one cache peek; a listing in cache and shortlist counts once in shortlist form
 
 ### Pending Todos
 
@@ -832,8 +833,8 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-10T22:29:22.090Z
-Stopped at: Phase 23 UI-SPEC approved
+Last session: 2026-12-10T22:37:07.879Z
+Stopped at: Completed 23-04-PLAN.md
 Resume file: None
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
