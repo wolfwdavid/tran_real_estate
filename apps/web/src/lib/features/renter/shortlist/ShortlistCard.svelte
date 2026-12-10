@@ -120,21 +120,20 @@
 		return `Rent changed from ${formatRent(before)} to ${formatRent(after)} on ${on}.`;
 	});
 
-	/** Recency chip from the newest row we hold (the cached one when newer than the snapshot). */
+	/**
+	 * The newest row we hold: the cached one when newer, else the saved snapshot. Status, dates and
+	 * history all come from that ONE row, so an old removal date never outlives a newer Active row.
+	 */
+	const newest = $derived(newer?.listing ?? row);
 	const statusRow = $derived({
-		status: (newer?.listing.status ?? row.status) || null,
-		lastSeenDate: (newer?.listing.lastSeenDate ?? row.lastSeenDate) || null,
-		removedDate: (newer?.listing.removedDate ?? row.removedDate) || null
+		status: newest.status || null,
+		lastSeenDate: newest.lastSeenDate || null,
+		removedDate: newest.removedDate || null
 	});
 
-	// Badges read the newest row we hold: the cached one when newer, else the saved snapshot.
 	const now = new Date();
 	const badge = $derived(
-		priceBadgeState(
-			statusRow,
-			historyEvents(toRawHistory((newer?.listing.history ?? row.history) || [])),
-			now
-		)
+		priceBadgeState(statusRow, historyEvents(toRawHistory(newest.history || [])), now)
 	);
 	const badgeProvenance = $derived(newer ? newer.provenance : provenance);
 

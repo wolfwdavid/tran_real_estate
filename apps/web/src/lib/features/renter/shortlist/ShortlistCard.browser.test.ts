@@ -88,6 +88,26 @@ describe('ShortlistCard rent change', () => {
 	});
 });
 
+describe('ShortlistCard delisted badge', () => {
+	it('drops a saved removal date when a newer cached row is Active again', async () => {
+		const id = `CARD-${crypto.randomUUID()}`;
+		const item = await getShortlistRepo().add(
+			{ ...row(id, 1500), status: 'Inactive', removedDate: '2026-09-20' },
+			{ source: 'rentcast', fetchedAt: SAVED_AT }
+		);
+		// Alone, the saved snapshot shows the badge.
+		const r1 = await render(ShortlistCard, { props: { item } });
+		expect(r1.container.querySelector('[data-delisted]')).not.toBeNull();
+		r1.unmount();
+
+		// A newer row says Active with no removal date: status and date come from that row together.
+		const relisted = gatewayWith(row(id, 1500), SAVED_AT + 86_400_000);
+		const r2 = await render(ShortlistCard, { props: { item, gateway: relisted } });
+		await vi.waitFor(() => expect(relisted.peekListingById).toHaveBeenCalled());
+		await vi.waitFor(() => expect(r2.container.querySelector('[data-delisted]')).toBeNull());
+	});
+});
+
 describe('NotesEditor (inside the card)', () => {
 	it('saves explicitly, persists, and returns focus to the notes button', async () => {
 		const item = await saved();
