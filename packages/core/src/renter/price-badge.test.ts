@@ -182,6 +182,16 @@ describe('countsSince', () => {
 			delisted: 1
 		});
 	});
+	it('ignores a future-dated drop, as the badge does, and counts one dated today', () => {
+		expect(priceDrop(drop('2026-12-20'), now)).toBeNull();
+		expect(countsSince([item(drop('2026-12-20'))], visit, now).drops).toBe(0);
+		expect(countsSince([item(drop('2026-12-10'))], visit, now).drops).toBe(1);
+	});
+	it('ignores a future-dated delisting and counts one dated today', () => {
+		const gone = (removedDate: string) => ({ status: 'Inactive', lastSeenDate: null, removedDate });
+		expect(countsSince([item([], gone('2026-12-20'), true)], visit, now).delisted).toBe(0);
+		expect(countsSince([item([], gone('2026-12-10'), true)], visit, now).delisted).toBe(1);
+	});
 	it('does not count undated evidence', () => {
 		const gone = { status: 'Inactive', lastSeenDate: '2026-12-08' };
 		expect(countsSince([item([], gone, true)], visit, now).delisted).toBe(0);

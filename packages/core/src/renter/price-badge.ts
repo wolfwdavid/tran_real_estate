@@ -96,12 +96,15 @@ export function countsSince(
 	const out = { drops: 0, delisted: 0 };
 	if (lastSeenAt === null) return out;
 	const visitDay = new Date(lastSeenAt).toISOString().slice(0, 10);
+	// After the visit day and not in the future (the badges hide future dates too). No 30-day limit.
+	const today = now.toISOString().slice(0, 10);
+	const since = (on: string) => on > visitDay && on <= today;
 	for (const { row, events, countDelisted, countDrop = true } of items) {
 		const evidence = delistedEvidence(row, events, now);
 		if (evidence === null) {
 			const drop = countDrop ? latestEpisodeDrop(events) : null;
-			if (drop && drop.on > visitDay) out.drops++;
-		} else if (countDelisted && evidence.on !== null && evidence.on > visitDay) {
+			if (drop && since(drop.on)) out.drops++;
+		} else if (countDelisted && evidence.on !== null && since(evidence.on)) {
 			out.delisted++;
 		}
 	}
