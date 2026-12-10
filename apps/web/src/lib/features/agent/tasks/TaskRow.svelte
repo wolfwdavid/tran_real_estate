@@ -3,6 +3,7 @@
 	// contact detail. The checkbox's label is the task title; checking marks the task done at once
 	// (completeTask logs "Task done: {title}" in the same transaction) and unchecking reopens it.
 	// The parent owns focus after a change through ondone / onreopened.
+	import CalendarArrowDown from '@lucide/svelte/icons/calendar-arrow-down';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { resolve } from '$app/paths';
 	import type { Contact, Task } from '@tran/core/agent/types';
@@ -19,6 +20,7 @@
 		today,
 		showContact = false,
 		ondelete,
+		onexport,
 		ondone,
 		onreopened
 	}: {
@@ -27,6 +29,8 @@
 		today: string;
 		showContact?: boolean;
 		ondelete?: () => void;
+		/** Opens the calendar file preview for this one task (full Today queue only). */
+		onexport?: (task: Task) => void;
 		/** After the task was marked done and announced. */
 		ondone?: (task: Task) => void;
 		/** After the task was reopened and announced. */
@@ -103,6 +107,19 @@
 			<Button variant="ghost" class="min-h-11 shrink-0" onclick={ondelete}>
 				<Trash2 size={16} aria-hidden="true" />
 				Delete
+			</Button>
+		{/if}
+		{#if onexport && !done && !task.sample && !contact.sample}
+			<Button
+				variant="ghost"
+				class="min-h-11 shrink-0 px-2 sm:px-4"
+				data-task-export
+				aria-label="Download calendar file for {task.title} ({contact.name})"
+				title="Download a calendar file (.ics)"
+				onclick={() => onexport(task)}
+			>
+				<CalendarArrowDown size={16} aria-hidden="true" />
+				<span class="sr-only sm:not-sr-only">Calendar file</span>
 			</Button>
 		{/if}
 	</div>

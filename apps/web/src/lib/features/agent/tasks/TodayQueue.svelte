@@ -10,9 +10,11 @@
 	import { resolve } from '$app/paths';
 	import type { Task } from '@tran/core/agent/types';
 	import { groupTasks } from '@tran/core/crm';
+	import { SITE_URL } from '#lib/site.ts';
 	import { useContacts } from '#lib/storage/agent/live.svelte.ts';
 	import { useDoneToday, useOpenTasks } from '#lib/storage/agent/tasks-live.svelte.ts';
 	import { formatWeekdayLong, localDateOf, parseLocalDate, todayLocal } from '../dates';
+	import CalendarExport from './CalendarExport.svelte';
 	import TaskRow from './TaskRow.svelte';
 	import { compactQueue, nextFocusTarget, taskCountLabel } from './task-ui';
 
@@ -55,6 +57,7 @@
 
 	// Focus after a change: wait for the live query to reflect it, then find the target in the DOM.
 	let root = $state<HTMLElement | null>(null);
+	let exporter = $state<ReturnType<typeof CalendarExport> | null>(null);
 	let focusAfter = $state<{
 		taskId: string;
 		expectOpen: boolean;
@@ -110,6 +113,7 @@
 					showContact
 					ondone={(task) => afterDone(group, ids(tasks), task)}
 					onreopened={afterReopen}
+					onexport={full ? (task) => exporter?.openFor(task.id) : undefined}
 				/>
 			{/if}
 		{/each}
@@ -121,6 +125,7 @@
 		<p class="text-label text-muted-foreground">Loading your tasks&hellip;</p>
 	{:else if full}
 		<p class="text-label text-muted-foreground">{formatWeekdayLong(today)}</p>
+		<CalendarExport bind:this={exporter} siteUrl={SITE_URL} />
 
 		{#if dueNow === 0}
 			<div data-queue-empty class="mt-8 flex items-start gap-3 rounded-lg bg-secondary-surface p-4">
