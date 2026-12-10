@@ -70,7 +70,9 @@ export function previewEvents(input: BuildIcsInput): PreviewEvent[] {
 				cmp(a.task.id, b.task.id)
 		)
 		.map(({ task, contact }) => {
-			if (!isIsoDate(task.dueDate)) throw new RangeError(`Not a YYYY-MM-DD date: ${task.dueDate}`);
+			// The day after (DTEND) must be a four-digit-year date too: 9999-12-31 has none.
+			if (!isIsoDate(task.dueDate) || !isIsoDate(addDays(task.dueDate, 1)))
+				throw new RangeError(`Not a YYYY-MM-DD date: ${task.dueDate}`);
 			const safeId = task.id.replace(/[^A-Za-z0-9._-]/g, '');
 			if (!safeId) throw new RangeError('Task id has no usable characters');
 			const notes = [

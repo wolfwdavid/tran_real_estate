@@ -191,6 +191,12 @@ describe('buildIcs', () => {
 		expect(() => buildIcs(input({ exportedAt: 'nope' }))).toThrow(RangeError);
 	});
 
+	test('a due date whose next day has a five-digit year throws instead of writing a bad DTEND', () => {
+		const one = (dueDate: string) => input({}, [{ task: task({ dueDate }), contact: contact() }]);
+		expect(lineOf(buildIcs(one('9999-12-30')), 'DTEND')).toBe('DTEND;VALUE=DATE:99991231');
+		expect(() => buildIcs(one('9999-12-31'))).toThrow(RangeError);
+	});
+
 	test('SEQUENCE rises with exportedAt, UID stays, same call is byte-identical', () => {
 		const a = buildIcs(input({ exportedAt: '2026-12-10T12:00:00Z' }));
 		const b = buildIcs(input({ exportedAt: '2026-12-10T12:01:00Z' }));
