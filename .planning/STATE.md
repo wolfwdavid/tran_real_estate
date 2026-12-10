@@ -4,13 +4,13 @@ milestone: v1.3
 milestone_name: Portal Features
 status: executing
 stopped_at: Phase 23 UI-SPEC approved
-last_updated: "2026-12-10T22:17:35.570Z"
-last_activity: 2026-12-10 -- Phase 23 planning complete
+last_updated: "2026-12-10T22:20:12.767Z"
+last_activity: 2026-12-10
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 14
-  completed_plans: 7
+  completed_plans: 8
   percent: 20
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-08)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 23 — renter price badges & agent calendar export
+**Current focus:** Phase 23 — renter-price-badges-agent-calendar-export
 
 ## Current Position
 
-Phase: 23
-Plan: Not started
+Phase: 23 (renter-price-badges-agent-calendar-export) — EXECUTING
+Plan: 2 of 7
 Status: Ready to execute
-Last activity: 2026-12-10 -- Phase 23 planning complete
+Last activity: 2026-12-10
 
 ## Performance Metrics
 
