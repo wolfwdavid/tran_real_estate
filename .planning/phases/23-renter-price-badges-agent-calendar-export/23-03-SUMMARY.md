@@ -23,7 +23,7 @@ key-files:
 decisions:
   - "Shared badges take plain props; each renter host derives events and state from rows already in memory (no gateway call, no new effect)"
   - "ShortlistCard reads the newer cached row when present, else the snapshot, and uses that row's provenance for the as-of date"
-  - "e2e fixes the page clock at 2026-10-03 because the sample fixtures are anchored at 2026-10-01 and the 30-day window would otherwise exclude every drop"
+  - "e2e fixes the page clock at 2026-10-03 for determinism. The stated reason (fixtures anchored at 2026-10-01 would fall outside the 30-day window) was checked afterwards and is wrong: sample history is rebased to the current clock, and the spec passes 5/5 on the real clock with the fixed time removed"
 metrics:
   tasks: 3
   completed: 2026-12-10
@@ -53,7 +53,7 @@ phase_base: 42869bb7e257335229c7636a8950ecd03c13c58f
 ## Deviations from Plan
 
 - ShortlistCard/ListingHeader host SSR cases were not added to results-ui.test.ts (only ListingCard is rendered there); their behavior is covered by the e2e spec, as the plan allows.
-- e2e uses `page.clock.setFixedTime` (not in the plan) because the fixture dates are anchored in 2026-10 and today is outside the 30-day window.
+- e2e uses `page.clock.setFixedTime` (not in the plan) for determinism. Checked afterwards: sample dates are rebased to the current clock, so the spec also passes 5/5 on the real date without it.
 - Whitespace inside the badge detail lines uses a `{SP}` constant so prettier reflow cannot drop spaces (the same trap the existing ListingCard constants guard against).
 
 ## Not verified
