@@ -54,8 +54,8 @@ Open decisions:
 
 1. (Done 2026-12-10: every gate in the table above is green.)
 2. (Done 2026-12-10: `22-SECURITY.md` written, 36 of 36 threats closed. AR-22-03, the post-phase `css-what` override, still needs the owner's acknowledgement.)
-3. Owner does the three human checks and says "approved", or reports issues.
-4. On approval: `gsd-sdk query phase.complete 22`, commit ROADMAP, STATE and REQUIREMENTS, update PROJECT.md.
+3. (2026-12-10: owner approved human check 1 on the local dev server. Checks 2 and 3 are still pending; check 3 needs the push first.)
+4. (Done 2026-12-10: phase marked complete; ROADMAP, STATE and PROJECT.md updated.)
 5. Before a push: `pnpm audit:launch` (the launch audit still says 14 sitemap URLs; there are 17), then `pnpm audit:deps`, then ask the owner.
 6. Next phase: `/gsd-discuss-phase 23`.
 

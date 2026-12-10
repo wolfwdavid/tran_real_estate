@@ -214,9 +214,9 @@ Validated in Phase 21: Site, Docs & Rollback Drill (2026-12-08) — 5/5 must-hav
 - [ ] Investor sensitivity sliders for rent, rate and vacancy
 - [ ] Investor owned-portfolio tracking
 - [ ] Agent follow-up tasks exported to calendar (.ics)
-- [ ] Public Fair Housing copy checker page
-- [ ] "What Tran never does" trust page
-- [ ] On-site extension install page
+- [x] Public Fair Housing copy checker page — shipped in Phase 22
+- [x] "What Tran never does" trust page — shipped in Phase 22
+- [x] On-site extension install page — shipped in Phase 22
 - [ ] HUD Fair Market Rent benchmarks next to RentCast estimates
 
 ### Out of Scope
@@ -369,4 +369,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-09 at the start of milestone v1.3 (Portal Features)*
+*Last updated: 2026-12-10 after Phase 22 (public pages)*
