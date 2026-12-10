@@ -76,6 +76,29 @@ describe('priceDrop', () => {
 		});
 		expect(priceDrop(e, now)).toMatchObject({ from: 1900, to: 1800, on: '2026-12-05' });
 	});
+	it('shows no drop to a recorded rent of 0 or below, and counts none', () => {
+		for (const to of [0, -100]) {
+			const e = oneChange(2000, to, '2026-12-05');
+			expect(priceDrop(e, now), String(to)).toBeNull();
+			expect(latestEpisodeDrop(e), String(to)).toBeNull();
+			const counted = countsSince(
+				[{ row: active, events: e, countDelisted: true }],
+				Date.parse('2026-12-01T00:00:00Z'),
+				now
+			);
+			expect(counted.drops, String(to)).toBe(0);
+		}
+	});
+	it('shows no drop when either side of the change is not a positive finite rent', () => {
+		const change = (rent: number, by: number) =>
+			priceDrop([{ date: '2026-12-05', kind: 'rent-changed', rent, change: by }], now);
+		expect(change(1900, -100)).not.toBeNull();
+		expect(change(0, -100)).toBeNull();
+		expect(change(Infinity, -100)).toBeNull();
+		expect(change(NaN, -100)).toBeNull();
+		expect(change(1900, -Infinity)).toBeNull();
+		expect(change(1900, NaN)).toBeNull();
+	});
 	it('handles empty events and null rents', () => {
 		expect(priceDrop([], now)).toBeNull();
 		expect(

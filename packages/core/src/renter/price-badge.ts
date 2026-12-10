@@ -41,7 +41,8 @@ export function latestEpisodeDrop(events: readonly HistoryEvent[]): PriceDrop | 
 	if (!last || last.rent === null || last.change === null || last.change >= 0) return null;
 	const amount = -last.change;
 	const from = last.rent + amount;
-	if (from <= 0) return null;
+	// Both sides must be real rents: a recorded 0 (or a broken number) is not a price drop.
+	if (!(last.rent > 0) || !Number.isFinite(from)) return null;
 	if (!(amount * 100 >= from * DROP_FLOOR_PCT)) return null;
 	return {
 		from,
