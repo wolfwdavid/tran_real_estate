@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
-status: planning
-stopped_at: Phase 23 context gathered
-last_updated: "2026-12-10T21:28:14.099Z"
-last_activity: 2026-12-10
+status: executing
+stopped_at: Phase 23 UI-SPEC approved
+last_updated: "2026-12-10T22:17:35.570Z"
+last_activity: 2026-12-10 -- Phase 23 planning complete
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 7
+  total_plans: 14
   completed_plans: 7
   percent: 20
 ---
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 Phase: 23
 Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-10
+Status: Ready to execute
+Last activity: 2026-12-10 -- Phase 23 planning complete
 
 ## Performance Metrics
 
@@ -831,9 +831,9 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-10T21:28:14.087Z
-Stopped at: Phase 23 context gathered
-Resume file: .planning/phases/23-renter-price-badges-agent-calendar-export/23-CONTEXT.md
+Last session: 2026-12-10T21:57:43.772Z
+Stopped at: Phase 23 UI-SPEC approved
+Resume file: .planning/phases/23-renter-price-badges-agent-calendar-export/23-UI-SPEC.md
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
 ## Deferred Items
