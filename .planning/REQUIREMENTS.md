@@ -11,6 +11,7 @@ Requirements for milestone v1.3. Each maps to one roadmap phase. IDs continue fr
 
 - [ ] **RENT-09**: Renter sees a "Price dropped" badge on a listing whose rent fell within the current listing episode, showing the amount, percent, date and an "as of" stamp, at 0 RentCast calls
 - [ ] **RENT-10**: Renter sees a "No longer listed" badge with the evidence and its date on a shortlisted or saved listing only when a stored delisted event or inactive status exists, never because a listing is absent from a search
+- [ ] **RENT-11**: Renter sees, on each saved search, how many listings had a price drop and how many were recorded as no longer listed since their last visit, using the same rules as RENT-09 and RENT-10, at 0 RentCast calls
 
 ### Investor
 
@@ -108,6 +109,7 @@ Which phases cover which requirements. Filled during roadmap creation.
 | PUB-05 | Phase 22 | Complete |
 | RENT-09 | Phase 23 | Pending |
 | RENT-10 | Phase 23 | Pending |
+| RENT-11 | Phase 23 | Pending |
 | AGT-08 | Phase 23 | Pending |
 | AGT-09 | Phase 23 | Pending |
 | INV-07 | Phase 24 | Pending |
@@ -124,8 +126,8 @@ Which phases cover which requirements. Filled during roadmap creation.
 | DATA-09 | Phase 26 | Pending |
 
 **Coverage:**
-- v1 requirements: 21 total
-- Mapped to phases: 21
+- v1 requirements: 22 total
+- Mapped to phases: 22
 - Unmapped: 0
 
 ---

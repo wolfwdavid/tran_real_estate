@@ -51,6 +51,13 @@ Not in this phase: reminders in the file (AGT-V2-03), any calendar account conne
 - **D-22:** Export filters like the contacts CSV export: live rows, not sample data, contact must exist.
 - **D-23:** No calendar library is added. The serializer is written from RFC 5545 rules (CRLF, 75-octet folding on UTF-8 byte boundaries, escaping, CR/LF stripped from titles) and tested without a third-party parser.
 
+### Settled after research (2026-12-10)
+- **D-24:** The saved-search "no longer listed" count covers only shortlisted listings from that search that have stored delisted evidence dated after the last visit. Search results are Active-only, so nothing else can be counted honestly. This narrows D-07.
+- **D-25:** The saved-search counts are tracked as requirement RENT-11 (added to REQUIREMENTS.md and ROADMAP.md, owner-approved wording).
+- **D-26:** When a listing's current episode has ended in a delisting, the "Price dropped" badge is hidden and only "No longer listed" shows.
+- **D-27:** Event title is the task title followed by the contact name in brackets, for example "Send lease comps (Dana Lee)". This replaces the "Follow up: Dana Lee" shape in D-16.
+- **D-28:** [informational] Research recommendations taken as defaults, not separately confirmed by the owner: the 30-day window is inclusive (day 30 shows, day 31 hides); "since last visit" means strictly after the visit day; sample-data rows may omit the "as of" stamp because the Sample chip already marks them.
+
 ### Claude's Discretion
 - Exact badge label and accessible-name wording within D-09 and D-18; icon choice (color is never the only signal).
 - Exact wording of the two saved-search counts.

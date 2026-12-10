@@ -81,7 +81,7 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 ### Phase 23: Renter Price Badges & Agent Calendar Export
 **Goal**: Renters see honest price-change and delisting evidence on listings they already hold, and agents can move follow-up tasks into their own calendar
 **Depends on**: Nothing (schema-free; the two halves can be planned in parallel)
-**Requirements**: RENT-09, RENT-10, AGT-08, AGT-09
+**Requirements**: RENT-09, RENT-10, RENT-11, AGT-08, AGT-09
 **Success Criteria** (what must be TRUE):
   1. Renter sees a "Price dropped" badge on a listing whose rent fell within its current listing episode, with amount, percent, date and an "as of" stamp, and viewing it spends no RentCast call
   2. Renter sees "No longer listed" with its evidence and date on a shortlisted or saved listing only when a stored delisted event or inactive status exists; a listing merely missing from a search never gets it
