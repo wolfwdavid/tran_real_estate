@@ -30,9 +30,9 @@ Written 2026-12-10. Phase 22 (public pages: Fair Housing checker, trust page, ex
 | Playwright `root` | 1,265 passed |
 | Playwright `sub` | 1,245 passed, 16 skipped |
 | Playwright `configured` | 56 passed |
-| Extension build, assert, browser tests, e2e | not re-run since the fixes |
-| `smoke:local`, `guard`, `fixtures:check`, `hygiene:commits`, secrets scans, `lint:workflows` | not re-run since the fixes |
-| `pnpm audit:deps` | not re-run; required before any push |
+| Extension build, assert, browser tests, e2e | pass (e2e 7 passed), re-run after the css-what override |
+| `smoke:local`, `guard`, `fixtures:check`, `hygiene:commits`, secrets scans, `lint:workflows` | pass |
+| `pnpm audit:deps` | pass after overriding `css-what` to 8.1.0 (commit `8557837`); re-run before any push |
 
 ## Waiting on the owner
 
@@ -52,7 +52,7 @@ Open decisions:
 
 ## Next steps, in order
 
-1. Finish the gates marked pending or not re-run above.
+1. (Done 2026-12-10: every gate in the table above is green.)
 2. Run `/gsd-secure-phase 22`. Security enforcement is on and there is no `22-SECURITY.md`.
 3. Owner does the three human checks and says "approved", or reports issues.
 4. On approval: `gsd-sdk query phase.complete 22`, commit ROADMAP, STATE and REQUIREMENTS, update PROJECT.md.
@@ -69,3 +69,7 @@ Open decisions:
 - `.planning/config.json` has an uncommitted trailing-newline change that predates this phase. Left alone on purpose.
 
 ## Results added later
+
+- 2026-12-10: all gates in the table re-run and green. Unit tests and the three Playwright projects ran before the `css-what` override; the builds, smoke and extension gates ran after it. The override only changes a build-time dependency of the extension toolchain.
+- `smoke:local` refuses to run when the build stamp is behind HEAD, so any commit (docs included) needs a rebuild first.
+- The 16 skipped `sub` tests were not investigated; the run exited clean.
