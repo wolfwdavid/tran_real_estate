@@ -101,12 +101,8 @@
 </script>
 
 <div data-calendar-export class="mt-4 flex flex-col gap-1">
-	<Button
-		variant="outline"
-		class="min-h-11 self-start"
-		disabled={pending}
-		onclick={() => start(undefined)}
-	>
+	<!-- Not disabled while loading: a disabled button drops focus, and the dialog would then have nothing to return it to. start() ignores a second press. -->
+	<Button variant="outline" class="min-h-11 self-start" onclick={() => start(undefined)}>
 		<CalendarArrowDown size={16} aria-hidden="true" />
 		Download a calendar file (.ics)
 	</Button>
