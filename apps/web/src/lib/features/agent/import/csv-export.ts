@@ -28,8 +28,12 @@ export function buildExport(contacts: readonly Contact[], today: string): Contac
  * Same-origin blob download via a temporary <a download> (the Phase 3 backup mechanism; blob:
  * needs no CSP change for downloads). Browser only.
  */
-export function downloadText(filename: string, text: string): void {
-	const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+export function downloadText(
+	filename: string,
+	text: string,
+	mime = 'text/csv;charset=utf-8'
+): void {
+	const url = URL.createObjectURL(new Blob([text], { type: mime }));
 	const a = Object.assign(document.createElement('a'), { href: url, download: filename });
 	document.body.append(a);
 	a.click();
