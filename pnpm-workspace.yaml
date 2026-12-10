@@ -8,6 +8,7 @@ overrides:
   # Dev-toolchain transitives flagged by pnpm audit; drop each once its parent ships the patched range.
   'cross-spawn@<7.1.0': ^7.1.0 # GHSA-ghv9-86vm-4v8m, via eslint
   'ws@>=8.0.0 <8.23.0': ^8.23.0 # GHSA-37g9-w4hg-h9qr, via vitest > happy-dom
+  'css-what@>=8.0.0 <8.1.0': ^8.1.0 # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff, via wxt > linkedom > css-select
 audit:
   ignore:
     - GHSA-gcqx-w48m-w2h4 # deepmerge via @sveltejs/vite-plugin-svelte, build-time only, no patched version; not in build/_app or the extension output. Re-check on vite-plugin-svelte bump.
