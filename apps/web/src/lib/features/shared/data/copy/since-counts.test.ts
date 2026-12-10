@@ -25,12 +25,13 @@ describe('SavedSearchRow count line', () => {
 		summary: 'S',
 		newCount: 0,
 		checkedAt: 1,
+		source: 'rentcast' as 'rentcast' | 'sample',
 		waiting: false,
 		href: '/x',
 		onRename: () => {},
 		onDelete: async () => {}
 	};
-	const html = (p: Record<string, unknown>) =>
+	const html = (p: Partial<typeof props> & { dropCount: number; delistedCount: number }) =>
 		render(SavedSearchRow, { props: { ...props, ...p } }).body;
 
 	test('renders the line for non-zero counts', () => {
