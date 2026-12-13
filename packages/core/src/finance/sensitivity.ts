@@ -146,6 +146,9 @@ export type BreakEvenReason =
 	| 'no-vacancy-line'
 	| 'dscr-ok-at-zero'
 	| 'dscr-never'
+	// solver found no whole-dollar rent
+	| 'no-solution'
+	// set by the form layer: a deal field feeding the figure has an error
 	| 'unavailable';
 /** value: rent in cents (whole dollars), vacancy in basis points, rate in thousandths. */
 export interface BreakEven {
@@ -208,7 +211,7 @@ function rentSolve(
 	// Whole dollars, rounded up, then re-checked against the predicate (D-24).
 	let dollars = Math.ceil(crossUp(0, hi, at) / 100) * 100;
 	for (let step = 0; step <= 5; step++, dollars += 100) if (at(dollars)) return found(dollars);
-	return none('unavailable');
+	return none('no-solution');
 }
 
 export function breakEvens(inputs: DealInputs): BreakEvens {

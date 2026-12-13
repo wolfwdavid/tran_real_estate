@@ -182,6 +182,19 @@ describe('SensitivityState levers', () => {
 		expect(s.whatIf).toEqual(page.analysis);
 	});
 
+	it('break-evens are not available while a masked deal field feeds them', () => {
+		const { page, s } = setup();
+		page.form.expenses.find((l) => l.kind === 'tax')!.amount = 'abc';
+		expect(page.parsed.masked.cashFlow).toBe('expense:tax');
+		const na = { value: null, reason: 'unavailable' };
+		expect(s.breakEvens).toEqual({
+			rentCashFlow: na,
+			vacancyCashFlow: na,
+			rateCashFlow: na,
+			rentDscr: na
+		});
+	});
+
 	it('break-evens come from the what-if inputs and are null when not ready', () => {
 		const { page, s } = setup();
 		const base = s.breakEvens!.vacancyCashFlow.value;

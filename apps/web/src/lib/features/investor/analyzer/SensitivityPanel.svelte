@@ -142,10 +142,9 @@
 				return n ? [{ kind: n.kind, text: noteText(l, n) }] : [];
 			});
 			const parts = notes.map((n) => n.text);
+			// Masked figures, as the table shows them: never a number worked out from an invalid field.
 			if (!notes.some((n) => n.kind === 'invalid'))
-				parts.push(
-					announceWhatIf(saved?.cashFlowMonthly ?? null, sens.whatIf?.cashFlowMonthly ?? null)
-				);
+				parts.push(announceWhatIf(numeric(saved, ROWS[0]), numeric(sens.whatIf, ROWS[0])));
 			announce(parts.join(' '));
 		}, 1000);
 		return () => clearTimeout(timer);

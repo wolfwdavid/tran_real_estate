@@ -107,6 +107,7 @@ const REASONS: BreakEvenReason[] = [
 	'no-vacancy-line',
 	'dscr-ok-at-zero',
 	'dscr-never',
+	'no-solution',
 	'unavailable'
 ];
 const KEYS: BreakEvenKey[] = ['rentCashFlow', 'vacancyCashFlow', 'rateCashFlow', 'rentDscr'];

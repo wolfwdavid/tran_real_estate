@@ -18,6 +18,7 @@ import {
 	parsePercentInput,
 	parseRateInput,
 	type Availability,
+	type BreakEven,
 	type BreakEvens,
 	type DealAnalysis,
 	type DealInputs,
@@ -109,10 +110,20 @@ export class SensitivityState {
 		this.adjusted ? analyze(this.adjusted) : null
 	);
 
-	// Lazy: Svelte only evaluates this when the panel reads it.
-	readonly breakEvens: BreakEvens | null = $derived.by(() =>
-		this.adjusted ? solveBreakEvens(this.adjusted) : null
-	);
+	// Lazy: Svelte only evaluates this when the panel reads it. A readout whose figure is masked by an
+	// invalid deal field is not available: the solver would count that field as its substitute (0).
+	readonly breakEvens: BreakEvens | null = $derived.by(() => {
+		if (!this.adjusted) return null;
+		const be = solveBreakEvens(this.adjusted);
+		const m = this.page.parsed.masked;
+		const na: BreakEven = { value: null, reason: 'unavailable' };
+		return {
+			rentCashFlow: m.cashFlow ? na : be.rentCashFlow,
+			vacancyCashFlow: m.cashFlow ? na : be.vacancyCashFlow,
+			rateCashFlow: m.cashFlow ? na : be.rateCashFlow,
+			rentDscr: m.dscr ? na : be.rentDscr
+		};
+	});
 
 	#usable(lever: LeverName): boolean {
 		return this.availability?.[lever].ok === true && this.#base(lever) !== null;

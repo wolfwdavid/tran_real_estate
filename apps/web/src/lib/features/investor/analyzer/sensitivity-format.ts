@@ -151,6 +151,7 @@ const BE_REASON: Record<BreakEvenReason, string> = {
 	'no-vacancy-line': 'This deal has no vacancy line.',
 	'dscr-ok-at-zero': 'DSCR is at or above 1.0 even at $0 rent.',
 	'dscr-never': 'No break-even: DSCR stays below 1.0 at any rent.',
+	'no-solution': 'Not available',
 	unavailable: 'Not available until the marked fields in the deal form are fixed.'
 };
 

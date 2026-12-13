@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
-import { announcementSequence } from '#lib/components/a11y/announcer.svelte.js';
+import { announcementSequence, announcerMessage } from '#lib/components/a11y/announcer.svelte.js';
 import { axeViolations } from '#lib/testing/axe.ts';
 import type { AnalyzerPageState } from './analyzer-page.svelte';
 import type { AnalyzerForm } from './form-model';
@@ -54,6 +54,13 @@ async function nudgeRent(times = 1) {
 	await expect
 		.poll(() => txt('[data-lever="rent"] [data-lever-change]'))
 		.not.toBe('Same as the saved deal');
+}
+
+// The settle announcement is sent a second after the last change.
+const SETTLE = { timeout: 4000 };
+async function typeIn(id: string, value: string) {
+	await userEvent.fill(document.getElementById(id) as HTMLInputElement, value);
+	await userEvent.tab();
 }
 
 const applyBtn = () => q('[data-sens-apply]') as HTMLElement;
@@ -178,6 +185,21 @@ describe('SensitivityPanel in a browser', () => {
 		document.body.innerHTML = '';
 		await setup({ patch: cash });
 		expect(q('[data-dscr-note]')).toBeNull();
+	});
+
+	test('masked deal field: break-evens and the settle announcement show no figures', async () => {
+		await setup({
+			patch: (f) => {
+				f.expenses.find((l) => l.kind === 'tax')!.amount = 'abc';
+			}
+		});
+		for (const k of ['rentCashFlow', 'vacancyCashFlow', 'rateCashFlow', 'rentDscr'])
+			expect(txt(`[data-break-even="${k}"] dd`)).toBe(
+				'Not available until the marked fields in the deal form are fixed.'
+			);
+		expect(q('[data-dscr-note]')).toBeNull();
+		await typeIn('sens-rent', '2100');
+		await expect.poll(announcerMessage, SETTLE).toBe('What if: monthly cash flow not available.');
 	});
 
 	test('empty state when rent is blank', async () => {
