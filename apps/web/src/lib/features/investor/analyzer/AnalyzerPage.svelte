@@ -50,6 +50,8 @@
 	import NumberInput from './NumberInput.svelte';
 	import PercentInput from './PercentInput.svelte';
 	import ResultsPanel from './ResultsPanel.svelte';
+	import SensitivityPanel from './SensitivityPanel.svelte';
+	import { SensitivityState } from './sensitivity-state.svelte';
 	import { sampleDealCopy } from './sample-deal';
 	import UnitToggle from './UnitToggle.svelte';
 
@@ -63,6 +65,7 @@
 	let { purchaseAutofill, incomeAutofill }: Props = $props();
 
 	const s = new AnalyzerPageState();
+	const sens = new SensitivityState(s);
 	const autosaver = createAutosaver(writeDraft);
 	s.startAutosave(autosaver);
 
@@ -109,6 +112,10 @@
 			const next = markEdited(s.sources, key);
 			if (next !== s.sources) s.sources = next;
 		}
+		// What-if hooks (D-12, D-21): an edit of a lever's own field returns it to the new baseline;
+		// any form edit retires the Undo line.
+		sens.clearFor(id);
+		sens.clearUndo();
 	}
 
 	$effect(() => {
@@ -662,15 +669,30 @@
 		</form>
 
 		<div class="min-w-0">
-			<ResultsPanel
-				bind:this={results}
-				analysis={s.analysis}
-				inputs={s.parsed.inputs}
-				masked={s.parsed.masked}
-				form={s.form}
-				onsample={() => void trySample()}
-				onfocusfield={focusField}
-			/>
+			<div class="results-col -m-1 grid gap-6 p-1">
+				<ResultsPanel
+					bind:this={results}
+					analysis={s.analysis}
+					inputs={s.parsed.inputs}
+					masked={s.parsed.masked}
+					form={s.form}
+					onsample={() => void trySample()}
+					onfocusfield={focusField}
+				/>
+				<SensitivityPanel state={sens} saved={s.analysis} />
+			</div>
 		</div>
 	</div>
 {/if}
+
+<style>
+	/* Results and the what-if panel scroll together; sticky only where it fits (1024px+ wide, 800px+ tall). */
+	@media (min-width: 1024px) and (min-height: 800px) {
+		.results-col {
+			position: sticky;
+			top: 24px;
+			max-height: calc(100dvh - 48px);
+			overflow-y: auto;
+		}
+	}
+</style>

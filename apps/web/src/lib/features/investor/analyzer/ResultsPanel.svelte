@@ -191,13 +191,13 @@
 	{#if c.na !== undefined}{@render notAvailable(c.na)}{:else}{c.value}{/if}
 {/snippet}
 
-<!-- tabindex 0: while sticky the panel scrolls on its own, so keyboard users must reach it (UI-SPEC). -->
+<!-- tabindex 0: the sticky results column (AnalyzerPage) scrolls on its own, so keyboard users must reach this section (UI-SPEC). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <section
 	id="results"
 	aria-labelledby="results-heading"
 	tabindex="0"
-	class="results grid scroll-mt-4 gap-6 rounded-lg border border-border bg-card p-4 shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-6"
+	class="grid scroll-mt-4 gap-6 rounded-lg border border-border bg-card p-4 shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-6"
 >
 	<div>
 		<h2
@@ -363,15 +363,3 @@
 		Back to inputs
 	</a>
 </section>
-
-<style>
-	/* Sticky only where it fits: 1024px+ wide AND 800px+ tall (07-UI-SPEC "Analyzer layout"). */
-	@media (min-width: 1024px) and (min-height: 800px) {
-		.results {
-			position: sticky;
-			top: 24px;
-			max-height: calc(100dvh - 48px);
-			overflow-y: auto;
-		}
-	}
-</style>
