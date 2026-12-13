@@ -4,6 +4,7 @@
 	// the table, break-evens and results carry no aria-live; every announcement goes through announce(),
 	// once, a second after the last change. It writes to the deal only through SensitivityState.apply()
 	// and mounts outside <form id="analyzer-form"> (plan 06), so typing here never marks a field edited.
+	import { tick } from 'svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import type { DealAnalysis, LeverName, NullReason } from '@tran/core/finance';
@@ -106,7 +107,8 @@
 	function ontoggle(e: Event & { currentTarget: HTMLDetailsElement }) {
 		open = e.currentTarget.open;
 		if (!open) return;
-		section?.scrollIntoView({ block: 'nearest' });
+		// After the render: the pinned (sticky) class must be gone first or there is nothing to scroll to.
+		void tick().then(() => section?.scrollIntoView({ block: 'nearest' }));
 		if (loadRequested) return;
 		loadRequested = true;
 		loadSlider()
