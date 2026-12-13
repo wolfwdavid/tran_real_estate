@@ -99,7 +99,14 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
   2. While sliders are moved, the saved deal, autosave, memo and print stay on the baseline until the investor presses "Apply to deal"
   3. Pressing reset returns the sliders to the baseline, and the displayed results equal the saved result exactly
   4. Investor sees the rent, vacancy and rate at which cash flow is zero, and the rent at which DSCR is 1.0
-**Plans**: TBD
+**Plans**: 7 plans (7 serial waves)
+- [ ] 24-01-PLAN.md — Before-size measurement and the pure what-if core (`applySensitivity`)
+- [ ] 24-02-PLAN.md — Break-even solvers and no-solution reasons
+- [ ] 24-03-PLAN.md — Slider state class, Apply and Undo, isolation from the saved form
+- [ ] 24-04-PLAN.md — Lever control, inline Undo line and panel copy
+- [ ] 24-05-PLAN.md — What-if panel with lazy slider
+- [ ] 24-06-PLAN.md — Mount on the analyzer page, E2E, after-size measurement
+- [ ] 24-07-PLAN.md — Phase gate and owner UAT
 **UI hint**: yes
 **Note**: First task measures the `/investor/analyze/` JS budget before and after the shadcn slider; fall back to native range inputs only if headroom is too small.
 

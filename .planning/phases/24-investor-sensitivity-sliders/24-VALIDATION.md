@@ -59,7 +59,7 @@ Task IDs are filled in by the planner. Requirement-level map:
 
 1. D-12: swap the per-lever baseline for the whole inputs object; remove the baseline-tag compare. Each must fail a test.
 2. D-17: leak the overrides into `draft()` or `dealSnapshot`. Snapshot equality and the E2E must fail.
-3. D-18: compute the rate with a differing float path, or apply a rounded offset at centre. Nine-case equality must fail.
+3. D-18: compute the rate with a differing float path (for example `rateMilli * 0.001`, which differs from `rateMilli / 1000` for about 3,300 of the 25,001 thousandths, so the rate-unit test must loop over every thousandth 0..25000), or return a fresh copy at centre. The rate-unit loop and the centre-identity test must fail.
 4. Once-only slider import: remove the guard. The import-count test must fail.
 
 ---
@@ -93,3 +93,19 @@ Task IDs are filled in by the planner. Requirement-level map:
 - [ ] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
+
+## Task ID map (filled by the planner)
+
+| Requirement row | Implemented in | Proven in |
+|-----------------|----------------|-----------|
+| INV-07 core numbers, D-02..D-05, D-19 | 24-01-T2 | 24-01-T3 |
+| INV-07 / SC1 side by side, D-01, D-06, D-09 | 24-04-T1, 24-04-T2, 24-05-T1 | 24-04-T3, 24-05-T2, 24-06-T2 |
+| INV-08 / D-17 isolation, zero writes | 24-03-T1 | 24-03-T3, 24-06-T2 |
+| INV-08 / D-10, D-11, D-21 Apply and Undo | 24-03-T2, 24-05-T1 | 24-03-T2, 24-05-T2, 24-06-T2 |
+| INV-08 / SC3, D-18 reset and centre equality | 24-01-T2 | 24-01-T3, 24-05-T2, 24-06-T2 |
+| INV-08 / D-12 baseline edit rule | 24-03-T1, 24-06-T1 | 24-03-T3, 24-06-T2 |
+| INV-09 / SC4, D-13..D-15, D-22 | 24-02-T1, 24-05-T1 | 24-02-T1, 24-05-T2 |
+| D-16 before and after JS, lazy slider | 24-01-T1, 24-05-T1, 24-06-T3 | 24-05-T2 (mutation 4), 24-06-T3 |
+| Accessibility | 24-04-T2, 24-05-T1 | 24-04-T3, 24-05-T2, 24-06-T2 |
+| D-20 banned terms, token classes | 24-04-T1 | 24-07-T1 (gates) |
+| Owner-only judgments | - | 24-07-T2 |
