@@ -45,6 +45,12 @@ Out of scope: sliders for price or expenses, a two-way grid (rate x rent), savin
 - **D-19:** The rate slider is disabled on a cash deal or blank rate, and the vacancy slider is disabled when the deal has no vacancy line, each with a short reason.
 - **D-20:** Copy stays within project rules: no advice or verdict wording, Fair Housing banned-terms gate passes, light theme only.
 
+### Settled after research (2026-12-13)
+- **D-21:** Undo is an inline line under the Apply button (shape: "Applied to deal. Undo") that stays until the next form edit, copying the pattern of `features/agent/ui/UndoStatus.svelte`. This replaces the toast in D-10: no toast component is installed and the phase adds no dependency. Owner-approved.
+- **D-22:** The break-even list keeps all four INV-09 readouts and adds one factual line (shape: "DSCR is 1.0 at the same rent where cash flow is zero."), because the two rents are always equal when a loan exists. Owner-approved.
+- **D-23:** [informational] `/investor/analyze/` is not one of the routes gated at 60 KB (measured 230.7 KB gz initial JS). D-16 still holds: use the shadcn slider, load it lazily when the panel first opens, and record before and after figures.
+- **D-24:** [informational] Research defaults taken, not separately confirmed by the owner: the rent break-even is shown rounded up to whole dollars; a typed rate keeps three decimals as the deal form does; the rate slider is also disabled when the loan balance is $0; a vacancy line entered in dollars disables the vacancy slider (it is not converted to a percent).
+
 ### Claude's Discretion
 - How D-05's exact typed values are represented internally alongside D-18's integer-step rule (the research sketch stores whole-percent rent offsets; typed cents need a finer unit).
 - Upper bound for the rate break-even search (25% in the D-15 example) and the solver method (closed form or bisection).
