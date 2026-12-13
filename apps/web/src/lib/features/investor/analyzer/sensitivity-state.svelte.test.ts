@@ -368,6 +368,20 @@ describe('apply and undo', () => {
 		expect($state.snapshot(b.page.sources)).toEqual(sb);
 	});
 
+	it('undo puts back only the rent source and keeps provenance written after Apply', () => {
+		const { page, s } = setup();
+		s.setIndex('rent', 4);
+		s.apply();
+		expect(page.sources.rent?.source).toBe('edited');
+		// What a value autofill does after Apply: a new price source, with no input event.
+		page.sources = { ...page.sources, price: { source: 'rentcast', fetchedAt: 1 } };
+		s.undo();
+		expect($state.snapshot(page.sources)).toEqual({
+			price: { source: 'rentcast', fetchedAt: 1 },
+			rent: { source: 'sample' }
+		});
+	});
+
 	it('undo record cleared by load, clearUndo and the next apply', () => {
 		const { page, s } = setup();
 		s.setIndex('rent', 4);

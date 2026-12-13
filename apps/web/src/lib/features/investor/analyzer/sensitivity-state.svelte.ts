@@ -39,7 +39,8 @@ interface UndoRecord {
 	prev: { rent?: string; rate?: string; vacancy?: string };
 	wrote: { rent?: string; rate?: string; vacancy?: string };
 	vacancyId: string | null;
-	prevSources: DealSources;
+	// Apply changes one provenance entry, rent; Undo puts back that entry and no other.
+	prevRentSource: DealSources['rent'];
 	gen: number;
 }
 export type CommitResult = { kind: 'ok' | 'clamped' | 'invalid'; value: number | null };
@@ -247,7 +248,7 @@ export class SensitivityState {
 		const prev: UndoRecord['prev'] = {};
 		const wrote: UndoRecord['wrote'] = {};
 		const applied: Levers = {};
-		const prevSources = $state.snapshot(this.page.sources) as DealSources;
+		const prevRentSource = $state.snapshot(this.page.sources.rent) as DealSources['rent'];
 		if (rentOn) {
 			prev.rent = form.rent;
 			form.rent = wrote.rent = centsToText(eff.rentCents!);
@@ -268,7 +269,7 @@ export class SensitivityState {
 			prev,
 			wrote,
 			vacancyId: vacOn ? vac.id : null,
-			prevSources,
+			prevRentSource,
 			gen: this.page.generation
 		};
 		this.lastApplied = applied;
@@ -284,7 +285,10 @@ export class SensitivityState {
 		let restored = false;
 		if (u.wrote.rent !== undefined && form.rent === u.wrote.rent) {
 			form.rent = u.prev.rent!;
-			this.page.sources = structuredClone(u.prevSources);
+			const next = { ...this.page.sources };
+			if (u.prevRentSource === undefined) delete next.rent;
+			else next.rent = u.prevRentSource;
+			this.page.sources = next;
 			restored = true;
 		}
 		if (u.wrote.rate !== undefined && form.rate === u.wrote.rate) {
