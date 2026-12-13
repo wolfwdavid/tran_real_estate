@@ -1,9 +1,9 @@
 ---
 phase: 24
 slug: investor-sensitivity-sliders
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: complete
+nyquist_compliant: true
+wave_0_complete: true
 created: 2026-12-11
 ---
 
@@ -40,18 +40,18 @@ Task IDs are filled in by the planner. Requirement-level map:
 
 | Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
 |-------------|----------|-----------|-------------------|-------------|--------|
-| INV-07 / SC1 | Three levers, each slider plus number box; saved and what-if metrics with signed differences | browser + E2E | `SensitivityPanel.browser.test.ts`; `sensitivity.spec.ts -g "side by side"` | ❌ W0 | ⬜ pending |
-| INV-07 | `applySensitivity` + `analyze()` give hand-checked what-if numbers on a reference case | unit | `vitest run sensitivity.test.ts` | ❌ W0 | ⬜ pending |
-| INV-07 / D-05 | Typed in-range value used exactly; out-of-range capped with a note; thumb at nearest position | unit + browser | `sensitivity-state.svelte.test.ts`; browser test | ❌ W0 | ⬜ pending |
-| INV-08 / SC2, D-17 | Moving levers leaves snapshot, draft, unsaved flag and baseline analysis identical; draft row `updatedAt` unchanged after dragging | unit + E2E | `sensitivity-state.svelte.test.ts`; `sensitivity.spec.ts -g "no writes"` | ❌ W0 | ⬜ pending |
-| INV-08 / D-10, D-11 | Apply writes all moved levers; form parses to exactly the adjusted inputs; Undo restores; autosave then runs | unit round-trip + E2E | same; `sensitivity.spec.ts -g "apply"` | ❌ W0 | ⬜ pending |
-| INV-08 / SC3, D-18 | Reset returns to centre; results equal the saved result exactly on the nine reference deals and on generated deals | unit + property + E2E | `sensitivity.test.ts`; `sensitivity.spec.ts -g "reset"` | ❌ W0 | ⬜ pending |
-| INV-08 / D-12 | Editing rent, rate or vacancy resets only that lever; other edits keep the what-if | unit | `sensitivity-state.svelte.test.ts` | ❌ W0 | ⬜ pending |
-| INV-09 / SC4, D-13..D-15 | Four break-evens with crossing properties, every no-solution reason, readouts follow the other levers | unit + property + browser | `sensitivity.test.ts`; browser test | ❌ W0 | ⬜ pending |
-| D-19 | Disabled levers show a reason | browser | `SensitivityPanel.browser.test.ts` | ❌ W0 | ⬜ pending |
-| D-16 | Before/after initial JS recorded; slider chunk outside the initial closure; failed lazy import leaves number boxes working | script + browser | task-1 measurement; browser test | ❌ W0 | ⬜ pending |
-| Accessibility | `aria-valuetext` with units, labels, announce on commit only, no horizontal scroll at 375, axe clean | E2E + axe | `sensitivity.spec.ts -g "a11y"` | ❌ W0 | ⬜ pending |
-| D-20 | Banned terms, token-only classes | gates | `pnpm banned && pnpm ui:guard` | ✅ | ⬜ pending |
+| INV-07 / SC1 | Three levers, each slider plus number box; saved and what-if metrics with signed differences | browser + E2E | `SensitivityPanel.browser.test.ts`; `sensitivity.spec.ts -g "side by side"` | ✅ | ✅ green |
+| INV-07 | `applySensitivity` + `analyze()` give hand-checked what-if numbers on a reference case | unit | `vitest run sensitivity.test.ts` | ✅ | ✅ green |
+| INV-07 / D-05 | Typed in-range value used exactly; out-of-range capped with a note; thumb at nearest position | unit + browser | `sensitivity-state.svelte.test.ts`; browser test | ✅ | ✅ green |
+| INV-08 / SC2, D-17 | Moving levers leaves snapshot, draft, unsaved flag and baseline analysis identical; draft row `updatedAt` unchanged after dragging | unit + E2E | `sensitivity-state.svelte.test.ts`; `sensitivity.spec.ts -g "no writes"` | ✅ | ✅ green |
+| INV-08 / D-10, D-11 | Apply writes all moved levers; form parses to exactly the adjusted inputs; Undo restores; autosave then runs | unit round-trip + E2E | same; `sensitivity.spec.ts -g "apply"` | ✅ | ✅ green |
+| INV-08 / SC3, D-18 | Reset returns to centre; results equal the saved result exactly on the nine reference deals and on generated deals | unit + property + E2E | `sensitivity.test.ts`; `sensitivity.spec.ts -g "reset"` | ✅ | ✅ green |
+| INV-08 / D-12 | Editing rent, rate or vacancy resets only that lever; other edits keep the what-if | unit | `sensitivity-state.svelte.test.ts` | ✅ | ✅ green |
+| INV-09 / SC4, D-13..D-15 | Four break-evens with crossing properties, every no-solution reason, readouts follow the other levers | unit + property + browser | `sensitivity.test.ts`; browser test | ✅ | ✅ green |
+| D-19 | Disabled levers show a reason | browser | `SensitivityPanel.browser.test.ts` | ✅ | ✅ green |
+| D-16 | Before/after initial JS recorded; slider chunk outside the initial closure; failed lazy import leaves number boxes working | script + browser | task-1 measurement; browser test | ✅ | ✅ green |
+| Accessibility | `aria-valuetext` with units, labels, announce on commit only, no horizontal scroll at 375, axe clean | E2E + axe | `sensitivity.spec.ts -g "a11y"` | ✅ | ✅ green |
+| D-20 | Banned terms, token-only classes | gates | `pnpm banned && pnpm ui:guard` | ✅ | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -66,11 +66,11 @@ Task IDs are filled in by the planner. Requirement-level map:
 
 ## Wave 0 Requirements
 
-- [ ] `packages/core/src/finance/sensitivity.ts` and `sensitivity.test.ts` (plus `index.ts` export)
-- [ ] `apps/web/src/lib/features/investor/analyzer/sensitivity-state.svelte.ts` and its node test
-- [ ] `SensitivityPanel.svelte`, `SensitivityLever.svelte`, `SensitivityPanel.browser.test.ts`
-- [ ] `apps/web/tests/e2e/investor/sensitivity.spec.ts`
-- [ ] Baseline measurement snippet for task 1 (calls `initialJs` from `scripts/assert-budget.mjs`)
+- [x] `packages/core/src/finance/sensitivity.ts` and `sensitivity.test.ts` (plus `index.ts` export)
+- [x] `apps/web/src/lib/features/investor/analyzer/sensitivity-state.svelte.ts` and its node test
+- [x] `SensitivityPanel.svelte`, `SensitivityLever.svelte`, `SensitivityPanel.browser.test.ts`
+- [x] `apps/web/tests/e2e/investor/sensitivity.spec.ts`
+- [x] Baseline measurement snippet for task 1 (calls `initialJs` from `scripts/assert-budget.mjs`)
 
 ---
 
@@ -85,14 +85,14 @@ Task IDs are filled in by the planner. Requirement-level map:
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** automated gates green 2026-12-13; owner UAT pending (24-HUMAN-UAT.md)
 
 ## Task ID map (filled by the planner)
 
