@@ -58,8 +58,6 @@ async function nudgeRent(times = 1) {
 
 // The settle announcement is sent a second after the last change.
 const SETTLE = { timeout: 4000 };
-// Wait out the settle announcement of the last lever move, so it cannot replace a later message.
-const settleSpoken = () => expect.poll(announcerMessage, SETTLE).toMatch(/^What if: /);
 async function typeIn(id: string, value: string) {
 	await userEvent.fill(document.getElementById(id) as HTMLInputElement, value);
 	await userEvent.tab();
@@ -141,7 +139,6 @@ describe('SensitivityPanel in a browser', () => {
 		await openWithSliders();
 		await nudgeRent(3);
 		await userEvent.click(applyBtn());
-		await settleSpoken();
 		await userEvent.click(page.getByRole('button', { name: 'Undo' }));
 		await expect.poll(announcerMessage).toBe('Apply undone. Rent $2,000 restored.');
 	});
@@ -159,7 +156,6 @@ describe('SensitivityPanel in a browser', () => {
 		const { deal } = await openWithSliders();
 		await nudgeRent(3);
 		await userEvent.click(applyBtn());
-		await settleSpoken();
 		const undo = page.getByRole('button', { name: 'Undo' }).element() as HTMLElement;
 		undo.focus();
 		// Pressed in the same tick as the change, before the line is taken away.
@@ -191,6 +187,36 @@ describe('SensitivityPanel in a browser', () => {
 			.toMatch(/^Outside the slider range, so it was set to 15%\. What if: monthly cash flow /);
 		await typeIn('sens-rent', '2100');
 		await expect.poll(announcerMessage, SETTLE).toMatch(/^What if: monthly cash flow /);
+	});
+
+	describe('a press inside the settle window keeps its own announcement', () => {
+		const pastDebounce = () => new Promise((r) => setTimeout(r, 1500));
+
+		test('Apply', async () => {
+			await openWithSliders();
+			await nudgeRent(3);
+			await userEvent.click(applyBtn());
+			await pastDebounce();
+			expect(announcerMessage()).toBe('Applied to deal: rent $2,060. Undo is available.');
+		});
+
+		test('Reset', async () => {
+			await openWithSliders();
+			await nudgeRent(3);
+			await userEvent.click(resetBtn());
+			await pastDebounce();
+			expect(announcerMessage()).toBe('Sliders reset. What if matches the saved deal.');
+		});
+
+		test('Undo', async () => {
+			await openWithSliders();
+			await nudgeRent(3);
+			await userEvent.click(applyBtn());
+			await nudgeRent(1);
+			await userEvent.click(page.getByRole('button', { name: 'Undo' }));
+			await pastDebounce();
+			expect(announcerMessage()).toBe('Apply undone. Rent $2,000 restored.');
+		});
 	});
 
 	test('Reset returns What if to Saved exactly', async () => {

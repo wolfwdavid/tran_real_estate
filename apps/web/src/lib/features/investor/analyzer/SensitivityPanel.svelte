@@ -137,9 +137,12 @@
 	// settled and no other: an older note on another lever is neither repeated nor allowed to drop the figures.
 	let settled = $state(0);
 	let settledLever: LeverName | null = null; // plain on purpose: read only when the timer fires
+	let settleTimer: ReturnType<typeof setTimeout> | undefined; // plain: nothing renders from it
+	// Apply, Undo and Reset announce their own result; a settle message still waiting would replace it.
+	const cancelSettle = () => clearTimeout(settleTimer);
 	$effect(() => {
 		if (settled === 0) return;
-		const timer = setTimeout(() => {
+		settleTimer = setTimeout(() => {
 			const n = settledLever ? sens.note(settledLever) : null;
 			const parts = settledLever && n ? [noteText(settledLever, n)] : [];
 			// Masked figures, as the table shows them: never a number worked out from an invalid field.
@@ -147,7 +150,7 @@
 				parts.push(announceWhatIf(numeric(saved, ROWS[0]), numeric(sens.whatIf, ROWS[0])));
 			announce(parts.join(' '));
 		}, 1000);
-		return () => clearTimeout(timer);
+		return cancelSettle; // also on unmount
 	});
 	const onsettle = (lever: LeverName) => {
 		settledLever = lever;
@@ -161,20 +164,25 @@
 	function apply() {
 		if (!sens.moved) return;
 		const r = sens.apply();
-		if (r) announce(announceApplied(r.applied));
+		if (!r) return;
+		cancelSettle();
+		announce(announceApplied(r.applied));
 	}
 
 	function undo() {
 		// Names only what was put back; the Undo button is removed either way, so focus always moves.
 		const restored = sens.undo();
-		if (restored)
+		if (restored) {
+			cancelSettle();
 			announce(Object.keys(restored).length > 0 ? undoneMessage(restored) : NOTHING_TO_UNDO);
+		}
 		focusApply();
 	}
 
 	function reset() {
 		if (!sens.moved) return;
 		sens.reset();
+		cancelSettle();
 		announce(SLIDERS_RESET);
 	}
 
