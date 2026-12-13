@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: executing
-stopped_at: Completed 24-05-PLAN.md
-last_updated: "2026-12-13T16:47:14.068Z"
+stopped_at: Completed 24-06-PLAN.md
+last_updated: "2026-12-13T17:02:36.336Z"
 last_activity: 2026-12-13
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 21
-  completed_plans: 19
+  completed_plans: 20
   percent: 40
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 ## Current Position
 
 Phase: 24 (Investor Sensitivity Sliders) — EXECUTING
-Plan: 6 of 7
+Plan: 7 of 7
 Status: Ready to execute
 Last activity: 2026-12-13
 
@@ -306,6 +306,7 @@ Last activity: 2026-12-13
 | Phase 24 P03 | 25min | 3 tasks | 3 files |
 | Phase 24 P04 | 25min | 3 tasks | 6 files |
 | Phase 24 P05 | 25min | 2 tasks | 4 files |
+| Phase 24 P06 | 50min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -811,6 +812,7 @@ Recent decisions affecting current work:
 - [Phase 24]: 24-03: what-if state uses $derived.by for fields that read the constructor page; same-index setIndex never overwrites a typed value
 - [Phase 24]: 24-04: lever prop 'state' destructured as 'sens' (collides with $state rune); diff metric ids are DealAnalysis field names
 - [Phase 24]: 24-05: settle announcement tracks only a counter and builds its message inside the timer
+- [Phase 24]: 24-06: scroll-into-view on open runs after tick(); collapsed row is only in view at 1280x900 after the page scrolls about 406px (flag for plan 07 UAT)
 
 ### Pending Todos
 
@@ -844,8 +846,8 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-13T16:47:14.041Z
-Stopped at: Completed 24-05-PLAN.md
+Last session: 2026-12-13T17:02:36.323Z
+Stopped at: Completed 24-06-PLAN.md
 Resume file: None
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
