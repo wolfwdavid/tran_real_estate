@@ -56,7 +56,8 @@ async function nudgeRent(times = 1) {
 		.not.toBe('Same as the saved deal');
 }
 
-// The settle announcement is sent a second after the last change.
+// Measured: the panel sends the settle announcement 1000 ms after the last change, and expect.poll
+// defaults to 1 s. Cause: the poll would expire before the timer fires; 4 s = 4x the delay.
 const SETTLE = { timeout: 4000 };
 async function typeIn(id: string, value: string) {
 	await userEvent.fill(document.getElementById(id) as HTMLInputElement, value);

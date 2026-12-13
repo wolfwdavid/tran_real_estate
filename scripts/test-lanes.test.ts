@@ -53,6 +53,7 @@ const EXPECTED_ELAPSED = [
 	'apps/web/src/lib/storage/agent/import-commit.test.ts',
 	'packages/core/src/fair-housing/limits.test.ts',
 	'packages/core/src/fair-housing/mutation.test.ts',
+	'packages/core/src/finance/sensitivity.test.ts',
 	'packages/core/src/leads/parse-freeform.test.ts',
 	'packages/core/src/numbers/number-words.test.ts',
 	'packages/core/src/numbers/numbers.property.test.ts'
@@ -65,6 +66,7 @@ const EXPECTED_ELAPSED = [
  */
 const EXPECTED_RAISES = [
 	'apps/web/src/lib/components/tools/calculators.browser.test.ts',
+	'apps/web/src/lib/features/investor/analyzer/SensitivityPanel.browser.test.ts',
 	'apps/web/src/lib/features/renter/outreach/OutreachSection.browser.test.ts',
 	'apps/web/src/lib/features/renter/search/ResultsView.browser.test.ts',
 	'apps/web/src/lib/features/shared/data/GatewayError.browser.test.ts',

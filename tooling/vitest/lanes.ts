@@ -43,6 +43,10 @@ export const SERIAL = {
 		{
 			file: 'src/numbers/number-words.test.ts',
 			reason: 'timing: adversarial-input budget (< 2000 ms)'
+		},
+		{
+			file: 'src/finance/sensitivity.test.ts',
+			reason: 'timing: 200 break-even solves finish under a 2000 ms ceiling'
 		}
 	],
 	web: [
@@ -75,6 +79,10 @@ export const SERIAL = {
 		{
 			file: 'src/lib/components/tools/calculators.browser.test.ts',
 			reason: 'raised expect.poll: debounced live-region announcement'
+		},
+		{
+			file: 'src/lib/features/investor/analyzer/SensitivityPanel.browser.test.ts',
+			reason: 'raised expect.poll: settle-debounced live-region announcement'
 		}
 	],
 	scripts: [
