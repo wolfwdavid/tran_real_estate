@@ -103,7 +103,7 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 - [x] 24-01-PLAN.md — Before-size measurement and the pure what-if core (`applySensitivity`)
 - [x] 24-02-PLAN.md — Break-even solvers and no-solution reasons
 - [x] 24-03-PLAN.md — Slider state class, Apply and Undo, isolation from the saved form
-- [ ] 24-04-PLAN.md — Lever control, inline Undo line and panel copy
+- [x] 24-04-PLAN.md — Lever control, inline Undo line and panel copy
 - [ ] 24-05-PLAN.md — What-if panel with lazy slider
 - [ ] 24-06-PLAN.md — Mount on the analyzer page, E2E, after-size measurement
 - [ ] 24-07-PLAN.md — Phase gate and owner UAT
@@ -164,6 +164,6 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 | 21. Site, Docs & Rollback Drill | v1.2 | 7/7 | Complete    | 2026-12-08 |
 | 22. Public Pages (Fair Housing Checker, Trust, Extension Install) | v1.3 | 7/7 | Complete    | 2026-12-10 |
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 6/7 | In Progress|  |
-| 24. Investor Sensitivity Sliders | v1.3 | 3/7 | In Progress|  |
+| 24. Investor Sensitivity Sliders | v1.3 | 4/7 | In Progress|  |
 | 25. Owned Portfolio | v1.3 | 0/TBD | Not started | - |
 | 26. HUD Fair Market Rent | v1.3 | 0/TBD | Not started | - |
