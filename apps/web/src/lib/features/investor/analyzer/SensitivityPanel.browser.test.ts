@@ -171,6 +171,28 @@ describe('SensitivityPanel in a browser', () => {
 		expect(document.activeElement).toBe(applyBtn());
 	});
 
+	test('settle announcement carries only the note of the lever that just changed', async () => {
+		await openWithSliders();
+		await typeIn('sens-rent', 'abc');
+		await expect.poll(announcerMessage, SETTLE).toBe('Not a number, so it stayed at $2,000.');
+		// The rent note is still showing; a rate move is announced on its own, not swallowed by it.
+		(page.getByRole('slider', { name: 'What-if rate' }).element() as HTMLElement).focus();
+		await userEvent.keyboard('{ArrowRight}');
+		await expect
+			.poll(announcerMessage, SETTLE)
+			.toMatch(/^What if: monthly cash flow \$\d+, down \$\d+ from the saved deal\.$/);
+		expect(txt('[data-lever="rent"] [data-lever-note]')).toBe(
+			'Not a number, so it stayed at $2,000.'
+		);
+		// A pulled-back value is announced with the figures, once, for its own lever.
+		await typeIn('sens-vacancy', '99');
+		await expect
+			.poll(announcerMessage, SETTLE)
+			.toMatch(/^Outside the slider range, so it was set to 15%\. What if: monthly cash flow /);
+		await typeIn('sens-rent', '2100');
+		await expect.poll(announcerMessage, SETTLE).toMatch(/^What if: monthly cash flow /);
+	});
+
 	test('Reset returns What if to Saved exactly', async () => {
 		await openWithSliders();
 		const saved = txt('[data-sens-row="cashFlow"] td');

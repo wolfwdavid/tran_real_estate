@@ -133,24 +133,26 @@
 		sens.page.parsed.masked[row.masked] ? null : (a?.[row.metric] ?? null);
 
 	// One announcement, a second after the last settle. Only the counter is tracked: the message is built
-	// when the timer fires, so a later form edit never re-announces.
+	// when the timer fires, so a later form edit never re-announces. It carries the note of the lever that
+	// settled and no other: an older note on another lever is neither repeated nor allowed to drop the figures.
 	let settled = $state(0);
+	let settledLever: LeverName | null = null; // plain on purpose: read only when the timer fires
 	$effect(() => {
 		if (settled === 0) return;
 		const timer = setTimeout(() => {
-			const notes = LEVERS.flatMap((l) => {
-				const n = sens.note(l);
-				return n ? [{ kind: n.kind, text: noteText(l, n) }] : [];
-			});
-			const parts = notes.map((n) => n.text);
+			const n = settledLever ? sens.note(settledLever) : null;
+			const parts = settledLever && n ? [noteText(settledLever, n)] : [];
 			// Masked figures, as the table shows them: never a number worked out from an invalid field.
-			if (!notes.some((n) => n.kind === 'invalid'))
+			if (n?.kind !== 'invalid')
 				parts.push(announceWhatIf(numeric(saved, ROWS[0]), numeric(sens.whatIf, ROWS[0])));
 			announce(parts.join(' '));
 		}, 1000);
 		return () => clearTimeout(timer);
 	});
-	const onsettle = () => settled++;
+	const onsettle = (lever: LeverName) => {
+		settledLever = lever;
+		settled++;
+	};
 
 	function focusApply() {
 		section?.querySelector<HTMLElement>('[data-sens-apply]')?.focus();

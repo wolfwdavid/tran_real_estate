@@ -23,7 +23,7 @@
 		Slider: typeof SliderComponent | null;
 		sliderFailed: boolean;
 		/** Called after a slider commit or a typed commit, so the panel can debounce its announcement. */
-		onsettle: () => void;
+		onsettle: (lever: LeverName) => void;
 	}
 
 	let { lever, state: sens, Slider, sliderFailed, onsettle }: Props = $props();
@@ -57,7 +57,7 @@
 		text = null;
 		if (typed === null || typed === shownText) return;
 		sens.commitText(lever, typed);
-		onsettle();
+		onsettle(lever);
 	}
 
 	function onkeydown(e: KeyboardEvent) {
@@ -86,7 +86,7 @@
 			max={bounds?.maxIndex ?? 1}
 			step={1}
 			{disabled}
-			onValueCommit={onsettle}
+			onValueCommit={() => onsettle(lever)}
 			thumbProps={sliderAria}
 		/>
 	{:else if !sliderFailed}
