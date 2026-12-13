@@ -217,7 +217,13 @@ function rentSolve(
 	if (!at(hi)) return none(never);
 	// Whole dollars, rounded up, then re-checked against the predicate (D-24).
 	let dollars = Math.ceil(crossUp(0, hi, at) / 100) * 100;
-	for (let step = 0; step <= 5; step++, dollars += 100) if (at(dollars)) return found(dollars);
+	for (let step = 0; step <= 5; step++, dollars += 100) {
+		if (!at(dollars)) continue;
+		// Per-line rounding makes cash flow jitter by a cent or two, so the search can land a dollar
+		// or more above the true crossing: walk down while the dollar below still passes.
+		while (dollars > 100 && at(dollars - 100)) dollars -= 100;
+		return found(dollars);
+	}
 	return none('no-solution');
 }
 
