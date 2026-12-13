@@ -188,8 +188,10 @@ test('apply writes the form, autosave runs, and Undo restores it', async ({ page
 	await expect(page.locator('#rent')).toHaveValue('2,060');
 	await expect(page.locator('[data-undo-status]')).toContainText('Applied to deal: rent');
 	await expect(page.locator('[data-undo-status]')).toContainText('vacancy');
-	for (const d of await row(page, 'cashFlow').locator('[data-sens-diff]').all())
-		await expect(d).toContainText('No change');
+	// .all() does not wait: without the count an empty list would pass the loop.
+	const applied = row(page, 'cashFlow').locator('[data-sens-diff]');
+	await expect(applied).toHaveCount(1);
+	for (const d of await applied.all()) await expect(d).toContainText('No change');
 	await expect(page.getByText('Edited by you').first()).toBeVisible();
 	await expect(cashFlow(page)).toHaveText(whatIf);
 	await expect.poll(() => draftUpdatedAt(page)).not.toBe(stamp);
@@ -211,8 +213,9 @@ test('reset returns every lever to the saved deal', async ({ page }) => {
 	await press(page, 'rate', 'ArrowRight', 2);
 	await expect(whatIfCell(page)).not.toHaveText('$184');
 	await page.locator('[data-sens-reset]').click();
-	for (const d of await page.locator('[data-sens-diff]').all())
-		await expect(d).toContainText('No change');
+	const diffs = page.locator('[data-sens-diff]');
+	await expect(diffs).toHaveCount(4);
+	for (const d of await diffs.all()) await expect(d).toContainText('No change');
 	await expect(whatIfCell(page).locator('span').first()).toHaveText(
 		(await savedCell(page).textContent())!.trim()
 	);
