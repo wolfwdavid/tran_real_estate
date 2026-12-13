@@ -31,7 +31,8 @@ import { markEdited } from './autofill';
 import { bpsToText, centsToText } from './form-model';
 import type { AnalyzerPageState } from './analyzer-page.svelte';
 
-type Override = { value: number; base: number | null; gen: number } | null;
+type Tag = { base: number | null; gen: number };
+type Override = ({ value: number } & Tag) | null;
 export type LeverNote = { kind: 'clamped' | 'invalid'; value: number };
 // What Apply changed: the strings before and after, per field, so Undo restores only untouched ones.
 interface UndoRecord {
@@ -45,7 +46,8 @@ export type CommitResult = { kind: 'ok' | 'clamped' | 'invalid'; value: number |
 
 export class SensitivityState {
 	overrides: Record<LeverName, Override> = $state.raw({ rent: null, rate: null, vacancy: null });
-	notes: Record<LeverName, LeverNote | null> = $state.raw({
+	// Tagged like an override, so a load or a new saved value drops the note with no effect.
+	notes: Record<LeverName, (LeverNote & Tag) | null> = $state.raw({
 		rent: null,
 		rate: null,
 		vacancy: null
@@ -146,11 +148,15 @@ export class SensitivityState {
 	}
 
 	note(lever: LeverName): LeverNote | null {
-		return this.notes[lever];
+		const n = this.notes[lever];
+		return n && n.base === this.#base(lever) && n.gen === this.page.generation
+			? { kind: n.kind, value: n.value }
+			: null;
 	}
 
 	#setNote(lever: LeverName, n: LeverNote | null): void {
-		this.notes = { ...this.notes, [lever]: n };
+		const tag = { base: this.#base(lever), gen: this.page.generation };
+		this.notes = { ...this.notes, [lever]: n && { ...n, ...tag } };
 	}
 
 	/** Store a value; one equal to the baseline is stored as null (not moved). */

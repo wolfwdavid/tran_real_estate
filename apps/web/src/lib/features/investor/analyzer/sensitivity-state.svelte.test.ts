@@ -172,6 +172,33 @@ describe('SensitivityState levers', () => {
 		expect(s.effective).toEqual({ rentCents: null, rateMilli: null, vacancyBps: null });
 	});
 
+	it('load, sample and clear drop every lever note', () => {
+		const { page, s } = setup();
+		s.commitText('rent', 'abc');
+		s.commitText('vacancy', '99');
+		expect(s.note('rent')?.kind).toBe('invalid');
+		expect(s.note('vacancy')?.kind).toBe('clamped');
+		const { form, sources } = sampleDealCopy();
+		form.rent = '3,000';
+		page.load(form, sources);
+		expect(s.note('rent')).toBeNull();
+		expect(s.note('vacancy')).toBeNull();
+
+		s.commitText('rate', 'abc');
+		expect(s.note('rate')?.kind).toBe('invalid');
+		page.reset();
+		expect(s.note('rate')).toBeNull();
+	});
+
+	it('a note goes when its lever gets a new saved value by any path', () => {
+		const { page, s } = setup();
+		s.commitText('rent', 'abc');
+		s.commitText('rate', 'abc');
+		page.form.rent = '2,500';
+		expect(s.note('rent')).toBeNull();
+		expect(s.note('rate')?.kind).toBe('invalid');
+	});
+
 	it('reset sets every lever to centre so What if equals Saved', () => {
 		const { page, s } = setup();
 		s.setIndex('rent', 5);
