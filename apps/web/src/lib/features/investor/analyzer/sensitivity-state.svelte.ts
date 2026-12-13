@@ -78,9 +78,17 @@ export class SensitivityState {
 			: { rentCents: this.#rentBase, rateMilli: this.#rateBase, vacancyBps: this.#vacBase }
 	);
 
-	readonly availability: Record<LeverName, Availability> | null = $derived.by(() =>
-		this.page.parsed.inputs ? leverAvailability(this.page.parsed.inputs) : null
-	);
+	readonly availability: Record<LeverName, Availability> | null = $derived.by(() => {
+		const { inputs, errors } = this.page.parsed;
+		if (!inputs) return null;
+		const a = leverAvailability(inputs);
+		// An invalid vacancy field parses to no amount, which is not a saved 0%: nothing to test until
+		// it is fixed. (An invalid rent means not ready; an invalid rate already reads as a blank one.)
+		const vac = this.page.form.expenses.find((l) => l.kind === 'vacancy');
+		return a.vacancy.ok && vac && errors[`expense:${vac.id}`]
+			? { ...a, vacancy: { ok: false, reason: 'field-error' } }
+			: a;
+	});
 
 	#base(lever: LeverName): number | null {
 		return lever === 'rent' ? this.#rentBase : lever === 'rate' ? this.#rateBase : this.#vacBase;

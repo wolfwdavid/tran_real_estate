@@ -79,6 +79,7 @@ export function noteText(
 		: `Not a number, so it stayed at ${leverText(lever, note.value)}.`;
 }
 
+const FIX_FIELDS = 'Not available until the marked fields in the deal form are fixed.';
 const DISABLED: Record<DisabledReason, string> = {
 	cash: 'All-cash deal, so there is no rate to test.',
 	'blank-rate': 'Enter an interest rate in the deal form to test it.',
@@ -86,7 +87,8 @@ const DISABLED: Record<DisabledReason, string> = {
 	'vacancy-dollar':
 		'Vacancy is entered as a dollar amount. Switch it to a percent in the deal form to test it.',
 	'no-vacancy-line': 'This deal has no vacancy line.',
-	'zero-rent': 'Enter a monthly rent in the deal form to test it.'
+	'zero-rent': 'Enter a monthly rent in the deal form to test it.',
+	'field-error': FIX_FIELDS
 };
 export const disabledReason = (reason: DisabledReason): string => DISABLED[reason];
 
@@ -152,7 +154,7 @@ const BE_REASON: Record<BreakEvenReason, string> = {
 	'dscr-ok-at-zero': 'DSCR is at or above 1.0 even at $0 rent.',
 	'dscr-never': 'No break-even: DSCR stays below 1.0 at any rent.',
 	'no-solution': 'Not available',
-	unavailable: 'Not available until the marked fields in the deal form are fixed.'
+	unavailable: FIX_FIELDS
 };
 
 /** A value and/or a reason; a reason with a value (the "at $0 rent" cases) shows both. */

@@ -136,6 +136,34 @@ describe('SensitivityState levers', () => {
 		expect(s.note('rate')).toBeNull();
 	});
 
+	it('an invalid vacancy field makes the vacancy lever unavailable, never a saved 0%', () => {
+		const { page, s } = setup();
+		const line = vacancyLine(page);
+		line.amount = 'abc';
+		expect(s.availability!.vacancy).toEqual({ ok: false, reason: 'field-error' });
+		s.setIndex('vacancy', 3);
+		expect(s.commitText('vacancy', '5')).toEqual({ kind: 'invalid', value: null });
+		expect(s.moved).toBe(false);
+
+		// Apply for another lever leaves the invalid field as typed, and Undo names only rent.
+		s.setIndex('rent', 2);
+		expect(s.apply()).toEqual({ applied: { rentCents: 204_000 } });
+		expect(line.amount).toBe('abc');
+		expect(s.undo()).toEqual({ rentCents: 200_000 });
+		expect(line.amount).toBe('abc');
+
+		// A number the field itself rejects is an error too; a blank line is still a saved 0%.
+		line.amount = '150';
+		expect(s.availability!.vacancy.ok).toBe(false);
+		line.amount = '';
+		expect(s.availability!.vacancy).toEqual({ ok: true });
+		expect(s.baseline!.vacancyBps).toBe(0);
+		// A dollar line keeps its own reason.
+		line.unit = 'usd';
+		line.amount = 'abc';
+		expect(s.availability!.vacancy).toEqual({ ok: false, reason: 'vacancy-dollar' });
+	});
+
 	it('edits to other fields keep the what-if', () => {
 		const { page, s } = setup();
 		s.setIndex('rent', 5);

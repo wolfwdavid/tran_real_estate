@@ -197,8 +197,12 @@ describe('no verdict wording', () => {
 			'zero-loan',
 			'vacancy-dollar',
 			'no-vacancy-line',
-			'zero-rent'
+			'zero-rent',
+			'field-error'
 		];
+		expect(disabledReason('field-error')).toBe(
+			'Not available until the marked fields in the deal form are fixed.'
+		);
 		for (const r of reasons) out.push(disabledReason(r));
 		for (const [b, v] of [
 			[185000, 194250],

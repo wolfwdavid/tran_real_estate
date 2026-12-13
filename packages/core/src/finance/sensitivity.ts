@@ -28,7 +28,14 @@ export type Availability =
 	| {
 			ok: false;
 			reason:
-				'zero-rent' | 'cash' | 'blank-rate' | 'zero-loan' | 'vacancy-dollar' | 'no-vacancy-line';
+				| 'zero-rent'
+				| 'cash'
+				| 'blank-rate'
+				| 'zero-loan'
+				| 'vacancy-dollar'
+				| 'no-vacancy-line'
+				// set by the form layer: the lever's own deal field does not parse
+				| 'field-error';
 	  };
 
 const RATE_MAX_MILLI = 25_000;

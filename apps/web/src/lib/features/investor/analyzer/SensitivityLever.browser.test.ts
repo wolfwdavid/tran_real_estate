@@ -106,6 +106,20 @@ describe('SensitivityLever in a browser', () => {
 		expect((thumb.element() as HTMLElement).tabIndex).toBe(-1);
 	});
 
+	test('an invalid vacancy field disables the vacancy lever with a reason', async () => {
+		const { q } = await setup('vacancy', {
+			patch: (f) => {
+				f.expenses.find((l) => l.kind === 'vacancy')!.amount = 'abc';
+			}
+		});
+		const thumb = page.getByRole('slider', { name: 'What-if vacancy' });
+		await expect.element(thumb).toHaveAttribute('aria-valuetext', 'Not available');
+		expect(q('[data-lever-reason]')?.textContent?.trim()).toBe(
+			'Not available until the marked fields in the deal form are fixed.'
+		);
+		expect(document.getElementById('sens-vacancy')).toBeNull();
+	});
+
 	test('failed slider leaves the number box working', async () => {
 		const { box, q } = await setup('rent', { loadSlider: false });
 		await expect.poll(() => q('[role="slider"]')).toBeNull();
