@@ -128,6 +128,140 @@ export function clampToBounds(
 	return { value, clamped: false };
 }
 
+// ---- Break-evens (INV-09) ------------------------------------------------------------------------
+// Integer bisection over the unchanged analyze(); no closed form, no second formula. Codes only: the
+// words shown to the user live in the UI.
+
+export type BreakEvenReason =
+	| 'rent-ok-at-zero'
+	| 'rent-never'
+	| 'vacancy-below-at-zero'
+	| 'vacancy-ok-at-full'
+	| 'rate-ok-at-max'
+	| 'rate-below-at-zero'
+	| 'no-loan-rate'
+	| 'no-loan-dscr'
+	| 'needs-rate'
+	| 'vacancy-dollar'
+	| 'no-vacancy-line'
+	| 'dscr-ok-at-zero'
+	| 'dscr-never'
+	| 'unavailable';
+/** value: rent in cents (whole dollars), vacancy in basis points, rate in thousandths. */
+export interface BreakEven {
+	value: number | null;
+	reason: BreakEvenReason | null;
+}
+export interface BreakEvens {
+	rentCashFlow: BreakEven;
+	vacancyCashFlow: BreakEven;
+	rateCashFlow: BreakEven;
+	rentDscr: BreakEven;
+}
+
+const found = (value: number): BreakEven => ({ value, reason: null });
+const none = (reason: BreakEvenReason, value: number | null = null): BreakEven => ({
+	value,
+	reason
+});
+
+/** Smallest x in (lo, hi] with g true, given g(lo) false and g(hi) true: an adjacent crossing. */
+function crossUp(lo: number, hi: number, g: (x: number) => boolean): number {
+	while (hi - lo > 1) {
+		const mid = lo + Math.floor((hi - lo) / 2);
+		if (g(mid)) hi = mid;
+		else lo = mid;
+	}
+	return hi;
+}
+/** Largest x in [lo, hi) with g true, given g(lo) true and g(hi) false: an adjacent crossing. */
+function crossDown(lo: number, hi: number, g: (x: number) => boolean): number {
+	while (hi - lo > 1) {
+		const mid = lo + Math.floor((hi - lo) / 2);
+		if (g(mid)) lo = mid;
+		else hi = mid;
+	}
+	return lo;
+}
+
+/** Cash flow >= 0 (a null cash flow is not a pass). */
+const cashFlowOk = (d: DealInputs): boolean => {
+	const cf = analyze(d).cashFlowMonthly;
+	return cf !== null && cf >= 0;
+};
+/** DSCR >= 1.0 as an integer compare, never a float ratio (D-22). */
+const dscrOk = (d: DealInputs): boolean => {
+	const a = analyze(d);
+	return a.paymentMonthly !== null && a.paymentMonthly > 0 && a.noiMonthly >= a.paymentMonthly;
+};
+
+function rentSolve(
+	inputs: DealInputs,
+	g: (d: DealInputs) => boolean,
+	okAtZero: BreakEvenReason,
+	never: BreakEvenReason
+): BreakEven {
+	const at = (r: number): boolean => g({ ...inputs, rentCents: r });
+	if (at(0)) return none(okAtZero, 0);
+	const hi = MAX_CENTS - inputs.otherIncomeCents;
+	if (!at(hi)) return none(never);
+	// Whole dollars, rounded up, then re-checked against the predicate (D-24).
+	let dollars = Math.ceil(crossUp(0, hi, at) / 100) * 100;
+	for (let step = 0; step <= 5; step++, dollars += 100) if (at(dollars)) return found(dollars);
+	return none('unavailable');
+}
+
+export function breakEvens(inputs: DealInputs): BreakEvens {
+	const f = inputs.financing;
+	const base = analyze(inputs);
+	const hasLoan = f.kind === 'mortgage' && base.loanCents > 0;
+	const blankRate = hasLoan && f.kind === 'mortgage' && f.annualRatePct === null;
+	const needsRate = none('needs-rate');
+
+	const rentCashFlow = blankRate
+		? needsRate
+		: rentSolve(inputs, cashFlowOk, 'rent-ok-at-zero', 'rent-never');
+
+	const v = vacancyLine(inputs);
+	let vacancyCashFlow: BreakEven;
+	if (!v) vacancyCashFlow = none('no-vacancy-line');
+	else if (v.unit === 'usd') vacancyCashFlow = none('vacancy-dollar');
+	else if (blankRate) vacancyCashFlow = needsRate;
+	else {
+		const at = (bps: number): boolean =>
+			cashFlowOk({
+				...inputs,
+				expenses: inputs.expenses.map((l) => (l === v ? { ...l, bps } : l))
+			});
+		vacancyCashFlow = !at(0)
+			? none('vacancy-below-at-zero')
+			: at(BPS_MAX)
+				? none('vacancy-ok-at-full')
+				: found(crossDown(0, BPS_MAX, at));
+	}
+
+	let rateCashFlow: BreakEven;
+	if (!hasLoan || f.kind !== 'mortgage') rateCashFlow = none('no-loan-rate');
+	else {
+		const at = (milli: number): boolean =>
+			cashFlowOk({ ...inputs, financing: { ...f, annualRatePct: milli / 1000 } });
+		rateCashFlow = !at(0)
+			? none('rate-below-at-zero')
+			: at(RATE_MAX_MILLI)
+				? none('rate-ok-at-max')
+				: found(crossDown(0, RATE_MAX_MILLI, at));
+	}
+
+	const rentDscr =
+		!hasLoan || base.paymentMonthly === 0
+			? none('no-loan-dscr')
+			: blankRate
+				? needsRate
+				: rentSolve(inputs, dscrOk, 'dscr-ok-at-zero', 'dscr-never');
+
+	return { rentCashFlow, vacancyCashFlow, rateCashFlow, rentDscr };
+}
+
 export function leverAvailability(inputs: DealInputs): Record<LeverName, Availability> {
 	const f = inputs.financing;
 	const v = vacancyLine(inputs);
