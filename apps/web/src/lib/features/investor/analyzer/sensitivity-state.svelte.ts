@@ -164,7 +164,7 @@ export class SensitivityState {
 	commitText(lever: LeverName, text: string): CommitResult {
 		const base = this.#base(lever);
 		if (base === null || !this.#usable(lever)) return { kind: 'invalid', value: null };
-		let parsed: number | null = null;
+		let parsed: number | null;
 		if (lever === 'rent') {
 			const r = parseMoneyInput(text);
 			parsed = r.ok ? r.value : null;

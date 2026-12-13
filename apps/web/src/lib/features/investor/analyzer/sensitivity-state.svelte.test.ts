@@ -333,7 +333,9 @@ describe('isolation structure', () => {
 			expect(read(f), f).not.toMatch(/sensitivity/i);
 		}
 		const page = read('analyzer-page.svelte.ts');
-		const draft = page.slice(page.indexOf('draft(): DraftInput'), page.indexOf('startAutosave'));
+		const start = page.indexOf('draft(): DraftInput');
+		const draft = page.slice(start, page.indexOf('startAutosave(saver', start));
+		expect(draft).toContain('estimates');
 		expect(draft).not.toContain('generation');
 	});
 
