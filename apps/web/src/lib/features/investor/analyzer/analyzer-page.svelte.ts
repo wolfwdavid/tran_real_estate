@@ -38,6 +38,8 @@ export class AnalyzerPageState {
 	estimates: ShownEstimates = $state({});
 	/** 07-18: a Deep analyze estimate that failed (gateway error kind), shown in its fieldset. */
 	estimateErrors: { rent?: string; value?: string } = $state({});
+	// load generation, bumped by load(); read only by the what-if state, never persisted
+	generation = $state(0);
 
 	readonly parsed: ParsedForm = $derived(parseForm(this.form));
 	readonly analysis: DealAnalysis | null = $derived(
@@ -63,6 +65,7 @@ export class AnalyzerPageState {
 
 	/** Replace the whole form (sample, clear, restore). */
 	load(form: AnalyzerForm, sources: DealSources = {}): void {
+		this.generation += 1;
 		this.form = form;
 		this.sources = sources;
 		this.shownErrors = {};

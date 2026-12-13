@@ -1,0 +1,195 @@
+// What-if state for the analyzer (INV-07..09). Runes only, no effects, no data gateway or port import.
+// It is a separate class that the page state never references: nothing in the form, draft(),
+// dealSnapshot or the autosave can see a lever (D-17). The one crossing into the saved deal is
+// apply(), which writes three form strings. Each override remembers the baseline it was made against
+// and the page load generation, and counts only while both still match (D-12), so editing a lever's
+// own field returns that lever to the new baseline and a load clears everything, without effects.
+import {
+	analyze,
+	applySensitivity,
+	breakEvens as solveBreakEvens,
+	clampToBounds,
+	leverAvailability,
+	leverBaselines,
+	leverBounds,
+	leverIndexOf,
+	leverValueAt,
+	parseMoneyInput,
+	parsePercentInput,
+	parseRateInput,
+	type Availability,
+	type BreakEvens,
+	type DealAnalysis,
+	type DealInputs,
+	type LeverBounds,
+	type LeverName
+} from '@tran/core/finance';
+import type { AnalyzerPageState } from './analyzer-page.svelte';
+
+type Override = { value: number; base: number | null; gen: number } | null;
+export type LeverNote = { kind: 'clamped' | 'invalid'; value: number };
+export type CommitResult = { kind: 'ok' | 'clamped' | 'invalid'; value: number | null };
+
+export class SensitivityState {
+	overrides: Record<LeverName, Override> = $state.raw({ rent: null, rate: null, vacancy: null });
+	notes: Record<LeverName, LeverNote | null> = $state.raw({
+		rent: null,
+		rate: null,
+		vacancy: null
+	});
+
+	constructor(readonly page: AnalyzerPageState) {}
+
+	// Per-lever PRIMITIVE baselines (D-12): a $derived only notifies when its value changes, so editing
+	// an unrelated field leaves these, and every override tag, untouched.
+	readonly #rentBase: number | null = $derived.by(() => this.page.parsed.inputs?.rentCents ?? null);
+	readonly #rateBase: number | null = $derived.by(() =>
+		this.page.parsed.inputs ? leverBaselines(this.page.parsed.inputs).rateMilli : null
+	);
+	readonly #vacBase: number | null = $derived.by(() =>
+		this.page.parsed.inputs ? leverBaselines(this.page.parsed.inputs).vacancyBps : null
+	);
+
+	readonly ready: boolean = $derived.by(
+		() => this.page.parsed.ready && this.page.parsed.inputs !== null
+	);
+
+	readonly baseline = $derived.by(() =>
+		this.#rentBase === null
+			? null
+			: { rentCents: this.#rentBase, rateMilli: this.#rateBase, vacancyBps: this.#vacBase }
+	);
+
+	readonly availability: Record<LeverName, Availability> | null = $derived.by(() =>
+		this.page.parsed.inputs ? leverAvailability(this.page.parsed.inputs) : null
+	);
+
+	#base(lever: LeverName): number | null {
+		return lever === 'rent' ? this.#rentBase : lever === 'rate' ? this.#rateBase : this.#vacBase;
+	}
+
+	#effectiveOf(lever: LeverName): number | null {
+		const o = this.overrides[lever];
+		if (!o) return null;
+		return o.base === this.#base(lever) && o.gen === this.page.generation ? o.value : null;
+	}
+
+	readonly effective = $derived.by(() => ({
+		rentCents: this.#effectiveOf('rent'),
+		rateMilli: this.#effectiveOf('rate'),
+		vacancyBps: this.#effectiveOf('vacancy')
+	}));
+
+	readonly moved: boolean = $derived.by(
+		() =>
+			this.effective.rentCents !== null ||
+			this.effective.rateMilli !== null ||
+			this.effective.vacancyBps !== null
+	);
+
+	readonly adjusted: DealInputs | null = $derived.by(() =>
+		this.ready && this.page.parsed.inputs
+			? applySensitivity(this.page.parsed.inputs, this.effective)
+			: null
+	);
+
+	readonly whatIf: DealAnalysis | null = $derived.by(() =>
+		this.adjusted ? analyze(this.adjusted) : null
+	);
+
+	// Lazy: Svelte only evaluates this when the panel reads it.
+	readonly breakEvens: BreakEvens | null = $derived.by(() =>
+		this.adjusted ? solveBreakEvens(this.adjusted) : null
+	);
+
+	#usable(lever: LeverName): boolean {
+		return this.availability?.[lever].ok === true && this.#base(lever) !== null;
+	}
+
+	bounds(lever: LeverName): LeverBounds | null {
+		const b = this.#base(lever);
+		return b === null ? null : leverBounds(lever, b);
+	}
+
+	shownValue(lever: LeverName): number | null {
+		return this.#effectiveOf(lever) ?? this.#base(lever);
+	}
+
+	/** Thumb index, 0 at the centre. */
+	index(lever: LeverName): number {
+		const b = this.#base(lever);
+		const v = this.#effectiveOf(lever);
+		return b === null || v === null ? 0 : leverIndexOf(lever, b, v);
+	}
+
+	note(lever: LeverName): LeverNote | null {
+		return this.notes[lever];
+	}
+
+	#setNote(lever: LeverName, n: LeverNote | null): void {
+		this.notes = { ...this.notes, [lever]: n };
+	}
+
+	/** Store a value; one equal to the baseline is stored as null (not moved). */
+	#store(lever: LeverName, value: number): void {
+		const base = this.#base(lever);
+		this.overrides = {
+			...this.overrides,
+			[lever]: value === base ? null : { value, base, gen: this.page.generation }
+		};
+	}
+
+	setIndex(lever: LeverName, i: number): void {
+		const base = this.#base(lever);
+		if (base === null || !this.#usable(lever)) return;
+		// A slider syncing the index it already shows must not replace an exact typed value (D-05).
+		if (i === this.index(lever)) return;
+		const { minIndex, maxIndex } = leverBounds(lever, base);
+		this.#store(lever, leverValueAt(lever, base, Math.min(maxIndex, Math.max(minIndex, i))));
+		this.#setNote(lever, null);
+	}
+
+	commitText(lever: LeverName, text: string): CommitResult {
+		const base = this.#base(lever);
+		if (base === null || !this.#usable(lever)) return { kind: 'invalid', value: null };
+		let parsed: number | null = null;
+		if (lever === 'rent') {
+			const r = parseMoneyInput(text);
+			parsed = r.ok ? r.value : null;
+		} else if (lever === 'rate') {
+			const r = parseRateInput(text);
+			parsed = r.ok && r.value !== null ? Math.round(r.value * 1000) : null;
+		} else {
+			const r = parsePercentInput(text);
+			parsed = r.ok ? r.value : null;
+		}
+		if (parsed === null) {
+			this.#setNote(lever, { kind: 'invalid', value: this.shownValue(lever) ?? base });
+			return { kind: 'invalid', value: null };
+		}
+		const { value, clamped } = clampToBounds(lever, base, parsed);
+		this.#store(lever, value);
+		this.#setNote(lever, clamped ? { kind: 'clamped', value } : null);
+		return { kind: clamped ? 'clamped' : 'ok', value };
+	}
+
+	reset(): void {
+		this.overrides = { rent: null, rate: null, vacancy: null };
+		this.notes = { rent: null, rate: null, vacancy: null };
+	}
+
+	/** Form oninput for a lever's own field: drops that lever's override (D-12 edit-and-edit-back). */
+	clearFor(fieldId: string): void {
+		const lever: LeverName | null =
+			fieldId === 'rent'
+				? 'rent'
+				: fieldId === 'rate'
+					? 'rate'
+					: fieldId === 'expense-vacancy-amount'
+						? 'vacancy'
+						: null;
+		if (!lever) return;
+		this.overrides = { ...this.overrides, [lever]: null };
+		this.#setNote(lever, null);
+	}
+}
