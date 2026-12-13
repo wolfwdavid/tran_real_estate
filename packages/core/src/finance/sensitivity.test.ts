@@ -300,6 +300,44 @@ const dollarVacancy = (d: DealInputs): DealInputs => ({
 });
 
 describe('break-evens: adjacent crossing properties', () => {
+	test('pinned: rounding jitter does not leave the rent break-even a dollar high (seed 488853598)', () => {
+		const d: DealInputs = {
+			priceCents: 66571290,
+			closing: { unit: 'usd', cents: 0 },
+			repairsCents: 0,
+			financing: { kind: 'mortgage', downBps: 2000, annualRatePct: 6.5, termYears: 30 },
+			rentCents: 0,
+			otherIncomeCents: 13496,
+			expenses: [
+				{ id: 'vacancy', kind: 'vacancy', name: 'Vacancy allowance', unit: 'pct', bps: 998 },
+				{
+					id: 'management',
+					kind: 'management',
+					name: 'Property management',
+					unit: 'pct',
+					bps: 1593
+				},
+				{ id: 'maintenance', kind: 'maintenance', name: 'Maintenance', unit: 'pct', bps: 1247 },
+				{ id: 'capex', kind: 'capex', name: 'Capital reserves', unit: 'pct', bps: 1958 },
+				{ id: 'tax', kind: 'tax', name: 'Property tax', unit: 'usd', cents: 288336 },
+				{ id: 'insurance', kind: 'insurance', name: 'Insurance', unit: 'usd', cents: 1 },
+				{ id: 'hoa', kind: 'hoa', name: 'HOA dues', unit: 'usd', cents: null },
+				{
+					id: 'utilities',
+					kind: 'utilities',
+					name: 'Owner-paid utilities',
+					unit: 'usd',
+					cents: null
+				},
+				{ id: 'custom-0', kind: 'custom', name: 'Other', unit: 'pct', bps: 202 }
+			]
+		} as DealInputs;
+		const r = breakEvens(d).rentCashFlow;
+		expect(r.value).not.toBeNull();
+		expect(cfOk(withRent(d, r.value!))).toBe(true);
+		expect(cfOk(withRent(d, r.value! - 100))).toBe(false);
+	});
+
 	test('vacancy and rate: adjacent crossing, g(x) and not g(x + 1)', () => {
 		fc.assert(
 			fc.property(loanDealArb, (d) => {
