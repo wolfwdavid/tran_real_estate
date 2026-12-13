@@ -247,6 +247,31 @@ test('form edits: own-field edit clears one lever, others stay, any edit retires
 	await expect(page.locator('[data-undo-status]')).toHaveCount(0);
 });
 
+test('a lever that becomes unavailable does not come back moved', async ({ page }) => {
+	await openAnalyzer(page);
+	await trySample(page);
+	await openPanel(page);
+	await press(page, 'vacancy', 'ArrowRight', 2);
+	await press(page, 'rate', 'ArrowRight', 2);
+	const rateChange = page.locator('[data-lever="rate"] [data-lever-change]');
+	const vacChange = page.locator('[data-lever="vacancy"] [data-lever-change]');
+	await expect(rateChange).not.toHaveText('Same as the saved deal');
+	await expect(vacChange).not.toHaveText('Same as the saved deal');
+
+	const unit = page.getByRole('group', { name: 'Vacancy allowance entered as' });
+	await unit.getByText('$ per month').click();
+	await expect(page.locator('[data-lever="vacancy"] [data-lever-reason]')).toBeVisible();
+	await unit.getByText('% of rent').click();
+	await expect(vacChange).toHaveText('Same as the saved deal');
+	await expect(rateChange).not.toHaveText('Same as the saved deal');
+
+	await page.getByLabel('All cash').check();
+	await expect(page.locator('[data-lever="rate"] [data-lever-reason]')).toBeVisible();
+	await page.getByLabel('Mortgage').check();
+	await expect(rateChange).toHaveText('Same as the saved deal');
+	await expect(page.locator('[data-sens-apply]')).toHaveAttribute('aria-disabled', 'true');
+});
+
 test('sample deal opens the same way via ?sample=1', async ({ page }) => {
 	await page.goto('investor/analyze/?sample=1');
 	await expect(cashFlow(page)).toHaveText('$184');

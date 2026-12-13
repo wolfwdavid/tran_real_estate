@@ -214,14 +214,18 @@ export class SensitivityState {
 		this.notes = { rent: null, rate: null, vacancy: null };
 	}
 
-	/** Form oninput for a lever's own field: drops that lever's override (D-12 edit-and-edit-back). */
-	clearFor(fieldId: string): void {
+	/**
+	 * Form oninput for a lever's own field (by id), or for the radio group that switches the lever off
+	 * (by name): drops that lever's override, so it cannot come back when the old saved value returns
+	 * (D-12 edit-and-edit-back, unit or financing switched away and back).
+	 */
+	clearFor(field: string): void {
 		const lever: LeverName | null =
-			fieldId === 'rent'
+			field === 'rent'
 				? 'rent'
-				: fieldId === 'rate'
+				: field === 'rate' || field === 'financing'
 					? 'rate'
-					: fieldId === 'expense-vacancy-amount'
+					: field === 'expense-vacancy-amount' || field === 'expense-vacancy-unit'
 						? 'vacancy'
 						: null;
 		if (!lever) return;

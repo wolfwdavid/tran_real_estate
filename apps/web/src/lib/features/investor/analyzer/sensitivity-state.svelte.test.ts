@@ -187,6 +187,27 @@ describe('SensitivityState levers', () => {
 		expect(s.effective.vacancyBps).toBeNull();
 	});
 
+	it('a lever that becomes unavailable loses its what-if value for good', () => {
+		const { page, s } = setup();
+		s.commitText('vacancy', '9');
+		s.commitText('rate', '8');
+		const line = vacancyLine(page);
+		// The unit radio and the financing radio each fire an input event the page forwards by name.
+		s.clearFor('expense-vacancy-unit');
+		line.unit = 'usd';
+		line.amount = '100';
+		expect(s.availability!.vacancy.ok).toBe(false);
+		line.unit = 'pct';
+		line.amount = '5';
+		expect(s.effective.vacancyBps).toBeNull();
+
+		s.clearFor('financing');
+		page.form.financing = 'cash';
+		page.form.financing = 'mortgage';
+		expect(s.effective.rateMilli).toBeNull();
+		expect(s.moved).toBe(false);
+	});
+
 	it('load clears every lever', () => {
 		const { page, s } = setup();
 		s.setIndex('rent', 5);

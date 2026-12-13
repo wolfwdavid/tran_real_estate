@@ -113,8 +113,9 @@
 			if (next !== s.sources) s.sources = next;
 		}
 		// What-if hooks (D-12, D-21): an edit of a lever's own field returns it to the new baseline;
-		// any form edit retires the Undo line.
-		sens.clearFor(id);
+		// any form edit retires the Undo line. Radios have no id, so the unit and financing switches
+		// that turn a lever off are passed by name.
+		sens.clearFor(id || ((e.target as HTMLInputElement | null)?.name ?? ''));
 		sens.clearUndo();
 	}
 
