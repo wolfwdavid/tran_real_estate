@@ -4,13 +4,13 @@ milestone: v1.3
 milestone_name: Portal Features
 status: executing
 stopped_at: Phase 24 UI-SPEC approved
-last_updated: "2026-12-13T15:58:33.165Z"
-last_activity: 2026-12-13 -- Phase 24 planning complete
+last_updated: "2026-12-13T16:09:50.075Z"
+last_activity: 2026-12-13
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 21
-  completed_plans: 14
+  completed_plans: 15
   percent: 40
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-08)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 23 — renter-price-badges-agent-calendar-export
+**Current focus:** Phase 24 — Investor Sensitivity Sliders
 
 ## Current Position
 
-Phase: 23 (renter-price-badges-agent-calendar-export) — EXECUTING
-Plan: 7 of 7
+Phase: 24 (Investor Sensitivity Sliders) — EXECUTING
+Plan: 2 of 7
 Status: Ready to execute
-Last activity: 2026-12-13 -- Phase 24 planning complete
+Last activity: 2026-12-13
 
 ## Performance Metrics
 
@@ -301,6 +301,7 @@ Last activity: 2026-12-13 -- Phase 24 planning complete
 | Phase 22 P07 | n/a | 3 tasks | 12 files |
 | Phase 23 P02 | 15min | 2 tasks | 2 files |
 | Phase 23 P05 | 20min | 2 tasks | 3 files |
+| Phase 24 P01 | 15min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -801,6 +802,7 @@ Recent decisions affecting current work:
 - [Phase 22]: 22-06: extension version is a Vite define from apps/extension/package.json (0.1.0); footer Learn link points at /extension/, Releases link only on install and privacy pages
 - [Phase 22]: 60 KB gz budget covers the initial shell; checker lazy island capped separately at 12 KB and kept out of the budget-transfer GATED list — its onMount chunk is counted by browser transfer but not by the oracle
 - [Phase 23-04]: Saved-search counts share one cache peek; a listing in cache and shortlist counts once in shortlist form
+- [Phase 24-01]: Clipped slider ends sit at the hard limit while the index grid stays baseline-anchored; vacancy lever targets the first vacancy line
 
 ### Pending Todos
 
@@ -834,9 +836,9 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-13T15:43:26.622Z
+Last session: 2026-12-13T16:09:42.534Z
 Stopped at: Phase 24 UI-SPEC approved
-Resume file: .planning/phases/24-investor-sensitivity-sliders/24-UI-SPEC.md
+Resume file: None
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
 ## Deferred Items

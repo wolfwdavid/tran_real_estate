@@ -100,7 +100,7 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
   3. Pressing reset returns the sliders to the baseline, and the displayed results equal the saved result exactly
   4. Investor sees the rent, vacancy and rate at which cash flow is zero, and the rent at which DSCR is 1.0
 **Plans**: 7 plans (7 serial waves)
-- [ ] 24-01-PLAN.md — Before-size measurement and the pure what-if core (`applySensitivity`)
+- [x] 24-01-PLAN.md — Before-size measurement and the pure what-if core (`applySensitivity`)
 - [ ] 24-02-PLAN.md — Break-even solvers and no-solution reasons
 - [ ] 24-03-PLAN.md — Slider state class, Apply and Undo, isolation from the saved form
 - [ ] 24-04-PLAN.md — Lever control, inline Undo line and panel copy
@@ -164,6 +164,6 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 | 21. Site, Docs & Rollback Drill | v1.2 | 7/7 | Complete    | 2026-12-08 |
 | 22. Public Pages (Fair Housing Checker, Trust, Extension Install) | v1.3 | 7/7 | Complete    | 2026-12-10 |
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 6/7 | In Progress|  |
-| 24. Investor Sensitivity Sliders | v1.3 | 0/TBD | Not started | - |
+| 24. Investor Sensitivity Sliders | v1.3 | 1/7 | In Progress|  |
 | 25. Owned Portfolio | v1.3 | 0/TBD | Not started | - |
 | 26. HUD Fair Market Rent | v1.3 | 0/TBD | Not started | - |

@@ -15,8 +15,8 @@ Requirements for milestone v1.3. Each maps to one roadmap phase. IDs continue fr
 
 ### Investor
 
-- [ ] **INV-07**: Investor can adjust rent, interest rate and vacancy with sliders (each paired with a number input) and see baseline and adjusted results side by side with deltas
-- [ ] **INV-08**: Investor's saved deal, autosave, memo and print stay on the baseline until the investor presses "Apply to deal"; a reset returns the sliders to the baseline, where results equal the saved result exactly
+- [x] **INV-07**: Investor can adjust rent, interest rate and vacancy with sliders (each paired with a number input) and see baseline and adjusted results side by side with deltas
+- [x] **INV-08**: Investor's saved deal, autosave, memo and print stay on the baseline until the investor presses "Apply to deal"; a reset returns the sliders to the baseline, where results equal the saved result exactly
 - [ ] **INV-09**: Investor sees break-even points: the rent, vacancy and rate at which cash flow is zero, and the rent at which DSCR is 1.0
 - [ ] **INV-10**: Investor can add, edit and remove owned properties, by manual entry or "Mark as owned" from a saved deal, with per-property results from the same analyzer math
 - [ ] **INV-11**: Investor sees portfolio rollups (total rent, expenses, cash flow, occupancy) labelled as from their own entries
@@ -112,8 +112,8 @@ Which phases cover which requirements. Filled during roadmap creation.
 | RENT-11 | Phase 23 | Pending |
 | AGT-08 | Phase 23 | Pending |
 | AGT-09 | Phase 23 | Pending |
-| INV-07 | Phase 24 | Pending |
-| INV-08 | Phase 24 | Pending |
+| INV-07 | Phase 24 | Complete |
+| INV-08 | Phase 24 | Complete |
 | INV-09 | Phase 24 | Pending |
 | INV-10 | Phase 25 | Pending |
 | INV-11 | Phase 25 | Pending |
