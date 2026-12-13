@@ -11,6 +11,7 @@ import {
 	diffText,
 	disabledReason,
 	noteText,
+	NOTHING_TO_UNDO,
 	rangeHelper,
 	undoneMessage,
 	valueText,
@@ -154,6 +155,11 @@ describe('break-even reasons', () => {
 });
 
 describe('apply and announcements', () => {
+	it('undo names only what was restored', () => {
+		expect(undoneMessage({ rateMilli: 6000 })).toBe('Apply undone. Rate 6% restored.');
+		expect(undoneMessage({ rentCents: null })).toBe('Apply undone.');
+		clean(NOTHING_TO_UNDO);
+	});
 	it('lists only moved levers in order', () => {
 		expect(appliedMessage({ rentCents: 195000, rateMilli: 6750 })).toBe(
 			'Applied to deal: rent $1,950, rate 6.75%.'

@@ -41,6 +41,8 @@ interface UndoRecord {
 	vacancyId: string | null;
 	// Apply changes one provenance entry, rent; Undo puts back that entry and no other.
 	prevRentSource: DealSources['rent'];
+	// The deal as Apply left it: the Undo line shows only while the form still matches.
+	snapshot: string;
 	gen: number;
 }
 export type CommitResult = { kind: 'ok' | 'clamped' | 'invalid'; value: number | null };
@@ -227,11 +229,15 @@ export class SensitivityState {
 		this.#setNote(lever, null);
 	}
 
-	// Undo record: no timer (D-21); it lives until clearUndo(), the next apply() or a load.
+	// Undo record: no timer (D-21); it lives until clearUndo(), the next apply() or a load. The line is
+	// also gone after any other change to the deal, including ones that fire no input event (autofill).
 	#undo: UndoRecord | null = $state.raw(null);
 	lastApplied: Levers | null = $state.raw(null);
 	readonly undoAvailable: boolean = $derived.by(
-		() => this.#undo !== null && this.#undo.gen === this.page.generation
+		() =>
+			this.#undo !== null &&
+			this.#undo.gen === this.page.generation &&
+			this.#undo.snapshot === this.page.snapshot
 	);
 
 	/** Write every moved lever into the deal form (D-10, D-11); null and no write when none moved. */
@@ -270,6 +276,7 @@ export class SensitivityState {
 			wrote,
 			vacancyId: vacOn ? vac.id : null,
 			prevRentSource,
+			snapshot: this.page.snapshot,
 			gen: this.page.generation
 		};
 		this.lastApplied = applied;
@@ -277,30 +284,38 @@ export class SensitivityState {
 		return { applied };
 	}
 
-	/** Put back each field that still holds what Apply wrote; later edits are left alone (D-21). */
-	undo(): boolean {
+	/**
+	 * Put back each field that still holds what Apply wrote; later edits are left alone (D-21).
+	 * Returns the saved values it put back (empty when every field had changed), null with no record.
+	 */
+	undo(): Levers | null {
 		const u = this.#undo;
-		if (!u || !this.undoAvailable) return false;
+		if (!u || u.gen !== this.page.generation) return null;
 		const form = this.page.form;
-		let restored = false;
+		const back: LeverName[] = [];
 		if (u.wrote.rent !== undefined && form.rent === u.wrote.rent) {
 			form.rent = u.prev.rent!;
 			const next = { ...this.page.sources };
 			if (u.prevRentSource === undefined) delete next.rent;
 			else next.rent = u.prevRentSource;
 			this.page.sources = next;
-			restored = true;
+			back.push('rent');
 		}
 		if (u.wrote.rate !== undefined && form.rate === u.wrote.rate) {
 			form.rate = u.prev.rate!;
-			restored = true;
+			back.push('rate');
 		}
 		const vac = u.vacancyId === null ? undefined : form.expenses.find((l) => l.id === u.vacancyId);
 		if (vac && u.wrote.vacancy !== undefined && vac.amount === u.wrote.vacancy) {
 			vac.amount = u.prev.vacancy!;
-			restored = true;
+			back.push('vacancy');
 		}
 		this.#undo = null;
+		// Read after the writes: each baseline is now the value that was put back.
+		const restored: Levers = {};
+		if (back.includes('rent')) restored.rentCents = this.#rentBase;
+		if (back.includes('rate')) restored.rateMilli = this.#rateBase;
+		if (back.includes('vacancy')) restored.vacancyBps = this.#vacBase;
 		return restored;
 	}
 

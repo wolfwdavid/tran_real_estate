@@ -24,6 +24,7 @@
 		diffText,
 		noteText,
 		NO_CHANGE,
+		NOTHING_TO_UNDO,
 		SLIDER_FAILED,
 		SLIDERS_RESET,
 		undoneMessage,
@@ -162,16 +163,10 @@
 	}
 
 	function undo() {
-		const was = sens.lastApplied;
-		if (!sens.undo()) return;
-		const b = sens.baseline;
-		announce(
-			undoneMessage({
-				rentCents: was?.rentCents != null ? b?.rentCents : undefined,
-				rateMilli: was?.rateMilli != null ? (b?.rateMilli ?? undefined) : undefined,
-				vacancyBps: was?.vacancyBps != null ? (b?.vacancyBps ?? undefined) : undefined
-			})
-		);
+		// Names only what was put back; the Undo button is removed either way, so focus always moves.
+		const restored = sens.undo();
+		if (restored)
+			announce(Object.keys(restored).length > 0 ? undoneMessage(restored) : NOTHING_TO_UNDO);
 		focusApply();
 	}
 

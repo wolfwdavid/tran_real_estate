@@ -187,8 +187,11 @@ export const announceApplied = (applied: Levers): string =>
 /** "Apply undone. Rent $1,850, rate 6% restored." from the values that were put back. */
 export function undoneMessage(restored: Levers): string {
 	const text = changes(restored).join(', ');
+	if (text === '') return 'Apply undone.';
 	return `Apply undone. ${text.charAt(0).toUpperCase()}${text.slice(1)} restored.`;
 }
+/** Undo pressed after every field Apply wrote had changed again (no UI-SPEC wording for this). */
+export const NOTHING_TO_UNDO = 'Nothing to undo: those fields were changed since.';
 
 export function announceWhatIf(saved: number | null, whatIf: number | null): string {
 	if (whatIf === null) return 'What if: monthly cash flow not available.';

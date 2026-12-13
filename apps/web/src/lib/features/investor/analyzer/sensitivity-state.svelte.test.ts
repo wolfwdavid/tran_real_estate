@@ -349,12 +349,12 @@ describe('apply and undo', () => {
 		s.apply();
 		expect(s.undoAvailable).toBe(true);
 		page.form.rent = '3,333';
-		expect(s.undo()).toBe(true);
+		expect(s.undo()).toEqual({ rateMilli: 7000, vacancyBps: 500 });
 		expect(page.form.rent).toBe('3,333');
 		expect(page.form.rate).toBe(rate);
 		expect(vacancyLine(page).amount).toBe(vac);
 		expect(s.undoAvailable).toBe(false);
-		expect(s.undo()).toBe(false);
+		expect(s.undo()).toBeNull();
 		expect(s.moved).toBe(false);
 
 		// A full undo also restores the rent source.
@@ -363,7 +363,7 @@ describe('apply and undo', () => {
 		const sb = structuredClone($state.snapshot(b.page.sources));
 		b.s.setIndex('rent', 4);
 		b.s.apply();
-		expect(b.s.undo()).toBe(true);
+		expect(b.s.undo()).toEqual({ rentCents: 200_000 });
 		expect(b.page.form.rent).toBe(rent);
 		expect($state.snapshot(b.page.sources)).toEqual(sb);
 	});
@@ -382,6 +382,40 @@ describe('apply and undo', () => {
 		});
 	});
 
+	it('the Undo line goes on any later form change, with or without an input event', () => {
+		for (const change of [
+			(p: AnalyzerPageState) => (p.form.rent = '2,500'),
+			(p: AnalyzerPageState) => (p.form.price = '210,000'),
+			// An autofill replaces the whole form object.
+			(p: AnalyzerPageState) => (p.form = { ...$state.snapshot(p.form), rent: '2,500' })
+		]) {
+			const { page, s } = setup();
+			s.setIndex('rent', 4);
+			s.setIndex('rate', 2);
+			s.apply();
+			expect(s.undoAvailable).toBe(true);
+			change(page);
+			expect(s.undoAvailable).toBe(false);
+		}
+	});
+
+	it('undo reports only the fields it put back, and an empty result when none', () => {
+		const { page, s } = setup();
+		s.setIndex('rent', 4);
+		s.setIndex('rate', 2);
+		s.apply();
+		page.form.rent = '2,500';
+		expect(s.undo()).toEqual({ rateMilli: 7000 });
+		expect(page.form.rent).toBe('2,500');
+
+		s.setIndex('rent', 4);
+		s.apply();
+		page.form.rent = '2,700';
+		expect(s.undo()).toEqual({});
+		expect(page.form.rent).toBe('2,700');
+		expect(s.undo()).toBeNull();
+	});
+
 	it('undo record cleared by load, clearUndo and the next apply', () => {
 		const { page, s } = setup();
 		s.setIndex('rent', 4);
@@ -389,7 +423,7 @@ describe('apply and undo', () => {
 		const { form, sources } = sampleDealCopy();
 		page.load(form, sources);
 		expect(s.undoAvailable).toBe(false);
-		expect(s.undo()).toBe(false);
+		expect(s.undo()).toBeNull();
 
 		s.setIndex('rent', 4);
 		s.apply();
@@ -401,7 +435,8 @@ describe('apply and undo', () => {
 		const afterFirst = page.form.rent;
 		s.setIndex('rent', 3);
 		s.apply();
-		expect(s.undo()).toBe(true);
+		// Rent was $2,080 after the apply above, then moved two steps.
+		expect(s.undo()).toEqual({ rentCents: leverValueAt('rent', 208_000, 2) });
 		expect(page.form.rent).toBe(afterFirst);
 		expect(s.undoAvailable).toBe(false);
 	});

@@ -58,6 +58,8 @@ async function nudgeRent(times = 1) {
 
 // The settle announcement is sent a second after the last change.
 const SETTLE = { timeout: 4000 };
+// Wait out the settle announcement of the last lever move, so it cannot replace a later message.
+const settleSpoken = () => expect.poll(announcerMessage, SETTLE).toMatch(/^What if: /);
 async function typeIn(id: string, value: string) {
 	await userEvent.fill(document.getElementById(id) as HTMLInputElement, value);
 	await userEvent.tab();
@@ -131,6 +133,40 @@ describe('SensitivityPanel in a browser', () => {
 		await expect.poll(() => q('[data-undo-status]')).not.toBeNull();
 		await userEvent.click(page.getByRole('button', { name: 'Undo' }));
 		await expect.poll(() => deal().form.rent).toBe(before);
+		expect(q('[data-undo-status]')).toBeNull();
+		expect(document.activeElement).toBe(applyBtn());
+	});
+
+	test('Undo announces what it restored', async () => {
+		await openWithSliders();
+		await nudgeRent(3);
+		await userEvent.click(applyBtn());
+		await settleSpoken();
+		await userEvent.click(page.getByRole('button', { name: 'Undo' }));
+		await expect.poll(announcerMessage).toBe('Apply undone. Rent $2,000 restored.');
+	});
+
+	test('a form change with no input event retires the Undo line', async () => {
+		const { deal } = await openWithSliders();
+		await nudgeRent(3);
+		await userEvent.click(applyBtn());
+		await expect.poll(() => q('[data-undo-status]')).not.toBeNull();
+		deal().form.rent = '2,500'; // what an autofill does: no input event
+		await expect.poll(() => q('[data-undo-status]')).toBeNull();
+	});
+
+	test('Undo that restores nothing says so and keeps focus on Apply', async () => {
+		const { deal } = await openWithSliders();
+		await nudgeRent(3);
+		await userEvent.click(applyBtn());
+		await settleSpoken();
+		const undo = page.getByRole('button', { name: 'Undo' }).element() as HTMLElement;
+		undo.focus();
+		// Pressed in the same tick as the change, before the line is taken away.
+		deal().form.rent = '2,500';
+		undo.click();
+		await expect.poll(announcerMessage).toBe('Nothing to undo: those fields were changed since.');
+		expect(deal().form.rent).toBe('2,500');
 		expect(q('[data-undo-status]')).toBeNull();
 		expect(document.activeElement).toBe(applyBtn());
 	});
