@@ -22,12 +22,24 @@ import {
 	type DealAnalysis,
 	type DealInputs,
 	type LeverBounds,
-	type LeverName
+	type LeverName,
+	type Levers
 } from '@tran/core/finance';
+import type { DealSources } from '../deals/schema';
+import { markEdited } from './autofill';
+import { bpsToText, centsToText } from './form-model';
 import type { AnalyzerPageState } from './analyzer-page.svelte';
 
 type Override = { value: number; base: number | null; gen: number } | null;
 export type LeverNote = { kind: 'clamped' | 'invalid'; value: number };
+// What Apply changed: the strings before and after, per field, so Undo restores only untouched ones.
+interface UndoRecord {
+	prev: { rent?: string; rate?: string; vacancy?: string };
+	wrote: { rent?: string; rate?: string; vacancy?: string };
+	vacancyId: string | null;
+	prevSources: DealSources;
+	gen: number;
+}
 export type CommitResult = { kind: 'ok' | 'clamped' | 'invalid'; value: number | null };
 
 export class SensitivityState {
@@ -191,5 +203,83 @@ export class SensitivityState {
 		if (!lever) return;
 		this.overrides = { ...this.overrides, [lever]: null };
 		this.#setNote(lever, null);
+	}
+
+	// Undo record: no timer (D-21); it lives until clearUndo(), the next apply() or a load.
+	#undo: UndoRecord | null = $state.raw(null);
+	lastApplied: Levers | null = $state.raw(null);
+	readonly undoAvailable: boolean = $derived.by(
+		() => this.#undo !== null && this.#undo.gen === this.page.generation
+	);
+
+	/** Write every moved lever into the deal form (D-10, D-11); null and no write when none moved. */
+	apply(): { applied: Levers } | null {
+		const eff = this.effective;
+		const form = this.page.form;
+		const vac = form.expenses.find((l) => l.kind === 'vacancy');
+		const rentOn = eff.rentCents !== null && this.availability?.rent.ok === true;
+		const rateOn = eff.rateMilli !== null && this.availability?.rate.ok === true;
+		const vacOn =
+			eff.vacancyBps !== null && vac !== undefined && this.availability?.vacancy.ok === true;
+		if (!rentOn && !rateOn && !vacOn) return null;
+
+		const prev: UndoRecord['prev'] = {};
+		const wrote: UndoRecord['wrote'] = {};
+		const applied: Levers = {};
+		const prevSources = $state.snapshot(this.page.sources) as DealSources;
+		if (rentOn) {
+			prev.rent = form.rent;
+			form.rent = wrote.rent = centsToText(eff.rentCents!);
+			this.page.sources = markEdited(this.page.sources, 'rent');
+			applied.rentCents = eff.rentCents;
+		}
+		if (rateOn) {
+			prev.rate = form.rate;
+			form.rate = wrote.rate = String(eff.rateMilli! / 1000);
+			applied.rateMilli = eff.rateMilli;
+		}
+		if (vacOn) {
+			prev.vacancy = vac.amount;
+			vac.amount = wrote.vacancy = bpsToText(eff.vacancyBps!);
+			applied.vacancyBps = eff.vacancyBps;
+		}
+		this.#undo = {
+			prev,
+			wrote,
+			vacancyId: vacOn ? vac.id : null,
+			prevSources,
+			gen: this.page.generation
+		};
+		this.lastApplied = applied;
+		this.reset();
+		return { applied };
+	}
+
+	/** Put back each field that still holds what Apply wrote; later edits are left alone (D-21). */
+	undo(): boolean {
+		const u = this.#undo;
+		if (!u || !this.undoAvailable) return false;
+		const form = this.page.form;
+		let restored = false;
+		if (u.wrote.rent !== undefined && form.rent === u.wrote.rent) {
+			form.rent = u.prev.rent!;
+			this.page.sources = structuredClone(u.prevSources);
+			restored = true;
+		}
+		if (u.wrote.rate !== undefined && form.rate === u.wrote.rate) {
+			form.rate = u.prev.rate!;
+			restored = true;
+		}
+		const vac = u.vacancyId === null ? undefined : form.expenses.find((l) => l.id === u.vacancyId);
+		if (vac && u.wrote.vacancy !== undefined && vac.amount === u.wrote.vacancy) {
+			vac.amount = u.prev.vacancy!;
+			restored = true;
+		}
+		this.#undo = null;
+		return restored;
+	}
+
+	clearUndo(): void {
+		this.#undo = null;
 	}
 }

@@ -2,8 +2,9 @@
 // run in the node project, so everything here is driven by assigning form strings, as the page does.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { leverValueAt } from '@tran/core/finance';
+import { leverValueAt, REFERENCE_CASES } from '@tran/core/finance';
 import { AnalyzerPageState } from './analyzer-page.svelte';
+import { centsToText, inputsToForm, parseForm } from './form-model';
 import { sampleDealCopy } from './sample-deal';
 import { SensitivityState } from './sensitivity-state.svelte';
 
@@ -191,6 +192,138 @@ describe('SensitivityState levers', () => {
 		expect(s.breakEvens).toBeNull();
 		expect(s.whatIf).toBeNull();
 		expect(s.adjusted).toBeNull();
+	});
+});
+
+describe('apply and undo', () => {
+	const dealForm = (inputs: (typeof REFERENCE_CASES)[number]['inputs']) =>
+		inputsToForm({
+			name: '',
+			address: '',
+			propertyType: null,
+			bedrooms: null,
+			bathrooms: null,
+			squareFeet: null,
+			inputs
+		});
+	const COMBOS = [
+		[3, -2, 4],
+		[-7, 5, -3],
+		[12, 12, 10],
+		[-20, -12, -10],
+		[1, 0, 0]
+	];
+
+	it('deal ends up equal to the What if column', () => {
+		let applied = 0;
+		for (const c of REFERENCE_CASES) {
+			for (const [ri, ti, vi] of COMBOS) {
+				const page = new AnalyzerPageState();
+				page.load(dealForm(c.inputs));
+				const s = new SensitivityState(page);
+				s.setIndex('rent', ri);
+				s.setIndex('rate', ti);
+				s.setIndex('vacancy', vi);
+				const adjusted = structuredClone(s.adjusted);
+				const res = s.apply();
+				if (!s.ready) continue;
+				if (res === null) {
+					expect(adjusted).toEqual(page.parsed.inputs);
+					continue;
+				}
+				applied++;
+				expect(parseForm(page.form).inputs, `${c.id} ${ri},${ti},${vi}`).toEqual(adjusted);
+				expect(s.moved).toBe(false);
+				expect(s.whatIf).toEqual(page.analysis);
+			}
+		}
+		expect(applied).toBeGreaterThan(20);
+	});
+
+	it('apply writes only moved levers', () => {
+		const { page, s } = setup();
+		const before = structuredClone($state.snapshot(page.form));
+		s.commitText('vacancy', '7.5');
+		const res = s.apply();
+		expect(res).toEqual({ applied: { vacancyBps: 750 } });
+		expect(vacancyLine(page).amount).toBe('7.5');
+		expect(page.form.rent).toBe(before.rent);
+		expect(page.form.rate).toBe(before.rate);
+		expect(s.lastApplied).toEqual({ vacancyBps: 750 });
+		s.commitText('rate', '6.125');
+		s.apply();
+		expect(page.form.rate).toBe('6.125');
+	});
+
+	it('apply with nothing moved returns null and writes nothing', () => {
+		const { page, s } = setup();
+		const before = structuredClone($state.snapshot(page.form));
+		expect(s.apply()).toBeNull();
+		expect($state.snapshot(page.form)).toEqual(before);
+		expect(s.undoAvailable).toBe(false);
+	});
+
+	it('rent source becomes edited', () => {
+		const { page, s } = setup();
+		page.sources = { rent: { source: 'estimate', at: '2026-01-01T00:00:00.000Z' } } as never;
+		s.setIndex('rent', 4);
+		s.apply();
+		expect(page.sources.rent?.source).toBe('edited');
+		expect(page.form.rent).toBe(centsToText(leverValueAt('rent', 200_000, 4)));
+	});
+
+	it('undo restores only unchanged fields', () => {
+		const { page, s } = setup();
+		const rent = page.form.rent;
+		const rate = page.form.rate;
+		const vac = vacancyLine(page).amount;
+		s.setIndex('rent', 4);
+		s.setIndex('rate', 2);
+		s.commitText('vacancy', '9');
+		s.apply();
+		expect(s.undoAvailable).toBe(true);
+		page.form.rent = '3,333';
+		expect(s.undo()).toBe(true);
+		expect(page.form.rent).toBe('3,333');
+		expect(page.form.rate).toBe(rate);
+		expect(vacancyLine(page).amount).toBe(vac);
+		expect(s.undoAvailable).toBe(false);
+		expect(s.undo()).toBe(false);
+		expect(s.moved).toBe(false);
+
+		// A full undo also restores the rent source.
+		const b = setup();
+		b.page.sources = { rent: { source: 'estimate', at: '2026-01-01T00:00:00.000Z' } } as never;
+		const sb = structuredClone($state.snapshot(b.page.sources));
+		b.s.setIndex('rent', 4);
+		b.s.apply();
+		expect(b.s.undo()).toBe(true);
+		expect(b.page.form.rent).toBe(rent);
+		expect($state.snapshot(b.page.sources)).toEqual(sb);
+	});
+
+	it('undo record cleared by load, clearUndo and the next apply', () => {
+		const { page, s } = setup();
+		s.setIndex('rent', 4);
+		s.apply();
+		const { form, sources } = sampleDealCopy();
+		page.load(form, sources);
+		expect(s.undoAvailable).toBe(false);
+		expect(s.undo()).toBe(false);
+
+		s.setIndex('rent', 4);
+		s.apply();
+		s.clearUndo();
+		expect(s.undoAvailable).toBe(false);
+
+		s.setIndex('rent', 2);
+		s.apply();
+		const afterFirst = page.form.rent;
+		s.setIndex('rent', 3);
+		s.apply();
+		expect(s.undo()).toBe(true);
+		expect(page.form.rent).toBe(afterFirst);
+		expect(s.undoAvailable).toBe(false);
 	});
 });
 
