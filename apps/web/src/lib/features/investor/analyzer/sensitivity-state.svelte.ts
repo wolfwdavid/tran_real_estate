@@ -181,17 +181,21 @@ export class SensitivityState {
 	commitText(lever: LeverName, text: string): CommitResult {
 		const base = this.#base(lever);
 		if (base === null || !this.#usable(lever)) return { kind: 'invalid', value: null };
-		let parsed: number | null;
-		if (lever === 'rent') {
-			const r = parseMoneyInput(text);
-			parsed = r.ok ? r.value : null;
-		} else if (lever === 'rate') {
-			const r = parseRateInput(text);
-			parsed = r.ok && r.value !== null ? Math.round(r.value * 1000) : null;
-		} else {
-			const r = parsePercentInput(text);
-			parsed = r.ok ? r.value : null;
-		}
+		const r =
+			lever === 'rent'
+				? parseMoneyInput(text)
+				: lever === 'rate'
+					? parseRateInput(text)
+					: parsePercentInput(text);
+		// A number above the parser's own limit is still a number: it is pulled back like any other
+		// out-of-range value (D-05), so the clamp below must see it.
+		const parsed = r.ok
+			? r.value === null || lever !== 'rate'
+				? r.value
+				: Math.round(r.value * 1000)
+			: r.error === 'too-large' || r.error === 'out-of-range'
+				? Number.POSITIVE_INFINITY
+				: null;
 		if (parsed === null) {
 			this.#setNote(lever, { kind: 'invalid', value: this.shownValue(lever) ?? base });
 			return { kind: 'invalid', value: null };

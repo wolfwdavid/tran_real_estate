@@ -80,6 +80,32 @@ describe('SensitivityState levers', () => {
 		expect(s.note('rent')).toBeNull();
 	});
 
+	it('a number above what the box itself accepts is pulled back, not called not-a-number', () => {
+		const { s } = setup();
+		for (const [lever, text] of [
+			['rate', '30'],
+			['vacancy', '150'],
+			['rent', '200,000,000'],
+			['rent', '9999999999999999']
+		] as const) {
+			const max = s.bounds(lever)!.max;
+			expect(s.commitText(lever, text), `${lever} ${text}`).toEqual({
+				kind: 'clamped',
+				value: max
+			});
+			expect(s.note(lever)).toEqual({ kind: 'clamped', value: max });
+			expect(s.shownValue(lever)).toBe(max);
+		}
+		// Not numbers, or more decimals than the box takes: still the not-a-number note.
+		for (const [lever, text] of [
+			['rate', '3o'],
+			['rate', '7.1234'],
+			['vacancy', '1e3'],
+			['rent', '2,0']
+		] as const)
+			expect(s.commitText(lever, text).kind, `${lever} ${text}`).toBe('invalid');
+	});
+
 	it('invalid text leaves the lever unchanged and sets an invalid note', () => {
 		const { s } = setup();
 		s.setIndex('rent', 3);
