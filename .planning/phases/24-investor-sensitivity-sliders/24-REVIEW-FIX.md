@@ -253,6 +253,33 @@ schema change was made.
   `pnpm audit:deps` were not run.
 - Nothing was pushed.
 
+## Follow-up
+
+The item under "Seen while fixing, not fixed" is now fixed.
+
+**Commit:** 128a3627 (`fix(24): cancel the pending settle announcement when Apply, Undo or Reset is pressed`)
+**Files modified:** `SensitivityPanel.svelte`, `SensitivityPanel.browser.test.ts`
+**Applied fix:** The settle timer is held in a plain variable. Apply, Undo and Reset clear it just
+before they announce their own message, and only when they actually act (a press on an inactive
+button cancels nothing). The effect's cleanup clears the same timer, which also covers unmount.
+**Tests added:** browser tests "a press inside the settle window keeps its own announcement" for
+Apply, Reset and Undo: move a lever, press the button inside the one-second window, wait 1.5
+seconds, and check the live region still holds the button's message.
+**Failing first:** all three failed before the fix. The region read "What if: monthly cash flow
+$230, same as the saved deal." in place of the Apply message, and "What if: monthly cash flow $184,
+same as the saved deal." in place of the Reset and Undo messages.
+**Existing tests changed:** the two WR-04 browser tests that waited for the settle message after
+Apply no longer wait, because that message is now cancelled; the helper they used was removed.
+Their assertions are unchanged.
+
+| Command | Result |
+|---------|--------|
+| `SensitivityPanel.browser.test.ts` | pass, 1 file, 31 tests |
+| `pnpm check` | pass, 0 errors, 0 warnings |
+| `pnpm lint` | pass, 0 errors, the same 1 warning in `GenerationPanel.svelte` |
+
+Not re-run after this commit: the E2E specs, the unit suites, `pnpm banned` and `pnpm ui:guard`.
+
 ---
 
 _Fixed: 2026-12-13T17:33:08Z_
