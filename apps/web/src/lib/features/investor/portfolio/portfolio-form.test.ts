@@ -9,6 +9,7 @@ import {
 	enteredChip,
 	formFromDeal,
 	formFromRecord,
+	nextUnitLabel,
 	validatePropertyForm,
 	type PropertyForm
 } from './portfolio-form';
@@ -322,5 +323,18 @@ describe('enteredChip', () => {
 	});
 	it('unparseable text hides the chip', () => {
 		expect(enteredChip(prev, 'abc', today)).toBeNull();
+	});
+});
+
+describe('nextUnitLabel', () => {
+	const labels = (...l: string[]) => l.map((label) => ({ label }));
+	it('continues the sequence', () => {
+		expect(nextUnitLabel(labels('Unit 1', 'Unit 2'))).toBe('Unit 3');
+	});
+	it('after removing Unit 1 from three, reuses the gap instead of duplicating Unit 3', () => {
+		expect(nextUnitLabel(labels('Unit 2', 'Unit 3'))).toBe('Unit 1');
+	});
+	it('compares trimmed labels and ignores custom names', () => {
+		expect(nextUnitLabel(labels(' Unit 1 ', 'Garage'))).toBe('Unit 2');
 	});
 });

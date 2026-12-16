@@ -12,7 +12,7 @@
 	import { Button, announce as defaultAnnounce } from '#lib/features/shared/data/platform-ui.ts';
 	import MoneyInput from '../analyzer/MoneyInput.svelte';
 	import * as c from './copy';
-	import type { UnitForm } from './portfolio-form';
+	import { nextUnitLabel, type UnitForm } from './portfolio-form';
 
 	interface Props {
 		units: UnitForm[];
@@ -47,7 +47,7 @@
 		if (atLimit) return;
 		const unit: UnitForm = {
 			id: newId(),
-			label: c.defaultUnitLabel(units.length + 1),
+			label: nextUnitLabel(units),
 			rent: '',
 			occupied: true,
 			leaseEnd: ''

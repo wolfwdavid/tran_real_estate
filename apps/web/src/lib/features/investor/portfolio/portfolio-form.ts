@@ -90,6 +90,14 @@ function newUnit(newId: () => string, n: number): UnitForm {
 	return { id: newId(), label: c.defaultUnitLabel(n), rent: '', occupied: true, leaseEnd: '' };
 }
 
+/** The lowest "Unit N" not already used by a trimmed label, so Add never duplicates a unit name. */
+export function nextUnitLabel(units: readonly Pick<UnitForm, 'label'>[]): string {
+	const used = new Set(units.map((u) => u.label.trim()));
+	let n = 1;
+	while (used.has(c.defaultUnitLabel(n))) n += 1;
+	return c.defaultUnitLabel(n);
+}
+
 /** A blank add form: one occupied "Unit 1" and the analyzer's default lines minus vacancy. */
 export function emptyPropertyForm(newId: () => string): PropertyForm {
 	return {
