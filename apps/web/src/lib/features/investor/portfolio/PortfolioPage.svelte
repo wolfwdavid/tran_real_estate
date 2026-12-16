@@ -6,7 +6,7 @@
 	import { onMount, tick } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { getDataRuntime } from '#lib/data/index.ts';
+	import { useModeSource } from '../data/investor-port';
 	import { announce, Button } from '#lib/features/shared/data/platform-ui.ts';
 	import { getDeal } from '../deals/dealsRepo';
 	import SensitivityUndo from '../analyzer/SensitivityUndo.svelte';
@@ -34,7 +34,7 @@
 	import PropertyDialog from './PropertyDialog.svelte';
 	import type { PortfolioRecord } from './schema';
 
-	const runtime = getDataRuntime();
+	const modeSource = useModeSource();
 	const live = portfolioLive();
 
 	// Set once in onMount: SSR and prerender show only the loading line (no empty-state flash).
@@ -44,7 +44,7 @@
 			? ({ state: 'loading' } as const)
 			: pickVisible({
 					real: live.current,
-					modeSource: runtime.mode?.source ?? null,
+					modeSource: modeSource(),
 					today
 				})
 	);

@@ -53,6 +53,7 @@ export const EXPECTED_PAGES = [
 	// Phase 7 investor portal sub-pages and the memo printout.
 	'investor/analyze/index.html',
 	'investor/deals/index.html',
+	'investor/portfolio/index.html',
 	'investor/compare/index.html',
 	'investor/memo/index.html',
 	'investor/buy-boxes/index.html',

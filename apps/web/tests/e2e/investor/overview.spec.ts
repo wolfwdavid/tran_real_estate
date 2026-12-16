@@ -1,5 +1,5 @@
 // Investor overview E2E (07-20) on the real build, both bases, through the no-network harness.
-// Proves: the three live count lines read the empty state on a fresh browser and follow saved
+// Proves: the four live count lines read the empty state on a fresh browser and follow saved
 // deals and watched ZIPs; each card is one tab stop whose whole surface opens its area; the page
 // keeps the "Investor portal" h1 and the disclaimer; opening the overview never calls RentCast;
 // axe clean and no sideways scroll at 375px.
@@ -19,9 +19,9 @@ test.use(INVESTOR_TEST_OPTIONS);
 const LOADING = 'Loading your investor data…';
 const DISCLAIMER = 'Not investment, legal, or tax advice. Tran is software, not a brokerage.';
 
-const cardOf = (page: Page, key: 'deals' | 'buyBoxes' | 'markets'): Locator =>
-	page.locator(`[data-overview-card="${key}"]`);
-const countOf = (page: Page, key: 'deals' | 'buyBoxes' | 'markets'): Locator =>
+type CardKey = 'deals' | 'portfolio' | 'buyBoxes' | 'markets';
+const cardOf = (page: Page, key: CardKey): Locator => page.locator(`[data-overview-card="${key}"]`);
+const countOf = (page: Page, key: CardKey): Locator =>
 	cardOf(page, key).locator('[data-overview-count]');
 
 async function openOverview(page: Page): Promise<void> {
@@ -61,6 +61,7 @@ test('fresh browser: empty counts, entry points, disclaimer, 0 calls, axe', asyn
 		)
 	).toBeVisible();
 	await expect(countOf(page, 'deals')).toHaveText('None saved yet');
+	await expect(countOf(page, 'portfolio')).toHaveText('None owned yet');
 	await expect(countOf(page, 'buyBoxes')).toHaveText('No buy boxes yet');
 	await expect(countOf(page, 'markets')).toHaveText('0 of 5 ZIP codes watched');
 	await expect(page.getByText(DISCLAIMER, { exact: true })).toBeVisible();
@@ -68,10 +69,11 @@ test('fresh browser: empty counts, entry points, disclaimer, 0 calls, axe', asyn
 	const analyze = page.getByRole('link', { name: 'Analyze a deal' });
 	await expect(analyze).toHaveAttribute('href', /\/investor\/analyze\/$/);
 
-	// Three cards in a list, each with its h2 and exactly one focusable element (its link).
-	await expect(page.locator('[data-overview-cards] > li')).toHaveCount(3);
+	// Four cards in a list, each with its h2 and exactly one focusable element (its link).
+	await expect(page.locator('[data-overview-cards] > li')).toHaveCount(4);
 	const expected = [
 		['deals', 'Saved deals', 'Open saved deals'],
+		['portfolio', 'Owned properties', 'Open portfolio'],
 		['buyBoxes', 'Buy boxes', 'Open buy boxes'],
 		['markets', 'Markets', 'Open markets']
 	] as const;
@@ -84,6 +86,8 @@ test('fresh browser: empty counts, entry points, disclaimer, 0 calls, axe', asyn
 
 	// Keyboard: the cards are consecutive single tab stops.
 	await cardOf(page, 'deals').getByRole('link').focus();
+	await page.keyboard.press('Tab');
+	await expect(cardOf(page, 'portfolio').getByRole('link')).toBeFocused();
 	await page.keyboard.press('Tab');
 	await expect(cardOf(page, 'buyBoxes').getByRole('link')).toBeFocused();
 	await page.keyboard.press('Tab');
@@ -108,12 +112,14 @@ test('counts follow a saved deal and a watched ZIP; every card opens its area', 
 	await openOverview(page);
 	await expect(countOf(page, 'deals')).toHaveText('1 saved');
 	await expect(countOf(page, 'markets')).toHaveText('1 of 5 ZIP codes watched');
+	await expect(countOf(page, 'portfolio')).toHaveText('None owned yet');
 	await expect(countOf(page, 'buyBoxes')).toHaveText('No buy boxes yet');
 	await expectNoAxeViolations(page, 'investor overview (with data)');
 
 	// The whole card is the click target (stretched link): clicking its body opens the area.
 	const areas = [
 		['deals', /\/investor\/deals\/$/, 'Saved deals'],
+		['portfolio', /\/investor\/portfolio\/$/, 'Portfolio'],
 		['buyBoxes', /\/investor\/buy-boxes\/$/, 'Buy boxes'],
 		['markets', /\/investor\/markets\/$/, 'Markets']
 	] as const;

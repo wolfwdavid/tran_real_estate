@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { leaseEnds } from '@tran/core/finance';
-import { SAMPLE_METROS } from '#lib/data/index.ts';
+// Test-only read of the invented metro list (same precedent as the overview-counts harness imports).
+// eslint-disable-next-line no-restricted-imports
+import { SAMPLE_METROS } from '#lib/data/fixtures/sample-metros.ts';
 import { portfolioDataSchema } from '../schema';
 import { buildSampleProperties } from './sample-portfolio';
 

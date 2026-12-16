@@ -49,6 +49,7 @@ export const APP_ROUTES = [
 export const INVESTOR_ROUTES = [
 	'investor/analyze/',
 	'investor/deals/',
+	'investor/portfolio/',
 	'investor/compare/',
 	'investor/memo/',
 	'investor/buy-boxes/',

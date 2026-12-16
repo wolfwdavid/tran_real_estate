@@ -44,6 +44,11 @@ const CONTRACT: Record<string, { h1: string; title: string; current?: string }> 
 		title: 'Saved deals: Tran Real Estate Tools',
 		current: 'Deals'
 	},
+	'investor/portfolio/': {
+		h1: 'Portfolio',
+		title: 'Portfolio: Tran Real Estate Tools',
+		current: 'Portfolio'
+	},
 	'investor/compare/': {
 		h1: 'Compare deals',
 		title: 'Compare deals: Tran Real Estate Tools',
@@ -94,6 +99,7 @@ for (const [route, c] of Object.entries(CONTRACT)) {
 			'Overview',
 			'Analyze',
 			'Deals',
+			'Portfolio',
 			'Buy boxes',
 			'Markets'
 		]);

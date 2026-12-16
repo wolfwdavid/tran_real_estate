@@ -287,3 +287,12 @@ export function createInvestorPort(runtime: InvestorRuntime): InvestorDataPort {
 export function useInvestorPort(): InvestorDataPort {
 	return createInvestorPort(getDataRuntime());
 }
+
+/**
+ * The current data source ('sample', 'live', or null until the mode settles), for views that only
+ * need to know whether sample data applies. Call during component initialisation, read lazily.
+ */
+export function useModeSource(): () => string | null {
+	const runtime = getDataRuntime();
+	return () => runtime.mode?.source ?? null;
+}

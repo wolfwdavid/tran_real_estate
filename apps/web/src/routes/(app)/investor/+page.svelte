@@ -27,10 +27,12 @@
 		void Promise.all([
 			import('#lib/features/investor/overview/overview-counts.ts'),
 			import('#lib/features/investor/deals/dealsRepo.ts'),
+			import('#lib/features/investor/portfolio/portfolioRepo.ts'),
 			import('#lib/features/shared/markets/watchedZipsRepo.ts')
-		]).then(([{ overviewCounts }, { listDeals }, { listWatchedZips }]) => {
+		]).then(([{ overviewCounts }, { listDeals }, { listProperties }, { listWatchedZips }]) => {
 			if (!alive) return;
-			read = () => overviewCounts({ listDeals, listWatchedZips, buyBoxes });
+			read = () =>
+				overviewCounts({ listDeals, listPortfolio: listProperties, listWatchedZips, buyBoxes });
 		});
 		return () => {
 			alive = false;

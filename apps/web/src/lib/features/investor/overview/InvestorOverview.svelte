@@ -1,15 +1,17 @@
 <script lang="ts">
-	// The investor overview body (07-UI-SPEC "Investor overview"): h1, lead, Analyze a deal, three
+	// The investor overview body (07-UI-SPEC "Investor overview"): h1, lead, Analyze a deal, four
 	// cards with live counts, and the disclaimer line. Presentational only: the page loads the
 	// counts (reads only, 0 calls) and passes them in; null = still loading.
 	import { resolve } from '$app/paths';
 	import type { Component } from 'svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Building2 from '@lucide/svelte/icons/building-2';
 	import Calculator from '@lucide/svelte/icons/calculator';
 	import ChartLine from '@lucide/svelte/icons/chart-line';
 	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import SearchCheck from '@lucide/svelte/icons/search-check';
 	import ButtonLink from '#lib/components/ui/ButtonLink.svelte';
+	import { OVERVIEW_TITLE } from '../portfolio/copy';
 	import { OVERVIEW_LOADING, overviewLines, type OverviewCounts } from './overview-counts';
 
 	let { counts }: { counts: OverviewCounts | null } = $props();
@@ -17,7 +19,7 @@
 	const lines = $derived(counts ? overviewLines(counts) : null);
 
 	interface OverviewCard {
-		key: 'deals' | 'buyBoxes' | 'markets';
+		key: 'deals' | 'portfolio' | 'buyBoxes' | 'markets';
 		title: string;
 		href: string;
 		linkLabel: string;
@@ -31,6 +33,13 @@
 			href: resolve('investor/deals/'),
 			linkLabel: 'Open saved deals',
 			icon: FolderOpen
+		},
+		{
+			key: 'portfolio',
+			title: OVERVIEW_TITLE,
+			href: resolve('investor/portfolio/'),
+			linkLabel: 'Open portfolio',
+			icon: Building2
 		},
 		{
 			key: 'buyBoxes',
@@ -62,7 +71,7 @@
 	</div>
 </div>
 
-<ul class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3" data-overview-cards>
+<ul class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4" data-overview-cards>
 	{#each cards as card (card.key)}
 		{@const Icon = card.icon}
 		<!--
@@ -76,7 +85,7 @@
 			<Icon size={24} class="text-secondary" aria-hidden="true" />
 			<h2 class="text-base leading-[1.6] font-semibold text-foreground">{card.title}</h2>
 			<p class="text-base leading-[1.6] text-foreground tabular-nums" data-overview-count>
-				{lines ? lines[card.key] : OVERVIEW_LOADING}
+				{lines ? lines[card.key === 'portfolio' ? 'owned' : card.key] : OVERVIEW_LOADING}
 			</p>
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- href is resolve() output -->
 			<a

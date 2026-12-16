@@ -7,6 +7,7 @@ export const INVESTOR_NAV: readonly SubNavItem[] = [
 	{ href: '/investor/', label: 'Overview', match: [] },
 	{ href: '/investor/analyze/', label: 'Analyze', match: [] },
 	{ href: '/investor/deals/', label: 'Deals', match: ['/investor/compare/', '/investor/memo/'] },
+	{ href: '/investor/portfolio/', label: 'Portfolio', match: [] },
 	{ href: '/investor/buy-boxes/', label: 'Buy boxes', match: [] },
 	{ href: '/investor/markets/', label: 'Markets', match: ['/investor/market/'] }
 ];

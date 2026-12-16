@@ -17,6 +17,7 @@ import { sampleDealCopy } from '../analyzer/sample-deal';
 import { createBuyBoxRepo, emptyBuyBox, type BuyBoxInput } from '../buybox/buyBoxRepo';
 import { createInvestorPort, savedSearchRepo, type InvestorRuntime } from '../data/investor-port';
 import { createDealsRepo } from '../deals/dealsRepo';
+import { createPortfolioRepo, type PortfolioCreateInput } from '../portfolio/portfolioRepo';
 import type { DealData } from '../deals/schema';
 import {
 	OVERVIEW_LOADING,
@@ -73,11 +74,13 @@ function world() {
 		clock: tick
 	});
 	const deals = createDealsRepo(db, { now: () => new Date(clock.now) });
+	const portfolio = createPortfolioRepo(db, { now: () => new Date(clock.now) });
 	const zips = createWatchedZipsRepo(db, tick);
 	const appOpen = () =>
 		runDueSearches({ gateway: g.gateway, repo: phase4, clock: tick, confirm: async () => true });
 	const sources = {
 		listDeals: () => deals.listDeals(),
+		listPortfolio: () => portfolio.listProperties(),
 		listWatchedZips: () => zips.listWatchedZips(),
 		buyBoxes
 	};
@@ -91,8 +94,28 @@ function world() {
 	const setRows = (next: Row[]) => {
 		rows = next;
 	};
-	return { clock, db, deals, zips, buyBoxes, appOpen, sources, spends, setRows };
+	return { clock, db, deals, portfolio, zips, buyBoxes, appOpen, sources, spends, setRows };
 }
+
+const property = (name: string): PortfolioCreateInput => ({
+	name,
+	address: '',
+	propertyType: null,
+	units: [
+		{
+			id: crypto.randomUUID(),
+			label: 'Unit 1',
+			rentCents: 100_000,
+			occupied: true,
+			leaseEnd: null
+		}
+	],
+	expenses: [],
+	paymentCents: null,
+	valueEstimateCents: null,
+	loanBalanceCents: null,
+	notes: ''
+});
 
 function dealData(name: string): DealData {
 	const { form, sources } = sampleDealCopy();
@@ -108,6 +131,7 @@ function box(name = 'Harlow starter homes'): BuyBoxInput {
 
 const counts = (o: Partial<OverviewCounts> = {}): OverviewCounts => ({
 	deals: 0,
+	owned: 0,
 	buyBoxes: 0,
 	newMatches: 0,
 	watchedZips: 0,
@@ -118,14 +142,16 @@ describe('overviewLines', () => {
 	it('reads the empty state for every card', () => {
 		expect(overviewLines(counts())).toEqual({
 			deals: 'None saved yet',
+			owned: 'None owned yet',
 			buyBoxes: 'No buy boxes yet',
 			markets: '0 of 5 ZIP codes watched'
 		});
 	});
 
 	it('counts saved deals and watched ZIPs; boxes with nothing new read "No new matches"', () => {
-		expect(overviewLines(counts({ deals: 3, buyBoxes: 2, watchedZips: 5 }))).toEqual({
+		expect(overviewLines(counts({ deals: 3, owned: 2, buyBoxes: 2, watchedZips: 5 }))).toEqual({
 			deals: '3 saved',
+			owned: '2 owned',
 			buyBoxes: 'No new matches',
 			markets: '5 of 5 ZIP codes watched'
 		});
@@ -139,6 +165,10 @@ describe('overviewLines', () => {
 			'1 new match since your last visit'
 		);
 		expect(overviewLines(counts({ deals: 1 })).deals).toBe('1 saved');
+	});
+
+	it('reads the owned line for one property', () => {
+		expect(overviewLines(counts({ owned: 1 })).owned).toBe('1 owned');
 	});
 
 	it('exports the shared loading line', () => {
@@ -163,6 +193,16 @@ describe('overviewCounts', () => {
 		await w.zips.unwatchZip('79999');
 
 		expect(await overviewCounts(w.sources)).toEqual(counts({ deals: 1, watchedZips: 1 }));
+		expect(w.spends()).toEqual({ fetch: 0, get: 0, refresh: 0, requestSpend: 0 });
+	});
+
+	it('counts live owned properties only (a removed property is gone)', async () => {
+		const w = world();
+		await w.portfolio.createProperty(property('Kept'));
+		const gone = await w.portfolio.createProperty(property('Removed'));
+		await w.portfolio.removeProperty(gone.id);
+
+		expect(await overviewCounts(w.sources)).toEqual(counts({ owned: 1 }));
 		expect(w.spends()).toEqual({ fetch: 0, get: 0, refresh: 0, requestSpend: 0 });
 	});
 
