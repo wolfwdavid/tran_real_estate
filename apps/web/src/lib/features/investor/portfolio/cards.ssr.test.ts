@@ -4,6 +4,7 @@ import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import { defaultExpenseLines } from '@tran/core/finance';
+import PortfolioView from './PortfolioView.svelte';
 import PropertyCard from './PropertyCard.svelte';
 import { buildPortfolioView, type ViewProperty } from './portfolio-view';
 import type { OwnedExpenseLine, OwnedUnit } from './schema';
@@ -164,5 +165,62 @@ describe('PropertyCard', () => {
 		const out = card(prop({ name: '<i>n</i>', address: '<u>a</u>' }));
 		expect(out).not.toContain('<i>n</i>');
 		expect(out).not.toContain('<u>a</u>');
+	});
+});
+
+describe('PortfolioView', () => {
+	const noop = async () => {};
+	const props = (properties: ViewProperty[], sample: boolean) => ({
+		properties,
+		sample,
+		today: TODAY,
+		onadd: () => {},
+		onedit: () => {},
+		onremoving: () => {},
+		onremove: noop,
+		ondeletefailed: () => {}
+	});
+	const three = [prop({ id: 'a' }), prop({ id: 'b' }), prop({ id: 'c' })];
+
+	test('empty state', () => {
+		const out = html(PortfolioView, props([], false));
+		expect(out).toContain('data-portfolio-empty');
+		expect(text(out)).toContain('No properties yet');
+		expect(out).toContain('Add property');
+		expect(text(out)).toContain('Go to saved deals');
+		expect(out).not.toContain('data-portfolio-totals');
+		expect(out).not.toContain('data-lease-ends');
+		expect(out).not.toContain('data-property-card');
+	});
+
+	test('sample state', () => {
+		const out = html(PortfolioView, props(three, true));
+		expect(out).toContain('data-sample-banner');
+		expect(text(out)).toContain('These are three invented properties');
+		expect(out).toContain('Sample figures. These come from three invented properties');
+		expect(out).toContain('data-portfolio-totals');
+		expect(out).toContain('data-lease-ends');
+		expect(out.match(/data-property-card=/g)).toHaveLength(3);
+		expect(out).toContain('<h2 class="sr-only">Your properties</h2>');
+		expect(out).not.toContain('Edit property');
+		expect(out).not.toMatch(/>\s*Remove\b/);
+	});
+
+	test('real state', () => {
+		const out = html(PortfolioView, props(three, false));
+		expect(out).not.toContain('data-sample-banner');
+		expect(out).toContain('data-portfolio-totals');
+		expect(out).toContain('data-lease-ends');
+		expect(out).toContain('<h2 class="sr-only">Your properties</h2>');
+		expect(out).toContain('data-portfolio-list');
+		expect(out.match(/<li class="min-w-0">/g)).toHaveLength(3);
+		expect([...out.matchAll(/data-property-card="(\w+)"/g)].map((m) => m[1])).toEqual([
+			'a',
+			'b',
+			'c'
+		]);
+		expect(out.match(/Edit property/g)).toHaveLength(3);
+		expect(out.match(/data-alert-dialog-trigger/g)).toHaveLength(3);
+		expect(out).toContain('Not investment, legal, or tax advice');
 	});
 });
