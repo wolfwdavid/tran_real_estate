@@ -155,11 +155,12 @@ The browser component tests (`*.browser.test.ts`, the `web-browser` project) run
   30 days, no-result (404/400) answers 24 hours.
 - **Saved-search alerts.** Due saved searches are checked when the app opens, at most once per
   24 hours each, inside the cap; more than 3 due asks first.
-- **Backups.** The database is at Dexie schema version 5. Backups hold the settings, the RentCast
+- **Backups.** The database is at Dexie schema version 8. Backups hold the settings, the RentCast
   call history, saved searches, saved search results and data settings (Phase 4), AI drafts
   (`aiArtifacts`, Phase 5; investment memos included), the rental shortlist and saved rental
   searches (`renterShortlist`, `renterSearchMeta`, Phase 6), and the investor tables (`deals`,
-  `investorDraft`, `buyBoxes`, `watchedZips`, Phase 7). The response cache (`apiCache`) and the
+  `investorDraft`, `buyBoxes`, `watchedZips`, Phase 7) and `portfolio` ('Owned properties',
+  Phase 25). The response cache (`apiCache`) and the
   local-only `meta` table are deliberately excluded. A schema-registry test
   fails if a new table is neither registered nor excluded.
 - **Where the code lives:** `packages/core/src/{budget,request,listings,alerts}/` (pure rules),
@@ -194,6 +195,7 @@ file of each build:
 | `/investor/`                   | Investor: overview (saved deals, new buy-box matches, watched ZIPs)                                  |
 | `/investor/analyze/`           | Investor: deal analyzer (`?id=` saved deal, `?sample=1`)                                             |
 | `/investor/deals/`             | Investor: saved deals, sort, select 2-3 to compare                                                   |
+| `/investor/portfolio/`         | Investor: owned properties with totals and upcoming lease ends (your own entries)                    |
 | `/investor/compare/`           | Investor: side-by-side comparison (`?ids=`)                                                          |
 | `/investor/memo/`              | Investor: investment memo draft (`?id=`)                                                             |
 | `/investor/buy-boxes/`         | Investor: buy boxes over for-sale listings, quick metrics                                            |
@@ -263,6 +265,10 @@ only third-party hosts the app ever contacts are the providers the user brings a
 - **Deals and compare** (`/investor/deals/`, `/investor/compare/?ids=`): save deals, then compare
   2 or 3 in a table (stacked cards at 375px). "Highest" and "Lowest" marks are arithmetic, not a
   recommendation.
+- **Portfolio** (`/investor/portfolio/`): the properties you own, entered by hand or started from a
+  saved deal with Mark as owned. Rents, expenses, loan balances and value estimates are your own
+  entries; totals and upcoming lease ends are arithmetic on them. No lookups: it makes no network
+  call, and nothing leaves the browser.
 - **Buy boxes** (`/investor/buy-boxes/`): a saved for-sale search is checked with "Save and check
   now (1 call)" or once a day on app open (the Phase 4 scheduler). Quick metrics are free when the
   ZIP's market data is cached, otherwise "Load ZIP rents (1 call)"; "Deep analyze (2 calls)" opens

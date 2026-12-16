@@ -43,7 +43,7 @@
 	const replaceBody = $derived(
 		deleteCount > 0
 			? [
-					`This deletes the ${deleteCount} items stored here, including saved searches, deals, and contacts, and replaces them with the ${addCount} items in ${preview.fileName}. It can't be undone. If you might need what's here now, cancel and download a backup first.`
+					`This deletes the ${deleteCount} items stored here, including saved searches, deals, owned properties, and contacts, and replaces them with the ${addCount} items in ${preview.fileName}. It can't be undone. If you might need what's here now, cancel and download a backup first.`
 				]
 			: [
 					`This browser has no saved items yet, so nothing will be deleted. The ${addCount} items in ${preview.fileName} will be added.`

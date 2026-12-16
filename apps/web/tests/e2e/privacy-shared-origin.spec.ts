@@ -23,7 +23,7 @@ test('deletion copy points to Forget all keys, not to wiping the whole site', as
 	// innerText collapses the Prettier line wrap in the source into single spaces.
 	await expect(main).toContainText('open Settings and choose Forget all keys.');
 	await expect(main).toContainText(
-		'Saved searches, deals, contacts and drafts can be deleted where you saved them'
+		'Saved searches, deals, owned properties, contacts and drafts can be deleted where you saved them'
 	);
 	await expect(main).not.toContainText("clear this site's data");
 	await expect(main).not.toContainText('arrives with Settings');

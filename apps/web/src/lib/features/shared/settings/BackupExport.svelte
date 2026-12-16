@@ -61,16 +61,16 @@
 <div class="flex flex-col gap-4">
 	<h3 class="text-body font-semibold">Download a backup</h3>
 	<p class="text-body">
-		Saves your saved searches, deals, contacts, and settings to a file. Each file is checked to
-		contain no API keys before it downloads.
+		Saves your saved searches, deals, owned properties, contacts, and settings to a file. Each file
+		is checked to contain no API keys before it downloads.
 	</p>
 	{#if lastBackupText}
 		<p class="text-label text-muted-foreground" data-testid="last-backup">{lastBackupText}</p>
 	{/if}
 	{#if reminder?.current && !reminder.current.hasRecords}
 		<p class="text-label text-muted-foreground">
-			Nothing to back up yet. Saved searches, deals, and contacts will be included as you create
-			them.
+			Nothing to back up yet. Saved searches, deals, owned properties, and contacts will be included
+			as you create them.
 		</p>
 	{/if}
 	{#if kit && ctx.db && !ctx.storageBlocked}

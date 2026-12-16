@@ -27,7 +27,7 @@
 	title="Privacy policy"
 	docTitle="Privacy policy: Tran Real Estate Tools"
 	{description}
-	updated="8 December 2026"
+	updated="16 December 2026"
 >
 	<h2>The short version</h2>
 	<p>
@@ -36,8 +36,9 @@
 
 	<h2>What stays in your browser</h2>
 	<p>
-		Your saved searches, deals, contacts, and drafts are kept in your browser's storage on this
-		device. They are not sent to Tran.
+		Your saved searches, deals, owned properties, contacts, and drafts are kept in your browser's
+		storage on this device. Owned properties include the rents, loan balances, value estimates and
+		lease dates you type in; they are not sent to Tran.
 	</p>
 	<p>
 		API keys are kept for the browser session only, unless you choose "remember on this device".
@@ -75,8 +76,8 @@
 			size group: small, medium, or large.
 		</p>
 		<p>
-			It never sends your API keys, anything you type, your saved searches, deals, or contacts, or a
-			way to recognize you on a later visit.
+			It never sends your API keys, anything you type, your saved searches, deals, owned properties,
+			or contacts, or a way to recognize you on a later visit.
 		</p>
 		<p>
 			Like any web request, it reaches the server with your IP address and browser type. Tran's code
@@ -100,8 +101,8 @@
 	<h2>Deleting your data</h2>
 	<p>
 		To remove the keys Tran has stored, open Settings and choose <strong>Forget all keys</strong>.
-		Saved searches, deals, contacts and drafts can be deleted where you saved them, or all at once
-		by clearing site data in your browser settings.
+		Saved searches, deals, owned properties, contacts and drafts can be deleted where you saved
+		them, or all at once by clearing site data in your browser settings.
 	</p>
 	{#if SITE_BASE}
 		<p data-shared-origin>

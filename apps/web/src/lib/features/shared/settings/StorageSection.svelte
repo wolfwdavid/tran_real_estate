@@ -42,8 +42,8 @@
 			transition:fade
 			class="text-body"
 		>
-			Your API keys, saved searches, deals, contacts, and settings. Backups include everything
-			except API keys.
+			Your API keys, saved searches, deals, owned properties, contacts, and settings. Backups
+			include everything except API keys.
 		</p>
 	{/if}
 </section>

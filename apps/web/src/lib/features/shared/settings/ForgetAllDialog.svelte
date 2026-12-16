@@ -39,7 +39,7 @@
 	bind:open
 	title="Forget all API keys?"
 	body={[
-		"This removes every key from this browser: keys for this tab, keys remembered on this device, and your passphrase lock. Other open Tran tabs lose them too. To use RentCast or AI drafting again, you'll need to paste your keys back in. Your saved searches, deals, and contacts are not affected."
+		"This removes every key from this browser: keys for this tab, keys remembered on this device, and your passphrase lock. Other open Tran tabs lose them too. To use RentCast or AI drafting again, you'll need to paste your keys back in. Your saved searches, deals, owned properties, and contacts are not affected."
 	]}
 	confirmLabel="Forget all keys"
 	confirmBusyLabel="Forgetting…"
