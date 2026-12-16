@@ -147,7 +147,8 @@ export function createPortfolioRepo(db: TranDb, o: PortfolioRepoOptions = {}): P
 		},
 
 		async restoreProperty(prior) {
-			const { deletedAt: _deletedAt, ...rest } = prior;
+			const rest = { ...prior };
+			delete rest.deletedAt;
 			return save({ ...rest, updatedAt: now().toISOString() });
 		}
 	};

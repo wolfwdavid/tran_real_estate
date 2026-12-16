@@ -111,8 +111,7 @@ describe('createProperty', () => {
 
 describe('updateProperty', () => {
 	const edit = (o: Partial<PortfolioInput> = {}): PortfolioInput => {
-		const { sourceDealId: _s, atPurchase: _a, ...base } = input();
-		return { ...base, ...o };
+		return { ...input(), ...o };
 	};
 
 	it('keeps id, createdAt, ownerId, schemaVersion, atPurchase and sourceDealId and bumps updatedAt', async () => {
