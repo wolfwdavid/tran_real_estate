@@ -72,6 +72,7 @@
 	let h1El = $state<HTMLElement | null>(null);
 	let addBtnEl = $state<HTMLElement | null>(null);
 	let emptyHeadingEl = $state<HTMLElement | null>(null);
+	// `prior` sits in $state, so Undo passes a snapshot: IndexedDB cannot clone a Svelte proxy.
 	let undo = $state<{
 		prior: PortfolioRecord;
 		name: string;
@@ -80,6 +81,24 @@
 	} | null>(null);
 
 	const heading = (id: string) => document.getElementById(`property-${id}-name`);
+
+	// Focus after a change that adds or removes a card (the DealsList pending-focus pattern): wait
+	// until the live list shows the change and the DOM has settled, so the dialog teardown or the
+	// card's own unmount cannot take focus back.
+	let pending = $state<{
+		ready: (list: readonly PortfolioRecord[]) => boolean;
+		target: () => HTMLElement | null;
+	} | null>(null);
+
+	$effect(() => {
+		const list = live.current;
+		const p = pending;
+		if (!p || list === undefined || !p.ready(list)) return;
+		pending = null;
+		void tick().then(() => p.target()?.focus());
+	});
+
+	const undoLine = () => document.getElementById('portfolio-undo');
 
 	function openAdd(): void {
 		initial = emptyPropertyForm(newId);
@@ -128,6 +147,7 @@
 		undo = null;
 		open = false;
 		stripFrom();
+		pending = { ready: (list) => list.some((p) => p.id === rec.id), target: () => heading(rec.id) };
 		announce(
 			s.mode === 'edit'
 				? c.savedChanges(rec.name)
@@ -135,8 +155,6 @@
 					? c.addedFromDeal(rec.name)
 					: c.addedName(rec.name)
 		);
-		await tick();
-		heading(rec.id)?.focus();
 	}
 
 	async function onremove(id: string): Promise<void> {
@@ -144,19 +162,20 @@
 		if (!prior) return;
 		undo = { prior, name: prior.name, message: c.removedLine(prior.name), restorable: true };
 		announce(c.removedLine(prior.name));
-		await tick();
-		document.getElementById('portfolio-undo')?.focus();
+		pending = { ready: (list) => !list.some((p) => p.id === id), target: undoLine };
 	}
 
 	async function onundo(): Promise<void> {
 		const u = undo;
 		if (!u) return;
 		try {
-			const rec = await restoreProperty(u.prior);
+			const rec = await restoreProperty($state.snapshot(u.prior));
 			undo = { ...u, message: c.restoredLine(u.name), restorable: false };
 			announce(c.restoredLine(u.name));
-			await tick();
-			heading(rec.id)?.focus();
+			pending = {
+				ready: (list) => list.some((p) => p.id === rec.id),
+				target: () => heading(rec.id)
+			};
 		} catch {
 			undo = { ...u, message: c.restoreFailed(u.name), restorable: false };
 			announce(c.restoreFailed(u.name));

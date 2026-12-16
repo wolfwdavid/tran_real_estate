@@ -179,6 +179,7 @@
 	<Dialog.Content
 		class={contentCls}
 		onInteractOutside={(e) => e.preventDefault()}
+		onCloseAutoFocus={(e) => e.preventDefault()}
 		onOpenAutoFocus={(e) => {
 			e.preventDefault();
 			document.getElementById('property-name')?.focus();

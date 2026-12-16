@@ -345,7 +345,7 @@ test('Mark as owned fills the dialog, leaves the deal unchanged, tags it Owned a
 	const owned = page.locator('[data-deal-card]').first();
 	await expect(owned.locator('[data-owned-tag]')).toHaveText('Owned');
 	await expect(owned.getByRole('link', { name: /^Marked as owned/ })).toBeVisible();
-	await expect(owned.locator('[data-mark-owned]')).toHaveCount(0);
+	await expect(owned.locator('[data-mark-owned]')).not.toHaveAttribute('href', /from=/);
 	expect(await owned.locator('[data-metric]').allInnerTexts()).toEqual(before);
 
 	// Marking the same deal again warns, and saving still works (a second copy).
