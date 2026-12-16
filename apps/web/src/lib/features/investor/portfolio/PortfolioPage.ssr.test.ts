@@ -1,6 +1,6 @@
 // SSR shell of the portfolio page: only the loading line renders before mount (no empty-state flash),
-// and the page source holds no network access (D-18).
-import { readFileSync } from 'node:fs';
+// and no portfolio source file holds network access (D-18).
+import { readdirSync, readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, test, vi } from 'vitest';
 
@@ -20,8 +20,17 @@ describe('PortfolioPage SSR', () => {
 		expect(body).not.toContain('data-property-card');
 	});
 
-	test('source has no gateway, rentcast or fetch', () => {
-		const src = readFileSync(new URL('./PortfolioPage.svelte', import.meta.url), 'utf8');
-		expect(src).not.toMatch(/fetch\(|rentcast|gateway|DataGateway|@html/i);
+	test('no non-test source in the portfolio feature has gateway, rentcast or fetch', () => {
+		const dir = new URL('./', import.meta.url);
+		const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter(
+			(f) => /\.(ts|svelte)$/.test(f) && !/\.test\.ts$/.test(f)
+		);
+		expect(files).toContain('PortfolioPage.svelte');
+		expect(files).toContain('portfolioRepo.ts');
+		for (const f of files) {
+			expect(readFileSync(new URL(f, dir), 'utf8'), f).not.toMatch(
+				/fetch\(|rentcast|gateway|DataGateway|@html/i
+			);
+		}
 	});
 });
