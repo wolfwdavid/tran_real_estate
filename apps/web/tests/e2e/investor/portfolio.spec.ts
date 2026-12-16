@@ -680,7 +680,6 @@ test('375px: twelve units and $1,234,567 in every figure fit, Save stays reachab
 	page,
 	net
 }) => {
-	test.slow();
 	await freezeClock(page);
 	await goLive(page, net);
 	await page.setViewportSize({ width: 375, height: 812 });
