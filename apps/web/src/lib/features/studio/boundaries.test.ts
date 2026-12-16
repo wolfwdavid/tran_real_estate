@@ -37,7 +37,9 @@ const REGISTRIES = [DB, posix.join(LIB, 'storage/backup-registry.ts')];
 /** The investor store schemas the shared registries import (reachable only through them). */
 const DB_SCHEMAS = [
 	posix.join(LIB, 'features/investor/deals/schema.ts'),
-	posix.join(LIB, 'features/investor/deals/tables.ts')
+	posix.join(LIB, 'features/investor/deals/tables.ts'),
+	posix.join(LIB, 'features/investor/portfolio/schema.ts'),
+	posix.join(LIB, 'features/investor/portfolio/tables.ts')
 ];
 /** The real tree with the registries read as empty, so a walk stops at them. */
 const opaqueDb: GraphFs = {
