@@ -25,9 +25,11 @@
 	interface Props {
 		/** Live deals; undefined until the first query resolves. */
 		deals: readonly DealRecord[] | undefined;
+		/** Deal ids that a live portfolio property was marked from. */
+		ownedIds?: ReadonlySet<string>;
 	}
 
-	let { deals }: Props = $props();
+	let { deals, ownedIds }: Props = $props();
 
 	let sortKey = $state<SortKey>('saved');
 	let picked = $state<string[]>([]);
@@ -164,6 +166,7 @@
 					{now}
 					selected={selected.includes(row.record.id)}
 					{atCap}
+					owned={ownedIds?.has(row.record.id) ?? false}
 					ontoggle={toggle}
 					{onDeleting}
 					onDeleteFailed={() => (pending = null)}

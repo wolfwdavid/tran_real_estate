@@ -5,16 +5,19 @@
 	// emits), so this card reports the intent before it writes (06-15 board pattern).
 	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { NOT_AVAILABLE, pct, ratio, usd } from '@tran/core/format';
 	import {
 		announce,
+		Badge,
 		Button,
 		buttonVariants,
 		ConfirmDialog
 	} from '#lib/features/shared/data/platform-ui.ts';
 	import ProvenanceChip from '#lib/features/shared/data/ProvenanceChip.svelte';
 	import { formatRelative } from '#lib/features/shared/data/relative-time.ts';
+	import { MARK_OWNED, MARKED_OWNED, OWNED_TAG } from '../portfolio/copy';
 	import { deleteDeal } from './dealsRepo';
 	import type { DealRow } from './deals-view';
 
@@ -27,9 +30,20 @@
 		ontoggle: (id: string) => void;
 		onDeleting?: (id: string) => void;
 		onDeleteFailed?: () => void;
+		/** A live portfolio property carries this deal's id (D-14). */
+		owned?: boolean;
 	}
 
-	let { row, now, selected, atCap, ontoggle, onDeleting, onDeleteFailed }: Props = $props();
+	let {
+		row,
+		now,
+		selected,
+		atCap,
+		ontoggle,
+		onDeleting,
+		onDeleteFailed,
+		owned = false
+	}: Props = $props();
 
 	const record = $derived(row.record);
 	const a = $derived(row.analysis);
@@ -105,7 +119,18 @@
 				{record.address}
 			</p>
 		{/if}
-		{#if sample}<span><ProvenanceChip provenance={SAMPLE} now={0} /></span>{/if}
+		{#if sample || owned}
+			<div class="flex flex-wrap gap-2">
+				{#if sample}<span><ProvenanceChip provenance={SAMPLE} now={0} /></span>{/if}
+				{#if owned}
+					<span>
+						<Badge variant="positive" data-owned-tag>
+							<CircleCheck size={16} aria-hidden="true" />{OWNED_TAG}
+						</Badge>
+					</span>
+				{/if}
+			</div>
+		{/if}
 	</header>
 
 	<dl class="grid grid-cols-2 gap-4">
@@ -149,6 +174,23 @@
 		<a href={`${resolve('investor/memo/')}${idQuery}`} class={buttonVariants({ variant: 'ghost' })}>
 			Memo<span class="sr-only"> for {record.name}</span>
 		</a>
+		{#if owned}
+			<a
+				href={resolve('investor/portfolio/')}
+				class={buttonVariants({ variant: 'ghost' })}
+				data-mark-owned
+			>
+				{MARKED_OWNED}<span class="sr-only">, open portfolio</span>
+			</a>
+		{:else}
+			<a
+				href={`${resolve('investor/portfolio/')}?from=${encodeURIComponent(record.id)}`}
+				class={buttonVariants({ variant: 'outline' })}
+				data-mark-owned
+			>
+				{MARK_OWNED}<span class="sr-only"> {record.name}</span>
+			</a>
+		{/if}
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		<ConfirmDialog
 			bind:open={confirmOpen}

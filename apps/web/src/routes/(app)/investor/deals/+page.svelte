@@ -5,8 +5,11 @@
 	import { INVESTOR_NAV } from '#lib/features/investor/nav.ts';
 	import DealsList from '#lib/features/investor/deals/DealsList.svelte';
 	import { dealsLive } from '#lib/features/investor/deals/dealsRepo.ts';
+	import { ownedDealIds } from '#lib/features/investor/portfolio/owned.ts';
+	import { portfolioLive } from '#lib/features/investor/portfolio/portfolioRepo.ts';
 
 	const deals = dealsLive();
+	const owned = portfolioLive();
 </script>
 
 <svelte:head>
@@ -20,5 +23,5 @@
 <div class="mx-auto max-w-page px-6 pt-6 pb-12 md:px-8 md:pb-16">
 	<PortalSubNav label="Investor" items={INVESTOR_NAV} />
 	<h1 class="font-display text-display font-semibold">Saved deals</h1>
-	<DealsList deals={deals.current} />
+	<DealsList deals={deals.current} ownedIds={ownedDealIds(owned.current ?? [])} />
 </div>
