@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { defaultExpenseLines, ownedFigures } from '@tran/core/finance';
-import { buildPortfolioView, cardNotes, unitRows, type ViewProperty } from './portfolio-view';
+import {
+	buildPortfolioView,
+	cardNotes,
+	pickVisible,
+	unitRows,
+	type ViewProperty
+} from './portfolio-view';
 import type { OwnedExpenseLine, OwnedUnit } from './schema';
 
 const TODAY = '2026-12-16';
@@ -159,5 +165,39 @@ describe('buildPortfolioView', () => {
 		expect(v.cards).toEqual([]);
 		expect(v.leaseEnds).toEqual([]);
 		expect(v.totals.propertyCount).toBe(0);
+	});
+});
+
+describe('pickVisible', () => {
+	const row = (n: number) => ({ ...prop({ id: `r${n}` }) }) as never;
+
+	test('loading until both the live query and the mode have settled', () => {
+		expect(pickVisible({ real: undefined, modeSource: 'sample', today: TODAY }).state).toBe(
+			'loading'
+		);
+		expect(pickVisible({ real: [], modeSource: null, today: TODAY }).state).toBe('loading');
+	});
+
+	test('real rows win over sample mode and samples are never mixed in', () => {
+		const v = pickVisible({ real: [row(1)], modeSource: 'sample', today: TODAY });
+		expect(v.state).toBe('real');
+		if (v.state === 'real') expect(v.properties.map((p) => p.id)).toEqual(['r1']);
+	});
+
+	test('no real rows: samples in sample mode, empty otherwise', () => {
+		const s = pickVisible({ real: [], modeSource: 'sample', today: TODAY });
+		expect(s.state).toBe('sample');
+		if (s.state === 'sample') expect(s.properties.length).toBeGreaterThan(0);
+		expect(pickVisible({ real: [], modeSource: 'rentcast', today: TODAY }).state).toBe('empty');
+	});
+
+	test('remove then undo flows real to real', () => {
+		expect(pickVisible({ real: [row(1)], modeSource: 'rentcast', today: TODAY }).state).toBe(
+			'real'
+		);
+		expect(pickVisible({ real: [], modeSource: 'rentcast', today: TODAY }).state).toBe('empty');
+		expect(pickVisible({ real: [row(1)], modeSource: 'rentcast', today: TODAY }).state).toBe(
+			'real'
+		);
 	});
 });

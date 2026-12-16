@@ -11,7 +11,8 @@ import {
 	type PortfolioTotals
 } from '@tran/core/finance';
 import * as c from './copy';
-import type { PortfolioData } from './schema';
+import { buildSampleProperties } from './fixtures/sample-portfolio';
+import type { PortfolioData, PortfolioRecord } from './schema';
 
 export type ViewProperty = PortfolioData & { id: string; updatedAt?: string };
 
@@ -110,4 +111,24 @@ export function buildPortfolioView(
 		leaseEnds: leaseEnds(properties, today),
 		anyDatesEntered: properties.some((p) => p.units.some((u) => u.occupied && u.leaseEnd !== null))
 	};
+}
+
+export type Visible =
+	| { state: 'loading' }
+	| { state: 'empty' }
+	| { state: 'real'; properties: ViewProperty[] }
+	| { state: 'sample'; properties: ViewProperty[] };
+
+/** D-23: samples show only in sample mode with zero real rows, and are never stored. */
+export function pickVisible(i: {
+	real: readonly PortfolioRecord[] | undefined;
+	modeSource: string | null;
+	today: string;
+}): Visible {
+	if (i.real === undefined || i.modeSource === null) return { state: 'loading' };
+	if (i.real.length > 0) return { state: 'real', properties: [...i.real] };
+	if (i.modeSource === 'sample') {
+		return { state: 'sample', properties: buildSampleProperties(i.today) };
+	}
+	return { state: 'empty' };
 }
