@@ -129,7 +129,7 @@ Plans:
 - [x] 25-05-PLAN.md — Pure view-model, property card and presentational portfolio body (empty, sample, real)
 - [x] 25-06-PLAN.md — Form model with Mark-as-owned prefill, units editor and add/edit dialog with browser tests
 - [x] 25-07-PLAN.md — Portfolio page wiring, sample-versus-real rule, remove with inline Undo, the new route
-- [ ] 25-08-PLAN.md — Mark as owned and Owned tag on saved deals, nav, overview card, route registries and their pinned tests
+- [x] 25-08-PLAN.md — Mark as owned and Owned tag on saved deals, nav, overview card, route registries and their pinned tests
 - [ ] 25-09-PLAN.md — Privacy page, settings storage lists, README and the pinned privacy sentence name owned properties
 - [ ] 25-10-PLAN.md — E2E: functional flows, zero-call proof, axe and overflow sweeps, backup round trip, root and sub runs
 - [ ] 25-11-PLAN.md — Phase gate on fresh builds across all projects, validation map, owner UAT checkpoint
@@ -177,5 +177,5 @@ Plans:
 | 22. Public Pages (Fair Housing Checker, Trust, Extension Install) | v1.3 | 7/7 | Complete    | 2026-12-10 |
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 6/7 | In Progress|  |
 | 24. Investor Sensitivity Sliders | v1.3 | 6/7 | In Progress|  |
-| 25. Owned Portfolio | v1.3 | 7/11 | In Progress|  |
+| 25. Owned Portfolio | v1.3 | 8/11 | In Progress|  |
 | 26. HUD Fair Market Rent | v1.3 | 0/TBD | Not started | - |
