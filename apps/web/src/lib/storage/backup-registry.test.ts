@@ -11,9 +11,10 @@ import { RENTER_BACKUP_TABLES } from '#lib/features/renter/storage/tables.ts';
 import { INVESTOR_BACKUP_TABLES } from '#lib/features/investor/deals/tables.ts';
 import { AGENT_BACKUP_TABLES } from './agent/backup';
 import { STUDIO_BACKUP_TABLES } from './studio/tables';
+import { PORTFOLIO_BACKUP_TABLES } from '#lib/features/investor/portfolio/tables.ts';
 import { TranDb } from './db';
 
-/** Built-in registrations: Phase 3 prefs, Phase 4 data tables, Phase 5 AI drafts, Phase 6 renter, Phase 7 investor, Phase 8 agent, Phase 9 studio. */
+/** Built-in registrations: Phase 3 prefs, Phase 4 data tables, Phase 5 AI drafts, Phase 6 renter, Phase 7 investor, Phase 8 agent, Phase 9 studio, Phase 25 portfolio. */
 const DEFAULTS = [
 	{ name: 'prefs', label: 'Settings' },
 	...PHASE4_BACKUP_TABLES,
@@ -21,7 +22,8 @@ const DEFAULTS = [
 	...RENTER_BACKUP_TABLES,
 	...INVESTOR_BACKUP_TABLES,
 	...AGENT_BACKUP_TABLES,
-	...STUDIO_BACKUP_TABLES
+	...STUDIO_BACKUP_TABLES,
+	...PORTFOLIO_BACKUP_TABLES
 ];
 const DEFAULT_NAMES = DEFAULTS.map((t) => t.name);
 
@@ -52,6 +54,7 @@ describe('backup registry', () => {
 			...INVESTOR_BACKUP_TABLES,
 			...AGENT_BACKUP_TABLES,
 			...STUDIO_BACKUP_TABLES,
+			...PORTFOLIO_BACKUP_TABLES,
 			{ name: 'notes', label: 'Notes' }
 		]);
 	});

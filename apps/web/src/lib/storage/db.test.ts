@@ -5,6 +5,7 @@ import { AI_STORES } from '#lib/ai/storage/tables.ts';
 import { PHASE4_STORES } from '#lib/data/tables.ts';
 import { AGENT_STORES } from './agent/tables';
 import { STUDIO_STORES } from './studio/tables';
+import { PORTFOLIO_STORES } from '#lib/features/investor/portfolio/tables.ts';
 import { INVESTOR_STORES } from '#lib/features/investor/deals/tables.ts';
 import { freshIdb } from '#lib/storage/test-utils.ts';
 import { StorageBlockedError, TranDb, _resetDb, getDb, openDb } from './db';
@@ -29,7 +30,7 @@ afterEach(() => {
 });
 
 describe('TranDb', () => {
-	it("opens as 'tran' with the Phase 3, Phase 4 data, Phase 5 AI, Phase 6 renter, Phase 7 investor, Phase 8 agent and Phase 9 studio tables at version 7", async () => {
+	it("opens as 'tran' with the Phase 3, Phase 4 data, Phase 5 AI, Phase 6 renter, Phase 7 investor, Phase 8 agent and Phase 9 studio and Phase 25 portfolio tables at version 8", async () => {
 		const db = new TranDb(freshIdb());
 		await db.open();
 		expect(db.name).toBe('tran');
@@ -46,10 +47,11 @@ describe('TranDb', () => {
 				'buyBoxes',
 				'watchedZips',
 				...Object.keys(AGENT_STORES),
-				...Object.keys(STUDIO_STORES)
+				...Object.keys(STUDIO_STORES),
+				...Object.keys(PORTFOLIO_STORES)
 			].sort()
 		);
-		expect(db.verno).toBe(7);
+		expect(db.verno).toBe(8);
 		db.close();
 	});
 
@@ -79,7 +81,7 @@ describe('TranDb', () => {
 
 		const db = new TranDb(idb);
 		await db.open();
-		expect(db.verno).toBe(7);
+		expect(db.verno).toBe(8);
 		expect(await db.meta.get('lastBackupAt')).toEqual({
 			key: 'lastBackupAt',
 			value: '2026-10-01T00:00:00.000Z'
@@ -113,7 +115,7 @@ describe('TranDb', () => {
 
 		const db = new TranDb(idb);
 		await db.open();
-		expect(db.verno).toBe(7);
+		expect(db.verno).toBe(8);
 		expect(await db.deals.get('d1')).toEqual({ id: 'd1', updatedAt: '2026-10-01T00:00:00.000Z' });
 		const idx = (name: string) =>
 			db
@@ -175,10 +177,42 @@ describe('TranDb', () => {
 
 		const db = new TranDb(idb);
 		await db.open();
-		expect(db.verno).toBe(7);
+		expect(db.verno).toBe(8);
 		expect(await db.contacts.get('c1')).toEqual({ id: 'c1', stage: 'new' });
 		expect(await db.studioDraft.count()).toBe(0);
 		expect(await db.snapshots.count()).toBe(0);
+		db.close();
+	});
+
+	it('upgrades a version 7 database in place: studio rows kept, portfolio added empty', async () => {
+		const idb = freshIdb();
+		class V7 extends Dexie {
+			constructor() {
+				super('tran', idb);
+				this.version(1).stores({ meta: 'key', prefs: 'id, key, updatedAt' });
+				this.version(2).stores(PHASE4_STORES);
+				this.version(3).stores(AI_STORES);
+				this.version(4).stores({
+					renterShortlist: 'id, &listingId, status, updatedAt, deletedAt',
+					renterSearchMeta: 'id, updatedAt, deletedAt'
+				});
+				this.version(5).stores(INVESTOR_STORES);
+				this.version(6).stores(AGENT_STORES);
+				this.version(7).stores(STUDIO_STORES);
+			}
+		}
+		const old = new V7();
+		await old.table('snapshots').put({ id: 's1', updatedAt: '2026-12-01T00:00:00.000Z' });
+		old.close();
+
+		const db = new TranDb(idb);
+		await db.open();
+		expect(db.verno).toBe(8);
+		expect(await db.snapshots.get('s1')).toEqual({
+			id: 's1',
+			updatedAt: '2026-12-01T00:00:00.000Z'
+		});
+		expect(await db.portfolio.count()).toBe(0);
 		db.close();
 	});
 });

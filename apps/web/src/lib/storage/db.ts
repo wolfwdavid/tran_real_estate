@@ -20,6 +20,8 @@ import type { Activity, Contact, Task } from '@tran/core/agent/types';
 import { AGENT_STORES, type AgentProfileRow } from './agent/tables';
 import { STUDIO_STORES, type SnapshotRow, type StudioDraftRow } from './studio/tables';
 import type { StudioTool } from './studio/types';
+import { PORTFOLIO_STORES } from '#lib/features/investor/portfolio/tables.ts';
+import type { PortfolioRecord } from '#lib/features/investor/portfolio/schema.ts';
 
 /** LOCAL-ONLY bookkeeping (lastBackupAt, snooze, firstRecordAt). Never exported in a backup. */
 export interface MetaRow {
@@ -62,6 +64,8 @@ export class TranDb extends Dexie {
 	// Phase 9 Content Studio: one autosaved form per tool and frozen Market Snapshots (#lib/storage/studio).
 	studioDraft!: Table<StudioDraftRow, StudioTool>;
 	snapshots!: Table<SnapshotRow, string>;
+	// Phase 25: owned properties (#lib/features/investor/portfolio).
+	portfolio!: Table<PortfolioRecord, string>;
 
 	constructor(options?: DbOptions, name = 'tran') {
 		super(name, options);
@@ -84,6 +88,8 @@ export class TranDb extends Dexie {
 		this.version(6).stores(AGENT_STORES);
 		// Phase 9: studio forms and Market Snapshots (one new block, additive only).
 		this.version(7).stores(STUDIO_STORES);
+		// Phase 25: owned properties (one new block, additive only).
+		this.version(8).stores(PORTFOLIO_STORES);
 	}
 }
 

@@ -18,7 +18,7 @@
 import type { Page } from '@playwright/test';
 import { memoArtifactMeta } from '../../../src/lib/features/investor/memo/memo-meta';
 
-/** The 18 registered backup tables, in registry order. */
+/** The 19 registered backup tables, in registry order. */
 export const BACKUP_STORES = [
 	'prefs',
 	'ledger',
@@ -37,7 +37,8 @@ export const BACKUP_STORES = [
 	'activities',
 	'agentProfile',
 	'studioDraft',
-	'snapshots'
+	'snapshots',
+	'portfolio'
 ] as const;
 export type BackupStore = (typeof BACKUP_STORES)[number];
 
@@ -61,6 +62,8 @@ export const SEEDED = Object.freeze({
 	taskId: id(6),
 	activityId: id(7),
 	snapshotId: id(8),
+	portfolioId: id(12),
+	portfolioUnitId: id(13),
 	shortlistId: id(9),
 	ledgerId: id(10),
 	prefId: id(11),
@@ -394,6 +397,29 @@ function buildRows(now: number): Record<BackupStore, Row[]> {
 				ownerId: 'local',
 				updatedAt: iso,
 				schemaVersion: 1
+			}
+		],
+		portfolio: [
+			{
+				...stamp(SEEDED.portfolioId),
+				name: 'Seeded duplex on Birch Row',
+				address: '40 Birch Row',
+				propertyType: 'multi-family',
+				units: [
+					{
+						id: SEEDED.portfolioUnitId,
+						label: 'Unit 1',
+						rentCents: 120_000,
+						occupied: true,
+						leaseEnd: null
+					}
+				],
+				expenses: [],
+				paymentCents: null,
+				loanBalance: null,
+				valueEstimate: null,
+				notes: '',
+				analyzerVersion: 1
 			}
 		]
 	};

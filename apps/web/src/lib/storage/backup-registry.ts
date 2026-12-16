@@ -8,6 +8,7 @@ import { PHASE4_BACKUP_EXCLUDED, PHASE4_BACKUP_TABLES } from '#lib/data/tables.t
 import { RENTER_BACKUP_TABLES } from '#lib/features/renter/storage/tables.ts';
 import { INVESTOR_BACKUP_TABLES } from '#lib/features/investor/deals/tables.ts';
 import { AGENT_BACKUP_TABLES } from './agent/backup';
+import { PORTFOLIO_BACKUP_TABLES } from '#lib/features/investor/portfolio/tables.ts';
 import { STUDIO_BACKUP_TABLES } from './studio/tables';
 
 /** Any zod/mini schema satisfies this; the import preview rejects a file with a failing row. */
@@ -53,7 +54,9 @@ const DEFAULT_TABLES: readonly BackupTable[] = [
 	...AGENT_BACKUP_TABLES,
 	// Phase 9: 'Studio forms' (studioDraft) and 'Market Snapshots' (snapshots), each with a record
 	// schema (snapshots also re-run the aggregate-only privacy guard on import).
-	...STUDIO_BACKUP_TABLES
+	...STUDIO_BACKUP_TABLES,
+	// Phase 25: 'Owned properties' (portfolio).
+	...PORTFOLIO_BACKUP_TABLES
 ];
 
 let tables: BackupTable[] = DEFAULT_TABLES.map((t) => ({ ...t }));

@@ -109,12 +109,12 @@ function snapshot(over: Partial<SnapshotRecord> = {}): SnapshotRecord {
 	};
 }
 
-describe('TranDb version 7 (studio tables)', () => {
-	it('adds studioDraft (keyed by tool) and snapshots (id, createdAt, zip) at version 7', async () => {
+describe('TranDb studio tables (added at version 7)', () => {
+	it('adds studioDraft (keyed by tool) and snapshots (id, createdAt, zip) at version 7, still present at 8', async () => {
 		const db = new TranDb(freshIdb());
 		extra.push(db);
 		await db.open();
-		expect(db.verno).toBe(7);
+		expect(db.verno).toBe(8);
 		expect(STUDIO_STORES).toEqual({ studioDraft: 'tool', snapshots: 'id, createdAt, zip' });
 		expect(db.table('studioDraft').schema.primKey.name).toBe('tool');
 		expect(db.table('snapshots').schema.primKey.name).toBe('id');

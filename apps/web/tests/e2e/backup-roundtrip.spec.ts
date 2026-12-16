@@ -47,7 +47,8 @@ const LABELS: Readonly<Record<BackupStore, string>> = {
 	activities: 'Activity',
 	agentProfile: 'Agent profile',
 	studioDraft: 'Studio forms',
-	snapshots: 'Market Snapshots'
+	snapshots: 'Market Snapshots',
+	portfolio: 'Owned properties'
 };
 
 /** support/seed.ts marks a tab as seeded with this flag so its init script does not re-seed. */
