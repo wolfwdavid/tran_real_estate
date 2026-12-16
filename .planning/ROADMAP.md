@@ -120,7 +120,19 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
   3. Investor records a loan balance and their own value estimate per property and sees total debt and equity
   4. Investor sees upcoming lease end dates across all owned properties
   5. The portfolio is in the JSON backup export, restores on import, and a backup made before this phase (with no portfolio) still imports
-**Plans**: TBD
+**Plans**: 11 plans
+Plans:
+- [ ] 25-01-PLAN.md — Core portfolio math: all-cash analyze() shell, cash flow, DSCR, rollups, lease ends, entered-date stamp, with mutation proof
+- [ ] 25-02-PLAN.md — Portfolio schema, Dexie version(8), backup registry entry, every pinned test, and the old-backup import tests
+- [ ] 25-03-PLAN.md — Dates, Owned-tag helper, portfolio repo (tombstone, restore, firstRecordAt), synthetic sample fixture
+- [ ] 25-04-PLAN.md — ExpenseLines reuse spike, copy module with tone test, totals strip and lease ends panels
+- [ ] 25-05-PLAN.md — Pure view-model, property card and presentational portfolio body (empty, sample, real)
+- [ ] 25-06-PLAN.md — Form model with Mark-as-owned prefill, units editor and add/edit dialog with browser tests
+- [ ] 25-07-PLAN.md — Portfolio page wiring, sample-versus-real rule, remove with inline Undo, the new route
+- [ ] 25-08-PLAN.md — Mark as owned and Owned tag on saved deals, nav, overview card, route registries and their pinned tests
+- [ ] 25-09-PLAN.md — Privacy page, settings storage lists, README and the pinned privacy sentence name owned properties
+- [ ] 25-10-PLAN.md — E2E: functional flows, zero-call proof, axe and overflow sweeps, backup round trip, root and sub runs
+- [ ] 25-11-PLAN.md — Phase gate on fresh builds across all projects, validation map, owner UAT checkpoint
 **UI hint**: yes
 **Note**: The only Dexie schema bump of the milestone; the backup registry and its pinned tests change in the same phase.
 
