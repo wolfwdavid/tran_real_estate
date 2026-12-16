@@ -65,7 +65,6 @@ export interface PortfolioTotals {
 	unitsOccupied: number;
 	occupancyPct: number | null;
 	debtCents: number | null;
-	debtCount: number;
 	equityCents: number | null;
 	equityCovered: number;
 	propertyCount: number;
@@ -132,7 +131,6 @@ export function portfolioTotals(items: readonly OwnedMath[]): PortfolioTotals {
 		unitsOccupied: 0,
 		occupancyPct: null,
 		debtCents: null,
-		debtCount: 0,
 		equityCents: null,
 		equityCovered: 0,
 		propertyCount: items.length
@@ -148,7 +146,6 @@ export function portfolioTotals(items: readonly OwnedMath[]): PortfolioTotals {
 		t.unitsOccupied += f.unitsOccupied;
 		if (f.loanBalanceCents !== null) {
 			t.debtCents = (t.debtCents ?? 0) + f.loanBalanceCents;
-			t.debtCount += 1;
 		}
 		if (f.equityCents !== null) {
 			t.equityCents = (t.equityCents ?? 0) + f.equityCents;

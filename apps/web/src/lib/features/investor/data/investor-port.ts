@@ -289,7 +289,7 @@ export function useInvestorPort(): InvestorDataPort {
 }
 
 /**
- * The current data source ('sample', 'live', or null until the mode settles), for views that only
+ * The current data source ('sample', 'rentcast', or null until the mode settles), for views that only
  * need to know whether sample data applies. Call during component initialisation, read lazily.
  */
 export function useModeSource(): () => string | null {

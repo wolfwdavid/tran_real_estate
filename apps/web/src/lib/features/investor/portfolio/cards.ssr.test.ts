@@ -176,7 +176,6 @@ describe('PortfolioView', () => {
 		today: TODAY,
 		onadd: () => {},
 		onedit: () => {},
-		onremoving: () => {},
 		onremove: noop,
 		ondeletefailed: () => {}
 	});

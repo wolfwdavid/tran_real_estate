@@ -263,7 +263,6 @@
 		{today}
 		onadd={openAdd}
 		onedit={openEdit}
-		onremoving={() => undefined}
 		{onremove}
 		ondeletefailed={removeFailed}
 		bind:emptyHeadingEl

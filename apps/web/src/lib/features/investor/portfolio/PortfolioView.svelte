@@ -18,7 +18,6 @@
 		today: string;
 		onadd: () => void;
 		onedit: (id: string) => void;
-		onremoving: (id: string) => void;
 		onremove: (id: string) => Promise<void>;
 		ondeletefailed: (id: string) => void;
 		/** The empty-state heading, for the page's focus handshake after the last removal. */
@@ -31,7 +30,6 @@
 		today,
 		onadd,
 		onedit,
-		onremoving,
 		onremove,
 		ondeletefailed,
 		emptyHeadingEl = $bindable(null)
@@ -80,7 +78,7 @@
 	<ul class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-portfolio-list>
 		{#each model.cards as view (view.property.id)}
 			<li class="min-w-0">
-				<PropertyCard {view} {sample} {onedit} {onremoving} {onremove} {ondeletefailed} />
+				<PropertyCard {view} {sample} {onedit} {onremove} {ondeletefailed} />
 			</li>
 		{/each}
 	</ul>

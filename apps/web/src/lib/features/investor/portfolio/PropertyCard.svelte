@@ -21,20 +21,11 @@
 		/** Epoch ms for the relative "Updated" line. */
 		now?: number;
 		onedit?: (id: string) => void;
-		onremoving?: (id: string) => void;
 		onremove?: (id: string) => Promise<void>;
 		ondeletefailed?: (id: string) => void;
 	}
 
-	let {
-		view,
-		sample,
-		now = Date.now(),
-		onedit,
-		onremoving,
-		onremove,
-		ondeletefailed
-	}: Props = $props();
+	let { view, sample, now = Date.now(), onedit, onremove, ondeletefailed }: Props = $props();
 
 	const property = $derived(view.property);
 	const f = $derived(view.figures);
@@ -90,7 +81,6 @@
 	let removed = false;
 
 	async function remove(): Promise<void> {
-		onremoving?.(id);
 		try {
 			await onremove?.(id);
 		} catch (error) {

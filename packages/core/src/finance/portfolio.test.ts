@@ -186,13 +186,11 @@ describe('value and equity (INV-12, D-10, D-24, mutation 3)', () => {
 		expect(t.equityCovered).toBe(3);
 		expect(t.equityCents).toBe(15_000_000 + 30_000_000 + 8_000_000);
 		expect(t.debtCents).toBe(15_000_000 + 2_000_000 + 5_000_000);
-		expect(t.debtCount).toBe(3);
 	});
 
 	test('no balances give null debt, no values give null equity', () => {
 		const t = portfolioTotals([property({ loanBalance: null, valueEstimate: null })]);
 		expect(t.debtCents).toBeNull();
-		expect(t.debtCount).toBe(0);
 		expect(t.equityCents).toBeNull();
 		expect(t.equityCovered).toBe(0);
 	});
