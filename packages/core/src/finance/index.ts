@@ -16,3 +16,4 @@ export * from './memo-language.js';
 export * from './analysis-hash.js';
 export * from './calculators.js';
 export * from './tool-inputs.js';
+export * from './portfolio.js';
