@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: executing
-stopped_at: Phase 25 context gathered; Phase 24 still at owner UAT
-last_updated: "2026-12-16T15:29:39.052Z"
+stopped_at: Phase 25 planned (11 plans); Phase 24 still at owner UAT
+last_updated: "2026-12-16T16:22:44.195Z"
 last_activity: 2026-12-13
 progress:
   total_phases: 5
   completed_phases: 2
-  total_plans: 21
+  total_plans: 32
   completed_plans: 20
   percent: 40
 ---
@@ -846,9 +846,9 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-16T15:29:39.036Z
-Stopped at: Phase 25 context gathered; Phase 24 still at owner UAT
-Resume file: .planning/phases/25-owned-portfolio/25-CONTEXT.md
+Last session: 2026-12-16T16:22:44.140Z
+Stopped at: Phase 25 planned (11 plans); Phase 24 still at owner UAT
+Resume file: .planning/phases/25-owned-portfolio/25-01-PLAN.md
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
 ## Deferred Items
