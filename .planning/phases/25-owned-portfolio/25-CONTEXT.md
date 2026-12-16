@@ -47,6 +47,14 @@ Out of scope: tax, depreciation, IRR, appraisal or sell/hold signals; rent ledge
 - **D-21:** Copy stays within project rules: numbers only, no advice or verdict wording, no "appraisal" or "market value" for the investor's estimate, Fair Housing banned-terms gate and the memo's advice-language check cover the page, light theme only.
 - **D-22:** Sample data is synthetic and passes `guard-real-data`.
 
+### Settled after research (2026-12-16, owner-approved)
+- **D-23:** Sample properties show only when sample mode is on and there are zero real properties. Invented figures never mix into real totals. This narrows D-08.
+- **D-24:** A blank loan balance counts as $0 in equity, so equity equals the value estimate. When a monthly payment is entered but no balance, the card shows a note (shape: "No loan balance entered"). D-10 still holds for a blank value estimate: that property is left out of equity and the coverage line says so.
+- **D-25:** On "Mark as owned" the deal's price appears as a read-only line (shape: "Price on the saved deal: $X") and is kept only in the stored original inputs. There is no editable purchase price or purchase date field, and "Your value estimate" starts blank. This narrows D-13.
+- **D-26:** A saved deal's other income is not carried over. The form shows one line saying so (shape: "Other income of $X on the saved deal is not carried over."). No other-income field.
+- **D-27:** [informational] A replace-mode import of a backup made before this phase clears the local portfolio, as it does for every other table. The existing import preview text is the warning; a test covers it.
+- **D-28:** [informational] Saved deals have no Undo today (`DealCard` uses `ConfirmDialog` with "can't be undone" copy). The portfolio's remove flow in D-07 is: confirm dialog, tombstone, then an inline Undo line that restores the row, using the investor-portal `SensitivityUndo.svelte` (the agent component cannot be imported across the portal boundary). Saved deals are not changed.
+
 ### Claude's Discretion
 - How D-09 (typed payment) and D-02 (no vacancy allowance) are fed to `analyze()` without new math: for example an all-cash analysis for NOI, then subtracting the typed payment. The researcher must confirm cap rate and DSCR stay consistent with analyzer definitions and say so if any figure needs its own formula.
 - Which property-level fields the form carries beyond the decided ones (purchase price and date, unit label defaults, expense line set), and which are required.
