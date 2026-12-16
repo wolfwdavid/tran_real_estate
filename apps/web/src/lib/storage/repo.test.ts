@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { backupReminderDue } from '@tran/core';
+import { createPortfolioRepo } from '#lib/features/investor/portfolio/portfolioRepo.ts';
 import { freshIdb } from '#lib/storage/test-utils.ts';
 import { _resetBackupRegistry, registerBackupTable } from './backup-registry';
 import { TranDb, type PrefRecord } from './db';
@@ -146,5 +148,55 @@ describe('meta', () => {
 		registerBackupTable({ name: 'savedSearches', label: 'Saved searches' });
 		await prefsRepo().put({ key: 'a', value: 1 });
 		expect((await readReminderInput(db, new Date())).hasRecords).toBe(true);
+	});
+});
+
+describe('backup reminder with a portfolio record (INV-14)', () => {
+	const base = {
+		name: 'Maple Row',
+		address: '',
+		propertyType: null,
+		units: [
+			{
+				id: '00000000-0000-4000-8000-0000000000a1',
+				label: 'Unit A',
+				rentCents: 90_000,
+				occupied: true,
+				leaseEnd: null
+			}
+		],
+		expenses: [],
+		paymentCents: null,
+		valueEstimateCents: null,
+		loanBalanceCents: null,
+		notes: ''
+	};
+	const portfolioRepo = () =>
+		createPortfolioRepo(db, {
+			now: clock(Date.parse('2026-10-01T12:00:00.000Z')),
+			today: () => '2026-10-01'
+		});
+
+	it('a portfolio row alone counts as a record and stamps firstRecordAt', async () => {
+		const rec = await portfolioRepo().createProperty(base);
+		const input = await readReminderInput(db, new Date('2026-10-04T00:00:00.000Z'));
+		expect(input.hasRecords).toBe(true);
+		expect(input.firstRecordAt).toBe(rec.createdAt);
+	});
+
+	it('a tombstoned portfolio row alone is not a record', async () => {
+		const repo = portfolioRepo();
+		const rec = await repo.createProperty(base);
+		await repo.removeProperty(rec.id);
+		const input = await readReminderInput(db, new Date('2026-10-04T00:00:00.000Z'));
+		expect(input.hasRecords).toBe(false);
+	});
+
+	it('the reminder is due after 7 days with only a portfolio row', async () => {
+		await portfolioRepo().createProperty(base);
+		const early = await readReminderInput(db, new Date('2026-10-07T12:00:00.000Z'));
+		expect(backupReminderDue(early).due).toBe(false);
+		const late = await readReminderInput(db, new Date('2026-10-08T12:00:00.000Z'));
+		expect(backupReminderDue(late)).toEqual({ due: true, days: 7, never: true });
 	});
 });
