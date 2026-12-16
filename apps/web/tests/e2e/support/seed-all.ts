@@ -64,6 +64,7 @@ export const SEEDED = Object.freeze({
 	snapshotId: id(8),
 	portfolioId: id(12),
 	portfolioUnitId: id(13),
+	portfolioName: 'Seeded duplex on Birch Row',
 	shortlistId: id(9),
 	ledgerId: id(10),
 	prefId: id(11),
@@ -402,7 +403,7 @@ function buildRows(now: number): Record<BackupStore, Row[]> {
 		portfolio: [
 			{
 				...stamp(SEEDED.portfolioId),
-				name: 'Seeded duplex on Birch Row',
+				name: SEEDED.portfolioName,
 				address: '40 Birch Row',
 				propertyType: 'multi-family',
 				units: [

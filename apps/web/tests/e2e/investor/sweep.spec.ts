@@ -2,7 +2,7 @@
 // Mirrors 06-22's renter-demo-credible matrix: every investor route plus the memo print route x
 // {keyless, mocked key} x {root, sub} base (the two Playwright projects), WITH REAL DATA LOADED.
 //
-// Each mode seeds once, through the shipped UI, then sweeps all nine URLs in the same page:
+// Each mode seeds once, through the shipped UI, then sweeps all ten URLs in the same page:
 //   Try a sample deal -> Save deal -> Save as a new deal (two deals to compare); Draft a memo on
 //   the first and wait for the stream to end; watch one ZIP; create and check one buy box.
 // Each URL, after its ready marker (h1 visible, "Loading your investor data…" gone, both chart SVGs
@@ -276,6 +276,17 @@ function targets(s: Seeded): SweepTarget[] {
 			}
 		},
 		{
+			url: 'investor/portfolio/',
+			label: 'portfolio',
+			ready: async (page) => {
+				await noLoading(page);
+				// Keyless shows the three invented samples; with a key and no rows it is the empty state.
+				await expect(
+					page.locator('[data-property-card], [data-portfolio-empty]').first()
+				).toBeVisible();
+			}
+		},
+		{
 			url: `investor/compare/?ids=${id},${id2}`,
 			label: 'compare',
 			ready: async (page) => {
@@ -338,7 +349,7 @@ function targets(s: Seeded): SweepTarget[] {
 	];
 }
 
-/** Sweeps the nine URLs; returns how many visible Sample data chips it saw at 1280px. */
+/** Sweeps the ten URLs; returns how many visible Sample data chips it saw at 1280px. */
 async function sweep(page: Page, s: Seeded, mode: 'keyless' | 'mocked'): Promise<number> {
 	let chips = 0;
 	for (const t of targets(s)) {

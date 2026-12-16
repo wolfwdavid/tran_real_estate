@@ -175,6 +175,9 @@ test('every backup table survives a Settings export, wipe and import, at 0 RentC
 	await page.goto('investor/deals/');
 	await expect(page.getByRole('heading', { name: SEEDED.dealName })).toBeVisible();
 
+	await page.goto('investor/portfolio/');
+	await expect(page.getByRole('heading', { level: 3, name: SEEDED.portfolioName })).toBeVisible();
+
 	await page.goto('investor/buy-boxes/');
 	await expect(page.getByText(SEEDED.buyBoxName).first()).toBeVisible();
 
