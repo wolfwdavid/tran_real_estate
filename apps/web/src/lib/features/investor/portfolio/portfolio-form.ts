@@ -9,9 +9,11 @@ import {
 	MAX_UNIT_RENT_CENTS,
 	analyze,
 	defaultExpenseLines,
+	ownedInputs,
 	parseMoneyInput,
 	parsePercentInput,
 	stampEntered,
+	type DealAnalysis,
 	type DealInputs
 } from '@tran/core/finance';
 import {
@@ -34,6 +36,9 @@ import {
 	type OwnedExpenseLine,
 	type PortfolioRecord
 } from './schema';
+
+/** The dialog hands this to the page; re-exported so components never import the repo. */
+export type { PortfolioCreateInput };
 
 export interface UnitForm {
 	id: string;
@@ -271,4 +276,31 @@ export function validatePropertyForm(form: PropertyForm): FormValidation {
 		...(form.atPurchase ? { atPurchase: form.atPurchase } : {})
 	};
 	return { errors, expenseErrors, firstInvalid: null, count: 0, input };
+}
+
+/**
+ * Live analysis behind the dialog's expense lines: occupied rent plus the lines that parse.
+ * Entries that do not parse count as $0 or are skipped here; Save reports them.
+ */
+const moneyOrZero = (text: string): number => {
+	const r = parseMoneyInput(text);
+	return r.ok ? (r.value ?? 0) : 0;
+};
+
+export function liveAnalysis(form: PropertyForm): DealAnalysis {
+	return analyze(
+		ownedInputs({
+			units: form.units.map((u) => ({
+				id: u.id,
+				label: u.label,
+				rentCents: moneyOrZero(u.rent),
+				occupied: u.occupied,
+				leaseEnd: null
+			})),
+			expenses: form.expenses.map(lineFromForm).filter(isOwnedLine),
+			paymentCents: null,
+			loanBalance: null,
+			valueEstimate: null
+		})
+	);
 }
