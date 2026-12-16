@@ -122,7 +122,7 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
   5. The portfolio is in the JSON backup export, restores on import, and a backup made before this phase (with no portfolio) still imports
 **Plans**: 11 plans
 Plans:
-- [ ] 25-01-PLAN.md — Core portfolio math: all-cash analyze() shell, cash flow, DSCR, rollups, lease ends, entered-date stamp, with mutation proof
+- [x] 25-01-PLAN.md — Core portfolio math: all-cash analyze() shell, cash flow, DSCR, rollups, lease ends, entered-date stamp, with mutation proof
 - [ ] 25-02-PLAN.md — Portfolio schema, Dexie version(8), backup registry entry, every pinned test, and the old-backup import tests
 - [ ] 25-03-PLAN.md — Dates, Owned-tag helper, portfolio repo (tombstone, restore, firstRecordAt), synthetic sample fixture
 - [ ] 25-04-PLAN.md — ExpenseLines reuse spike, copy module with tone test, totals strip and lease ends panels
@@ -177,5 +177,5 @@ Plans:
 | 22. Public Pages (Fair Housing Checker, Trust, Extension Install) | v1.3 | 7/7 | Complete    | 2026-12-10 |
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 6/7 | In Progress|  |
 | 24. Investor Sensitivity Sliders | v1.3 | 6/7 | In Progress|  |
-| 25. Owned Portfolio | v1.3 | 0/TBD | Not started | - |
+| 25. Owned Portfolio | v1.3 | 1/11 | In Progress|  |
 | 26. HUD Fair Market Rent | v1.3 | 0/TBD | Not started | - |
