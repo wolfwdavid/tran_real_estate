@@ -30,6 +30,8 @@ export interface UnitRowView {
 export interface CardView {
 	property: ViewProperty;
 	figures: OwnedFigures;
+	/** Whole percent of units occupied, from the core totals. */
+	occupancyPct: number;
 	notes: CardNoteKey[];
 	units: UnitRowView[];
 }
@@ -97,6 +99,7 @@ export function buildPortfolioView(
 		return {
 			property,
 			figures,
+			occupancyPct: portfolioTotals([toMath(property)]).occupancyPct ?? 0,
 			notes: cardNotes(figures, property),
 			units: unitRows(property, today)
 		};
