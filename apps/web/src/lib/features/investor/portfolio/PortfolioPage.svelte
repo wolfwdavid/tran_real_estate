@@ -37,8 +37,13 @@
 	const modeSource = useModeSource();
 	const live = portfolioLive();
 
-	// Set once in onMount: SSR and prerender show only the loading line (no empty-state flash).
+	// Null until onMount (SSR and prerender show only the loading line, no empty-state flash), then
+	// refreshed when the tab turns visible again and when a dialog opens, so a tab left open past
+	// midnight does not keep yesterday's lease view or entered-on chip. No timers.
 	let today = $state<string | null>(null);
+	const refreshToday = (): void => {
+		today = localToday();
+	};
 	const visible = $derived(
 		today === null
 			? ({ state: 'loading' } as const)
@@ -101,6 +106,7 @@
 	const undoLine = () => document.getElementById('portfolio-undo');
 
 	function openAdd(): void {
+		refreshToday();
 		initial = emptyPropertyForm(newId);
 		notices = duplicateName = previous = undefined;
 		session = { mode: 'add', opener: 'add' };
@@ -110,6 +116,7 @@
 	function openEdit(id: string): void {
 		const r = live.current?.find((p) => p.id === id);
 		if (!r) return;
+		refreshToday();
 		initial = formFromRecord(r);
 		notices = duplicateName = undefined;
 		previous = { valueEstimate: r.valueEstimate, loanBalance: r.loanBalance };
@@ -187,7 +194,7 @@
 	}
 
 	onMount(() => {
-		today = localToday();
+		refreshToday();
 		const from = new URLSearchParams(location.search).get('from');
 		if (!from) return;
 		void (async () => {
@@ -206,10 +213,17 @@
 				? rows.find((p) => p.sourceDealId === from)?.name
 				: undefined;
 			session = { mode: 'mark', opener: 'page' };
+			refreshToday();
 			open = true;
 		})();
 	});
 </script>
+
+<svelte:document
+	onvisibilitychange={() => {
+		if (document.visibilityState === 'visible' && today !== null) refreshToday();
+	}}
+/>
 
 <div class="max-w-reading">
 	<div class="flex flex-wrap items-start justify-between gap-4">

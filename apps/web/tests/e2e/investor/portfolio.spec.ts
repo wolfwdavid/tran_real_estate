@@ -452,6 +452,43 @@ test('opening and reloading the portfolio with a key and stored rows spends 0 Re
 	expect(rc.count(), 'RentCast calls from the portfolio page').toBe(0);
 });
 
+test('a tab left open past midnight refreshes the date when it becomes visible again', async ({
+	page,
+	net
+}) => {
+	await freezeClock(page);
+	await goLive(page, net);
+	await openPortfolio(page);
+	await addProperty(page, { name: 'Midnight Flat', units: [{ rent: '1000', lease: SOON_LEASE }] });
+	const row = page.locator('[data-lease-row]');
+	await expect(row).toContainText('ends in 30 days');
+
+	await freezeClock(page, LATER);
+	await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	await expect(row).toContainText('ends in 25 days');
+});
+
+test('editing the older of two properties keeps focus on its card after it re-sorts', async ({
+	page,
+	net
+}) => {
+	await goLive(page, net);
+	await openPortfolio(page);
+	await addProperty(page, { name: 'Older Duplex' });
+	await addProperty(page, { name: 'Newer Duplex' });
+	await expect(cards(page).first()).toContainText('Newer Duplex');
+
+	await cardOf(page, 'Older Duplex')
+		.getByRole('button', { name: /^Edit property/ })
+		.click();
+	await put(dialog(page), '#property-value', '250000');
+	await dialog(page).getByRole('button', { name: 'Save changes' }).click();
+	await expect(dialog(page)).toHaveCount(0);
+
+	await expect(cards(page).first()).toContainText('Older Duplex');
+	await expect(page.getByRole('heading', { level: 3, name: 'Older Duplex' })).toBeFocused();
+});
+
 // ---- 7. keyboard walk ------------------------------------------------------------------------
 
 test('keyboard only: add, add and remove a unit, save, edit, remove, undo', async ({
