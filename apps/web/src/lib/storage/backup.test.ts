@@ -17,6 +17,7 @@ import { freshIdb } from '#lib/storage/test-utils.ts';
 import { _resetBackupRegistry, listBackupTables, registerBackupTable } from './backup-registry';
 import { TranDb, type DbOptions, type PrefRecord } from './db';
 import { META, getMeta, setMeta } from './meta';
+import type { PortfolioRecord } from '#lib/features/investor/portfolio/schema.ts';
 import {
 	applyImport,
 	buildBackupText,
@@ -388,5 +389,78 @@ describe('applyImport', () => {
 		const preview = await previewImport(db, fileLike(backupText({ prefs: [] })).file);
 		registerBackupTable({ name: 'notes', label: 'Notes' });
 		await expectCode(applyImport(db, preview, 'merge'), 'invalid');
+	});
+});
+
+describe('portfolio table (INV-14)', () => {
+	const uuid = (k: number) => `5eed0000-0000-4000-8000-${String(k).padStart(12, '0')}`;
+	const property = (k: number, over: Record<string, unknown> = {}): PortfolioRecord =>
+		({
+			...newSyncable({ id: uuid(k), now: LATER, schemaVersion: 1 }),
+			analyzerVersion: 1,
+			name: `Fictional property ${k}`,
+			address: '12 Maple Ct',
+			propertyType: null,
+			units: [
+				{ id: uuid(100 + k), label: 'Unit 1', rentCents: 100_000, occupied: true, leaseEnd: null }
+			],
+			expenses: [],
+			paymentCents: null,
+			loanBalance: null,
+			valueEstimate: null,
+			notes: '',
+			...over
+		}) as PortfolioRecord;
+
+	it('a file with no `portfolio` key previews as 0 add and 0 update and merges as a no-op', async () => {
+		const local = property(1);
+		await db.portfolio.put(local);
+		const text = backupText({ prefs: [pref('a', 1, LATER)] });
+
+		const preview = await previewImport(db, fileLike(text).file);
+		expect(preview.tables).toContain('portfolio');
+		const row = preview.merge.perTable.find((t) => t.table === 'portfolio');
+		expect(row).toMatchObject({ add: 0, update: 0 });
+		await applyImport(db, preview, 'merge');
+		expect(await db.portfolio.toArray()).toEqual([local]);
+	});
+
+	it('a file holding one portfolio row previews as 1 add and round-trips', async () => {
+		const incoming = property(2);
+		const preview = await previewImport(db, fileLike(backupText({ portfolio: [incoming] })).file);
+		expect(preview.merge.perTable.find((t) => t.table === 'portfolio')).toMatchObject({ add: 1 });
+		await applyImport(db, preview, 'merge');
+		expect(await db.portfolio.get(incoming.id)).toEqual(incoming);
+	});
+
+	it('a vacancy-kind expense line is rejected as invalid', async () => {
+		const line = { id: 'v', kind: 'vacancy', name: 'Vacancy', unit: 'pct', bps: 500 };
+		const text = backupText({ portfolio: [property(3, { expenses: [line] })] });
+		await expectCode(previewImport(db, fileLike(text).file), 'invalid');
+	});
+
+	it('negative cents are rejected as invalid', async () => {
+		const text = backupText({ portfolio: [property(4, { paymentCents: -1 })] });
+		await expectCode(previewImport(db, fileLike(text).file), 'invalid');
+	});
+
+	it('replace import of a backup made before the portfolio clears the local portfolio (D-27)', async () => {
+		await db.portfolio.put(property(5));
+		const text = backupText({ prefs: [pref('a', 1, LATER)] });
+		const preview = await previewImport(db, fileLike(text).file);
+		expect(preview.replace.perTable.find((t) => t.table === 'portfolio')).toMatchObject({
+			delete: 1
+		});
+		await applyImport(db, preview, 'replace');
+		expect(await db.portfolio.count()).toBe(0);
+	});
+
+	it('export includes the portfolio table with its rows', async () => {
+		const row = property(6);
+		await db.portfolio.put(row);
+		const out = await buildBackupText(db, { now: NOW, knownSecrets: [] });
+		const env = JSON.parse(out.text) as { tables: Record<string, { id: string }[]> };
+		expect(env.tables.portfolio.map((r) => r.id)).toEqual([row.id]);
+		expect(out.counts.portfolio).toBe(1);
 	});
 });
