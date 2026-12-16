@@ -103,7 +103,11 @@
 
 <div data-calendar-export class="mt-4 flex flex-col gap-1">
 	<!-- Not disabled while loading: a disabled button drops focus, and the dialog would then have nothing to return it to. start() ignores a second press. -->
-	<Button variant="outline" class="min-h-11 self-start" onclick={() => start(undefined)}>
+	<Button
+		variant="outline"
+		class="h-auto min-h-11 self-start py-2 whitespace-normal"
+		onclick={() => start(undefined)}
+	>
 		<CalendarArrowDown size={16} aria-hidden="true" />
 		Download a calendar file (.ics)
 	</Button>
