@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: executing
-stopped_at: "Phase 25 plan 10 complete"
+stopped_at: "Phase 25 plan 11: gate run, 25-HUMAN-UAT.md written, awaiting owner UAT (audit:deps semver advisory open)"
 last_updated: "2026-12-16T16:22:44.195Z"
 last_activity: 2026-12-16
 progress:
