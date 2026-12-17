@@ -1,7 +1,15 @@
 // Banned-terms copy-compliance gate: pure rules table, UI-SPEC negatives, CLI non-vacuity against
 // throwaway trees under os.tmpdir(), and real-scope coverage. Nothing here writes into this repo.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	statSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -11,6 +19,8 @@ import {
 	AGENT_BANNED,
 	AGENT_SCOPES,
 	EXCLUDED,
+	FMR_BANNED,
+	FMR_SCOPE,
 	INVESTOR_BANNED,
 	INVESTOR_SCOPES,
 	RENTER_BANNED,
@@ -643,5 +653,91 @@ describe('Fair Housing example ad (D-03)', () => {
 
 	test('the example file is outside every scanned folder', () => {
 		expect(SCOPE.some((dir) => EXAMPLE_FILE.startsWith(`${dir}/`))).toBe(false);
+	});
+});
+
+describe('HUD Fair Market Rent scope (Phase 26)', () => {
+	const COPY = 'apps/web/src/lib/features/shared/fmr/copy.ts';
+	const LOADER = 'apps/web/src/lib/data/hud/load.ts';
+	const CORE = 'packages/core/src/markets/fmr.ts';
+	const CLEAN_PAGE = '<p>Clean copy.</p>\n';
+	const hasTerm = (hits: string[], label: string) =>
+		hits.some((h) => h.includes(`banned term "${label}"`));
+
+	test.each([COPY, LOADER, CORE])(
+		'%s is scanned under global, renter, investor and FMR lists',
+		(f) => {
+			expect(hasTerm(findBanned(f, 'Guaranteed rent'), 'guarantee')).toBe(true);
+			expect(hasTerm(findBanned(f, 'This unit is still available'), 'still available')).toBe(true);
+			expect(hasTerm(findBanned(f, 'The market value of the unit'), 'market value')).toBe(true);
+			expect(hasTerm(findBanned(f, 'A good deal'), 'good deal')).toBe(true);
+			expect(hasTerm(findBanned(f, 'We recommend this'), 'we recommend')).toBe(true);
+			expect(hasTerm(findBanned(f, 'The fair rent is $1,000'), 'fair rent')).toBe(true);
+		}
+	);
+
+	test('"fair rent" is caught across a line wrap', () => {
+		expect(hasTerm(findBanned(COPY, 'the fair\n\t\trent here'), 'fair rent')).toBe(true);
+	});
+
+	test.each(['fair-rent', 'FairRentCheck', 'Fair Market Rent', 'fairness of rent'])(
+		'%j is not flagged by the FMR list',
+		(text) => {
+			expect(hasTerm(findBanned(COPY, text), 'fair rent')).toBe(false);
+		}
+	);
+
+	test('"fair rent" outside the FMR scope is not flagged by the FMR list; global terms still hit', () => {
+		const other = 'apps/web/src/lib/components/x.ts';
+		expect(hasTerm(findBanned(other, 'the fair rent'), 'fair rent')).toBe(false);
+		expect(
+			hasTerm(findBanned('apps/web/src/lib/features/shared/fmr2/x.ts', 'fair rent'), 'fair rent')
+		).toBe(false);
+		expect(hasTerm(findBanned(other, 'guaranteed'), 'guarantee')).toBe(true);
+	});
+
+	test('the FMR list, its scope and the pinned lists are exactly as expected', () => {
+		expect(FMR_BANNED.map(([label]) => label)).toEqual(['fair rent']);
+		expect(FMR_SCOPE).toEqual([
+			'apps/web/src/lib/features/shared/fmr/',
+			'apps/web/src/lib/data/hud/',
+			'packages/core/src/markets/fmr.ts'
+		]);
+		expect(RENTER_BANNED).toHaveLength(11);
+		expect(INVESTOR_BANNED).toHaveLength(8);
+		expect(RENTER_SCOPES.some((s) => COPY.startsWith(s))).toBe(false);
+		expect(INVESTOR_SCOPES.some((s) => COPY.startsWith(s))).toBe(false);
+	});
+
+	test('SCOPE walks the two new folders', () => {
+		expect(SCOPE).toEqual(
+			expect.arrayContaining(['apps/web/src/lib/features/shared/fmr', 'apps/web/src/lib/data/hud'])
+		);
+		for (const rel of [COPY, LOADER]) {
+			withTree({ [rel]: CLEAN_PAGE }, (dir) => {
+				expect(collectFiles(dir)).toEqual([rel]);
+			});
+		}
+	});
+
+	test('CLI non-vacuity: a planted "fair rent" in the fmr folders fails, the same line elsewhere passes', () => {
+		const line = "export const x = 'the fair rent';\n";
+		for (const rel of [COPY, LOADER]) {
+			withTree({ [rel]: line, [PAGE]: CLEAN_PAGE }, (dir) => {
+				const r = runCli(dir);
+				expect(r.status, rel).toBe(1);
+				expect(r.out).toContain('fair rent');
+				expect(r.out).toContain(rel);
+			});
+		}
+		withTree({ 'apps/web/src/lib/components/x.ts': line, [PAGE]: CLEAN_PAGE }, (dir) => {
+			expect(runCli(dir).status).toBe(0);
+		});
+	});
+
+	test('the core fmr module holds no label string and is clean under the FMR scope', () => {
+		const text = readFileSync(join(REPO_ROOT, CORE), 'utf8');
+		expect(findBanned(CORE, text)).toEqual([]);
+		expect(text).not.toMatch(/(['"`])[^'"`\n]*(Fair Market|benchmark)[^'"`\n]*\1/i);
 	});
 });

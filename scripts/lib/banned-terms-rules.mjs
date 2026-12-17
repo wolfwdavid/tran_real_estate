@@ -54,7 +54,10 @@ export const SCOPE = [
 	'apps/web/src/lib/features/studio',
 	// Phase 10: SEO titles/descriptions and JSON-LD copy. Tools, onboarding, forms and content
 	// copy live under lib/components and lib/content (above); shared/affordability is above too.
-	'apps/web/src/lib/seo'
+	'apps/web/src/lib/seo',
+	// Phase 26: the HUD Fair Market Rent block and its data loaders (see FMR_SCOPE below).
+	'apps/web/src/lib/features/shared/fmr',
+	'apps/web/src/lib/data/hud'
 ];
 
 /**
@@ -161,12 +164,33 @@ export const STUDIO_BANNED = [
 	['exclusive community', /\bexclusive\s+communit(?:y|ies)\b/i]
 ];
 
+/**
+ * Phase 26 (26-UI-SPEC "Banned-terms gate"): the HUD Fair Market Rent block copy is scanned under the
+ * global, renter AND investor lists plus FMR_BANNED. features/shared/fmr is outside both RENTER_SCOPES
+ * and INVESTOR_SCOPES, and widening those pinned arrays would also apply the renter list to the whole
+ * features/shared tree, so the existing RENTER_BANNED and INVESTOR_BANNED arrays are reused by
+ * reference over this scope instead. The renter card renders the block inside its fair-rent section,
+ * where the e2e JUDGMENT regex bans the word "value" and the phrase "fair rent" is reserved for the
+ * verdict-free HUD wording. packages/core/src/markets/fmr.ts is listed so it stays free of labels.
+ */
+export const FMR_SCOPE = [
+	'apps/web/src/lib/features/shared/fmr/',
+	'apps/web/src/lib/data/hud/',
+	'packages/core/src/markets/fmr.ts'
+];
+
+/** @type {ReadonlyArray<readonly [string, RegExp]>} */
+export const FMR_BANNED = [['fair rent', new RegExp(`\\b${words('fair rent')}\\b`, 'i')]];
+
 /** Each path-scoped list with the folders it applies to (the global BANNED applies everywhere). */
 const SCOPED_LISTS = [
 	{ scopes: RENTER_SCOPES, list: RENTER_BANNED },
 	{ scopes: INVESTOR_SCOPES, list: INVESTOR_BANNED },
 	{ scopes: AGENT_SCOPES, list: AGENT_BANNED },
-	{ scopes: STUDIO_SCOPE, list: STUDIO_BANNED }
+	{ scopes: STUDIO_SCOPE, list: STUDIO_BANNED },
+	{ scopes: FMR_SCOPE, list: RENTER_BANNED },
+	{ scopes: FMR_SCOPE, list: INVESTOR_BANNED },
+	{ scopes: FMR_SCOPE, list: FMR_BANNED }
 ];
 
 export const SCANNED_EXT = /\.(svelte|ts|js|md)$/i;
