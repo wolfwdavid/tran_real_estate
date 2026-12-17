@@ -391,8 +391,15 @@ function good(over: Record<string, unknown> = {}) {
 		...over
 	});
 }
+type Doc = {
+	fiscalYear?: number;
+	areas: { code: string; name: string; rent: unknown[] }[];
+	zips: Record<string, number>;
+	spanZips: string[];
+	source: Record<string, unknown>;
+};
 const goodText = () => renderFmr(good());
-const mutate = (fn: (o: any) => void) => {
+const mutate = (fn: (o: Doc) => void) => {
 	const o = JSON.parse(goodText());
 	fn(o);
 	return JSON.stringify(o, null, 2) + '\n';
@@ -480,7 +487,7 @@ describe('checkFmrFile', () => {
 	});
 
 	// M25: one planted defect, one reported problem.
-	it.each<[string, (o: any) => void, RegExp]>([
+	it.each<[string, (o: Doc) => void, RegExp]>([
 		['a missing fiscalYear', (o) => delete o.fiscalYear, /fiscalYear is missing/],
 		['a fractional fiscalYear', (o) => (o.fiscalYear = 2027.5), /fiscalYear is missing/],
 		['a zero rent', (o) => (o.areas[0].rent[2] = 0), /area 0 rent/],
