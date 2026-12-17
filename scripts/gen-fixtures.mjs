@@ -1,6 +1,6 @@
 // Seeded, deterministic generator for the synthetic RentCast-shaped sample dataset (DATA-01).
 // Usage: node scripts/gen-fixtures.mjs [--out <dir>] [--check]
-//   (no flag)  write the six fixture files to the out dir
+//   (no flag)  write the seven fixture files to the out dir
 //   --check    render in memory and compare byte-for-byte with the files in the out dir
 // Every place, person and number produced here is made up. The three metros sit in USPS-unassigned
 // ZIP3 prefixes (742, 702, 858), streets and surnames are invented, emails and URLs use
@@ -21,6 +21,7 @@ export const FIXTURE_FILES = [
 	'sales.json',
 	'estimates.json',
 	'markets.json',
+	'fmr.json',
 	'meta.json'
 ];
 
@@ -62,6 +63,26 @@ const METROS = [
 		areaCode: '928'
 	}
 ];
+
+// Invented whole-dollar rents for the invented sample areas, ascending by bedroom count (0 to 4).
+// Hand-chosen constants: no randomness, no real HUD figure, one row per metro in METROS order.
+const FMR_RENTS = [
+	[610, 690, 820, 1040, 1180],
+	[560, 640, 760, 980, 1110],
+	[690, 780, 930, 1190, 1350]
+];
+
+/** One invented area per metro; ids carry the sample ZIP3 so the fixture guard can see them. */
+function buildFmr(metros) {
+	return {
+		areas: metros.map((m, i) => ({
+			id: `fmr-${m.zipCodes[0].slice(0, 3)}`,
+			name: `${m.city}, ${m.state} Sample Area`,
+			zipCodes: m.zipCodes,
+			rent: FMR_RENTS[i]
+		}))
+	};
+}
 
 const STREETS = [
 	'Ledgerstone Ln',
@@ -480,6 +501,7 @@ export function generateFixtureData() {
 		'sales.json': sales,
 		'estimates.json': estimates,
 		'markets.json': markets,
+		'fmr.json': buildFmr(METROS),
 		'meta.json': {
 			schema: 'tran-fixtures',
 			version: 1,
@@ -491,7 +513,8 @@ export function generateFixtureData() {
 				sales: sales.length,
 				rentEstimates: estimates.rent.length,
 				saleEstimates: estimates.sale.length,
-				markets: markets.length
+				markets: markets.length,
+				fmrAreas: METROS.length
 			},
 			note: 'Synthetic sample data. Every place, person and number here is made up.'
 		}

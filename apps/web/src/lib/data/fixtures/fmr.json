@@ -1,0 +1,22 @@
+{
+	"areas": [
+		{
+			"id": "fmr-742",
+			"name": "Harlow Springs, OK Sample Area",
+			"zipCodes": ["74201", "74203"],
+			"rent": [610, 690, 820, 1040, 1180]
+		},
+		{
+			"id": "fmr-702",
+			"name": "Bayou Verde, LA Sample Area",
+			"zipCodes": ["70201", "70204"],
+			"rent": [560, 640, 760, 980, 1110]
+		},
+		{
+			"id": "fmr-858",
+			"name": "Juniper Mesa, AZ Sample Area",
+			"zipCodes": ["85801", "85806"],
+			"rent": [690, 780, 930, 1190, 1350]
+		}
+	]
+}

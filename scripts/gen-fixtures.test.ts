@@ -26,7 +26,11 @@ const data = generateFixtureData() as unknown as {
 	'sales.json': Listing[];
 	'estimates.json': { rent: unknown[]; sale: unknown[] };
 	'markets.json': Market[];
+	'metros.json': { zipCodes: string[] }[];
+	'meta.json': { counts: { fmrAreas: number } };
+	'fmr.json': { areas: { id: string; name: string; zipCodes: string[]; rent: number[] }[] };
 };
+const SAMPLE_ZIP3 = ['742', '702', '858'];
 
 const runCheck = (dir: string) =>
 	spawnSync(process.execPath, ['scripts/gen-fixtures.mjs', '--check', '--out', dir], {
@@ -44,10 +48,11 @@ describe('determinism', () => {
 		expect(generateFixtureData()).toEqual(generateFixtureData());
 	});
 
-	test('the generator renders exactly the six committed files', () => {
+	test('the generator renders exactly the seven committed files', () => {
 		expect([...FIXTURE_FILES].sort()).toEqual(
 			[
 				'estimates.json',
+				'fmr.json',
 				'markets.json',
 				'meta.json',
 				'metros.json',
@@ -66,7 +71,7 @@ describe('drift check', () => {
 
 		const clean = runCheck(dir);
 		expect(clean.status, clean.stderr).toBe(0);
-		expect(clean.stdout).toContain('Fixtures match generator output (6 files)');
+		expect(clean.stdout).toContain('Fixtures match generator output (7 files)');
 
 		const file = join(dir, 'rentals.json');
 		const text = readFileSync(file, 'utf8');
@@ -103,6 +108,24 @@ describe('counts and shape', () => {
 		expect(data['estimates.json'].rent).toHaveLength(100);
 		expect(data['estimates.json'].sale).toHaveLength(40);
 		expect(data['markets.json']).toHaveLength(6);
+		expect(data['meta.json'].counts.fmrAreas).toBe(3);
+	});
+
+	test('fmr.json: three invented areas on sample ZIP3 prefixes, no real ZIP, no fiscal year', () => {
+		const { areas } = data['fmr.json'];
+		expect(areas.map((a) => a.id)).toEqual(['fmr-742', 'fmr-702', 'fmr-858']);
+		const metroZips = data['metros.json'].flatMap((m) => m.zipCodes);
+		for (const a of areas) {
+			expect(SAMPLE_ZIP3.some((p) => a.id.includes(p))).toBe(true);
+			expect(a.name).not.toMatch(/HUD/);
+			expect(a.rent).toHaveLength(5);
+			expect([...a.rent].sort((x, y) => x - y)).toEqual([...a.rent]);
+			for (const z of a.zipCodes) {
+				expect(SAMPLE_ZIP3).toContain(z.slice(0, 3));
+				expect(metroZips).toContain(z);
+			}
+		}
+		expect(JSON.stringify(data['fmr.json'])).not.toContain('fiscalYear');
 	});
 
 	test('every market has 24 history months on both sides', () => {
