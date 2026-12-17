@@ -19,19 +19,31 @@ created: 2026-12-17
 
 ---
 
+## Data requirement (for the planner)
+
+The D-18 wording needs the UI to tell "spans" from "unknown", which the RESEARCH file shape cannot do. So:
+
+- `apps/web/static/data/hud-fmr/fmr.json` carries a second list, `spanZips`: every ZCTA that touches two or more HUD areas (about 8.8k ZIPs). The generator emits it. `gen-hud-fmr.mjs --check` asserts `spanZips` is disjoint from the matched ZIPs (`zips`), has no duplicates, holds only 5-digit ZIPs and holds no sample-prefix ZIP (742, 702, 858). The file must still contain no run of 10 or more digits (real-data guard).
+- `lookupFmr` (pure, `@tran/core` `markets/fmr`) returns exactly one of `{ kind: 'area', ... }`, `{ kind: 'spans' }`, `{ kind: 'unknown' }`.
+- A ZIP in neither list is `unknown`. The roughly 80 ZCTAs that did not resolve are `unknown`. Any load failure or schema failure is `unknown`.
+- The UI states in this file map one to one: `area` gives `figure`, `spans` gives `spans`, `unknown` gives `unknown`.
+
+---
+
 ## Design System
 
 | Property | Value |
 |----------|-------|
 | Tool | shadcn-svelte, initialized (`apps/web/components.json`) `[CODE]`. Token-only classes, no `dark:` variants, no raw hex in `.svelte`; `pnpm ui:guard` must pass |
-| Disclosure | Native `<details>/<summary>`, the pattern already in `EstimateResult.svelte` ("Comparables used") `[CODE]`. No installed shadcn `accordion` or `collapsible` fits better: both add JS and a wrapper for no gain here, and a native element works with JS off `[D]` |
-| Tag | Own `<span data-hud-tag>` using `ProvenanceChip`'s `BASE` class string. Not a `Provenance` object, not a new `Provenance['source']` value (the shortlist zod enum pins `['rentcast','sample']`) `[CTX D-11]` `[RES Q8]` |
+| Disclosure | Native `<details>/<summary>`, the pattern already in `EstimateResult.svelte` ("Comparables used") `[CODE]`. No installed shadcn `accordion` or `collapsible` fits better: both add JS and a wrapper for no gain, and a native element works with JS off `[D]` |
+| Tag | Own `<span data-hud-tag>` using `ProvenanceChip`'s `BASE` class string. `BASE` is a private const in that file, so the string is **copied, not imported** (`inline-flex items-center gap-1 border px-2 py-1 text-label font-semibold tabular-nums`). Not a `Provenance` object, not a new `Provenance['source']` value (the shortlist zod enum pins `['rentcast','sample']`) `[CTX D-11]` `[RES Q8]` |
 | Sample tag | Existing `ProvenanceChip` with the `{ source: 'sample', fetchedAt: 0, stale: false }` constant, unchanged `[RES Q8]` |
-| Icon library | `@lucide/svelte`, per-icon imports. `landmark` for the HUD tag (verify it exists, `[A3]`), `external-link` at 14px for the HUD link (already used by `ExternalLink.svelte`) |
+| Icon library | `@lucide/svelte`, per-icon imports. `landmark` for the HUD tag (confirmed present in the installed package; if it ever goes missing, render the tag with no icon, no substitute). `external-link` comes with the reused `ExternalLink` component |
 | Font | Inter Variable only. Fraunces is not used: the HUD figure must never look like the headline RentCast figure |
 | Mode | Light only |
-| Widths checked | 320, 375 and 1280px. Renter card inner width 295px at 375px (`p-4`, 24px page gutters), 240px at 320px; at 1280px the card inner width is the listing column width. Analyzer: the Income fieldset content width (class arithmetic, `[A1]`) |
+| Widths checked | 320, 375 and 1280px. Renter card inner width 295px at 375px (`p-4`, 24px page gutters), 240px at 320px; at 1280px the listing column width. Analyzer: the Income fieldset content width (class arithmetic, `[A1]`) |
 | Dependencies | None added; `pnpm-lock.yaml` unchanged |
+| Network | The block adds exactly one same-origin GET of `data/hud-fmr/fmr.json` per visit (memoised). The planner must check that the e2e network fixtures and sweeps (`e2e/support/network.ts`, `apps/web/tests/e2e/`) do not fail on it |
 
 ### Components
 
@@ -39,11 +51,18 @@ created: 2026-12-17
 |-----------|--------|------|
 | `FmrBenchmark.svelte` | new | `apps/web/src/lib/features/shared/fmr/` |
 | `copy.ts` (every string in the Copywriting table, stable keys) | new | same folder |
-| `FairRentCheck.svelte` | edit: one new wrapper after `RentEstimateTier` | `features/renter/fair-rent/` |
+| `zipFromAddress`, `parseBedrooms`, `federalFiscalYear` | **NEW `@tran/core` exports** in `packages/core/src/markets/fmr.ts` (none exist today). `parseBedrooms(text)` mirrors the private `bedrooms()` in the analyzer `form-model.ts`: whole number 0 to 20, else null. `zipFromAddress` and `federalFiscalYear` are specified in RESEARCH Code Examples and Q2 | `packages/core/src/markets/` |
+| `bedroomColumn`, `fmrSource`, `lookupFmr`, fiscal-year label | new `@tran/core` exports, same file (RESEARCH Pattern 1) | same |
+| `FairRentCheck.svelte` | edit: one new `<FmrBenchmark>` after `RentEstimateTier` | `features/renter/fair-rent/` |
 | `AnalyzerForm.svelte` | edit: render the block in the `incomeAutofill` snippet after `AutofillButton`, outside the `{#if port.source()}` guard | `features/investor/analyzer/` |
 | `ProvenanceChip.svelte` | reused unchanged (sample state only) | `features/shared/data/` |
+| `ExternalLink.svelte` | reused unchanged for the HUD link | `lib/components/legal/` |
 
-Props: `zip: string | null`, `bedrooms: number | null`, `sample: boolean`, `heading: 'h3' | 'label'`, optional `load` for tests. Logic (bedroom column, source routing, lookup, FY label, amount format via `usd`) is `@tran/core` `markets/fmr`; the component only maps a result to markup `[CTX D-13]`.
+Props: `zip: string | null`, `bedrooms: number | null`, `sample: boolean`, `heading: 'h3' | 'label'`, `class?: string`, optional `load` for tests. **The block owns its own separator:** `class` is applied to the root only when the state is not `none`, so the empty state leaves no rule and no gap. Logic (bedroom column, source routing, lookup, FY label, amount format via `usd`) is `@tran/core`; the component only maps a result to markup `[CTX D-13]`.
+
+### Banned-terms gate
+
+The banned-terms gate must scan `apps/web/src/lib/features/shared/fmr` (and the new `copy.ts`) under the **global list, the renter list and the investor list**, with a `banned-terms.test.ts` case proving each is enforced there (including a non-vacuity check that removing the scope turns the test red). The mechanism (extra scope entries, a new combined list) is the planner's choice. The pinned renter, investor and studio term lists must not change `[RES Q6]`.
 
 ---
 
@@ -53,13 +72,13 @@ Tailwind `--spacing: 4px`, same steps as Phase 24 and 25.
 
 | Token | Value | Tailwind | Phase 26 usage |
 |-------|-------|----------|----------------|
-| xs | 4px | `1` | Icon-to-text gap inside the tag |
-| sm | 8px | `2` | Gap between heading row, figure line, caveat line and note (`gap-2`); tag horizontal padding (`px-2 py-1`); gap between heading and tag (`gap-2`) |
-| md | 16px | `4` | Gap above the note body paragraphs inside the open note is `gap-2`; the open note's top margin `mt-2` |
-| lg | 24px | `6` | Separation from the RentCast block: `border-t border-border pt-6` (renter), `mt-6 border-t border-border pt-6` (analyzer) |
+| xs | 4px | `1` | Icon-to-text gap in the tag (`gap-1`); tag vertical padding (`py-1`) |
+| sm | 8px | `2` | `gap-2` between heading row, figure region, caveat and note; heading-to-tag gap; tag `px-2`; open-note top margin `mt-2`; gap between the note's paragraphs |
+| md | 16px | `4` | Not used in this block |
+| lg | 24px | `6` | Separation from the RentCast block, owned by the block via its `class` prop: `border-t border-border pt-6` (renter), `mt-6 border-t border-border pt-6` (analyzer) |
 | xl, 2xl, 3xl | 32 / 48 / 64px | `8` `12` `16` | Not used |
 
-Exceptions (inherited): 44px minimum hit area on the summary and on the HUD link (`min-h-11`); 14px external-link icon (existing `ExternalLink` size); loading placeholder `min-h-20` (80px) below 640px and `sm:min-h-14` (56px) from 640px, both multiples of 4px and sized to three and two body lines of 25.6px, so the figure region does not collapse while loading.
+Exceptions (inherited): 44px minimum hit area on the summary and the HUD link (`min-h-11`); 14px external-link icon (existing `ExternalLink` size); the loading reserve (see Layout) `min-h-28` (112px) below `sm` and `sm:min-h-14` (56px) from 640px, multiples of 4px sized to four and two body lines of 25.6px.
 
 ---
 
@@ -76,7 +95,8 @@ Rules:
 - The amount carries `tabular-nums`. Whole dollars through the existing `usd` formatter (`$1,217`), never cents, never rounded further `[CTX D-17]`.
 - The figure line is one `<p>` so a screen reader reads the label, area, bedrooms and amount in one pass.
 - Long text: `[overflow-wrap:anywhere]` on the figure line and every state line (long HUD area names). No `whitespace-nowrap` except on the tag.
-- No size above 16px in this block. The HUD amount is deliberately quieter than the RentCast estimate (`EstimateResult` and `RentEstimateResult` are also 16px/600, but they sit in a filled panel with a range sentence; this one is plain text under a rule), so the two never read as the same figure `[CTX D-03]`.
+- No size above 16px in this block. The HUD amount is deliberately quieter than the RentCast estimate: plain text under a rule, no filled panel, no range sentence `[CTX D-03]`.
+- **Focal point:** the bold amount in the figure line is the only emphasis; the block deliberately has no accent or fill.
 
 ---
 
@@ -84,13 +104,15 @@ Rules:
 
 Phase 2 tokens only. **No new hex, token or contrast pair.** Nothing in this block is coloured by meaning.
 
+**60/30/10:** the block sits on the existing 60% ground (`background` / `card`), uses 30% secondary only for the tag fill (`surface`) and the rule (`border`), and uses the 10% accent for nothing except the focus ring.
+
 | Role | Token | Usage |
 |------|-------|-------|
-| Ground | `card` `#FFFDF9` (renter card) or the analyzer fieldset ground | No fill of its own; the block is never a filled panel, so it cannot look like `bg-surface` `EstimateResult` |
+| Ground | `card` `#FFFDF9` (renter card) or the analyzer fieldset ground | No fill of its own; never a filled panel, so it cannot look like the `bg-surface` `EstimateResult` |
 | Rule | `border` `#E2D5C3` | The separating top rule |
-| Text | `foreground` `#2B1D16` for heading, figure line, state lines, note; `muted-foreground` `#5C4A3E` for the caveat and loading lines | All on `card`/`background`/`surface`, pairs already in the contrast gate (AA) |
-| HUD tag | `border-border-strong bg-surface text-foreground`, `rounded-full whitespace-nowrap` | Same pair as the existing "Few comparables" badge; deliberately different from the RentCast chip (`bg-secondary-surface text-secondary`) and the Sample chip (`bg-accent-surface`) |
-| Accent (`primary`) | not used | The block has no CTA. Only the focus ring (`--color-ring`) is accent-coloured |
+| Text | `foreground` `#2B1D16` for heading, figure line, state lines, note; `muted-foreground` `#5C4A3E` for the caveat and loading lines | Pairs already in the contrast gate (AA) |
+| HUD tag | `border-border-strong bg-surface text-foreground`, `rounded-full whitespace-nowrap` | Same pair as the existing "Few comparables" badge; different from the RentCast chip (`bg-secondary-surface text-secondary`) and the Sample chip (`bg-accent-surface`) |
+| Accent (`primary`) | not used | No CTA. Only the focus ring (`--color-ring`) is accent-coloured |
 | Destructive | not used | Missing data is plain text, not an error |
 
 **Never, in any state:** red, green, amber or any colour tied to the HUD figure; arrows; icons that imply direction; a difference, ratio or percent against the estimate; ordering of the two figures by size `[CTX D-03]`. Colour is never the only signal: the tag carries the words "HUD benchmark" or "Sample data".
@@ -99,63 +121,61 @@ Phase 2 tokens only. **No new hex, token or contrast pair.** Nothing in this blo
 
 ## Layout
 
-### Anatomy (all states except "render nothing")
+### Anatomy (all states except `none`)
 
 ```
-<div role="group" aria-labelledby="fmr-heading" data-fmr data-fmr-state="…" class="grid gap-2">
+<div role="group" aria-labelledby="fmr-heading" data-fmr data-fmr-state="…" class="grid gap-2 {class}">
   <div class="flex flex-wrap items-center gap-2">
     <h3 id="fmr-heading" class="text-base leading-[1.6] font-semibold text-balance text-foreground">Fair Market Rent benchmark</h3>
     {tag}                                   <!-- figure state only: HUD tag, or Sample chip -->
   </div>
-  <div data-fmr-line aria-busy={loading} class="min-h-20 sm:min-h-14">   <!-- figure region -->
+  <div data-fmr-line aria-busy={loading} class={loading ? 'min-h-28 sm:min-h-14' : ''}>
     <p class="text-base leading-[1.6] text-foreground [overflow-wrap:anywhere]">{line}</p>
   </div>
   <p data-fmr-caveat class="text-label text-muted-foreground">{caveat}</p>
-  <details data-fmr-note> <summary …>What is this?</summary> … </details>
+  <details data-fmr-note> <summary …>What is this?<span class="sr-only"> about the Fair Market Rent benchmark</span></summary> … </details>
 </div>
 ```
 
-- **Heading.** Renter: real `h3` under the card's `h2` "How this rent compares", sibling in level to `RentEstimateTier`'s `h3` `[CODE]`. Investor: the Income fieldset has a legend and no heading in the form, so the same text renders as `<p id="fmr-heading" class="… font-semibold">` (no heading element, avoids a skipped level under the page `h1`); the `role="group"` still names it `[D]`. Selected by the `heading` prop.
-- **Reading order** (DOM order, no CSS reordering): heading, tag, figure line, caveat, "What is this?" note. The caveat is always read before the note is opened.
-- **Figure region.** `min-h-20 sm:min-h-14` applies in every state that can resolve from loading (loading, figure, spans, unknown) so nothing moves when the file arrives. Five-or-more bedrooms (no fetch) and the "render nothing" case do not need it. If a very long area name wraps past the reserved height the block grows once, after load; this is accepted (`[A2]`).
-- **Caveat and note render in every visible state**, including loading and the "not on file" states, so they are static and cause no shift when data arrives `[D]`.
+- **Heading.** Renter: real `h3` under the card's `h2` "How this rent compares", same level as `RentEstimateTier`'s `h3` `[CODE]`. Investor: the Income fieldset has a legend and no headings in the form, so the same text renders as `<p id="fmr-heading" class="… font-semibold">` (avoids a skipped heading level under the page `h1`); the `role="group"` still names it `[D]`. Chosen by the `heading` prop.
+- **Reading order** (DOM order, no CSS reordering): heading, tag, figure line, caveat, note.
+- **Loading reserve.** While loading, the figure region reserves `min-h-28` below `sm` and `sm:min-h-14` from `sm`. Once resolved the reserve is released. Claim: there is at most one small shift after the first load of a visit. One-line states (`over`, and short `spans` and `unknown` lines) are not padded. Later lookups are synchronous (file memoised), so they never show loading and never shift.
+- **Caveat and note render in every visible state**, including loading and the "not on file" states, so they are static.
+- The expanded or collapsed cue is the summary text only (underlined, as in the existing "Comparables used" pattern); there is no chevron.
 
 ### Placement 1: renter fair-rent card `[CTX D-01, D-02]`
 
-In `FairRentCheck.svelte`, after the `RentEstimateTier` wrapper, a third sibling inside the card's `grid gap-6`:
+In `FairRentCheck.svelte`, after the `RentEstimateTier` wrapper, a third child of the card's `grid gap-6`, with no external wrapper div:
 
 ```
-<div class="border-t border-border pt-6">
-  <FmrBenchmark zip={row.zipCode} bedrooms={row.bedrooms} {sample} heading="h3" />
-</div>
+<FmrBenchmark zip={row.zipCode} bedrooms={row.bedrooms} {sample} heading="h3" class="border-t border-border pt-6" />
 ```
 
-It is last in the card: after the ZIP median result and after the RentCast estimate result, never between them, and never inside either. One block covers both results (research reading, `[A4]`). It renders from the listing's ZIP and bedrooms alone: no estimate and no key needed, 0 calls. The card's header Sample chip (sample mode) is unchanged; the block adds its own tag line.
+It is last in the card: after the ZIP median result and after the RentCast estimate result, never between them, never inside either. One block covers both results (`[A4]`). It renders from the listing's ZIP and bedrooms alone: no estimate and no key needed, 0 calls. The card's header Sample chip (sample mode) is unchanged.
 
 ### Placement 2: investor analyzer `[CTX D-01, D-02]`
 
-In the `incomeAutofill` snippet, after the `{#if port.source()}` block (the block is outside the guard so a keyless visitor sees it):
+In the `incomeAutofill` snippet, after the `{#if port.source()}` block (so a keyless visitor sees it), with no external wrapper div:
 
 ```
 {#snippet incomeAutofill(s, ctx)}
   {#if port.source()} …AutofillButton (and its EstimateResult)… {/if}
-  <div class="mt-6 border-t border-border pt-6">   <!-- only mounted when the block has something to show -->
-    <FmrBenchmark zip={zipFromAddress(s.form.address)} bedrooms={parseBedrooms(s.form.bedrooms)} sample={port.mode() === 'sample'} heading="label" />
-  </div>
+  <FmrBenchmark zip={zipFromAddress(s.form.address)} bedrooms={parseBedrooms(s.form.bedrooms)}
+                sample={port.mode() === 'sample'} heading="label" class="mt-6 border-t border-border pt-6" />
 {/snippet}
 ```
 
-The rule and margin wrapper must live inside the block's own output (or be conditional on the same input check), so the "render nothing" state leaves no rule and no gap. (The existing `mt-4` wrapper around the snippet in `AnalyzerPage` is an empty 16px div when the snippet is empty; that is existing behaviour with no key and is left alone, `[A5]`.) The block sits below the "Comparables used" details of the RentCast estimate, which is the end of the Income fieldset.
+The block sits below the "Comparables used" details of the RentCast estimate, at the end of the Income fieldset. With state `none` it renders nothing, so no rule and no gap. (`AnalyzerPage`'s existing `mt-4` wrapper around the snippet is an empty 16px div when the snippet is empty; existing behaviour without a key, left alone, `[A5]`.)
 
 ### Widths
 
 | Width | Behaviour |
 |-------|-----------|
-| 320px (240px inside) | One column. Heading and tag wrap onto two lines (`flex-wrap`). The figure line wraps to 4 lines for the longest HUD names; no horizontal scroll. Summary and link rows are 44px tall |
-| 375px (295px inside) | Same. Typical line "HUD Fair Market Rent, FY2027, Tulsa, OK HUD Metro FMR Area, 2 bedrooms: $1,217 a month including utilities" is about 3 lines |
-| 1280px | Same single column, no max-width beyond its container; the typical line is 1 to 2 lines. The block does not become a table, a two-column row or a side-by-side with the estimate |
+| 320px (240px inside) | One column. Heading and tag wrap onto two lines (`flex-wrap`). The figure line wraps to about 4 lines for long HUD names; no horizontal scroll. Summary and link rows are 44px tall |
+| 375px (295px inside) | Same. The typical line "HUD Fair Market Rent, FY2027, Tulsa, OK HUD Metro FMR Area, 2 bedrooms: $1,217 a month including utilities" is about 3 lines |
+| 1280px | Same single column inside its container; the typical line is 1 to 2 lines. Never a table, a two-column row or side-by-side with the estimate |
 
-At 200% text spacing (line-height 1.5, paragraph spacing 2x, letter spacing 0.12em, word spacing 0.16em) no height is fixed except the `min-h` floors, text reflows, and nothing clips.
+At 200% text spacing (line-height 1.5, paragraph spacing 2x, letter spacing 0.12em, word spacing 0.16em) no height is fixed except the loading `min-h` floors, text reflows, nothing clips.
 
 ---
 
@@ -165,13 +185,13 @@ At 200% text spacing (line-height 1.5, paragraph spacing 2x, letter spacing 0.12
 
 | State key | When | What shows |
 |-----------|------|------------|
-| `none` | `zip` is null or not 5 digits, or `bedrooms` is null, negative or not a whole number | **Nothing.** The component renders no DOM at all (no heading, no rule, no placeholder). The investor placement mounts no wrapper either |
-| `loading` | ZIP and bedrooms 0 to 4 known, and the data file (or sample import) has not resolved yet, first lookup of the visit only | Heading row (no tag yet), figure region with `aria-busy="true"` holding `FMR_LOADING` in muted label text, then the static caveat and the note. No spinner, no animation, no announcement. Once the file is memoised later lookups are synchronous and never show this state |
-| `figure` (HUD) | Real ZIP resolves to one HUD area, in live mode, or in sample mode (D-20) | Heading + HUD tag; figure line `FMR_LINE_HUD`; caveat `FMR_CAVEAT`; note |
-| `figure` (sample) | Sample-prefix ZIP (742, 702, 858) listed in the sample file, sample mode on | Heading + existing Sample chip (no HUD tag); `data-provenance="sample"` on the block root; figure line `FMR_LINE_SAMPLE` (never contains "HUD"); caveat `FMR_CAVEAT_SAMPLE`; note |
-| `over` | `bedrooms` is 5 or more (no fetch, no number, no substitution of the 4-bedroom figure) | Heading; line `FMR_OVER_HUD` (sample: `FMR_OVER_SAMPLE`, with the Sample chip and `data-provenance="sample"`); caveat; note. HUD tag only on the real variant |
-| `spans` | ZIP is in the file's spanning list: touches two or more HUD areas (D-18) | Heading; line `FMR_SPANS`; caveat; note. No tag, no number, no area names |
-| `unknown` | ZIP absent from the file, file failed to load or failed schema validation, sample-prefix ZIP in live mode, sample ZIP missing from the sample file (D-09) | Heading; line `FMR_UNKNOWN`; caveat; note. No tag. A failed load is not remembered, so a later lookup retries; the line is the same text |
+| `none` | `zip` is null or not 5 digits, or `bedrooms` is null, negative or not a whole number | **Nothing.** No DOM at all (no heading, no rule, no placeholder); the `class` prop is not applied |
+| `loading` | ZIP and bedrooms 0 to 4 known, and the data file (or sample import) has not resolved, first lookup of the visit only | Heading row (no tag yet), figure region with `aria-busy="true"`, the reserve above and `FMR_LOADING` in muted text, then the static caveat and the note. No spinner, no animation, no announcement |
+| `figure` (HUD) | Real ZIP resolves to one HUD area, live mode or sample mode (D-20) | Heading + HUD tag; `FMR_LINE_HUD`; `FMR_CAVEAT`; the HUD note |
+| `figure` (sample) | Sample-prefix ZIP (742, 702, 858) listed in the sample file, sample mode on | Heading + existing Sample chip (no HUD tag); `data-provenance="sample"` on the root; `FMR_LINE_SAMPLE` (never contains "HUD"); `FMR_CAVEAT_SAMPLE`; the **sample note** |
+| `over` | `bedrooms` is 5 or more (no fetch, no number, no substitution of the 4-bedroom figure) | Heading; `FMR_OVER_HUD` (sample variant: `FMR_OVER_SAMPLE` with the Sample chip, `data-provenance="sample"` and the sample note); caveat; note. HUD tag only on the real variant |
+| `spans` | ZIP is in `spanZips` (D-18) | Heading; `FMR_SPANS`; caveat; HUD note. No tag, no number, no area names |
+| `unknown` | `lookupFmr` returns `unknown`: ZIP absent, file failed to load or failed schema validation, sample-prefix ZIP in live mode, sample ZIP missing from the sample file (D-09) | Heading; `FMR_UNKNOWN`; caveat; HUD note. No tag. A failed load is not remembered, so a later lookup retries; the line text is the same |
 
 Bedroom wording in the figure line: 0 gives "studio", 1 gives "1 bedroom", 2 to 4 give "2 bedrooms", "3 bedrooms", "4 bedrooms".
 
@@ -181,14 +201,14 @@ Bedroom wording in the figure line: 0 gives "studio", 1 gives "1 bedroom", 2 to 
 |-------|--------|
 | Real ZIP, live mode | HUD figure, HUD tag |
 | Real ZIP, sample mode | HUD figure, HUD tag (real data beside a real ZIP; no sample chip on the block) |
-| Sample-prefix ZIP, sample mode | Sample figure, Sample chip, no "HUD" in the label |
+| Sample-prefix ZIP, sample mode | Sample figure, Sample chip, no "HUD" in the label or line |
 | Sample-prefix ZIP, live mode | `unknown` line; invented numbers never show in live mode |
 | Invented figure beside a real ZIP | Never |
 
 **What the block must never do** `[CTX D-03, D-07, D-02]`:
 - change the fair-rent verdict, the range sentence, the ZIP median result or any analyzer input or result;
 - prefill or offer to prefill rent (no "Use $x" button, no write to any field);
-- show a difference, percent, ratio, arrow, "above", "below", "higher", "lower", "more than", "less than" near the HUD block, or colour or sort anything by size;
+- show a difference, percent, ratio, arrow, "above", "below", "higher", "lower", "more than", "less than" inside the HUD block, or colour or sort anything by size;
 - filter, rank, steer or label a listing by voucher status;
 - call HUD, any third party or RentCast; appear in the owned portfolio, memo, print view or Market Snapshot;
 - show one line per HUD area, a guess, another area's number or the 4-bedroom number for 5+.
@@ -200,14 +220,14 @@ Bedroom wording in the figure line: 0 gives "studio", 1 gives "1 bedroom", 2 to 
 | Action | Result |
 |--------|--------|
 | Block appears or changes (first load, ZIP or bedroom change) | Silent. No focus change, no scroll, no announcement |
-| Open "What is this?" | Native `<details>` toggles. Enter or Space on the summary opens and closes; state is exposed natively as expanded or collapsed. Focus stays on the summary. Closed by default at every width, opened state is not remembered |
-| Note body | Five paragraphs in order. No focus moves into the note; the link is the only tab stop inside |
-| HUD link | Opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"`), href `https://www.huduser.gov/portal/datasets/fmr.html`. A navigation, not a `connect-src` request, so the CSP is unchanged `[RES Q7]` |
-| Typing in the investor address or bedrooms field | The block follows the derived ZIP and bedroom count; it appears when a 5-digit ZIP ends the address and disappears when it does not. No debounce needed (lookup is local after the first load). Appearing pushes the fieldsets below it down once; the focused field is above the block, so focus does not jump |
+| Open "What is this?" | Native `<details>` toggles. Enter or Space on the summary opens and closes; state is exposed natively. Focus stays on the summary. Closed by default at every width; open state is not remembered |
+| Note body | Paragraphs in order. No focus moves into the note; the link is the only tab stop inside the HUD note, and the sample note has no tab stop |
+| HUD link | The existing `ExternalLink` component, unchanged: same tab by design, `rel="external"`, visible 14px icon and `sr-only` "(opens external site)". A navigation, not a `connect-src` request, so the CSP is unchanged `[RES Q7]` |
+| Typing in the investor address or bedrooms field | The block follows the derived ZIP and bedroom count; it appears when a 5-digit ZIP ends the address and disappears when it does not. No debounce (lookup is local after the first load). Appearing pushes the fieldsets below it down once; the focused field is above the block, so focus does not jump |
 
 ### `aria-live` policy
 
-- No `aria-live`, `role="status"` or `role="alert"` anywhere in the block. The block is not a live region; no announcement on first render, on load completion, or on change. (Polite would be the ceiling; the contract chooses none because the figure is reference text the user navigates to, and it appears as a side effect of typing an address.)
+- No `aria-live`, `role="status"` or `role="alert"` anywhere in the block; no announcement on first render, on load completion or on change. (Polite would be the ceiling; none is chosen because the figure is reference text and appears as a side effect of typing an address.)
 - `aria-busy="true"` on the figure region while loading, removed on resolve.
 - The existing `announce()` helper is not called.
 
@@ -235,18 +255,20 @@ Voice: a source and a caveat, never a verdict. Allowed terms: "HUD Fair Market R
 | `FMR_CAVEAT` | **A government benchmark for voucher programs, not a market rent.** |
 | `FMR_CAVEAT_SAMPLE` | **An invented figure for a sample area, not a real benchmark.** |
 | `FMR_NOTE_SUMMARY` | **What is this?** |
+| `FMR_NOTE_SUMMARY_SR` | `sr-only` after the visible text: **about the Fair Market Rent benchmark** (rendered with a leading space) |
 | `FMR_NOTE_1` | **HUD sets this figure at about the 40th percentile of gross rents in the area, for voucher programs. It is not a market rent, a price limit or an offer.** |
 | `FMR_NOTE_2` | **It includes utilities, while an asking rent usually does not.** |
 | `FMR_NOTE_3` | **If you use a housing voucher, your local housing authority sets the payment standard and decides what qualifies. Some areas use ZIP-level figures instead.** |
-| `FMR_NOTE_4_LEAD` / `FMR_NOTE_LINK` | **Read more on** {link} **.** Link text: **HUD's Fair Market Rent page** |
+| `FMR_NOTE_LINK` | **Read more on HUD's Fair Market Rent page** (a standalone link line, no trailing full stop; `ExternalLink`, 44px row) |
 | `FMR_NOTE_LINK_HREF` | `https://www.huduser.gov/portal/datasets/fmr.html` |
-| `FMR_NOTE_LINK_SR` | **(opens in a new tab)**, `sr-only`, after the link text, with the 14px `external-link` icon `aria-hidden` as the visible cue |
 | `FMR_NOTE_5` | **This site is not affiliated with, endorsed by or certified by the U.S. Department of Housing and Urban Development or HUD User.** |
+| `FMR_NOTE_SAMPLE` | **These figures are invented for the sample listings. Real HUD Fair Market Rents appear for real ZIP codes.** (the whole note in sample states; may say "HUD", the sample label and line may not) |
 
 Notes on wording:
-- D-18's shape says "spans more than one HUD area"; the exact string uses "two or more" because the Pitfall 8 test asserts no "more than" near the HUD block `[A6]`.
-- The note keeps D-06's order: (1) 40th percentile, not a market rent, price limit or offer; (2) utilities; (3) housing authority (information only, D-07); (4) HUD link; (5) non-endorsement (D-22).
-- Empty state, error state, primary CTA, destructive actions: not applicable. The block has no CTA and no destructive action; the `unknown` and `spans` lines are the empty and error states.
+- D-18's shape says "spans more than one HUD area"; the exact string uses "two or more" because the no-comparison assertion bans "more than" inside the block `[A6]`.
+- The HUD note keeps D-06's order: (1) 40th percentile, not a market rent, price limit or offer; (2) utilities; (3) housing authority (information only, D-07); (4) HUD link; (5) non-endorsement (D-22).
+- Sample states show only `FMR_NOTE_SAMPLE` in place of the HUD note (D-20 governs the sample label and line, which never say "HUD").
+- Empty state, error state, primary CTA, destructive actions: not applicable. The block has no CTA and no destructive action; `unknown` and `spans` are the empty and error states.
 
 ---
 
@@ -255,30 +277,31 @@ Notes on wording:
 | Element | Contract |
 |---------|----------|
 | Group | `role="group"` named by the heading id; no `<section>` landmark, so the page gains no region |
-| Heading | Renter `h3` under the card `h2`; investor a `<p>` labelling the group (see Layout). One id, `fmr-heading`, unique per page (one block per page) |
+| Heading | Renter `h3` under the card `h2`; investor a `<p>` labelling the group. One id, `fmr-heading`, unique per page (one block per page) |
 | Tag | Visible text is the accessible name: "HUD benchmark" (or "Sample data"). Icon `aria-hidden="true"`. Not a button, not focusable, no `title` |
-| Figure | One `<p>`; read as a sentence ("HUD Fair Market Rent, FY2027, Tulsa, OK HUD Metro FMR Area, 2 bedrooms: $1,217 a month including utilities"). No `aria-label` override, no `sr-only` duplicate |
+| Figure | One `<p>`, read as a sentence. No `aria-label` override, no `sr-only` duplicate |
 | Loading | `aria-busy` on the figure region, visible muted text; nothing announced |
-| Note | Native `<details>`/`<summary>`; summary text "What is this?" is its own accessible name; keyboard operable with Enter and Space with no script |
-| Link | In its own paragraph as `inline-flex min-h-11 items-center` so the target is 44px tall; underlined, visible focus ring; `target="_blank"` with `rel="noopener noreferrer"`, visible icon and `sr-only` "(opens in a new tab)" |
-| Focus | 2px `--color-ring` outline, 2px offset, on summary and link: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` (same classes as `EstimateResult`) |
-| Summary classes | `inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` (copied from the existing "Comparables used" summary) |
-| Contrast | Only existing pairs: foreground and muted-foreground on card, background and surface; foreground on surface for the tag. No new pair |
-| Motion | None. No transition, no animation, so `prefers-reduced-motion` needs nothing |
-| Zoom and spacing | Reflows at 200% zoom and 200% text spacing at 320px, no horizontal scroll; no fixed heights except the `min-h` floors |
+| Note | Native `<details>`/`<summary>`; summary accessible name is "What is this? about the Fair Market Rent benchmark" (visible text plus the `sr-only` span); Enter and Space with no script |
+| Link | `ExternalLink` on its own paragraph row `min-h-11` with `inline-flex items-center`; underlined; visible focus ring; `sr-only` "(opens external site)" |
+| Focus | 2px `--color-ring` outline, 2px offset, on summary and link: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` (as `EstimateResult`) |
+| Summary classes | `inline-flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring` (copied from the "Comparables used" summary) |
+| Contrast | Only existing pairs: foreground and muted-foreground on card, background and surface; foreground on surface for the tag |
+| Motion | None, so `prefers-reduced-motion` needs nothing |
+| Zoom and spacing | Reflows at 200% zoom and 200% text spacing at 320px, no horizontal scroll |
 | Touch | Summary and link rows at least 44px tall; nothing else interactive |
 
 ### Checks (for the planner)
 
 - axe (`wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa`), zero violations at 375px and 1280px for: renter card with a figure, with the note open, loading, `over`, `spans`, `unknown`, sample figure; analyzer with a figure, with the note open.
-- SSR/component tests: exactly one `[data-hud-tag]` and zero `[data-provenance-chip="live"]` inside `[data-fmr]`; `findUnbadgedSampleCards` passes; `[data-fmr-state="none"]` leaves no DOM; the block is a sibling of, never inside, the estimate blocks; card text has no `%`, no above/below/higher/lower/"more than"/"less than" near the block and no colour class on the block.
-- e2e: `renter-fair-rent.spec.ts` `JUDGMENT` regex does not match the section text with the block open and closed; line visible with `rentcastCalls(net) === 0` and no external request.
+- SSR/component tests: exactly one `[data-hud-tag]` and zero `[data-provenance-chip="live"]` inside `[data-fmr]`; `findUnbadgedSampleCards` passes; state `none` leaves no DOM and applies no `class`; the block is a sibling of, never inside, the estimate blocks.
+- **No-comparison assertion is scoped to the `[data-fmr]` subtree only:** its text has no `%`, "above", "below", "higher", "lower", "more than" or "less than", and it carries no colour class. It must not be run on the whole card, because the existing ZIP median sentence in the same card legitimately says "N% above|below the median rent".
+- e2e (`apps/web/tests/e2e/`, `renter-fair-rent.spec.ts`): the `JUDGMENT` regex does not match the section text with the block open and closed; the line is visible with `rentcastCalls(net) === 0` and no external request; network fixtures tolerate the one same-origin `fmr.json` GET.
 
 ---
 
 ## Test hooks
 
-`data-fmr`, `data-fmr-state="none|loading|figure|over|spans|unknown"` (only the mounted ones exist; `none` is the absence of `[data-fmr]`), `data-fmr-line`, `data-fmr-caveat`, `data-fmr-note` (on the `<details>`), `data-hud-tag`, `data-fmr-link`, `data-provenance="sample"` on the root in the sample states.
+`data-fmr`, `data-fmr-state="none|loading|figure|over|spans|unknown"` (`none` is the absence of `[data-fmr]`), `data-fmr-line`, `data-fmr-caveat`, `data-fmr-note` (on the `<details>`), `data-hud-tag`, `data-fmr-link`, `data-provenance="sample"` on the root in the sample states.
 
 ---
 
@@ -295,20 +318,20 @@ npm: no dependency added.
 
 ## Assumptions for owner review
 
-- `[A1]` Widths are class arithmetic, not measured. The analyzer Income fieldset width at 375px is assumed to be about 295px like the card; the e2e no-horizontal-scroll sweep is the proof.
-- `[A2]` The figure region reserves two lines from 640px and three below. A very long HUD area name can exceed that and grow the block once after load; a taller reserve would leave visible gaps in the common case.
-- `[A3]` The tag icon is lucide `landmark`; its existence in the installed `@lucide/svelte` is unverified. Fallback: `building-2`, or no icon.
+- `[A1]` Widths are class arithmetic, not measured. The investor Income fieldset is assumed to be about 295px at 375px; the e2e no-horizontal-scroll sweep is the proof.
+- `[A2]` The loading reserve is four lines below `sm` and two from `sm`. A very long area name can still grow the block once after load.
+- `[A3]` Closed. `landmark` exists in the installed `@lucide/svelte`; no fallback icon, and the tag renders with no icon if it ever goes missing.
 - `[A4]` One card-level block at the bottom of the renter card covers both the ZIP median result and the rent estimate result (RESEARCH Open Question 3a), rather than a block in each tier.
-- `[A5]` The investor placement keeps `AnalyzerPage`'s existing empty `mt-4` wrapper when nothing renders (a 16px gap, already the case without a key). Not changed to avoid editing `AnalyzerPage`.
-- `[A6]` D-18's "spans more than one HUD area" is worded "spans two or more HUD areas" so the Pitfall 8 "more than" assertion stays valid. If the owner prefers the CONTEXT wording, the test regex needs a carve-out for this one string.
-- `[A7]` Caveat and "What is this?" show in every visible state, including `spans`, `unknown` and loading, for stability. Alternative: hide them when there is no figure.
-- `[A8]` In sample states the note is unchanged (it describes the real benchmark, including the HUD link and non-endorsement line); only the always-visible caveat switches to `FMR_CAVEAT_SAMPLE`. The note's order is not altered by a sample prefix sentence.
-- `[A9]` The heading reads "Fair Market Rent benchmark" in all states (no "HUD", so it is safe in sample states), not "HUD Fair Market Rent".
-- `[A10]` The HUD link does not reuse `lib/components/legal/ExternalLink.svelte`, which opens in the same tab by design; the new-tab requirement needs its own anchor. Visual cue (14px icon, `sr-only` text) is copied from it.
-- `[A11]` Investor heading is a labelled group instead of an `h3`, to avoid skipping a level; if the page gains an `h2` before the Income fieldset, `heading="h3"` can be used.
+- `[A5]` `AnalyzerPage`'s existing empty `mt-4` wrapper is left alone, so a 16px gap remains when nothing renders (already true without a key).
+- `[A6]` D-18's "more than one" is worded "two or more" so the no-comparison assertion stays valid. If the owner prefers the CONTEXT wording, that assertion needs a carve-out for this one string.
+- `[A7]` Caveat and note show in every visible state, including `spans`, `unknown` and loading, for stability. After a failed load or an `unknown` or `spans` result, the HUD link inside the note is the only way forward for the user.
+- `[A8]` In sample states the HUD note is replaced by the one-sentence `FMR_NOTE_SAMPLE`, and the caveat switches to `FMR_CAVEAT_SAMPLE`. D-20's "no HUD" rule is applied to the sample label and line only; the sample note names HUD on purpose.
+- `[A9]` The heading reads "Fair Market Rent benchmark" in all states (no "HUD", safe in sample states).
+- `[A10]` Closed: the HUD link reuses `ExternalLink` (same tab, house convention); no new-tab behaviour is specified.
+- `[A11]` The investor heading is a labelled `<p>` group instead of an `h3`, to avoid skipping a level; if the page gains an `h2` before the Income fieldset, `heading="h3"` can be used.
 - `[A12]` **UI/UX Pro Max skill not invoked.** It could not be called in this session; the contract reuses existing patterns only and adds no new visual language. Owner to confirm or request a pass.
-- `[A13]` Sample figure line carries a computed `FY` label (`federalFiscalYear(now)`, per RESEARCH Q8) so it never looks stale; it is invented and sits beside the Sample chip.
-- `[A14]` Print is not specified (memo and print views are out of scope per CONTEXT); no `print:` classes are added.
+- `[A13]` The sample figure line carries a computed `FY` label (`federalFiscalYear(now)`, RESEARCH Q8) so it never looks stale; it is invented and sits beside the Sample chip.
+- `[A14]` Print is not specified (print views are out of scope); no `print:` classes are added.
 
 ---
 
