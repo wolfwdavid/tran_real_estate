@@ -148,7 +148,7 @@ Plans:
 **Plans**: 13 plans
 Plans:
 - [x] 26-01-PLAN.md — Core pure FMR logic: bedroom column, ZIP from address, source routing, plan and lookup, fiscal-year twin, with mutation proof
-- [ ] 26-02-PLAN.md — Generator rules: no-dependency xlsx reader, strict ZIP-to-area join, staleness rule, file integrity check, coverage floor, with mutation proof
+- [x] 26-02-PLAN.md — Generator rules: no-dependency xlsx reader, strict ZIP-to-area join, staleness rule, file integrity check, coverage floor, with mutation proof
 - [ ] 26-03-PLAN.md — gen-hud-fmr.mjs CLI (generate and --check), spawned-process test, serial lane row, mutation proof
 - [ ] 26-04-PLAN.md — Census download, real FY2027 fmr.json with its guards, and the precache exclusion with its pinned tests
 - [ ] 26-05-PLAN.md — Fetch allowlist trio (ESLint, trust claim, tests) then the validated memoized loader and barrel export
@@ -192,4 +192,4 @@ Plans:
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 6/7 | In Progress|  |
 | 24. Investor Sensitivity Sliders | v1.3 | 6/7 | In Progress|  |
 | 25. Owned Portfolio | v1.3 | 10/11 | In Progress|  |
-| 26. HUD Fair Market Rent | v1.3 | 1/13 | In Progress|  |
+| 26. HUD Fair Market Rent | v1.3 | 2/13 | In Progress|  |
