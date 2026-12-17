@@ -156,7 +156,7 @@ Plans:
 - [x] 26-07-PLAN.md — Banned-terms scope over the new folder (global, renter, investor, FMR lists) and the copy module
 - [x] 26-08-PLAN.md — Shared FmrView and FmrBenchmark components with SSR and browser tests
 - [x] 26-09-PLAN.md — Renter fair-rent card placement, harness stub and no-comparison proof
-- [ ] 26-10-PLAN.md — Investor analyzer placement from address and bedrooms, no key needed
+- [x] 26-10-PLAN.md — Investor analyzer placement from address and bedrooms, no key needed
 - [ ] 26-11-PLAN.md — Staleness gate in fixtures:check and CI, refresh doc, data-coverage section
 - [ ] 26-12-PLAN.md — E2E: placements, zero RentCast, one request, states, axe and overflow, root and sub runs
 - [ ] 26-13-PLAN.md — Phase gate on fresh builds across all projects, validation map, owner UAT checkpoint
@@ -192,4 +192,4 @@ Plans:
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 6/7 | In Progress|  |
 | 24. Investor Sensitivity Sliders | v1.3 | 6/7 | In Progress|  |
 | 25. Owned Portfolio | v1.3 | 10/11 | In Progress|  |
-| 26. HUD Fair Market Rent | v1.3 | 9/13 | In Progress|  |
+| 26. HUD Fair Market Rent | v1.3 | 10/13 | In Progress|  |
