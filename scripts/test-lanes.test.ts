@@ -162,10 +162,45 @@ beforeAll(() => {
 	});
 });
 
+/**
+ * The sweep is one test per group, not one test for the repo: the parse cost grows with every new
+ * test file (about 4 s alone for 617 files as one test, against the 5 s default and the 2.5 s lane
+ * limit in tooling/vitest/lanes.ts), so each group stays a fraction of the limit however large the
+ * repo grows. Vitest tests split by project; every other kind is its own group.
+ */
+const SWEEP_GROUPS = [
+	'vitest core',
+	'vitest brand',
+	'vitest web',
+	'vitest web-browser',
+	'vitest extension',
+	'vitest extension-browser',
+	'vitest scripts',
+	'playwright',
+	'vitest-config',
+	'playwright-config',
+	'package-json',
+	'workflow',
+	'script-mjs'
+] as const;
+const groupOf = (e: Entry): string =>
+	e.kind === 'vitest-test' ? `vitest ${(laneOf(e.path, SERIAL) as Lane).project}` : e.kind;
+
 describe('repo sweep', () => {
-	test('every rule reports nothing across all tracked and untracked-not-ignored files', () => {
-		const findings: Finding[] = entries.flatMap((e) => scanFile(e.path, e.text, SERIAL));
+	test.each(SWEEP_GROUPS)('%s: every rule reports nothing', (group) => {
+		const findings: Finding[] = entries
+			.filter((e) => groupOf(e) === group)
+			.flatMap((e) => scanFile(e.path, e.text, SERIAL));
 		expect(findings.map((f) => `${f.path}:${f.line} ${f.rule} ${f.detail}`)).toEqual([]);
+	});
+
+	// The groups must partition the entries: a new Vitest project or file kind that no group names
+	// would otherwise be skipped by every sweep test above.
+	test('every scanned file belongs to a sweep group', () => {
+		const known = new Set<string>(SWEEP_GROUPS);
+		expect(
+			entries.filter((e) => !known.has(groupOf(e))).map((e) => `${e.path} (${groupOf(e)})`)
+		).toEqual([]);
 	});
 
 	test('the sweep covers the Vitest tests, the Playwright tree, every config, package.json and ci.yml', () => {
