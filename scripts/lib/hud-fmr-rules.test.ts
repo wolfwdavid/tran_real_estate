@@ -23,7 +23,12 @@ import {
 import { SAMPLE_ZIP3 } from './real-data-rules.mjs';
 import { readXlsxRows } from './xlsx-mini.mjs';
 
-const at = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
+// toString is the ISO instant so it.each titles do not depend on the local timezone.
+const at = (y: number, m: number, d: number, h = 0, mi = 0, sec = 0) => {
+	const x = new Date(Date.UTC(y, m - 1, d, h, mi, sec));
+	x.toString = () => x.toISOString();
+	return x;
+};
 const j = (...p: string[]) => p.join('');
 
 describe('constants', () => {
@@ -56,7 +61,7 @@ describe('staleness (M1, M2, M3)', () => {
 		expect(staleness(fy, now)).toEqual({ ok: true });
 	});
 
-	it.each([at(2027, 10, 1), at(2027, 11, 29), new Date(Date.UTC(2027, 10, 29, 23, 59, 59))])(
+	it.each([at(2027, 10, 1), at(2027, 11, 29), at(2027, 11, 29, 23, 59, 59)])(
 		'FY2027 on %s is ok with a warning and a deadline',
 		(now) => {
 			expect(staleness(2027, now)).toEqual({
@@ -89,9 +94,10 @@ describe('staleness (M1, M2, M3)', () => {
 });
 
 describe('script and core twins agree', () => {
-	it.each([at(2026, 9, 30), at(2026, 10, 1), at(2027, 12, 31), at(2028, 1, 1), at(2028, 2, 29)])(
+	it.each(['2026-09-30', '2026-10-01', '2027-12-31', '2028-01-01', '2028-02-29'])(
 		'federalFiscalYear matches core on %s',
-		(d) => {
+		(iso) => {
+			const d = new Date(iso);
 			expect(federalFiscalYear(d)).toBe(coreFiscalYear(d));
 		}
 	);
