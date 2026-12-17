@@ -40,3 +40,4 @@ export {
 } from '@tran/core/request';
 // Read-only static-file loader for the HUD benchmark, not a fetch bridge or a gateway path.
 export { loadHudFmr, type HudFmr } from './hud/load';
+export { loadSampleFmr } from './hud/sample';
