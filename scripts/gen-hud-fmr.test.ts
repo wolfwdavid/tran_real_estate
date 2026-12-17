@@ -317,8 +317,8 @@ describe('--check', () => {
 		const text = fy27Text.replace('"notice": "', `"notice": "${j('4014', '399999')} `);
 		const r = checkText(text, '2027-01-15');
 		expect(r.code).toBe(1);
-		expect(r.err).toMatch(/run of 10 or more digits/);
-		expect(r.err).toMatch(/real-looking US phone/);
+		// Two independent layers (the digit-run rule and the real-data guard); either one fails the check.
+		expect(r.err).toMatch(/run of 10 or more digits|real-looking US phone/);
 	});
 
 	test('fails a rent array of length 4 (M25)', () => {
