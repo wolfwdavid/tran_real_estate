@@ -20,7 +20,7 @@ created: 2026-12-17
 | **Framework** | Vitest 5.1.2 (projects core, web, scripts and web-browser, with serial lanes), Playwright 1.65.1 + @axe-core/playwright, fast-check |
 | **Config file** | root `vitest.config.ts`, `packages/core/vitest.config.ts`, `apps/web/vite.config.ts`, `apps/web/vitest.browser.config.ts`, `apps/web/playwright.config.ts`, lane manifest `tooling/vitest/lanes.ts` |
 | **Quick run command** | `pnpm exec vitest run <touched test file> --maxWorkers=2` (browser files add `--project web-browser`) |
-| **Full suite command** | `pnpm test:unit`, then Playwright one project at a time with `--workers=2`; gates `pnpm check && pnpm lint && pnpm banned && pnpm ui:guard && pnpm guard && pnpm fixtures:check` |
+| **Full suite command** | `pnpm test:unit`, then Playwright one project at a time with `--workers=2`; gates `pnpm check && pnpm lint && pnpm banned && pnpm ui:guard && pnpm guard && pnpm fixtures:check`; the phase gate ends with `pnpm ext:build && pnpm ext:assert && pnpm ext:test:browser && pnpm ext:e2e` as the repo `verify` does |
 | **Staleness gate** | `node scripts/gen-hud-fmr.mjs --check` (inside `pnpm fixtures:check` and one CI step); never a Vitest test against the real clock, tests inject `--now` or `now` |
 | **Estimated runtime** | quick ~20 seconds; full unit ~3 minutes |
 
@@ -47,9 +47,9 @@ created: 2026-12-17
 | 26-02-T3 | 02 | 2 | DATA-09 | mutations M1, M2 (script), M3, M5, M6, M7, M8, M25, M26 | mutation | same command, red then green | ⬜ pending |
 | 26-03-T1 | 03 | 3 | DATA-09 | generator CLI with generate and `--check` modes, no download | CLI smoke | `node scripts/gen-hud-fmr.mjs --check --file does-not-exist.json` exits 1; no args exits 2 | ⬜ pending |
 | 26-03-T2 | 03 | 3 | DATA-08, DATA-09 | spawned CLI over synthetic xlsx and Census tables, `--now` boundaries, planted defects; serial lane row | CLI unit (serial lane) | `pnpm exec vitest run scripts/gen-hud-fmr.test.ts --maxWorkers=2` and `scripts/test-lanes.test.ts` | ⬜ pending |
-| 26-03-T3 | 03 | 3 | DATA-09 | mutations M4, M8 (CLI), M22, M26 (CLI) | mutation | same command, red then green | ⬜ pending |
-| 26-04-T1 | 04 | 4 | DATA-08, DATA-09 | real FY2027 `fmr.json` generated, Prettier-ignored, passes check, guard, lint, secrets scan | CLI + guard | `node scripts/gen-hud-fmr.mjs --check && pnpm guard && pnpm lint` | ⬜ pending |
-| 26-04-T2 | 04 | 4 | DATA-08 | `hud-fmr/` excluded from precache in filter, tests and pwa e2e | unit + e2e | `pnpm exec vitest run apps/web/src/lib/precache-filter.test.ts --maxWorkers=2`; `scripts/service-worker-guard.test.ts`; `playwright test tests/e2e/pwa.spec.ts --project=root` | ⬜ pending |
+| 26-03-T3 | 03 | 3 | DATA-09 | mutations M4, M8 and M22 (each layer alone, then both), M26 (CLI) | mutation | same command, red then green | ⬜ pending |
+| 26-04-T1 | 04 | 4 | DATA-08 | `hud-fmr/` excluded from precache in filter, tests and pwa e2e | unit + e2e | `pnpm exec vitest run apps/web/src/lib/precache-filter.test.ts --maxWorkers=2`; `scripts/service-worker-guard.test.ts`; `playwright test tests/e2e/pwa.spec.ts --project=root` | ⬜ pending |
+| 26-04-T2 | 04 | 4 | DATA-08, DATA-09 | real FY2027 `fmr.json` generated, Prettier-ignored, passes check, guard, lint, secrets scan | CLI + guard | `node scripts/gen-hud-fmr.mjs --check && pnpm guard && pnpm lint` | ⬜ pending |
 | 26-04-T3 | 04 | 4 | DATA-08 | mutations M18, M22 (real file) | mutation | same commands, red then green | ⬜ pending |
 | 26-05-T1 | 05 | 5 | DATA-08 | five fetch folders: ESLint, trust claim, both tests together | lint-rule + claim unit | `pnpm exec vitest run scripts/trust-claims.test.ts --maxWorkers=2`; `scripts/eslint-rules.test.ts` | ⬜ pending |
 | 26-05-T2 | 05 | 5 | DATA-08 | loader: schema, memo, retry, one URL, barrel export, no gateway | web unit (injected fetch) | `pnpm exec vitest run apps/web/src/lib/data/hud/load.test.ts --maxWorkers=2` | ⬜ pending |
@@ -65,7 +65,7 @@ created: 2026-12-17
 | 26-08-T3 | 08 | 8 | DATA-06, DATA-08 | mutations M9 (component), M11, M12, M13, M27 (component) | mutation | SSR and browser tests, red then green | ⬜ pending |
 | 26-09-T1 | 09 | 9 | DATA-06 | renter card block, harness stub, sibling placement, no comparison with a RentCast estimate, JUDGMENT-clean | component browser + SSR | `pnpm exec vitest run --project web-browser apps/web/src/lib/features/renter/fair-rent/FairRentCheck.browser.test.ts --maxWorkers=2` | ⬜ pending |
 | 26-09-T2 | 09 | 9 | DATA-06 | mutation M11 (card level), inside-estimate placement | mutation | same command, red then green | ⬜ pending |
-| 26-10-T1 | 10 | 10 | DATA-06, DATA-08 | analyzer block from address and bedrooms, no key, no writes, boundary test | component browser + unit | `pnpm exec vitest run --project web-browser apps/web/src/lib/features/investor/analyzer/AnalyzerForm.fmr.browser.test.ts --maxWorkers=2`; `investor-port.test.ts` | ⬜ pending |
+| 26-10-T1 | 10 | 10 | DATA-06, DATA-08 | analyzer block from address and bedrooms, no key, no writes, `fmrLoad` pass-through defaults to the real loader, harness outside features/investor, boundary test | component browser + unit | `pnpm exec vitest run --project web-browser apps/web/src/lib/features/investor/analyzer/AnalyzerForm.fmr.browser.test.ts --maxWorkers=2`; `investor-port.test.ts` | ⬜ pending |
 | 26-10-T2 | 10 | 10 | DATA-06 | mutations X3 (inside the key guard), X4 (ZIP source) | mutation | same command, red then green | ⬜ pending |
 | 26-11-T1 | 11 | 11 | DATA-09 | `fixtures:check` runs both checks; CI step; README row | unit + chain | `pnpm fixtures:check`; `scripts/workflow-gate.test.ts`; `scripts/readme.test.ts` | ⬜ pending |
 | 26-11-T2 | 11 | 11 | DATA-07, DATA-08, DATA-09 | refresh doc matches generator usage; data-coverage section | docs unit + e2e | `pnpm exec vitest run scripts/hud-fmr-docs.test.ts --maxWorkers=2`; marketing spec on root | ⬜ pending |
@@ -73,7 +73,7 @@ created: 2026-12-17
 | 26-12-T1 | 12 | 12 | DATA-06, DATA-07, DATA-08 | e2e placements, zero RentCast, one request, states, note, axe, overflow, sample sweep | e2e | `playwright test tests/e2e/hud-fmr.spec.ts --list` | ⬜ pending |
 | 26-12-T2 | 12 | 12 | DATA-06, DATA-08 | specs green on root and sub fresh builds; renter spec extended | e2e | `playwright test tests/e2e/hud-fmr.spec.ts tests/e2e/renter-fair-rent.spec.ts --project=sub --workers=2` | ⬜ pending |
 | 26-12-T3 | 12 | 12 | DATA-08 | mutation M17 | mutation | hud-fmr spec on root, red then green | ⬜ pending |
-| 26-13-T1 | 13 | 13 | DATA-06..DATA-09 | full gate on fresh builds, CSP unchanged (M28), mutation ledger, validation sign-off | gate | see plan 26-13 task 1 | ⬜ pending |
+| 26-13-T1 | 13 | 13 | DATA-06..DATA-09 | full gate on fresh builds including ext:build, ext:assert, ext:test:browser, ext:e2e; CSP unchanged (M28); mutation ledger; validation sign-off | gate | see plan 26-13 task 1 | ⬜ pending |
 | 26-13-T2 | 13 | 13 | DATA-06..DATA-09 | owner UAT | manual | `26-HUMAN-UAT.md` | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -84,7 +84,7 @@ created: 2026-12-17
 |-------------|----------------|-----------|
 | DATA-06 (separate caveated line, FY, area, bedrooms, never scored) | 26-01-T1, 26-07-T2, 26-08-T1, 26-08-T2, 26-09-T1, 26-10-T1 | 26-01-T2, 26-08-T1, 26-09-T1, 26-12-T1 |
 | DATA-07 (caveat and ordered note) | 26-07-T2, 26-08-T1 | 26-07-T2, 26-08-T1, 26-12-T1 |
-| DATA-08 (static same-origin, no token, no RentCast spend, sample figures) | 26-04-T1, 26-05-T2, 26-06-T1, 26-06-T2 | 26-04-T2, 26-05-T2, 26-12-T1, 26-12-T3, 26-13-T1 |
+| DATA-08 (static same-origin, no token, no RentCast spend, sample figures) | 26-04-T2, 26-05-T2, 26-06-T1, 26-06-T2 | 26-04-T1, 26-05-T2, 26-12-T1, 26-12-T3, 26-13-T1 |
 | DATA-09 (staleness check, one documented command) | 26-02-T2, 26-03-T1, 26-11-T1, 26-11-T2 | 26-02-T3, 26-03-T3, 26-11-T3, 26-13-T1 |
 
 ### Mutation tests to run and record (apply, see a named test fail, revert, record)
@@ -100,7 +100,7 @@ Each of M1 to M28 from `26-RESEARCH.md` is assigned to exactly one plan below (a
 | M5 | Spanning ZIP omission | first or majority area for a two-area ZIP | 26-02-T3 |
 | M6 | Clean multi-county ZIP kept | require one county | 26-02-T3 |
 | M7 | New England uses towns | county join for state 25 | 26-02-T3 |
-| M8 | Sample-prefix exclusion | remove the 742/702/858 skip | 26-02-T3 (rules), 26-03-T3 (CLI check) |
+| M8 | Sample-prefix exclusion | remove the 742/702/858 skip in `joinZips`, the check in `checkFmrFile`, then both together | 26-02-T3 (rules), 26-03-T3 (each layer alone is "still caught by the other layer"; both together go red) |
 | M9 | Real ZIP never reads fixture | flip `sampleMode` or delete the prefix test | 26-01-T3 (core), 26-08-T3 (component) |
 | M10 | Bedroom cap | `> 4` to `> 5`; map 5 to column 4; null as 0 | 26-01-T3 |
 | M11 | No difference (D-03) | add a delta, percent or "above" beside both numbers | 26-08-T3 (subtree), 26-09-T2 (card level) |
@@ -110,11 +110,11 @@ Each of M1 to M28 from `26-RESEARCH.md` is assigned to exactly one plan below (a
 | M15 | Single request | remove `memo ??=` | 26-05-T3 |
 | M16 | Schema validation | skip `parseHudFmr` | 26-05-T3 |
 | M17 | Zero RentCast spend | one gateway call from the block | 26-12-T3 |
-| M18 | Precache exclusion | remove the `hud-fmr` clause | 26-04-T3 |
+| M18 | Precache exclusion | remove the `hud-fmr` clause | 26-04-T3 (exclusion itself lands in 26-04-T1, before fmr.json in 26-04-T2) |
 | M19 | ESLint allowlist | remove `lib/data/hud/**` | 26-05-T3 |
 | M20 | Barrel-only import | allow `#lib/data/hud/load.ts` from shared | 26-05-T3 |
 | M21 | Trust claim count | leave "four" | 26-05-T3 |
-| M22 | Real-data guard on HUD file | plant a 10-digit fips | 26-02-T2 (rules, planted string), 26-03-T3 (CLI), 26-04-T3 (real file copy) |
+| M22 | Real-data guard on HUD file | plant a 10-digit fips; remove `findProblems` and the `\d{10,}` rule in `checkFmrFile` one at a time (each "still caught by the other layer") then both plus the generate-time call | 26-02-T2 (rules, planted string), 26-03-T3 (CLI), 26-04-T3 (real file copy) |
 | M23 | Fixture rules | real ZIP in `zipCodes`; id without a sample prefix | 26-06-T3 |
 | M24 | Banned terms | plant `fair rent`, `market value`, `appraised`; remove the scope | 26-07-T3 |
 | M25 | `--check` integrity | each planted defect | 26-02-T3 |
@@ -132,7 +132,7 @@ Each of M1 to M28 from `26-RESEARCH.md` is assigned to exactly one plan below (a
 
 - [ ] `packages/core/src/markets/fmr.ts` and `fmr.test.ts` (26-01)
 - [ ] `scripts/lib/{xlsx-mini,make-xlsx,hud-fmr-rules}.mjs` with tests, `scripts/gen-hud-fmr.mjs` and `gen-hud-fmr.test.ts` with its serial-lane row (26-02, 26-03)
-- [ ] `apps/web/static/data/hud-fmr/fmr.json`, `.prettierignore` entry, precache filter and its four pinned places (26-04)
+- [ ] Precache filter and its four pinned places, then `apps/web/static/data/hud-fmr/fmr.json` (about 500 KB raw, about 125 KB gzipped) and `.prettierignore` entry (26-04, in that order)
 - [ ] Fetch allowlist trio (ESLint, trust claim, `trust-claims.test.ts`, `eslint-rules.test.ts`) and `lib/data/hud/{load,sample}.ts` with tests and barrel lines (26-05, 26-06)
 - [ ] Fixture registry set: `gen-fixtures.mjs`, `fixtures/fmr.json`, `meta.json`, `gen-fixtures.test.ts` (26-06)
 - [ ] Banned-terms scope group and `features/shared/fmr/copy.ts` (26-07)
