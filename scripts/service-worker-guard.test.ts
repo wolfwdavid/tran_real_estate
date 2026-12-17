@@ -88,7 +88,8 @@ describe('precache dotfile filter (precache-filter)', () => {
 			{ path: '.nojekyll' },
 			{ path: 'manifest.webmanifest' },
 			{ path: 'icons/icon-192.png' },
-			{ path: '.well-known/x' }
+			{ path: '.well-known/x' },
+			{ path: 'data/hud-fmr/fmr.json' }
 		];
 		expect(precacheFiles(assets)).toEqual(['manifest.webmanifest', 'icons/icon-192.png']);
 	});

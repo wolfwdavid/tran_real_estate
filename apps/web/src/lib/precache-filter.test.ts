@@ -12,6 +12,16 @@ describe('isPrecacheable', () => {
 		expect(isPrecacheable('icons/my-extension-install/x.png')).toBe(true);
 	});
 
+	test('the HUD fair market rent file is not precached, with or without a leading slash', () => {
+		expect(isPrecacheable('data/hud-fmr/fmr.json')).toBe(false);
+		expect(isPrecacheable('/data/hud-fmr/fmr.json')).toBe(false);
+	});
+
+	test('a similarly named hud-fmr path is still precached', () => {
+		expect(isPrecacheable('data/hud-fmr-notes.png')).toBe(true);
+		expect(isPrecacheable('icons/my-hud-fmr/x.png')).toBe(true);
+	});
+
 	test('the dotfile rule still holds', () => {
 		expect(isPrecacheable('.nojekyll')).toBe(false);
 		expect(isPrecacheable('sub/.hidden')).toBe(false);

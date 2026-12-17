@@ -61,6 +61,7 @@ test('precache holds only build assets under the base, never dotfiles', async ({
 	expect(paths).toContain(`${base}manifest.webmanifest`);
 	expect(paths).toContain(`${base}icons/icon-192.png`);
 	expect(paths).toContain(`${base}renter/`);
+	expect(paths.some((p) => p.includes('/hud-fmr/'))).toBe(false);
 });
 
 test('an unknown path still returns 404 while the worker controls the page', async ({ page }) => {
