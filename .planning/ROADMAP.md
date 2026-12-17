@@ -153,7 +153,7 @@ Plans:
 - [x] 26-04-PLAN.md — Census download, real FY2027 fmr.json with its guards, and the precache exclusion with its pinned tests
 - [x] 26-05-PLAN.md — Fetch allowlist trio (ESLint, trust claim, tests) then the validated memoized loader and barrel export
 - [x] 26-06-PLAN.md — Synthetic sample fmr.json fixture registry set and the lazy sample loader
-- [ ] 26-07-PLAN.md — Banned-terms scope over the new folder (global, renter, investor, FMR lists) and the copy module
+- [x] 26-07-PLAN.md — Banned-terms scope over the new folder (global, renter, investor, FMR lists) and the copy module
 - [ ] 26-08-PLAN.md — Shared FmrView and FmrBenchmark components with SSR and browser tests
 - [ ] 26-09-PLAN.md — Renter fair-rent card placement, harness stub and no-comparison proof
 - [ ] 26-10-PLAN.md — Investor analyzer placement from address and bedrooms, no key needed
@@ -192,4 +192,4 @@ Plans:
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 6/7 | In Progress|  |
 | 24. Investor Sensitivity Sliders | v1.3 | 6/7 | In Progress|  |
 | 25. Owned Portfolio | v1.3 | 10/11 | In Progress|  |
-| 26. HUD Fair Market Rent | v1.3 | 6/13 | In Progress|  |
+| 26. HUD Fair Market Rent | v1.3 | 7/13 | In Progress|  |
