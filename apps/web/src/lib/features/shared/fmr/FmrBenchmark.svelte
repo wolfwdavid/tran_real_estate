@@ -1,0 +1,92 @@
+<script lang="ts">
+	// The shared HUD Fair Market Rent block (26-UI-SPEC). It loads the static data file once per
+	// visit (lazy, memoised by the loader) and maps a core lookup to FmrView; it spends no RentCast
+	// call, reads and writes no form field and never touches the metered data path (D-02, D-07, D-11, D-13).
+	// Later lookups are synchronous once the data is in hand, so only the first one shows loading.
+	import {
+		federalFiscalYear,
+		fmrPlan,
+		lookupFmr,
+		type FmrData,
+		type FmrLookup
+	} from '@tran/core/markets';
+	import { loadHudFmr, loadSampleFmr } from '#lib/data/index.ts';
+	import FmrView, { type FmrViewState } from './FmrView.svelte';
+
+	let {
+		zip,
+		bedrooms,
+		sample,
+		heading = 'h3',
+		class: cls = '',
+		load = loadHudFmr,
+		loadSample = loadSampleFmr,
+		now = new Date()
+	}: {
+		zip: string | null;
+		bedrooms: number | null;
+		sample: boolean;
+		heading?: 'h3' | 'label';
+		class?: string;
+		load?: () => Promise<FmrData>;
+		loadSample?: (fiscalYear: number) => Promise<FmrData>;
+		now?: Date;
+	} = $props();
+
+	const plan = $derived(fmrPlan(zip, bedrooms, sample));
+
+	// Data per source once resolved; a failed load leaves the slot empty so the next lookup retries.
+	let real = $state<FmrData | null>(null);
+	let fake = $state<FmrData | null>(null);
+	/** Bumped when a failed load has been reported as unknown, so the line shows unknown, not loading. */
+	let failed = $state<'real' | 'sample' | null>(null);
+
+	// The data is not ZIP-specific, so a late response is always safe to keep: the view derives from
+	// the CURRENT plan plus the held data, which is what keeps a slow earlier ZIP from showing.
+	const inflight = { real: false, sample: false };
+	$effect(() => {
+		const p = plan;
+		if (p.kind !== 'lookup') return;
+		const source = p.source;
+		if ((source === 'real' ? real : fake) !== null || inflight[source]) return;
+		inflight[source] = true;
+		(source === 'real' ? load() : loadSample(federalFiscalYear(now))).then(
+			(d) => {
+				inflight[source] = false;
+				failed = null;
+				if (source === 'real') real = d;
+				else fake = d;
+			},
+			() => {
+				// Not remembered: the next plan change runs this effect again and retries.
+				inflight[source] = false;
+				failed = source;
+			}
+		);
+	});
+
+	const view: FmrViewState = $derived.by(() => {
+		if (plan.kind === 'none') return { kind: 'none' };
+		if (plan.kind === 'unknown') return { kind: 'unknown' };
+		if (plan.kind === 'over') return { kind: 'over', source: plan.source };
+		const data = plan.source === 'real' ? real : fake;
+		if (data === null) {
+			return failed === plan.source
+				? { kind: 'unknown' }
+				: { kind: 'loading', source: plan.source };
+		}
+		const found: FmrLookup = lookupFmr(data, plan.zip, plan.column);
+		return found.kind === 'area'
+			? {
+					kind: 'figure',
+					source: plan.source,
+					fiscalYear: found.fiscalYear,
+					areaName: found.areaName,
+					column: found.bedrooms,
+					rentDollars: found.rentDollars
+				}
+			: { kind: found.kind };
+	});
+</script>
+
+<FmrView state={view} {heading} class={cls} />
