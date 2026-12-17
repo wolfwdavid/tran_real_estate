@@ -10,9 +10,11 @@ import {
 	GatewayError,
 	type DataRequest,
 	type DataRuntime,
+	type HudFmr,
 	type Provenance
 } from '#lib/data/index.ts';
 import { announce } from '#lib/components/a11y/announcer.svelte.ts';
+import { findUnbadgedSampleCards } from '#lib/features/shared/data/sample-chip-check.ts';
 import { axeViolations } from '#lib/testing/axe.ts';
 import FairRentHarness from './testing/FairRentHarness.svelte';
 
@@ -222,6 +224,119 @@ describe('FairRentCheck spend contract', () => {
 			.toBeVisible();
 		expect(spends).toHaveLength(1);
 		expect(page.getByRole('button', { name: 'Edit search' }).elements()).toHaveLength(0);
+		expect(await axeViolations(container)).toEqual([]);
+	});
+});
+
+describe('FairRentCheck HUD Fair Market Rent block (26-09)', () => {
+	const HUD_ROW: Listing = { ...ROW, zipCode: '74101' };
+	const COMPARISON = /%|\b(above|below|higher|lower|more than|less than)\b/i;
+	const JUDGMENT = /\b(overpriced|underpriced|deal|appraisal|value)\b/i;
+	const FMR: HudFmr = {
+		fiscalYear: 2027,
+		areas: [
+			{ code: 'A1', name: 'Tulsa, OK HUD Metro FMR Area', rent: [800, 900, 1217, 1500, 1700] }
+		],
+		zips: { '74101': 0 },
+		spanZips: []
+	};
+	const mountRow = async (
+		runtime: DataRuntime,
+		row: Listing,
+		fmrLoad = vi.fn(async () => FMR)
+	) => ({
+		fmrLoad,
+		...(await render(FairRentHarness, { props: { runtime, row, provenance: LIVE, fmrLoad } }))
+	});
+
+	test('a real ZIP shows the block with 0 spends and leaves both tiers untouched', async () => {
+		const { runtime, spends } = fakeRuntime({
+			cached: { markets: MARKET },
+			answers: { 'rent-estimate': { data: ESTIMATE } }
+		});
+		const { container, fmrLoad } = await mountRow(runtime, HUD_ROW);
+
+		await expect
+			.element(page.getByText('a month including utilities', { exact: false }))
+			.toBeVisible();
+		expect(flat(container.querySelector('[data-fmr-line]')!)).toBe(
+			'HUD Fair Market Rent, FY2027, Tulsa, OK HUD Metro FMR Area, 2 bedrooms: $1,217 a month including utilities'
+		);
+		expect(flat(container)).toContain(
+			'$2,160 is 8% above the median rent of $2,000 for 2-bedroom rentals in 74101.'
+		);
+		expect(spends).toHaveLength(0);
+		expect(fmrLoad).toHaveBeenCalledTimes(1);
+		expect(container.querySelectorAll('[data-hud-tag]')).toHaveLength(1);
+		expect(await axeViolations(container)).toEqual([]);
+	});
+
+	test('the block is a last-child sibling of the tiers, never inside one, with the estimate on screen', async () => {
+		const { runtime, spends } = fakeRuntime({
+			cached: { markets: MARKET },
+			answers: { 'rent-estimate': { data: ESTIMATE } }
+		});
+		const { container } = await mountRow(runtime, HUD_ROW);
+		await page.getByRole('button', { name: 'Get rent estimate (1 call)' }).click();
+		await expect.element(page.getByText('Estimate: $2,080 a month')).toBeVisible();
+		expect(spends.map((r) => r.endpoint)).toEqual(['rent-estimate']);
+
+		const block = container.querySelector('[data-fmr]')!;
+		expect(block).not.toBeNull();
+		expect(block.closest('[data-fair-rent-tier]')).toBeNull();
+		expect(block.closest('[data-rent-estimate]')).toBeNull();
+		const card = container.querySelector('[data-fair-rent]')!;
+		expect(block.parentElement).toBe(card);
+		expect(card.lastElementChild).toBe(block);
+		// Only the block's own subtree is held to the no-comparison rule: the median sentence in the
+		// same card legitimately says "8% above the median".
+		expect(flat(block)).not.toMatch(COMPARISON);
+		expect(flat(container)).toMatch(/8% above/);
+	});
+
+	test('the card text has no judgment word with the note closed and open', async () => {
+		const { runtime } = fakeRuntime({ cached: { markets: MARKET }, answers: {} });
+		const { container } = await mountRow(runtime, HUD_ROW);
+		await expect
+			.element(page.getByText('a month including utilities', { exact: false }))
+			.toBeVisible();
+		expect(flat(container)).not.toMatch(JUDGMENT);
+		(container.querySelector('[data-fmr-note]') as HTMLDetailsElement).open = true;
+		expect(flat(container)).not.toMatch(JUDGMENT);
+		expect(flat(container.querySelector('[data-fmr]')!)).not.toMatch(COMPARISON);
+		expect(await axeViolations(container)).toEqual([]);
+	});
+
+	test.each([
+		['null bedrooms', { ...HUD_ROW, bedrooms: null }, null],
+		['5 bedrooms', { ...HUD_ROW, bedrooms: 5 }, 'over']
+	] as const)('%s: %s and the loader is never called', async (_n, row, state) => {
+		const { runtime } = fakeRuntime({ cached: { markets: MARKET }, answers: {} });
+		const { container, fmrLoad } = await mountRow(runtime, row);
+		await expect.element(page.getByText('Compared with the ZIP median')).toBeVisible();
+		await expect.element(page.getByText('Rent estimate for this home')).toBeVisible();
+		expect(container.querySelector('[data-fmr]')?.getAttribute('data-fmr-state') ?? null).toBe(
+			state
+		);
+		expect(fmrLoad).not.toHaveBeenCalled();
+	});
+
+	test('a sample-mode card with a sample ZIP: the Sample chip sits inside the block and no card is unbadged', async () => {
+		const { runtime } = fakeRuntime({ cached: { markets: MARKET }, answers: {} });
+		const sampleRuntime = {
+			...runtime,
+			mode: { source: 'sample', reason: 'no-key' }
+		} as DataRuntime;
+		const fmrLoad = vi.fn(async () => FMR);
+		const { container } = await render(FairRentHarness, {
+			props: { runtime: sampleRuntime, row: ROW, provenance: LIVE, fmrLoad }
+		});
+		await expect.element(page.getByText('Sample Fair Market Rent', { exact: false })).toBeVisible();
+		const block = container.querySelector('[data-fmr]')!;
+		expect(block.querySelectorAll('[data-provenance-chip="sample"]')).toHaveLength(1);
+		expect(block.querySelector('[data-hud-tag]')).toBeNull();
+		expect(findUnbadgedSampleCards(container)).toEqual([]);
+		expect(fmrLoad).not.toHaveBeenCalled();
 		expect(await axeViolations(container)).toEqual([]);
 	});
 });

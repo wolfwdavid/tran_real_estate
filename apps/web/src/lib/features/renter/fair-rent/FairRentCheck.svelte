@@ -3,14 +3,20 @@
 	// the ZIP median (0 calls when the ZIP's market stats are cached, always 0 in sample mode). Tier 2
 	// is RentCast's rent estimate (1 call, cost shown first; 0 when cached or sample). Each tier is
 	// self-contained, so Tier 2 can be cut without touching Tier 1. The copy is a comparison only; it
-	// never judges the price.
+	// never judges the price. After both tiers a separate HUD Fair Market Rent block (shared/fmr) shows a
+	// caveated benchmark beside them: 0 calls, never merged into, compared with or scored against them.
 	import type { Listing } from '@tran/core/listings';
-	import { getDataRuntime, type Provenance } from '#lib/data/index.ts';
+	import { getDataRuntime, type HudFmr, type Provenance } from '#lib/data/index.ts';
 	import ProvenanceChip from '#lib/features/shared/data/ProvenanceChip.svelte';
+	import FmrBenchmark from '#lib/features/shared/fmr/FmrBenchmark.svelte';
 	import RentEstimateTier from './RentEstimateTier.svelte';
 	import ZipMedianTier from './ZipMedianTier.svelte';
 
-	let { row, provenance }: { row: Listing; provenance: Provenance } = $props();
+	let {
+		row,
+		provenance,
+		fmrLoad
+	}: { row: Listing; provenance: Provenance; fmrLoad?: () => Promise<HudFmr> } = $props();
 
 	const runtime = getDataRuntime();
 	/** Both tiers read fixtures in sample mode, so the card carries the Sample chip in its header. */
@@ -41,4 +47,13 @@
 	<div class="border-t border-border pt-6">
 		<RentEstimateTier {row} />
 	</div>
+
+	<FmrBenchmark
+		zip={row.zipCode}
+		bedrooms={row.bedrooms}
+		{sample}
+		heading="h3"
+		class="border-t border-border pt-6"
+		load={fmrLoad}
+	/>
 </section>
