@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: executing
-stopped_at: "Phase 26 plan 03 complete (generator CLI and staleness gate); next 26-04"
+stopped_at: "Phase 26 plan 04 complete (precache exclusion and real FY2027 fmr.json); next 26-05"
 last_updated: "2026-12-16T16:22:44.195Z"
 last_activity: 2026-12-16
 progress:
