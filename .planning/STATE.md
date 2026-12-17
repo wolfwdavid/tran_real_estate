@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: executing
-stopped_at: "Phase 26 plan 05 complete (fetch allowlist and HUD loader); next 26-06"
+stopped_at: "Phase 26 plan 06 complete (sample FMR fixture and loader); next 26-07"
 last_updated: "2026-12-16T16:22:44.195Z"
 last_activity: 2026-12-16
 progress:
