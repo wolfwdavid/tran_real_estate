@@ -39,6 +39,27 @@
 	<h2>Estimates</h2>
 	<p>{estimatesNote}</p>
 
+	<h2>Fair Market Rent benchmark</h2>
+	<p>
+		Next to a rent, the renter and investor tools can show the Fair Market Rent that the U.S.
+		Department of Housing and Urban Development (HUD) publishes for the area. These figures are
+		HUD's published figures for the fiscal year shown, unchanged, and the area names are HUD's too.
+	</p>
+	<p>
+		Matching a ZIP code to a HUD area uses Census Bureau relationship files and is this site's own
+		work, not HUD's. About three in four ZIP areas match a single HUD area; the rest, including ZIP
+		codes that span two areas, say that no figure is on file instead of showing a guess. The figures
+		come from one file served with the site, so the ZIP code you type never leaves your device.
+	</p>
+	<p>
+		This site is not affiliated with, endorsed by or certified by the U.S. Department of Housing and
+		Urban Development or HUD User. Read more on <ExternalLink
+			href="https://www.huduser.gov/portal/datasets/fmr.html"
+		>
+			HUD's Fair Market Rent page
+		</ExternalLink>.
+	</p>
+
 	<h2>Sample data</h2>
 	<p>Sample data is synthetic: the addresses and people are fictional.</p>
 </LegalPage>

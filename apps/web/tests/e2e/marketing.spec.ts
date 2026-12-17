@@ -128,6 +128,27 @@ test('data coverage names the MLS, photo and CoStar exclusions and the estimate 
 	for (const s of DATA_COVERAGE) await expect(page.locator('main')).toContainText(s);
 });
 
+test('data coverage describes the Fair Market Rent benchmark without implying HUD endorsement', async ({
+	page
+}) => {
+	await page.goto('legal/data-coverage/');
+	const main = page.locator('main');
+	await expect(
+		main.getByRole('heading', { level: 2, name: 'Fair Market Rent benchmark' })
+	).toBeVisible();
+	for (const s of [
+		"HUD's published figures for the fiscal year shown, unchanged",
+		"is this site's own work, not HUD's",
+		'About three in four ZIP areas match',
+		'This site is not affiliated with, endorsed by or certified by the U.S. Department of Housing and Urban Development or HUD User.'
+	]) {
+		await expect(main).toContainText(s);
+	}
+	await expect(
+		main.locator('a[href="https://www.huduser.gov/portal/datasets/fmr.html"]')
+	).toHaveCount(1);
+});
+
 test('fair housing statement links HUD in the same tab', async ({ page }) => {
 	await page.goto('legal/fair-housing/');
 	const hud = page.locator('a[href^="https://www.hud.gov/"]');
