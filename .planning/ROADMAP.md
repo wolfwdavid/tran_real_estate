@@ -145,7 +145,21 @@ Plans:
   2. User opens a caveat explaining that the figure is a 40th-percentile gross rent benchmark for voucher programs, not a market rent
   3. The figure appears with no network call to HUD or any third party, no token and no RentCast call; sample mode shows invented figures for the invented metros
   4. The build fails when the bundled HUD file's fiscal year is stale, and the yearly refresh is a documented single command
-**Plans**: TBD
+**Plans**: 13 plans
+Plans:
+- [ ] 26-01-PLAN.md — Core pure FMR logic: bedroom column, ZIP from address, source routing, plan and lookup, fiscal-year twin, with mutation proof
+- [ ] 26-02-PLAN.md — Generator rules: no-dependency xlsx reader, strict ZIP-to-area join, staleness rule, file integrity check, coverage floor, with mutation proof
+- [ ] 26-03-PLAN.md — gen-hud-fmr.mjs CLI (generate and --check), spawned-process test, serial lane row, mutation proof
+- [ ] 26-04-PLAN.md — Census download, real FY2027 fmr.json with its guards, and the precache exclusion with its pinned tests
+- [ ] 26-05-PLAN.md — Fetch allowlist trio (ESLint, trust claim, tests) then the validated memoized loader and barrel export
+- [ ] 26-06-PLAN.md — Synthetic sample fmr.json fixture registry set and the lazy sample loader
+- [ ] 26-07-PLAN.md — Banned-terms scope over the new folder (global, renter, investor, FMR lists) and the copy module
+- [ ] 26-08-PLAN.md — Shared FmrView and FmrBenchmark components with SSR and browser tests
+- [ ] 26-09-PLAN.md — Renter fair-rent card placement, harness stub and no-comparison proof
+- [ ] 26-10-PLAN.md — Investor analyzer placement from address and bedrooms, no key needed
+- [ ] 26-11-PLAN.md — Staleness gate in fixtures:check and CI, refresh doc, data-coverage section
+- [ ] 26-12-PLAN.md — E2E: placements, zero RentCast, one request, states, axe and overflow, root and sub runs
+- [ ] 26-13-PLAN.md — Phase gate on fresh builds across all projects, validation map, owner UAT checkpoint
 **UI hint**: yes
 **Note**: Needs its own research before planning: HUD terms and attribution wording, FY2026 vs FY2027 availability, the listing-to-FMR-area crosswalk (ZIP shards vs county name), shard size, and whether the JSON is committed or generated in CI.
 
