@@ -49,7 +49,7 @@ const noticeFor = (fy) =>
 
 /** Census pipe-delimited relationship file to `{ zip, geoid }` records (header row, BOM tolerated). */
 function parseCensus(text, geoidColumn, geoidPattern, label) {
-	const lines = text.replace(/^﻿/, '').split(/\r?\n/);
+	const lines = (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).split(/\r?\n/);
 	const header = (lines.shift() ?? '').split('|');
 	const zipAt = header.indexOf('GEOID_ZCTA5_20');
 	const geoidAt = header.indexOf(geoidColumn);

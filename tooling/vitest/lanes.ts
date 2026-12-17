@@ -97,6 +97,11 @@ export const SERIAL = {
 		{ file: 'origin-parity.test.ts', reason: '7.2 s under full load (144% of 5 s)' },
 		{ file: 'site-url.test.ts', reason: '4.3 s under full load (86% of 5 s)' },
 		{ file: 'gen-fixtures.test.ts', reason: '3.7 s under full load (74% of 5 s)' },
+		{
+			file: 'gen-hud-fmr.test.ts',
+			reason:
+				'spawns the CLI dozens of times: 1.5 s alone with --maxWorkers=2 (30% of 5 s), serial so full load cannot starve it'
+		},
 		{ file: 'commit-hygiene.test.ts', reason: '2.6 s under full load (51% of 5 s)' },
 		{
 			file: 'lane-order.test.ts',
