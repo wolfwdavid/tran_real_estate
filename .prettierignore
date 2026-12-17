@@ -14,3 +14,4 @@ playwright-report/
 **/.wxt/
 **/.output/
 **/__screenshots__/
+apps/web/static/data/hud-fmr/
