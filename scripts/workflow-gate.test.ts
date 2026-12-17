@@ -375,6 +375,24 @@ describe('quality matrix', () => {
 		expect(fixtures).toBeGreaterThan(install);
 	});
 
+	test('quality runs the HUD Fair Market Rent check after install and after the fixture drift step, and fixtures:check chains both', () => {
+		const quality = job('quality');
+		const install = quality.indexOf('run: pnpm install --frozen-lockfile');
+		const fixtures = quality.indexOf('run: node scripts/gen-fixtures.mjs --check');
+		const hud = quality.indexOf('run: node scripts/gen-hud-fmr.mjs --check');
+		expect(install).toBeGreaterThan(-1);
+		expect(fixtures).toBeGreaterThan(install);
+		expect(hud).toBeGreaterThan(fixtures);
+		expect(count(quality, 'gen-hud-fmr.mjs --check')).toBe(1);
+		const pkg = JSON.parse(readFileSync(join(import.meta.dirname, '../package.json'), 'utf8')) as {
+			scripts: Record<string, string>;
+		};
+		expect(pkg.scripts['fixtures:check']).toContain('node scripts/gen-fixtures.mjs --check');
+		expect(pkg.scripts['fixtures:check']).toContain('node scripts/gen-hud-fmr.mjs --check');
+		// The chain adds a command to an existing script, never a new script key.
+		expect(Object.keys(pkg.scripts).filter((k) => /hud/i.test(k))).toEqual([]);
+	});
+
 	test('Playwright readiness probe targets the always-on attacker listener', () => {
 		// Each quality leg builds ONE target; the root listener never starts on the sub leg, so a
 		// root-URL probe would time out. The attacker listener always answers 200 (plan 01-05).

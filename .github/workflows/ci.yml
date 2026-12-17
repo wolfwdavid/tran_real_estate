@@ -99,6 +99,8 @@ jobs:
       - run: pnpm check
       - run: pnpm lint
       - run: node scripts/gen-fixtures.mjs --check
+      # The HUD Fair Market Rent file: own integrity and fiscal year only (fails once stale, DATA-09).
+      - run: node scripts/gen-hud-fmr.mjs --check
       - run: pnpm test:unit
       # Deploy what you test: the owner's repository variables reach ONLY the root leg (the deploy
       # build), including BASE_PATH (the project-site base path, D-02). An unset variable expands to

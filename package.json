@@ -26,7 +26,7 @@
 		"smoke": "node scripts/smoke.mjs",
 		"smoke:local": "node scripts/smoke.mjs --local",
 		"guard": "node scripts/guard-real-data.mjs --all",
-		"fixtures:check": "node scripts/gen-fixtures.mjs --check",
+		"fixtures:check": "node scripts/gen-fixtures.mjs --check && node scripts/gen-hud-fmr.mjs --check",
 		"fixtures:gen": "node scripts/gen-fixtures.mjs",
 		"hygiene:commits": "node scripts/commit-hygiene.mjs --history",
 		"secrets:canary": "node scripts/gitleaks-canary.mjs",
