@@ -26,7 +26,11 @@ export default defineConfig({
 	},
 	resolve: {
 		alias: {
-			'$app/paths': fileURLToPath(new URL('./src/lib/testing/app-paths.stub.ts', import.meta.url))
+			'$app/paths': fileURLToPath(new URL('./src/lib/testing/app-paths.stub.ts', import.meta.url)),
+			'$app/state': fileURLToPath(new URL('./src/lib/testing/app-state.stub.ts', import.meta.url)),
+			'$app/navigation': fileURLToPath(
+				new URL('./src/lib/testing/app-navigation.stub.ts', import.meta.url)
+			)
 		}
 	},
 	test: {

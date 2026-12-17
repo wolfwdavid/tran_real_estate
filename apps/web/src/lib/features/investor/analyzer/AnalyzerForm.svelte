@@ -10,9 +10,18 @@
 	// Without this a runtime that starts after the analyzer left the label empty until the pointer
 	// or focus reached the button (the 07-13 WatchZipForm / 07-20 BuyBoxForm rule). The shown
 	// estimate and any Deep analyze error live on the page state, so a remount loses nothing.
+	//
+	// 26-10: the shared HUD Fair Market Rent block follows the autofill in the Income fieldset, outside
+	// the source() guard so a keyless visitor sees it. Its ZIP and bedroom count come from the typed
+	// address and bedrooms strings; it reads them and writes nothing back (D-02, D-03).
+	import { parseBedrooms, zipFromAddress, type FmrData } from '@tran/core/markets';
+	import FmrBenchmark from '#lib/features/shared/fmr/FmrBenchmark.svelte';
 	import { useInvestorPort } from '../data/investor-port';
 	import AnalyzerPage from './AnalyzerPage.svelte';
 	import AutofillButton from './AutofillButton.svelte';
+
+	/** Test seam: stubs the HUD file loader; undefined keeps FmrBenchmark's real loader. */
+	let { fmrLoad }: { fmrLoad?: () => Promise<FmrData> } = $props();
 
 	const port = useInvestorPort();
 	let page = $state<AnalyzerPage | null>(null);
@@ -37,5 +46,13 @@
 				<AutofillButton {port} {s} target="rent" onaddressmissing={ctx.addressMissing} />
 			{/key}
 		{/if}
+		<FmrBenchmark
+			zip={zipFromAddress(s.form.address)}
+			bedrooms={parseBedrooms(s.form.bedrooms)}
+			sample={port.mode() === 'sample'}
+			heading="label"
+			class="mt-6 border-t border-border pt-6"
+			load={fmrLoad}
+		/>
 	{/snippet}
 </AnalyzerPage>
