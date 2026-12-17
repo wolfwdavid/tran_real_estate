@@ -134,13 +134,28 @@ describe('eslint architectural boundaries (lintText, in memory)', () => {
 		expect(ruleIds(messages)).toEqual([]);
 	});
 
-	test.each([`${WEB}/lib/ai/providers`, `${WEB}/lib/leads`])(
+	test.each([`${WEB}/lib/data/hud`, `${WEB}/lib/ai/providers`, `${WEB}/lib/leads`])(
 		'adapter folder %s: fetch() is allowed',
 		async (folder) => {
 			const messages = await lint(`${folder}/__lintfix__/adapter-fixture.ts`, adapterFetch);
 			expect(ruleIds(messages)).toEqual([]);
 		}
 	);
+
+	test('features/shared/fmr is not an adapter folder: fetch() is still rejected', async () => {
+		const messages = await lint(`${WEB}/lib/features/shared/fmr/__lintfix__/x.ts`, adapterFetch);
+		expectNoParseErrors(messages);
+		expect(errorsFor(messages, 'no-restricted-syntax')).toHaveLength(1);
+	});
+
+	test('features/shared importing #lib/data/hud/load.ts is rejected; the barrel is allowed', async () => {
+		const file = `${WEB}/lib/features/shared/fmr/__lintfix__/c.ts`;
+		const bad = await lint(file, importModule('#lib/data/hud/load.ts'));
+		expectNoParseErrors(bad);
+		expect(errorsFor(bad, 'no-restricted-imports').length).toBeGreaterThanOrEqual(1);
+		const good = await lint(file, importModule('#lib/data/index.ts'));
+		expect(errorsFor(good, 'no-restricted-imports')).toEqual([]);
+	});
 
 	test('renter feature importing the investor feature is rejected', async () => {
 		const messages = await lint(

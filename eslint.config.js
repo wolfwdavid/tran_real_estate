@@ -12,13 +12,13 @@ const noFetch = [
 	{
 		selector: "CallExpression[callee.name='fetch']",
 		message:
-			'fetch is allowed only in adapter folders (lib/data/rentcast, lib/ai/providers, lib/leads, lib/analytics).'
+			'fetch is allowed only in adapter folders (lib/data/rentcast, lib/data/hud, lib/ai/providers, lib/leads, lib/analytics).'
 	},
 	{
 		selector:
 			"CallExpression[callee.type='MemberExpression'][callee.property.name='fetch'][callee.object.name=/^(window|globalThis|self)$/]",
 		message:
-			'fetch is allowed only in adapter folders (lib/data/rentcast, lib/ai/providers, lib/leads, lib/analytics).'
+			'fetch is allowed only in adapter folders (lib/data/rentcast, lib/data/hud, lib/ai/providers, lib/leads, lib/analytics).'
 	}
 ];
 const restrictedSyntax = [
@@ -176,6 +176,7 @@ export default defineConfig(
 		// Phase 10: lib/analytics holds the first-party beacon, the only new fetch (RESEARCH Pattern 10).
 		files: [
 			`${WEB}/lib/data/rentcast/**`,
+			`${WEB}/lib/data/hud/**`,
 			`${WEB}/lib/ai/providers/**`,
 			`${WEB}/lib/leads/**`,
 			`${WEB}/lib/analytics/**`

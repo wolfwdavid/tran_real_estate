@@ -72,11 +72,11 @@ describe('statements say no more than their evidence', () => {
 				/files: \[([^\]]*)\],\s*rules: \{ 'no-restricted-syntax': 'off' \}/g
 			)
 		].flatMap((m) => m[1].match(/`[^`]+`/g) ?? []);
-		// Four adapter folders and one exact file (the service worker).
-		expect(off.filter((f) => f.endsWith('/**`'))).toHaveLength(4);
+		// Five adapter folders and one exact file (the service worker).
+		expect(off.filter((f) => f.endsWith('/**`'))).toHaveLength(5);
 		expect(off.filter((f) => !f.endsWith('/**`'))).toEqual(['`${WEB}/service-worker/index.ts`']);
 		const c = claim('eslint.config.js');
-		expect(c.statement).toMatch(/four adapter folders/);
+		expect(c.statement).toMatch(/five adapter folders/);
 		expect(c.statement).toMatch(/and the service worker file/);
 		// The rule bans fetch calls only, and the text must say so.
 		expect(c.context).toMatch(/fetch calls only/);

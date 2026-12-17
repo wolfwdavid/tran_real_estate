@@ -23,7 +23,7 @@ export interface Destination {
 export const CLAIMS: readonly Claim[] = [
 	{
 		statement:
-			'A lint rule rejects a fetch call in the site code outside four adapter folders (RentCast, AI providers, lead forms and the usage counter) and the service worker file.',
+			'A lint rule rejects a fetch call in the site code outside five adapter folders (RentCast, the HUD benchmark file, AI providers, lead forms and the usage counter) and the service worker file.',
 		context:
 			'The calculators and the Fair Housing checker live outside those places, so a fetch call written in them fails the lint check. The rule looks for fetch calls only; it does not cover other ways a page can make a request.',
 		evidence: ['eslint.config.js', 'scripts/eslint-rules.test.ts']
