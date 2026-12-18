@@ -176,3 +176,27 @@ test('live: a ZIP with no RentCast data explains that the estimate compares near
 	await expect(tier1(page).getByRole('button', { name: 'Edit search' })).toHaveCount(0);
 	expect(rentcastCalls(net, MARKETS_PATH)).toBe(1);
 });
+
+test('the HUD benchmark block leaves the card judgment-free and the live call counts unchanged', async ({
+	page,
+	net
+}) => {
+	await withRentCastKey(page);
+	await mockRentCast(page, net, { estimateComps: 2 });
+	await openLiveListing(page, net);
+
+	// The block is part of the card: a government benchmark with a caveat, never a verdict.
+	const block = section(page).locator('[data-fmr]');
+	await expect(block).toBeVisible();
+	expect(await sectionText(page)).not.toMatch(JUDGMENT);
+	await block.locator('summary').click();
+	await expect(block.locator('[data-fmr-note]')).toHaveAttribute('open', '');
+	expect((await sectionText(page)).replace(INTRO, '')).not.toMatch(JUDGMENT);
+
+	// It adds no RentCast call: still the one listing lookup, and the tiers' own calls are unchanged.
+	expect(rentcastCalls(net)).toBe(1);
+	await tier2(page).getByRole('button', { name: 'Get rent estimate (1 call)' }).click();
+	await expect(tier2(page).getByText(/^Estimate: \$[\d,]+ a month$/)).toBeVisible();
+	expect(rentcastCalls(net)).toBe(2);
+	expect(rentcastCalls(net, RENT_ESTIMATE_PATH)).toBe(1);
+});
