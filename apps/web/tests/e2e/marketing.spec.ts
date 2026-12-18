@@ -139,7 +139,7 @@ test('data coverage describes the Fair Market Rent benchmark without implying HU
 	for (const s of [
 		"HUD's published figures for the fiscal year shown, unchanged",
 		"is this site's own work, not HUD's",
-		'About three in four ZIP areas match',
+		'ZIP codes that span two or more HUD areas, and ZIP codes HUD does not cover, show',
 		'This site is not affiliated with, endorsed by or certified by the U.S. Department of Housing and Urban Development or HUD User.'
 	]) {
 		await expect(main).toContainText(s);

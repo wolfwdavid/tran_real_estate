@@ -47,9 +47,10 @@
 	</p>
 	<p>
 		Matching a ZIP code to a HUD area uses Census Bureau relationship files and is this site's own
-		work, not HUD's. About three in four ZIP areas match a single HUD area; the rest, including ZIP
-		codes that span two areas, say that no figure is on file instead of showing a guess. The figures
-		come from one file served with the site, so the ZIP code you type never leaves your device.
+		work, not HUD's. ZIP codes that span two or more HUD areas, and ZIP codes HUD does not cover,
+		show either a line saying no single figure applies or a line saying no figure is on file,
+		instead of a guess. The figures come from one file served with the site, so the ZIP code you
+		type never leaves your device.
 	</p>
 	<p>
 		This site is not affiliated with, endorsed by or certified by the U.S. Department of Housing and
