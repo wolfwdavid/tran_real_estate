@@ -127,4 +127,25 @@ describe('readXlsxRows', () => {
 		zip.writeUInt16LE(12, cd + 10);
 		expect(() => readXlsxRows(zip)).toThrow(/unsupported zip method 12/);
 	});
+
+	it('rejects a column reference far beyond any real sheet', () => {
+		const zip = makeZip([
+			{ name: 'xl/worksheets/sheet1.xml', data: SHEET('<row><c r="XFD1"><v>1</v></c></row>') }
+		]);
+		expect(() => readXlsxRows(zip)).toThrow(/column out of range/);
+	});
+
+	it('rejects too many rows, and too many padded cells', () => {
+		const rows = makeZip([
+			{ name: 'xl/worksheets/sheet1.xml', data: SHEET('<row/>'.repeat(100_001)) }
+		]);
+		expect(() => readXlsxRows(rows)).toThrow(/too large/);
+		const cells = makeZip([
+			{
+				name: 'xl/worksheets/sheet1.xml',
+				data: SHEET('<row><c r="IV1"><v>1</v></c></row>'.repeat(4000))
+			}
+		]);
+		expect(() => readXlsxRows(cells)).toThrow(/too large/);
+	});
 });

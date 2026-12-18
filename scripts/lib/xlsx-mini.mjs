@@ -7,6 +7,10 @@
 import { inflateRawSync } from 'node:zlib';
 
 const MAX_ENTRY_BYTES = 64 * 1024 * 1024;
+// Far above the real HUD sheet (14 columns, about 4,800 rows); they bound memory, not the format.
+const MAX_COLUMN = 255;
+const MAX_ROWS = 100_000;
+const MAX_CELLS = 1_000_000;
 
 /**
  * Central-directory entries of a zip, by name.
@@ -110,13 +114,14 @@ export function readXlsxRows(buf) {
 	if (sheet === null) throw new Error('xlsx has no xl/worksheets/sheet1.xml');
 	const shared = parseSharedStrings(readEntry(buf, entries, 'xl/sharedStrings.xml'));
 	const rows = [];
+	let total = 0;
 	for (const row of sheet.matchAll(/<row\b[^>]*?(?:\/>|>([\s\S]*?)<\/row>)/g)) {
 		const cells = [];
 		let next = 0;
 		for (const c of (row[1] ?? '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
 			const col = columnIndex(attr(c[1], 'r'));
 			const at = col >= 0 ? col : next;
-			if (at > 16383) throw new Error('xlsx cell column out of range');
+			if (at > MAX_COLUMN) throw new Error('xlsx cell column out of range');
 			const inner = c[2] ?? '';
 			const t = attr(c[1], 't');
 			let value;
@@ -133,7 +138,9 @@ export function readXlsxRows(buf) {
 			cells[at] = value;
 			next = at + 1;
 		}
-		rows.push(cells);
+		total += cells.length;
+		if (rows.push(cells) > MAX_ROWS || total > MAX_CELLS)
+			throw new Error('xlsx sheet is too large');
 	}
 	return rows;
 }
