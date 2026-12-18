@@ -148,4 +148,50 @@ describe('readXlsxRows', () => {
 		]);
 		expect(() => readXlsxRows(cells)).toThrow(/too large/);
 	});
+
+	describe('zip guards', () => {
+		const sheetZip = (data: string | Buffer = SHEET('<row><c r="A1"><v>1</v></c></row>')) =>
+			makeZip([{ name: 'xl/worksheets/sheet1.xml', data }]);
+		// Offsets inside the one central-directory record: csize +20, usize +24.
+		const cdAt = (zip: Buffer) => zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+
+		it('rejects an entry whose declared size is over the cap', () => {
+			const zip = sheetZip();
+			zip.writeUInt32LE(0xffffffff, cdAt(zip) + 24);
+			expect(() => readXlsxRows(zip)).toThrow(/too large/);
+		});
+
+		it('stops inflating at the output cap even when the declared size is small', () => {
+			const zip = sheetZip(Buffer.alloc(70 * 1024 * 1024));
+			zip.writeUInt32LE(100, cdAt(zip) + 24);
+			expect(() => readXlsxRows(zip)).toThrow(/larger than|too large|maxOutputLength/i);
+		});
+
+		it('rejects a declared size that differs from the data', () => {
+			const zip = sheetZip();
+			const cd = cdAt(zip);
+			zip.writeUInt32LE(zip.readUInt32LE(cd + 24) + 1, cd + 24);
+			expect(() => readXlsxRows(zip)).toThrow(/size mismatch/);
+		});
+
+		it('rejects a bad local header signature', () => {
+			const zip = sheetZip();
+			zip.writeUInt32LE(0, 0);
+			expect(() => readXlsxRows(zip)).toThrow(/bad local header/);
+		});
+
+		it('rejects data that runs past the end of the archive', () => {
+			const zip = sheetZip();
+			zip.writeUInt32LE(0x7fffffff, cdAt(zip) + 20);
+			expect(() => readXlsxRows(zip)).toThrow(/truncated data/);
+		});
+
+		it('rejects two central-directory entries with the same name', () => {
+			const zip = makeZip([
+				{ name: 'xl/worksheets/sheet1.xml', data: SHEET('<row><c r="A1"><v>1</v></c></row>') },
+				{ name: 'xl/worksheets/sheet1.xml', data: SHEET('<row><c r="A1"><v>2</v></c></row>') }
+			]);
+			expect(() => readXlsxRows(zip)).toThrow(/duplicate zip entry/);
+		});
+	});
 });

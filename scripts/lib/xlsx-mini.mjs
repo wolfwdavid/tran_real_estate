@@ -37,7 +37,9 @@ function zipEntries(buf) {
 		const extraLen = buf.readUInt16LE(off + 30);
 		const commentLen = buf.readUInt16LE(off + 32);
 		if (off + 46 + nameLen > buf.length) throw new Error('truncated zip central directory');
-		entries.set(buf.toString('utf8', off + 46, off + 46 + nameLen), {
+		const name = buf.toString('utf8', off + 46, off + 46 + nameLen);
+		if (entries.has(name)) throw new Error(`duplicate zip entry ${name}`);
+		entries.set(name, {
 			method: buf.readUInt16LE(off + 10),
 			csize: buf.readUInt32LE(off + 20),
 			usize: buf.readUInt32LE(off + 24),
