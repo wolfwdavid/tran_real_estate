@@ -227,6 +227,7 @@ Bedroom wording in the figure line: 0 gives "studio", 1 gives "1 bedroom", 2 to 
 
 ### `aria-live` policy
 
+- 2026-12-18 (after code review WR-05): a polite announcement of settled results was added, replacing the earlier "no announcement" choice below. `FmrView` calls the shared `announce()` with the visible line (figure, spans, not-on-file, 5+ bedrooms); loading and an unchanged line announce nothing. The block itself still carries no live region.
 - No `aria-live`, `role="status"` or `role="alert"` anywhere in the block; no announcement on first render, on load completion or on change. (Polite would be the ceiling; none is chosen because the figure is reference text and appears as a side effect of typing an address.)
 - `aria-busy="true"` on the figure region while loading, removed on resolve.
 - The existing `announce()` helper is not called.

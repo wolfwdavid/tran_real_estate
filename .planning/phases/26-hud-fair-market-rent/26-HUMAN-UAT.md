@@ -111,3 +111,9 @@ result: [pending]
 steps: on a phone (or the browser's phone view set to 375 wide), look at the box on a renter listing and in the analyzer. Try a place with a long area name. Open "What is this?" and tap the HUD link. In the analyzer, type an address on the phone.
 expected: the page never scrolls sideways; a long area name wraps cleanly; "What is this?" and the HUD link are easy to tap; the page does not jump while you type the address and the box appears.
 result: [pending]
+
+### 16. Screen-reader announcement
+
+steps: with a screen reader on, type a ZIP and bedroom count in the investor analyzer, then change the bedroom count.
+expected: the benchmark line is spoken once when it settles (not while it loads, not on every keystroke), and again only when it changes.
+result: [pending]
