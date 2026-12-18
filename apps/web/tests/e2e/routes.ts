@@ -146,5 +146,7 @@ export const EXTERNAL_HOSTS: readonly string[] = [
 	'www.google.com',
 	'www.zillow.com',
 	// Phase 21: the repository issue tracker (privacy Contact) and the extension Releases page.
-	'github.com'
+	'github.com',
+	// Phase 26: the HUD Fair Market Rent data page (data coverage page, and the benchmark note's link).
+	'www.huduser.gov'
 ];
