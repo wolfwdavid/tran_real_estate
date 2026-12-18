@@ -136,7 +136,12 @@
 				See how this rent sits against the typical rent in {zip}. ZIP data is saved for 30 days, so
 				other listings in {zip} reuse it at no cost.
 			</p>
-			<Button variant="outline" class="justify-self-start" disabled={loading} onclick={load}>
+			<Button
+				variant="outline"
+				class="h-auto min-h-12 max-w-full justify-self-start py-2 text-left whitespace-normal"
+				disabled={loading}
+				onclick={load}
+			>
 				{#if loading}
 					<LoaderCircle class="size-4 motion-safe:animate-spin" aria-hidden="true" />
 					Loading…
