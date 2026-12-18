@@ -24,6 +24,7 @@
 	// shows a source and a caveat, never a verdict: no difference, colour, arrow or ordering.
 	import Landmark from '@lucide/svelte/icons/landmark';
 	import { usd } from '@tran/core/format';
+	import { announce } from '#lib/components/a11y/announcer.svelte.ts';
 	import ExternalLink from '#lib/components/legal/ExternalLink.svelte';
 	import ProvenanceChip from '#lib/features/shared/data/ProvenanceChip.svelte';
 	import {
@@ -101,6 +102,18 @@
 						? FMR_UNKNOWN
 						: ''
 	);
+
+	// WR-05 / WCAG 4.1.3: the settled line goes through the shared polite announcer (root layout, so
+	// the region already exists). Loading and none announce nothing; an unchanged line is not repeated.
+	const spoken = $derived(
+		figure ? figure.before + figure.bold + figure.after : view.kind === 'loading' ? '' : stateLine
+	);
+	let lastSpoken = '';
+	$effect(() => {
+		if (spoken === lastSpoken) return;
+		lastSpoken = spoken;
+		if (spoken) announce(spoken);
+	});
 </script>
 
 {#if view.kind !== 'none'}

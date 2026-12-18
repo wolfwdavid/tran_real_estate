@@ -4,6 +4,8 @@
 import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { FmrData } from '@tran/core/markets';
+import LiveAnnouncer from '#lib/components/a11y/LiveAnnouncer.svelte';
+import { announce, announcerMessage } from '#lib/components/a11y/announcer.svelte.ts';
 import { findUnbadgedSampleCards } from '#lib/features/shared/data/sample-chip-check.ts';
 import { axeViolations } from '#lib/testing/axe.ts';
 import FmrBenchmark from './FmrBenchmark.svelte';
@@ -311,5 +313,35 @@ describe('FmrBenchmark axe', () => {
 		});
 		expect(state(container)).toBe('loading');
 		expect(await axeViolations(container)).toEqual([]);
+	});
+});
+
+// WR-05 / WCAG 4.1.3: settled results go through the shared polite announcer (root layout region).
+describe('FmrBenchmark announcement', () => {
+	test('empty while loading, then the settled figure text, then the spanning line', async () => {
+		announce(''); // the announcer is module state: drop what earlier tests left
+		await vi.waitFor(() => expect(announcerMessage()).toBe(''));
+		await render(LiveAnnouncer, {});
+		const region = document.querySelector('[data-testid="live-announcer"]')!;
+		expect(region.getAttribute('role')).toBe('status');
+		expect(region.getAttribute('aria-live')).toBe('polite');
+		const d = deferred<FmrData>();
+		const s = { ...stubs(), load: vi.fn(() => d.promise) };
+		const { container, rerender } = await render(FmrBenchmark, {
+			zip: '74101',
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		expect(state(container)).toBe('loading');
+		await new Promise((r) => setTimeout(r, 100));
+		expect(announcerMessage()).toBe('');
+		d.resolve(HUD);
+		await settle(container, 'figure');
+		await vi.waitFor(() => expect(region.textContent?.trim()).toBe(lineText(container)));
+		expect(region.textContent).toContain('$1,217 a month');
+		await rerender({ zip: '74102', bedrooms: 2, sample: false, ...s });
+		await vi.waitFor(() => expect(region.textContent?.trim()).toBe(lineText(container)));
+		expect(region.textContent).toMatch(/spans/);
 	});
 });
