@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: executing
-stopped_at: "Phase 26 plan 12 complete (e2e on root and sub, M17); next 26-13 gate and owner UAT"
+stopped_at: "Phase 26 plan 13 gate green; awaiting owner UAT (26-HUMAN-UAT.md), then continuation for the 26-13 summary"
 last_updated: "2026-12-16T16:22:44.195Z"
 last_activity: 2026-12-16
 progress:
