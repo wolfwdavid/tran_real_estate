@@ -282,8 +282,16 @@ export function checkFmrFile(text, now) {
 	const fy = Number.isInteger(d.fiscalYear) && d.fiscalYear >= 2000 ? d.fiscalYear : null;
 	if (fy === null) problems.push('fiscalYear is missing or not an integer');
 
+	// Same gate as parseHudFmr in apps/web/src/lib/data/hud/load.ts: a file it rejects must fail here.
+	if (d.schema !== 'tran-hud-fmr') problems.push('schema is not "tran-hud-fmr"');
+	if (d.version !== 1) problems.push('version is not 1');
+	for (const key of ['effective', 'notice']) {
+		if (typeof d[key] !== 'string' || !d[key]) problems.push(`${key} is missing or not a string`);
+	}
+
 	const areas = Array.isArray(d.areas) ? d.areas : [];
 	if (!Array.isArray(d.areas)) problems.push('areas is not an array');
+	else if (!areas.length) problems.push('areas is empty');
 	areas.forEach((a, i) => {
 		if (!a || typeof a.code !== 'string' || !a.code || typeof a.name !== 'string' || !a.name) {
 			problems.push(`area ${i} has no code or name`);
@@ -294,6 +302,7 @@ export function checkFmrFile(text, now) {
 	const used = new Set();
 	const zips = d.zips && typeof d.zips === 'object' && !Array.isArray(d.zips) ? d.zips : null;
 	if (!zips) problems.push('zips is not an object');
+	else if (!Object.keys(zips).length) problems.push('zips is empty');
 	for (const [zip, idx] of Object.entries(zips ?? {})) {
 		if (!ZIP5.test(zip)) problems.push(`zips key ${zip} is not a 5-digit ZIP`);
 		else if (isSampleZip(zip)) problems.push(`zips holds sample-prefix ZIP ${zip}`);

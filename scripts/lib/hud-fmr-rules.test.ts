@@ -392,6 +392,10 @@ function good(over: Record<string, unknown> = {}) {
 	});
 }
 type Doc = {
+	schema?: unknown;
+	version?: unknown;
+	effective?: unknown;
+	notice?: unknown;
 	fiscalYear?: number;
 	areas: { code: string; name: string; rent: unknown[] }[];
 	zips: Record<string, number>;
@@ -490,6 +494,12 @@ describe('checkFmrFile', () => {
 	it.each<[string, (o: Doc) => void, RegExp]>([
 		['a missing fiscalYear', (o) => delete o.fiscalYear, /fiscalYear is missing/],
 		['a fractional fiscalYear', (o) => (o.fiscalYear = 2027.5), /fiscalYear is missing/],
+		['a wrong schema name', (o) => (o.schema = 'x'), /schema is not/],
+		['a wrong version', (o) => (o.version = 9), /version is not 1/],
+		['a missing effective date', (o) => delete o.effective, /effective is missing/],
+		['a non-string effective date', (o) => (o.effective = 20261001), /effective is missing/],
+		['a missing notice', (o) => delete o.notice, /notice is missing/],
+		['an empty notice', (o) => (o.notice = ''), /notice is missing/],
 		['a zero rent', (o) => (o.areas[0].rent[2] = 0), /area 0 rent/],
 		['a negative rent', (o) => (o.areas[0].rent[0] = -3), /area 0 rent/],
 		['a fractional rent', (o) => (o.areas[1].rent[4] = 1500.5), /area 1 rent/],
@@ -534,6 +544,17 @@ describe('checkFmrFile', () => {
 		const { problems } = run(mutate(fn));
 		expect(problems).toHaveLength(1);
 		expect(problems[0]).toMatch(re);
+	});
+
+	it('reports an empty areas list and an empty zips map', () => {
+		const { problems } = run(
+			mutate((o) => {
+				o.areas = [];
+				o.zips = {};
+			})
+		);
+		expect(problems).toContain('areas is empty');
+		expect(problems).toContain('zips is empty');
 	});
 
 	it('detects a ZIP twice in zips on the raw text', () => {
