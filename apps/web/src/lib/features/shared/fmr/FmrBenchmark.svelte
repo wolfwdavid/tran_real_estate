@@ -50,6 +50,7 @@
 		const source = p.source;
 		if ((source === 'real' ? real : fake) !== null || inflight[source]) return;
 		inflight[source] = true;
+		failed = null; // a retry shows loading, not the previous failure
 		(source === 'real' ? load() : loadSample(federalFiscalYear(now))).then(
 			(d) => {
 				inflight[source] = false;

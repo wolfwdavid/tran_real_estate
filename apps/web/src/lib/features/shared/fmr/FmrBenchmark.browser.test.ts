@@ -157,6 +157,26 @@ describe('FmrBenchmark failed and stale loads', () => {
 		expect(load).toHaveBeenCalledTimes(2);
 	});
 
+	test('a retry after a failed load shows loading, not the unknown line, until it settles', async () => {
+		const d = deferred<FmrData>();
+		const load = vi
+			.fn<() => Promise<FmrData>>()
+			.mockRejectedValueOnce(new Error('offline'))
+			.mockReturnValue(d.promise);
+		const s = { ...stubs(), load };
+		const { container, rerender } = await render(FmrBenchmark, {
+			zip: '74101',
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		await settle(container, 'unknown');
+		await rerender({ zip: '74101', bedrooms: 3, sample: false, ...s });
+		await settle(container, 'loading');
+		d.resolve(HUD);
+		await settle(container, 'figure');
+	});
+
 	test('a ZIP change while the first load is pending never shows the earlier ZIP figure', async () => {
 		const d = deferred<FmrData>();
 		const s = { ...stubs(), load: vi.fn(() => d.promise) };
