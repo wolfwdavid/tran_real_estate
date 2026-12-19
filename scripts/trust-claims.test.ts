@@ -8,6 +8,7 @@ import {
 	ANALYTICS_ROW,
 	CLAIMS,
 	DESTINATIONS,
+	HUD_FILE_ROW,
 	REPO_BLOB
 } from '../apps/web/src/lib/content/trust/claims.ts';
 import { CONFIRM_ABOVE } from '../packages/core/src/alerts/schedule.ts';
@@ -138,6 +139,12 @@ describe('destinations table vs CSP', () => {
 
 	test.each(DESTINATIONS.map((d) => [d.host, d] as const))('%s has every cell', (_h, d) => {
 		for (const v of [d.who, d.sent, d.when, d.seeIt]) expect(v.trim()).not.toBe('');
+	});
+
+	test('the same-origin HUD file row says nothing goes to HUD and stays out of the CSP comparison', () => {
+		expect(HUD_FILE_ROW.sent).toMatch(/nothing is sent to HUD/i);
+		expect(HUD_FILE_ROW.seeIt).toContain('fmr.json');
+		expect(DESTINATIONS).not.toContain(HUD_FILE_ROW);
 	});
 
 	test('analytics row is built from the configured host', () => {

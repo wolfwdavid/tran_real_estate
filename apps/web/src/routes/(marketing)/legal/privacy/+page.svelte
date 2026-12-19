@@ -27,7 +27,7 @@
 	title="Privacy policy"
 	docTitle="Privacy policy: Tran Real Estate Tools"
 	{description}
-	updated="16 December 2026"
+	updated="18 December 2026"
 >
 	<h2>The short version</h2>
 	<p>
@@ -61,6 +61,10 @@
 		came from, such as which waitlist you joined or which part of Tran your feedback is about.
 		Nothing else on the page is sent with it. Like any web request, it reaches Web3Forms with your
 		IP address and browser type.
+	</p>
+	<p>
+		The Fair Market Rent benchmark file is fetched from this site itself, only when a ZIP code and a
+		bedroom count are present. Nothing is sent to HUD.
 	</p>
 
 	<h2>Usage counts</h2>

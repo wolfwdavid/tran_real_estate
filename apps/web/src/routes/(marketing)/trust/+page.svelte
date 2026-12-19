@@ -4,9 +4,16 @@
 	import ExternalLink from '#lib/components/legal/ExternalLink.svelte';
 	import SeoHead from '#lib/seo/SeoHead.svelte';
 	import { ANALYTICS } from '#lib/site.ts';
-	import { ANALYTICS_ROW, CLAIMS, DESTINATIONS, REPO_BLOB } from '#lib/content/trust/claims.ts';
+	import {
+		ANALYTICS_ROW,
+		CLAIMS,
+		DESTINATIONS,
+		HUD_FILE_ROW,
+		REPO_BLOB
+	} from '#lib/content/trust/claims.ts';
 
-	const rows = ANALYTICS.host ? [...DESTINATIONS, ANALYTICS_ROW(ANALYTICS.host)] : DESTINATIONS;
+	const base = [...DESTINATIONS, HUD_FILE_ROW];
+	const rows = ANALYTICS.host ? [...base, ANALYTICS_ROW(ANALYTICS.host)] : base;
 	const th = 'p-4 text-left text-label font-semibold';
 	const td = 'border-t border-border p-4 align-top text-body';
 </script>

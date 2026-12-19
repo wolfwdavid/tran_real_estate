@@ -115,6 +115,15 @@ export const DESTINATIONS: readonly Destination[] = [
 	}
 ];
 
+/** Same-origin request: not a CSP host, so it stays out of DESTINATIONS (which is compared with the CSP). */
+export const HUD_FILE_ROW: Destination = {
+	host: 'This site (data/hud-fmr/fmr.json)',
+	who: 'HUD Fair Market Rent benchmark file',
+	sent: 'Nothing about you. The browser fetches a data file from this site itself, and nothing is sent to HUD.',
+	when: 'You enter a ZIP code and a bedroom count on a tool that shows the HUD benchmark line.',
+	seeIt: 'Filter the Network tab by "fmr.json".'
+};
+
 /**
  * Usage counter row, shown only on builds that configure an analytics host. The code posts in
  * Umami's /api/send format to that host; who operates the host is not known to the code, so the
