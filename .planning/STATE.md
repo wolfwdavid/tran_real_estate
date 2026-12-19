@@ -853,7 +853,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 Last session: 2026-12-18T00:00:00.000Z
 Stopped at: Milestone v1.3 completed, archived and tagged on 2026-12-19 (live at 4c817f38; 9 device or account UAT rows deferred as open debt)
 Resume file: none
-Next: `/gsd-new-milestone`. The archive commits and the `v1.3` tag are local until the owner approves a push (run `pnpm audit:deps` first). Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
+Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
 ## Deferred Items
 

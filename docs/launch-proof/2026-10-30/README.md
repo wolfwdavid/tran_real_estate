@@ -6,7 +6,7 @@ its contract on the deploys that followed. Everything in this folder was either 
 under the owner's recorded approval; nothing is mocked. Times are UTC unless marked. The GitHub
 Actions runs are the primary record; the files here are the human-readable copy. Plan summaries
 with the full command logs live under
-`.planning/phases/13-live-origin-first-ci-run-first-deploy-post-deploy-smoke-uat-burn-down/`.
+`.planning/milestones/v1.1-phases/13-live-origin-first-ci-run-first-deploy-post-deploy-smoke-uat-burn-down/`.
 
 ## Deployed commits
 

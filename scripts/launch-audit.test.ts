@@ -699,7 +699,7 @@ describe('renderAudit', () => {
 			expect(section).toContain(`${i + 1}. **${s.title}.**`)
 		);
 		const rec =
-			/Record result in \.planning\/phases\/10-launch-hardening-go-to-market\/10-HUMAN-UAT\.md/g;
+			/Record result in \.planning\/milestones\/v1\.0-phases\/10-launch-hardening-go-to-market\/10-HUMAN-UAT\.md/g;
 		expect(section.match(rec)).toHaveLength(HUMAN_UAT.length);
 	});
 });

@@ -24,7 +24,7 @@ import {
 // and every portal shows its row again. The whole run is in live mode (a real-format test key)
 // with the counting RentCast mock installed, and spends exactly 0 RentCast calls. The mutation
 // proof (an unseeded table, a skipped import, no key after the wipe, a deliberate spend) is in
-// .planning/phases/14-carried-debt/14-05-SUMMARY.md.
+// .planning/milestones/v1.1-phases/14-carried-debt/14-05-SUMMARY.md.
 
 test.use(RENTER_TEST_OPTIONS);
 

@@ -61,7 +61,7 @@ export default defineConfig({
 			resolveDependencies: (_file, deps, { hostType }) =>
 				hostType === 'js' ? deps.filter((d) => d.endsWith('.css')) : deps
 		},
-		// Budget headroom (measured in .planning/phases/19-*/19-04-ATTRIBUTION.md section 5): merge the modules every marketing/tool page already loads. rolldown codeSplitting is experimental, so a Vite/rolldown bump must re-run `pnpm budget:assert` and the 404 E2E test.
+		// Budget headroom (measured in .planning/milestones/v1.2-phases/19-*/19-04-ATTRIBUTION.md section 5): merge the modules every marketing/tool page already loads. rolldown codeSplitting is experimental, so a Vite/rolldown bump must re-run `pnpm budget:assert` and the 404 E2E test.
 		rolldownOptions: {
 			output: {
 				codeSplitting: {

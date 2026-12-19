@@ -141,7 +141,8 @@ export const EVIDENCE_DIR = 'docs/audit/';
 export const E2E_REPORT = 'apps/web/test-results/e2e-report.json';
 export const UNIT_REPORT = 'apps/web/test-results/vitest.json';
 export const CLS_REPORT = 'apps/web/test-results/cls.json';
-export const HUMAN_UAT_FILE = '.planning/phases/10-launch-hardening-go-to-market/10-HUMAN-UAT.md';
+export const HUMAN_UAT_FILE =
+	'.planning/milestones/v1.0-phases/10-launch-hardening-go-to-market/10-HUMAN-UAT.md';
 export const BUILD_COMMAND = 'pnpm build:root && pnpm build:sub && pnpm build:configured';
 export const DISCLAIMER_PREFIX = 'disclaimer: ';
 const DISCLAIMER_SPEC = 'apps/web/tests/e2e/disclaimers.spec.ts';

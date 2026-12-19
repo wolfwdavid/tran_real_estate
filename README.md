@@ -132,7 +132,7 @@ The browser component tests (`*.browser.test.ts`, the `web-browser` project) run
 - **Backups never contain keys.** Export writes a `tran-backup-v1` JSON file from the registered app tables only, and refuses to download if any key-shaped value or known key appears. Import shows a preview and offers Merge (newer edit wins) or Replace (after a confirmation).
 - **The PWA service worker never touches API traffic.** It precaches same-origin build assets only and ignores every cross-origin request.
 - **Where the code lives:** `apps/web/src/lib/storage/` (Dexie database, persistence, backup; the key vault is in `storage/secrets/`), `packages/core/src/backup/` (envelope, migrations, merge/replace diff, key scan), and `apps/web/src/service-worker.ts`.
-- **UI gate:** `pnpm ui:guard` scans the copied-in shadcn-svelte primitives in `apps/web/src/lib/components/ui/` and fails on raw palette colors, `dark:` variants, `ring-ring/*` focus styles and animations without `motion-safe:`. Before running `shadcn-svelte add` in a later phase, follow the add procedure in `.planning/phases/03-local-platform-storage-key-vault-backup/03-06-SUMMARY.md` (back up `app.css` and `package.json`, add with `--no-deps-install`, restore `app.css`, re-pin exact versions), then run `ui:guard` before committing.
+- **UI gate:** `pnpm ui:guard` scans the copied-in shadcn-svelte primitives in `apps/web/src/lib/components/ui/` and fails on raw palette colors, `dark:` variants, `ring-ring/*` focus styles and animations without `motion-safe:`. Before running `shadcn-svelte add` in a later phase, follow the add procedure in `.planning/milestones/v1.0-phases/03-local-platform-storage-key-vault-backup/03-06-SUMMARY.md` (back up `app.css` and `package.json`, add with `--no-deps-install`, restore `app.css`, re-pin exact versions), then run `ui:guard` before committing.
 
 ## Data layer (RentCast, sample data, budget)
 
@@ -167,7 +167,7 @@ The browser component tests (`*.browser.test.ts`, the `web-browser` project) run
   `apps/web/src/lib/data/` (gateway, ledger, cache, scheduler, runtime, RentCast client and
   schemas, fixtures), `apps/web/src/lib/features/shared/data/` (meter, status bar, dialogs).
 - **Owner real-key checks** (billing behaviour that only a real key can show) are listed in
-  `.planning/phases/04-data-layer-rentcast-gateway-budget-guard-demo-fixtures/04-HUMAN-UAT.md`.
+  `.planning/milestones/v1.0-phases/04-data-layer-rentcast-gateway-budget-guard-demo-fixtures/04-HUMAN-UAT.md`.
 
 ## Routes
 
@@ -257,7 +257,7 @@ only third-party hosts the app ever contacts are the providers the user brings a
   route in sample and live mode on both base paths for axe at 1280 and 375px, CSP, sample badges,
   horizontal scroll and third-party requests.
 - **Owner checks** that need a real key, the deployed origin or real devices are in
-  `.planning/phases/06-renter-portal/06-HUMAN-UAT.md`.
+  `.planning/milestones/v1.0-phases/06-renter-portal/06-HUMAN-UAT.md`.
 
 ## Investor portal (Phase 7)
 
@@ -300,7 +300,7 @@ only third-party hosts the app ever contacts are the providers the user brings a
   E2E subset after the builds with
   `pnpm --filter web exec playwright test tests/e2e/investor`.
 - **Owner checks** that need a real key, a real AI key, real devices or the deployed origin are in
-  `.planning/phases/07-investor-portal/07-HUMAN-UAT.md`.
+  `.planning/milestones/v1.0-phases/07-investor-portal/07-HUMAN-UAT.md`.
 
 ## Agent portal (Phase 8)
 
@@ -323,7 +323,7 @@ only third-party hosts the app ever contacts are the providers the user brings a
 - **Calendar export:** follow-up tasks with a due date export to a standard `.ics` file after a
   preview; nothing is uploaded and sample tasks are left out.
 - **Owner checks** that need a real Web3Forms key, real email clients or counsel are in
-  `.planning/phases/08-agent-portal-profile-lead-intake-crm/08-HUMAN-UAT.md`.
+  `.planning/milestones/v1.0-phases/08-agent-portal-profile-lead-intake-crm/08-HUMAN-UAT.md`.
 
 ## End-to-end ports
 
