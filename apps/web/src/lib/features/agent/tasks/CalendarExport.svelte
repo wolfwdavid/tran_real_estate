@@ -194,7 +194,7 @@
 				</p>
 			</div>
 
-			<details data-ics-details>
+			<details data-ics-details class="min-w-0">
 				<summary
 					class="flex list-item min-h-11 cursor-pointer items-center text-body font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 				>

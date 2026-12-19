@@ -253,6 +253,32 @@ test('axe finds nothing with the dialog closed, and nothing with it open and ful
 	await expectAxeClean(page, 'calendar dialog open, box ticked, contents open');
 });
 
+test('at 375 and 320 with the file contents open, the dialog does not scroll sideways', async ({
+	page
+}) => {
+	await seed(page);
+	for (const width of [375, 320]) {
+		await page.setViewportSize({ width, height: 812 });
+		await openToday(page);
+		await bulkButton(page).click();
+		await expect(dialog(page)).toBeVisible();
+		await detailsBox(page).check();
+		await dialog(page).locator('[data-ics-details] summary').click();
+		await expect(page.locator('[data-ics-text]')).toBeVisible();
+		const { scrollWidth, clientWidth } = await dialog(page).evaluate((el) => ({
+			scrollWidth: el.scrollWidth,
+			clientWidth: el.clientWidth
+		}));
+		expect(scrollWidth, `dialog content wider than the dialog at ${width}px`).toBeLessThanOrEqual(
+			clientWidth
+		);
+		const box = (await dialog(page).getByRole('button', { name: 'Download file' }).boundingBox())!;
+		expect(box.x).toBeGreaterThanOrEqual(0);
+		expect(box.x + box.width).toBeLessThanOrEqual(width);
+		await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+	}
+});
+
 test('focus moves into the dialog, stays inside it and returns to the opener', async ({ page }) => {
 	await seed(page);
 	await openToday(page);
