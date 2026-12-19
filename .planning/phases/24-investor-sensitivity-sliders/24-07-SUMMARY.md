@@ -35,7 +35,7 @@ Post-checkpoint commits: phase verification (a10ba5c7), code review (c07daf76) a
 
 ## Gate evidence
 
-The per-command counts of the first phase gate were not written into this phase's documents at the time; 24-VALIDATION.md records every automated row green and the sign-off checked (2026-12-13). The latest fresh-build evidence covering this phase is the whole-milestone gate recorded in `.planning/v1.3-MILESTONE-AUDIT.md` (check, lint, banned, ui:guard, unit, three builds, csp, seo, budget, Playwright root, sub and configured, smoke:local, audit:deps and the rest all green), including `tests/e2e/investor/sensitivity.spec.ts` on root and sub.
+The per-command counts of the first phase gate were not written into this phase's documents at the time; 24-VALIDATION.md records every automated row green and the sign-off checked (2026-12-13). The latest fresh-build evidence covering this phase is the whole-milestone gate recorded in `.planning/milestones/v1.3-MILESTONE-AUDIT.md` (check, lint, banned, ui:guard, unit, three builds, csp, seo, budget, Playwright root, sub and configured, smoke:local, audit:deps and the rest all green), including `tests/e2e/investor/sensitivity.spec.ts` on root and sub.
 
 Mutation evidence is in the SUMMARYs of plans 01, 03, 05 and 06 (D-12 baseline compare, D-17 draft leak, D-18 float rate path, once-only slider import, E2E leak), each with an observed failing test and reverted.
 

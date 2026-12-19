@@ -179,6 +179,18 @@ Validated in Phase 21: Site, Docs & Rollback Drill (2026-12-08) — 5/5 must-hav
 - ✓ DOCS-02 — `README.md` matches the verify chain, `test:unit` project list, build count and script table (pinned by `scripts/readme.test.ts`); the Routes table still omits about 13 pages (Phase 21)
 - ✓ DOCS-03 — Audit ignore list equals the recorded exceptions, Vitest configs import the lane manifest without the native-loader warning, guard comments cite Vitest 5 (Phase 21)
 
+Validated in v1.3 Portal Features (Phases 22-26, closed 2026-12-18, live 2026-12-19 at `4c817f38`) — 22/22 requirements verified in code (`milestones/v1.3-MILESTONE-AUDIT.md`); gate on fresh builds: 8,724 unit tests, Playwright root 1,342, sub 1,322 and configured 56 passed. Nine UAT rows that need a real device or account are deferred and are not passes.
+
+- ✓ PUB-01, PUB-02 — Public Fair Housing checker page: flagged phrases with reasons and alternatives, nothing sent over the network, scope and lexicon version stated, never a pass or compliant state — v1.3 (Phase 22)
+- ✓ PUB-03 — "What Tran never does" trust page; each statement bound to a test or gate, with a table of what does leave the browser — v1.3 (Phase 22)
+- ✓ PUB-04 — On-site extension install page with Chrome and Edge load-unpacked steps, Releases link and checksum steps — v1.3 (Phase 22; the install steps were not walked with a real release zip)
+- ✓ PUB-05 — The three pages are in the footer and sitemap, indexable, pass axe, and add no CSP host; the 60 KB budget covers the initial shell with the lazy checker capped at 12 KB — v1.3 (Phase 22)
+- ✓ RENT-09, RENT-10, RENT-11 — "Price dropped" and "No longer listed" badges from stored history only, with per-saved-search counts, at 0 RentCast calls — v1.3 (Phase 23; whether live payloads carry `history` is unverified)
+- ✓ AGT-08, AGT-09 — Follow-up tasks export to an `.ics` file of all-day events with stable ids, a preview before download, and contact details off unless opted in — v1.3 (Phase 23; import into real calendar apps not checked)
+- ✓ INV-07, INV-08, INV-09 — Rent, rate and vacancy sliders with baseline and adjusted results, break-even points, and the saved deal untouched until "Apply to deal" — v1.3 (Phase 24)
+- ✓ INV-10..INV-14 — Owned portfolio: add, edit, remove or "Mark as owned", per-property results, totals, debt and equity, lease ends, and backup export and import with older backups still importing (Dexie version 8) — v1.3 (Phase 25)
+- ✓ DATA-06..DATA-09 — HUD Fair Market Rent as a separately labelled, caveated line from a static same-origin file (no HUD call, no token, no RentCast call), with a build-failing staleness check and a one-command yearly refresh — v1.3 (Phase 26)
+
 ### Active
 
 **Platform (shared)**
@@ -209,15 +221,8 @@ Validated in Phase 21: Site, Docs & Rollback Drill (2026-12-08) — 5/5 must-hav
 - [x] Client CRM + follow-ups: track leads locally with AI follow-up reminders and drafted messages — shipped in Phase 8
 - [x] Market reports: branded market reports (no demographic/school/crime data) agents can export and send to clients — shipped in Phase 9 (Market Snapshot)
 
-**v1.3 Portal Features**
-- [ ] Renter listing badges: "price dropped" and "likely rented" from listing history
-- [ ] Investor sensitivity sliders for rent, rate and vacancy
-- [ ] Investor owned-portfolio tracking
-- [ ] Agent follow-up tasks exported to calendar (.ics)
-- [x] Public Fair Housing copy checker page — shipped in Phase 22
-- [x] "What Tran never does" trust page — shipped in Phase 22
-- [x] On-site extension install page — shipped in Phase 22
-- [ ] HUD Fair Market Rent benchmarks next to RentCast estimates
+**Next milestone**
+- No requirements defined yet; `/gsd-new-milestone` writes them (candidates under Next Milestone Goals). The v1.3 items moved to Validated.
 
 ### Out of Scope
 
@@ -269,27 +274,21 @@ Validated in Phase 21: Site, Docs & Rollback Drill (2026-12-08) — 5/5 must-hav
 
 **Shipped v1.2 Maintenance & Release Hygiene on 2026-12-08** (4 phases, 24 plans, 105 commits). The live smoke is paced and trustworthy (84 tests, no ignored 429, superseded pushes end green), the JS budget oracle counts what Kit 3 ships with 2 KB of headroom under an unchanged 60 KB limit, smoke runs before deploy, actionlint and the hygiene parity run in CI, the extension release is gated on a green `ci` run, the privacy page names the GitHub issues contact route, and the rollback (deploy-only re-run, 7-day artifact retention) is drilled on the live site. Requirements 14/14; the milestone audit closed `tech_debt` and the owner chose to close with the debt on 2026-12-08 after fixing the affordability slider bug (`e88d511`) and the stale records (`9657700`). Last proven state on the live origin: ci 48192295287 and live-smoke 48195914670 green at `dfd7615`; the rollback drill ended on the same build. The final push is done: `main` and the `v1.2` tag are on GitHub at `28e21b1` (checked 2026-12-09).
 
-Archive: `.planning/milestones/v1.2-ROADMAP.md`, `v1.2-REQUIREMENTS.md`, `v1.2-MILESTONE-AUDIT.md`, `v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-MILESTONE-AUDIT.md`, `v1.0-ROADMAP.md`, `v1.0-REQUIREMENTS.md`, `v1.0-MILESTONE-AUDIT.md`; summary in `.planning/MILESTONES.md`; lessons in `.planning/RETROSPECTIVE.md` and `tasks/lessons.md`.
+**Shipped v1.3 Portal Features on 2026-12-19** (5 phases, 45 plans, 298 commits, 388 files changed, +83,082 / −2,096). Each portal gained a feature and the site gained three public pages, all browser-only at $0 with no CSP host added: renter price-drop and no-longer-listed badges, investor sensitivity sliders and an owned portfolio (Dexie version 8), agent calendar export, the public Fair Housing checker, the trust page, the extension install page, and HUD Fair Market Rent from a committed FY2027 file. Requirements 22/22; the milestone audit closed `tech_debt` with no code gap. The owner delegated the UAT on 2026-12-18 and nine rows that need a real device or account are deferred, not passed. Last proven state on the live origin: ci 50507944998 and live-smoke 50511245336 green at `4c817f38`, `_app/version.json` equal to that commit (checked 2026-12-19). Known open points: it is unverified whether live RentCast payloads carry `history` (the price-drop badge may not appear on live results), `fmr.json` is 804 KB raw (154 KB compressed, fetched on need), and `docs/LAUNCH-AUDIT.md` is still the November version.
 
-## Current Milestone: v1.3 Portal Features
+Archive: `.planning/milestones/v1.3-ROADMAP.md`, `v1.3-REQUIREMENTS.md`, `v1.3-MILESTONE-AUDIT.md`, `v1.2-ROADMAP.md`, `v1.2-REQUIREMENTS.md`, `v1.2-MILESTONE-AUDIT.md`, `v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-MILESTONE-AUDIT.md`, `v1.0-ROADMAP.md`, `v1.0-REQUIREMENTS.md`, `v1.0-MILESTONE-AUDIT.md`; summary in `.planning/MILESTONES.md`; lessons in `.planning/RETROSPECTIVE.md` and `tasks/lessons.md`.
 
-**Goal:** Give each portal its next useful feature and add public trust pages, all browser-only at $0.
+## Next Milestone Goals
 
-**Target features:**
-- Renter: "price dropped" and "likely rented" badges derived from listing history
-- Investor: live sensitivity sliders for rent, rate and vacancy in the deal analyzer
-- Investor: owned-portfolio tracking
-- Agent: follow-up tasks exported to a calendar file (.ics)
-- Public: standalone Fair Housing copy checker page
-- Public: "What Tran never does" trust page
-- Public: on-site extension install page
-- Platform: HUD Fair Market Rent benchmarks next to RentCast estimates (new data source; research first)
+No milestone is open. `/gsd-new-milestone` sets the scope; phase numbering continues at Phase 27. Candidates, none committed:
 
-**Key context:** started 2026-12-09; phase numbering continues at Phase 22; no carried v1.2 debt is in scope (owner decision 2026-12-09); every new page stays inside the 60 KB per-route JS budget.
+- **v1.3 deferred UAT rows (owner, real device or account):** install steps with a real release zip (22 row 2); calendar import and re-import in Google, Apple and Outlook, download on iOS and Android, and the calendar wording (23 rows 1, 2, 6); one live RentCast search to see whether payloads carry `history` (23 row 8); screen reader checks (24 row 9, 26 row 16); a real phone keyboard on the portfolio form (25 row 15); the HUD terms page (26 row 7).
+- **v1.3 follow-ups:** a keyless demo for calendar export (W2), the `fmr.json` size, Phase 26 review info items IN-01..IN-07, regenerating `docs/LAUNCH-AUDIT.md`.
+- **v2 requirements already written down** (`milestones/v1.3-REQUIREMENTS.md`): rate-by-rent sensitivity grid, printable portfolio summary, calendar reminders, Small Area FMR by ZIP, FMR history and the benchmark in the Market Snapshot report.
 
-### Carried, not in this milestone
+### Carried from v1.2
 
-From the v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the existing Future items:
+From the v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the existing Future items; not in scope for v1.3 by owner decision 2026-12-09:
 
 - **Budget oracle hardening:** make the oracle fail closed if Kit's boot script changes shape (WR-01), tighten the 1,024 B cross-check tolerance (WR-02), count the tracker chunk in the headroom rule (WR-03), derive the nine-route list from the gated set (WR-04), and guard the `shell` chunk split against rolldown ordering (WR-05).
 - **Release proof:** run the `ci-status` gate on a real `ext-v*` tag push (EXT-10); decide Dependabot PRs #23, #21, #13 and #11; mutation-prove the affordability slider's once-only guard.
@@ -350,6 +349,13 @@ From the v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the exis
 | Merge Dependabot PR #24 to clear a new minimatch advisory | A new advisory published between pushes turned the first Phase 20 `ci` run red at `pnpm audit:deps`; the green Dependabot PR was the fix main was missing, and the audit exception it replaced no longer exists | ✓ Phase 20 |
 | Extension release gate accepts only a push-triggered green `ci` run on `main` for the exact tagged SHA | A cancelled run, a `workflow_dispatch` run or a tag on a non-tip commit must not release; fails closed and is documented in the RUNBOOK | ✓ Phase 20 in code and tests; ⚠️ Revisit: never run on a real `ext-v*` tag |
 | Close v1.2 with tech debt | Owner decision 2026-12-08 after the audit: fix the slider bug (`e88d511`) and the stale records (`9657700`), carry the rest (review warnings, Dependabot PRs, README Routes table, owner rows) | ✓ v1.2 |
+| v1.3 is features only; no carried v1.2 debt in scope | Owner decision 2026-12-09 | ✓ v1.3 |
+| The delisting badge reads "No longer listed", not "Likely rented" | Owner decision 2026-12-09: a delisting also covers withdrawn listings; the badge appears only on a stored delisted event or inactive status | ✓ Phase 23 |
+| The 60 KB route budget covers the initial shell; the lazy Fair Housing checker is capped separately at 12 KB (72 KB total on that page) | Owner decision in Phase 22 (22-03): the lexicon and checker load on mount, so the first paint stays inside the budget | ✓ Phase 22; ⚠️ Revisit: the lazy chunk is counted by browser transfer but not by the oracle |
+| HUD Fair Market Rent comes from a committed static same-origin file, never a live HUD call | The HUD API needs a token and sends no CORS headers (probed 2026-12-09); a token in a public bundle would leak. A staleness check fails the build after a fiscal year | ✓ Phase 26 |
+| HUD figures are never labelled "fair rent" or "market rent" and never scored against the RentCast estimate | HUD FMR is a 40th-percentile voucher-program benchmark; a comparison would mislead and raises a steering risk | ✓ Phase 26 |
+| Calendar export has no demo for keyless visitors; sample tasks are excluded | Product call at the milestone audit (W2): an exported sample event would land in a real calendar | ✓ Phase 23; — Pending a demo decision |
+| Close v1.3 with nine device or account UAT rows deferred | The owner delegated the UAT on 2026-12-18; rows that could be checked were passed or accepted at the recommended default, the rest stay open and are not passes | ✓ v1.3 (open debt) |
 
 ## Evolution
 
@@ -369,4 +375,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-10 after Phase 22 (public pages)*
+*Last updated: 2026-12-19 after v1.3 milestone*

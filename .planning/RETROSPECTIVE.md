@@ -132,6 +132,51 @@
 
 ---
 
+## Milestone: v1.3 — Portal Features
+
+**Shipped:** 2026-12-19 (phases closed 2026-12-18)
+**Phases:** 5 (22-26) | **Plans:** 45 | **Commits:** 298 | **Calendar:** 10 days (2026-12-09 → 2026-12-18)
+
+### What Was Built
+- Three public pages: a zero-network Fair Housing checker, a "What Tran never does" page with every statement bound to a test or gate, and an extension install page.
+- Renter price-drop and no-longer-listed badges from stored history, and agent follow-up tasks as an `.ics` file with a preview.
+- Investor sensitivity sliders with break-evens, and an owned portfolio with totals, debt, equity, lease ends and backup coverage (Dexie version 8).
+- HUD Fair Market Rent from a committed FY2027 file, shown as a separate caveated benchmark, with a build-failing staleness check.
+
+### What Worked
+- **Measuring size before choosing the design.** Phases 22 and 24 each began with a JS-size measurement, which led to the lazy checker with its own 12 KB cap and a lazily loaded slider.
+- **Serial plan waves on the main tree.** No worktrees and no parallel waves, so no two plans shared a working tree at once.
+- **Probing the third party before building.** The HUD API was probed on day one (token needed, no CORS), so Phase 26 was designed around a static file from the start.
+- **Wording decided up front.** "No longer listed" and the HUD caveat were fixed in the requirements, and the banned-terms scope was extended over the new folders.
+- **Mutation proof on pure cores.** The FMR lookup and generator rules were pinned by observed mutations before any UI was built.
+
+### What Was Inefficient
+- **Owner UAT became the bottleneck.** Four phases were built and then waited at owner UAT; the UAT was delegated on 2026-12-18 and nine rows that need a real device or account are still unchecked.
+- **Drift found only at the milestone audit.** The trust, privacy and data-coverage pages and the README did not yet describe features from later phases (W1, W3, W4), and a calendar preview overflow at 375 px was found there too.
+- **A leftover build failed a gate run.** `apps/web/build` still held a build made for a mutation check, so one CSP test failed until three fresh builds were made.
+- **Commits piled up locally.** About 260 commits waited for one push approval, so CI and the live smoke saw the milestone only at the end.
+- **A live-data question is still open.** Whether RentCast payloads carry `history` was never checked, so the price-drop badge is proven only on sample and stored data.
+
+### Patterns Established
+- A hard route budget covers the initial shell; a lazy island gets its own named cap.
+- A bundled third-party dataset ships as a same-origin static file with a generator, an integrity check, a staleness gate and a one-command refresh.
+- A new fetch site changes the allowlist, the public trust claim and both pinned tests in one commit.
+- A delegated UAT records each row as passed, accepted at the default, or deferred; a deferred row is never written as a pass.
+
+### Key Lessons
+1. When a later phase adds a data flow or feature, update the trust, privacy and README text in that phase, not at the audit.
+2. Rebuild before a gate run if any build directory was touched by a mutation check.
+3. Schedule the real-device rows while the phase is fresh, or decide at planning that they will be deferred.
+4. Verify the live payload shape a feature depends on before building the feature on it.
+5. Push in smaller batches so CI and the live smoke see each phase.
+
+### Cost Observations
+- Model mix: not recorded for this milestone.
+- Sessions: not counted.
+- Notable: the full gate (three builds, three Playwright projects one at a time with two workers) was run twice at close-out.
+
+---
+
 ## Cross-Milestone Trends
 
 ### Process Evolution
@@ -141,6 +186,7 @@
 | v1.0 | ~12 | 11 | Wave-parallel executors with contracts-first wave 1; evidence-derived launch audit; audit exceptions module |
 | v1.1 | not counted | 6 | Live smoke after every deploy; one tool per plan with a gate and a push; one owner UAT ledger; owner approval dialog for every push, tag and publish |
 | v1.2 | not counted | 4 | Every gate proven by mutation; deploy-only rollback drilled on the live site; pre-push list gains the dependency audit; owner approval for every push and live step |
+| v1.3 | not counted | 5 | Serial plan waves on the main tree; size measured before design; delegated UAT with deferred rows kept as open debt; one push at the end of the milestone |
 
 ### Cumulative Quality
 
@@ -149,6 +195,7 @@
 | v1.0 | 6,647 unit + 2,327 E2E + 261 extension | not measured (oracles + axe per route instead) | assert-csp, assert-seo, assert-budget, assert-extension, serve-pages, guard-real-data, launch-audit, audit-evidence |
 | v1.1 | totals not re-counted at close (last full gate: Phase 16 plan 13; scripts project 1,258 and extension unit 242 on 2026-11-20) | not measured | smoke.mjs and the smoke specs, live-smoke gate, lane guard, origin-parity, release check scripts (version, ancestor, probe, notes, zip allowlist) |
 | v1.2 | 7,655 unit tests in 382 files at `e88d511`; E2E and extension totals not re-counted at close | not measured | budget cross-check (browser transfer vs oracle), superseded-SHA rule in smoke.mjs, ci-status release gate, actionlint version guard, README and RUNBOOK oracles |
+| v1.3 | 8,724 unit tests in 429 files; Playwright root 1,342, sub 1,322, configured 56; extension 13 browser and 7 end-to-end | not measured | HUD generator with a built-ins-only xlsx reader, FMR staleness gate, `.ics` writer, sensitivity and break-even solvers, portfolio math |
 
 ### Top Lessons (Verified Across Milestones)
 

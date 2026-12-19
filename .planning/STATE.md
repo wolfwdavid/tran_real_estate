@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
-status: ready_to_complete_milestone
-stopped_at: "Phases 22 to 26 closed (all plans done; 9 device or account rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval"
-last_updated: "2026-12-18T00:00:00.000Z"
-last_activity: 2026-12-18
+status: Awaiting next milestone
+stopped_at: Milestone v1.3 completed, archived and tagged on 2026-12-19 (live at 4c817f38; 9 device or account UAT rows deferred as open debt)
+last_updated: "2026-12-19T16:33:02.259Z"
+last_activity: 2026-12-19 — Milestone v1.3 completed and archived
 progress:
   total_phases: 5
   completed_phases: 5
@@ -18,17 +18,17 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-08)
+See: .planning/PROJECT.md (updated 2026-12-19)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** v1.3 close-out: phases 22-26 closed, milestone completion pending (complete-milestone NOT run)
+**Current focus:** Planning the next milestone (v1.3 shipped 2026-12-19)
 
 ## Current Position
 
-Phase: 26 (HUD Fair Market Rent) - closed
-Plan: 13 of 13
-Status: Phase closed; milestone completion pending
-Last activity: 2026-12-18 (Phases 22 to 26 closed (all plans done; 9 device or account rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval)
+Phase: Milestone v1.3 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-19 — Milestone v1.3 completed and archived
 
 ## Performance Metrics
 
@@ -851,11 +851,28 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 ## Session Continuity
 
 Last session: 2026-12-18T00:00:00.000Z
-Stopped at: Phases 22 to 26 closed (all plans done; 9 device or account rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval
-Resume file: .planning/phases/25-owned-portfolio/25-01-PLAN.md
-Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
+Stopped at: Milestone v1.3 completed, archived and tagged on 2026-12-19 (live at 4c817f38; 9 device or account UAT rows deferred as open debt)
+Resume file: none
+Next: `/gsd-new-milestone`. The archive commits and the `v1.3` tag are local until the owner approves a push (run `pnpm audit:deps` first). Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
 ## Deferred Items
+
+Items acknowledged and deferred at milestone close on 2026-12-19 (v1.3; the owner delegated the UAT on 2026-12-18; details in `.planning/milestones/v1.3-MILESTONE-AUDIT.md`). The open-artifact scan counted 38 files: 17 UAT and 21 verification, most of them from v1.0 to v1.2 and already covered by the table further down.
+
+| Category | Item | Status |
+|----------|------|--------|
+| uat_gap | 22-HUMAN-UAT row 2: install steps with a real release zip | deferred, not checked |
+| uat_gap | 23-HUMAN-UAT rows 1, 2, 6: calendar import and re-import in Google, Apple and Outlook; download on iOS and Android; calendar wording | deferred, not checked |
+| uat_gap | 23-HUMAN-UAT row 8: one live RentCast search (do payloads carry `history`; until run, the price-drop badge may never show on live results) | deferred, not checked |
+| uat_gap | 24-HUMAN-UAT row 9: real screen reader, Apply announcement (optional) | deferred, not checked |
+| uat_gap | 25-HUMAN-UAT row 15: real phone with the on-screen keyboard | deferred, not checked |
+| uat_gap | 26-HUMAN-UAT rows 7 and 16: HUD terms page read in a browser; real screen reader on the settled HUD result | deferred, not checked |
+| verification_gap | 22 to 26 VERIFICATION.md `human_needed` | the rows above |
+| verification_gap | 17-VERIFICATION.md `gaps_found` (v1.1) | records gap closed after the report; file status never updated |
+| code_review | Phase 26 IN-01..IN-07 | open (info) |
+| product | W2: calendar export has no keyless demo; sample tasks are excluded | kept by design |
+| size | `fmr.json` 804 KB raw against a 600 KB plan bound (154 KB compressed, fetched on need) | accepted in UAT row 11 |
+| docs | `docs/LAUNCH-AUDIT.md` is still the November version | open |
 
 Items carried at milestone close on 2026-12-08 (owner chose to complete v1.2 with the debt after fixing `e88d511` and `9657700`; details in `.planning/milestones/v1.2-MILESTONE-AUDIT.md`):
 
@@ -873,5 +890,4 @@ Items carried at milestone close on 2026-12-08 (owner chose to complete v1.2 wit
 
 ## Operator Next Steps
 
-- Approve and run the final push of `main` (and the `v1.2` tag, if wanted); check ci, the deploy and the chained live-smoke on the pushed SHA
-- Start the next milestone with /gsd-new-milestone (candidate scope: `Next Milestone Goals` in `.planning/PROJECT.md`)
+- Start the next milestone with /gsd-new-milestone

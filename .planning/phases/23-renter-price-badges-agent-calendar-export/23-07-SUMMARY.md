@@ -49,7 +49,7 @@ Post-checkpoint commits: code review fixes (c1f957b3, 2f714b41, c2c78ba4, d4cfc5
 | pnpm audit:deps | no known vulnerabilities |
 | diff vs phase_base: csp script, package.json files, lockfile, data dir | empty |
 
-The whole-milestone gate on fresh builds at a later head is recorded in `.planning/v1.3-MILESTONE-AUDIT.md`.
+The whole-milestone gate on fresh builds at a later head is recorded in `.planning/milestones/v1.3-MILESTONE-AUDIT.md`.
 
 ## Spec coverage (T-23-05, T-23-03)
 
