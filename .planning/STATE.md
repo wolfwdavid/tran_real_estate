@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.3
 milestone_name: Portal Features
 status: ready_to_complete_milestone
-stopped_at: "Phases 22 to 26 closed (all plans done; 10 device rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval"
+stopped_at: "Phases 22 to 26 closed (all plans done; 9 device or account rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval"
 last_updated: "2026-12-18T00:00:00.000Z"
 last_activity: 2026-12-18
 progress:
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 Phase: 26 (HUD Fair Market Rent) - closed
 Plan: 13 of 13
 Status: Phase closed; milestone completion pending
-Last activity: 2026-12-18 (Phases 22 to 26 closed (all plans done; 10 device rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval)
+Last activity: 2026-12-18 (Phases 22 to 26 closed (all plans done; 9 device or account rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval)
 
 ## Performance Metrics
 
@@ -851,7 +851,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 ## Session Continuity
 
 Last session: 2026-12-18T00:00:00.000Z
-Stopped at: Phases 22 to 26 closed (all plans done; 10 device rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval
+Stopped at: Phases 22 to 26 closed (all plans done; 9 device or account rows deferred as open debt); milestone v1.3 not yet completed, awaiting full gate rerun and owner push approval
 Resume file: .planning/phases/25-owned-portfolio/25-01-PLAN.md
 Next: the owner-approved final push (then confirm ci and the chained live-smoke are green and `_app/version.json` equals the pushed SHA), then `/gsd-new-milestone`. Phase directories under `.planning/phases/` stay in place until the owner confirms `/gsd-cleanup`.
 
