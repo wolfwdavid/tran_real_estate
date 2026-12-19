@@ -59,7 +59,7 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 - [x] **Phase 22: Public Pages (Fair Housing Checker, Trust, Extension Install)** - Three indexable marketing pages, registered once, inside the 60 KB route budget (completed 2026-12-09)
 - [x] **Phase 23: Renter Price Badges & Agent Calendar Export** - Price-drop and no-longer-listed badges from stored history; follow-up tasks to an `.ics` file (completed 2026-12-18)
 - [x] **Phase 24: Investor Sensitivity Sliders** - Rent, rate and vacancy sliders with baseline vs adjusted results and break-evens (completed 2026-12-18)
-- [ ] **Phase 25: Owned Portfolio** - Owned properties, rollups, debt and equity, lease ends, and backup coverage (the milestone's only Dexie bump)
+- [x] **Phase 25: Owned Portfolio** - Owned properties, rollups, debt and equity, lease ends, and backup coverage (the milestone's only Dexie bump) (completed 2026-12-18)
 - [ ] **Phase 26: HUD Fair Market Rent** - Static same-origin HUD benchmark beside the RentCast estimate, with a staleness gate
 
 ## Phase Details
@@ -132,7 +132,7 @@ Plans:
 - [x] 25-08-PLAN.md — Mark as owned and Owned tag on saved deals, nav, overview card, route registries and their pinned tests
 - [x] 25-09-PLAN.md — Privacy page, settings storage lists, README and the pinned privacy sentence name owned properties
 - [x] 25-10-PLAN.md — E2E: functional flows, zero-call proof, axe and overflow sweeps, backup round trip, root and sub runs
-- [ ] 25-11-PLAN.md — Phase gate on fresh builds across all projects, validation map, owner UAT checkpoint
+- [x] 25-11-PLAN.md — Phase gate on fresh builds across all projects, validation map, owner UAT checkpoint
 **UI hint**: yes
 **Note**: The only Dexie schema bump of the milestone; the backup registry and its pinned tests change in the same phase.
 
@@ -191,5 +191,5 @@ Plans:
 | 22. Public Pages (Fair Housing Checker, Trust, Extension Install) | v1.3 | 7/7 | Complete    | 2026-12-10 |
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 7/7 | Complete    | 2026-12-18 |
 | 24. Investor Sensitivity Sliders | v1.3 | 7/7 | Complete    | 2026-12-18 |
-| 25. Owned Portfolio | v1.3 | 10/11 | In Progress|  |
+| 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
 | 26. HUD Fair Market Rent | v1.3 | 12/13 | In Progress|  |

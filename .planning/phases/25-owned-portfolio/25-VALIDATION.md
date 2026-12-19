@@ -1,7 +1,7 @@
 ---
 phase: 25
 slug: owned-portfolio
-status: executed
+status: complete
 nyquist_compliant: true
 wave_0_complete: true
 created: 2026-12-16
@@ -75,7 +75,7 @@ Requirement-level map (task ids are in the Task ID map below):
 | Registries (nav, routes, CSP pages, overview counts, privacy) | 25-08-T2, 25-09-T1 | 25-08-T2, 25-09-T1, 25-11-T1 |
 | Accessibility (axe, overflow, focus, text) | 25-05-T2, 25-06-T2, 25-07-T2 | 25-10-T1, 25-10-T2, 25-11-T1 |
 
-Run evidence (25-11-T1, 2026-12-16): check, lint, banned, ui:guard, test:unit (418 files, 8253 tests), three builds, csp, seo, budget, Playwright root (whole suite), sub (whole suite) and configured (56), smoke:local, guard, fixtures, hygiene, secrets, workflows all green; `pnpm audit:deps` reports one moderate advisory (semver, dev toolchain, not from this phase) and is the single open gate item.
+Run evidence (25-11-T1, 2026-12-16): check, lint, banned, ui:guard, test:unit (418 files, 8253 tests), three builds, csp, seo, budget, Playwright root (whole suite), sub (whole suite) and configured (56), smoke:local, guard, fixtures, hygiene, secrets, workflows all green; `pnpm audit:deps` reports one moderate advisory (semver, dev toolchain, not from this phase); cleared afterwards by the semver override cb6b5cba (audit:deps clean at 90ec8a66).
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -111,8 +111,8 @@ No framework install.
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Page reads clearly on a real phone; the form is usable with an on-screen keyboard | INV-10 | Real-device layout and keyboard | Owner UAT rows 1 and 15 (pending) |
-| Wording reads as own entries, not appraisal or advice | INV-11, INV-12 | Tone judgement | Owner UAT rows 3 and 16 (pending) |
+| Page reads clearly on a real phone; the form is usable with an on-screen keyboard | INV-10 | Real-device layout and keyboard | Owner UAT rows 1 (passed by script, emulation) and 15 (deferred: real phone, open debt) |
+| Wording reads as own entries, not appraisal or advice | INV-11, INV-12 | Tone judgement | Owner UAT rows 3 and 16 (accepted on delegation, 2026-12-18) |
 
 ---
 
@@ -125,4 +125,4 @@ No framework install.
 - [x] Feedback latency under 60s
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** automated gate green 2026-12-16; owner UAT (25-HUMAN-UAT.md) pending
+**Approval:** automated gate green 2026-12-16; owner UAT delegated 2026-12-18 (15 of 16 rows passed or accepted, row 15 real phone deferred, open debt)

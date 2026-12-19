@@ -66,3 +66,7 @@ All 16 rows in `25-HUMAN-UAT.md`: real-phone layout with keyboard (rows 1, 15), 
 
 ---
 _Verified: 2026-12-16 by gsd-verifier_
+
+## UAT outcome (2026-12-18)
+
+The owner delegated the UAT on 2026-12-18. Of 16 rows in 25-HUMAN-UAT.md: 15 passed or accepted (rows 1, 2, 5, 6, 7, 13 checked on the owner's behalf by script or arithmetic; rows 3, 4, 8, 9, 10, 11, 12, 14, 16 accepted at the recommended default), 1 deferred (row 15, a real phone with the on-screen keyboard). Status stays `human_needed` for that one deferred row, carried as open debt, not as a pass.
