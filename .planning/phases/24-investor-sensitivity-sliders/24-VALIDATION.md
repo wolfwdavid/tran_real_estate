@@ -92,7 +92,7 @@ Task IDs are filled in by the planner. Requirement-level map:
 - [x] Feedback latency < 60s
 - [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** automated gates green 2026-12-13; owner UAT pending (24-HUMAN-UAT.md)
+**Approval:** automated gates green 2026-12-13; owner UAT delegated 2026-12-18 (8 of 9 rows passed or accepted, row 9 screen reader deferred, optional, open debt)
 
 ## Task ID map (filled by the planner)
 

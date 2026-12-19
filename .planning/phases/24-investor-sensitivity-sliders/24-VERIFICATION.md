@@ -75,3 +75,7 @@ No TODO/FIXME/XXX/HACK/placeholder in new source or e2e spec; no `.skip`, `.only
 2. REQUIREMENTS.md/ROADMAP checkboxes not yet ticked.
 3. Walk-down has no dedicated regression test (see above).
 4. Plan 07 has no SUMMARY (expected, paused at owner checkpoint).
+
+## UAT outcome (2026-12-18)
+
+The owner delegated the UAT on 2026-12-18. Of 9 rows in 24-HUMAN-UAT.md: 8 passed or accepted (rows 2, 5, 6, 8 checked on the owner's behalf by script or arithmetic; rows 1, 3, 4, 7 accepted at the recommended default), 1 deferred (row 9, optional: a real screen reader announcing the Apply message). Status stays `human_needed` for that one deferred row, carried as open debt, not as a pass.
