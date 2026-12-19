@@ -55,3 +55,7 @@ Full unit suite, full e2e suite, `configured` e2e project, and `sub` e2e after t
 ## Gaps
 
 None found.
+
+## UAT outcome (2026-12-18)
+
+The owner delegated the UAT on 2026-12-18. Of 9 rows in 23-HUMAN-UAT.md: 5 passed or accepted (rows 3, 4, 5, 7, 9; row 3 accepted on delegation, row 4 checked by script on the owner's behalf), 4 deferred because they need a real device or account (rows 1, 2, 6, 8: calendar-app import and re-import, iOS and Android download, calendar wording, one live RentCast call for the `history` field). Status stays `human_needed` for the four deferred rows; they are carried as open debt, not as passes.

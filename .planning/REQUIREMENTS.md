@@ -9,9 +9,9 @@ Requirements for milestone v1.3. Each maps to one roadmap phase. IDs continue fr
 
 ### Renter
 
-- [ ] **RENT-09**: Renter sees a "Price dropped" badge on a listing whose rent fell within the current listing episode, showing the amount, percent, date and an "as of" stamp, at 0 RentCast calls
-- [ ] **RENT-10**: Renter sees a "No longer listed" badge with the evidence and its date on a shortlisted or saved listing only when a stored delisted event or inactive status exists, never because a listing is absent from a search
-- [ ] **RENT-11**: Renter sees, on each saved search, how many listings had a price drop and how many were recorded as no longer listed since their last visit, using the same rules as RENT-09 and RENT-10, at 0 RentCast calls
+- [x] **RENT-09**: Renter sees a "Price dropped" badge on a listing whose rent fell within the current listing episode, showing the amount, percent, date and an "as of" stamp, at 0 RentCast calls
+- [x] **RENT-10**: Renter sees a "No longer listed" badge with the evidence and its date on a shortlisted or saved listing only when a stored delisted event or inactive status exists, never because a listing is absent from a search
+- [x] **RENT-11**: Renter sees, on each saved search, how many listings had a price drop and how many were recorded as no longer listed since their last visit, using the same rules as RENT-09 and RENT-10, at 0 RentCast calls
 
 ### Investor
 
@@ -26,8 +26,8 @@ Requirements for milestone v1.3. Each maps to one roadmap phase. IDs continue fr
 
 ### Agent
 
-- [ ] **AGT-08**: Agent can export one follow-up task or all open tasks to a calendar file (.ics) that imports as all-day events, and re-importing updates the same events instead of duplicating them
-- [ ] **AGT-09**: Agent sees a preview of what the calendar file will contain before download; contact details are left out unless the agent opts in
+- [x] **AGT-08**: Agent can export one follow-up task or all open tasks to a calendar file (.ics) that imports as all-day events, and re-importing updates the same events instead of duplicating them
+- [x] **AGT-09**: Agent sees a preview of what the calendar file will contain before download; contact details are left out unless the agent opts in
 
 ### Public Pages
 
@@ -107,11 +107,11 @@ Which phases cover which requirements. Filled during roadmap creation.
 | PUB-03 | Phase 22 | Complete |
 | PUB-04 | Phase 22 | Complete |
 | PUB-05 | Phase 22 | Complete |
-| RENT-09 | Phase 23 | Pending |
-| RENT-10 | Phase 23 | Pending |
-| RENT-11 | Phase 23 | Pending |
-| AGT-08 | Phase 23 | Pending |
-| AGT-09 | Phase 23 | Pending |
+| RENT-09 | Phase 23 | Complete |
+| RENT-10 | Phase 23 | Complete |
+| RENT-11 | Phase 23 | Complete |
+| AGT-08 | Phase 23 | Complete |
+| AGT-09 | Phase 23 | Complete |
 | INV-07 | Phase 24 | Pending |
 | INV-08 | Phase 24 | Pending |
 | INV-09 | Phase 24 | Pending |
