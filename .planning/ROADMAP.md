@@ -60,7 +60,7 @@ Requirements 14/14 (BUDGET-03, DOCS-02 and EXT-10 with warnings). Live at `https
 - [x] **Phase 23: Renter Price Badges & Agent Calendar Export** - Price-drop and no-longer-listed badges from stored history; follow-up tasks to an `.ics` file (completed 2026-12-18)
 - [x] **Phase 24: Investor Sensitivity Sliders** - Rent, rate and vacancy sliders with baseline vs adjusted results and break-evens (completed 2026-12-18)
 - [x] **Phase 25: Owned Portfolio** - Owned properties, rollups, debt and equity, lease ends, and backup coverage (the milestone's only Dexie bump) (completed 2026-12-18)
-- [ ] **Phase 26: HUD Fair Market Rent** - Static same-origin HUD benchmark beside the RentCast estimate, with a staleness gate
+- [x] **Phase 26: HUD Fair Market Rent** - Static same-origin HUD benchmark beside the RentCast estimate, with a staleness gate (completed 2026-12-18)
 
 ## Phase Details
 
@@ -159,7 +159,7 @@ Plans:
 - [x] 26-10-PLAN.md — Investor analyzer placement from address and bedrooms, no key needed
 - [x] 26-11-PLAN.md — Staleness gate in fixtures:check and CI, refresh doc, data-coverage section
 - [x] 26-12-PLAN.md — E2E: placements, zero RentCast, one request, states, axe and overflow, root and sub runs
-- [ ] 26-13-PLAN.md — Phase gate on fresh builds across all projects, validation map, owner UAT checkpoint
+- [x] 26-13-PLAN.md — Phase gate on fresh builds across all projects, validation map, owner UAT checkpoint
 **UI hint**: yes
 **Note**: Needs its own research before planning: HUD terms and attribution wording, FY2026 vs FY2027 availability, the listing-to-FMR-area crosswalk (ZIP shards vs county name), shard size, and whether the JSON is committed or generated in CI.
 
@@ -192,4 +192,4 @@ Plans:
 | 23. Renter Price Badges & Agent Calendar Export | v1.3 | 7/7 | Complete    | 2026-12-18 |
 | 24. Investor Sensitivity Sliders | v1.3 | 7/7 | Complete    | 2026-12-18 |
 | 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
-| 26. HUD Fair Market Rent | v1.3 | 12/13 | In Progress|  |
+| 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |

@@ -39,10 +39,10 @@ Requirements for milestone v1.3. Each maps to one roadmap phase. IDs continue fr
 
 ### Data
 
-- [ ] **DATA-06**: User sees the HUD Fair Market Rent for the listing's area and bedroom count beside the RentCast estimate, as a separately labelled line with fiscal year and area, never merged with or scored against the estimate
-- [ ] **DATA-07**: User can open a caveat explaining that HUD Fair Market Rent is a 40th-percentile gross rent benchmark for voucher programs, not a market rent
-- [ ] **DATA-08**: HUD figures load from a static same-origin file with no runtime third-party call, no token and no RentCast call spent; sample mode shows invented figures for the invented metros
-- [ ] **DATA-09**: A check fails the build when the bundled HUD file's fiscal year is stale, and the yearly refresh is a documented one-command step
+- [x] **DATA-06**: User sees the HUD Fair Market Rent for the listing's area and bedroom count beside the RentCast estimate, as a separately labelled line with fiscal year and area, never merged with or scored against the estimate
+- [x] **DATA-07**: User can open a caveat explaining that HUD Fair Market Rent is a 40th-percentile gross rent benchmark for voucher programs, not a market rent
+- [x] **DATA-08**: HUD figures load from a static same-origin file with no runtime third-party call, no token and no RentCast call spent; sample mode shows invented figures for the invented metros
+- [x] **DATA-09**: A check fails the build when the bundled HUD file's fiscal year is stale, and the yearly refresh is a documented one-command step
 
 ## v2 Requirements
 
@@ -120,10 +120,10 @@ Which phases cover which requirements. Filled during roadmap creation.
 | INV-12 | Phase 25 | Complete |
 | INV-13 | Phase 25 | Complete |
 | INV-14 | Phase 25 | Complete |
-| DATA-06 | Phase 26 | Pending |
-| DATA-07 | Phase 26 | Pending |
-| DATA-08 | Phase 26 | Pending |
-| DATA-09 | Phase 26 | Pending |
+| DATA-06 | Phase 26 | Complete |
+| DATA-07 | Phase 26 | Complete |
+| DATA-08 | Phase 26 | Complete |
+| DATA-09 | Phase 26 | Complete |
 
 **Coverage:**
 - v1 requirements: 22 total

@@ -76,3 +76,7 @@ No code gaps. All four success criteria and DATA-06..09 trace to existing, wired
 
 _Verified: 2026-12-18_
 _Verifier: Claude (gsd-verifier)_
+
+## UAT outcome (2026-12-18)
+
+The owner delegated the UAT on 2026-12-18. Of 16 rows in 26-HUMAN-UAT.md: 14 passed or accepted (rows 1, 2, 8, 9, 15 checked on the owner's behalf by script, spec or 375 px emulation; rows 3, 4, 5, 6, 10, 11, 12, 13, 14 accepted at the recommended default), 2 deferred (row 7, HUD's data-page terms read in a browser; row 16, a real screen reader). Status stays `human_needed` for the two deferred rows, carried as open debt, not as passes.
