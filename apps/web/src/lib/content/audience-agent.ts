@@ -21,7 +21,7 @@ export const agentAudience: Audience = {
 		{
 			icon: 'list-checks',
 			title: 'Work your pipeline',
-			body: 'Move contacts from New to Closed and see which follow-ups are due today.'
+			body: 'Move contacts from New to Closed, see which follow-ups are due today, and export tasks to a calendar file.'
 		},
 		{
 			icon: 'pen-line',

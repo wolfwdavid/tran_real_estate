@@ -245,6 +245,12 @@ only third-party hosts the app ever contacts are the providers the user brings a
   at most once per 24 hours and badge what is new.
 - **Affordability** (`/renter/affordability/`): 25/30/40% of income, computed in the page; nothing
   is stored or sent.
+- **Price badges:** listings show a "Price dropped" badge, and shortlisted listings that left the
+  market show "No longer listed" with dated evidence and a hedge ("It may have been rented or
+  withdrawn"). Both come from stored price history and state a fact; they never judge a rent.
+- **HUD benchmark:** the fair-rent card adds a line with the Fair Market Rent HUD publishes for
+  the ZIP's area and bedroom count, read from one static file served with the site (no request to
+  HUD, no RentCast call). It is a published benchmark, not an appraisal or an HUD endorsement.
 - **Budget:** a whole renter journey (search, filters, map, detail, ZIP data, estimate, outreach,
   shortlist, saved search, affordability) costs exactly 3 calls. Proven by
   `apps/web/tests/e2e/renter-journey.spec.ts`; `renter-demo-credible.spec.ts` checks every renter
@@ -265,6 +271,10 @@ only third-party hosts the app ever contacts are the providers the user brings a
 - **Deals and compare** (`/investor/deals/`, `/investor/compare/?ids=`): save deals, then compare
   2 or 3 in a table (stacked cards at 375px). "Highest" and "Lowest" marks are arithmetic, not a
   recommendation.
+- **Sensitivity sliders and break-even points:** on the analyzer, sliders for rent, vacancy
+  and interest rate show how the results move and where cash flow crosses zero. They are
+  arithmetic on the numbers you typed, change your inputs only when you press Apply, and are not
+  a forecast.
 - **Portfolio** (`/investor/portfolio/`): the properties you own, entered by hand or started from a
   saved deal with Mark as owned. Rents, expenses, loan balances and value estimates are your own
   entries; totals and upcoming lease ends are arithmetic on them. No lookups: it makes no network
@@ -310,6 +320,8 @@ only third-party hosts the app ever contacts are the providers the user brings a
   carry the agent's postal address, an opt-out line and the state disclosure in every exit (Copy
   text, Open in email app, Mark as sent). There is no SMS feature. Contacts export to CSV and the
   export re-imports as "Already in contacts".
+- **Calendar export:** follow-up tasks with a due date export to a standard `.ics` file after a
+  preview; nothing is uploaded and sample tasks are left out.
 - **Owner checks** that need a real Web3Forms key, real email clients or counsel are in
   `.planning/phases/08-agent-portal-profile-lead-intake-crm/08-HUMAN-UAT.md`.
 

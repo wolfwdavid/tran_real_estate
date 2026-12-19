@@ -21,12 +21,12 @@ export const renterAudience: Audience = {
 		{
 			icon: 'bell',
 			title: "See what's new since your last visit",
-			body: 'Saved searches show a count of new listings, so you open the app to answers instead of a blank search box.'
+			body: 'Saved searches show a count of new listings, plus price-drop and no-longer-listed badges, so you open the app to answers instead of a blank search box.'
 		},
 		{
 			icon: 'scale',
 			title: 'Compare rent to the local market',
-			body: "See how an asking rent sits against the ZIP's typical rent for that bedroom count."
+			body: "See how an asking rent sits against the ZIP's typical rent for that bedroom count, and against the Fair Market Rent figure HUD publishes for the area."
 		},
 		{
 			icon: 'message-square-text',

@@ -16,12 +16,12 @@ export const investorAudience: Audience = {
 		{
 			icon: 'calculator',
 			title: 'Analyze a deal',
-			body: 'Edit every expense line. Manual entry uses no API calls at all.'
+			body: 'Edit every expense line, then slide rent, vacancy or interest rate to see how cash flow moves and where it breaks even. Manual entry uses no API calls at all.'
 		},
 		{
 			icon: 'columns-2',
 			title: 'Save and compare deals',
-			body: 'Keep analyzed properties and compare them side by side.'
+			body: 'Keep analyzed properties and compare them side by side, or mark one as owned to follow your portfolio totals.'
 		},
 		{
 			icon: 'target',
