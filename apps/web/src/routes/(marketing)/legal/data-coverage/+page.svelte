@@ -50,7 +50,8 @@
 		work, not HUD's. ZIP codes that span two or more HUD areas, and ZIP codes HUD does not cover,
 		show either a line saying no single figure applies or a line saying no figure is on file,
 		instead of a guess. The figures come from one file served with the site, so the ZIP code you
-		type never leaves your device.
+		type never leaves your device. The HUD line needs a connection the first time, because the file
+		is not stored for offline use.
 	</p>
 	<p>
 		This site is not affiliated with, endorsed by or certified by the U.S. Department of Housing and
