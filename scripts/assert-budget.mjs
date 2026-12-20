@@ -15,10 +15,12 @@ import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
 export const BUDGET_BYTES = 60 * 1024;
-// Every hard route keeps this much under BUDGET_BYTES (the 58 KB line), counting the tracker chunk.
+// Every hard route's page code (the oracle figure, tracker excluded) stays this much under
+// BUDGET_BYTES (the 58 KB line). The tracker is not part of this check (owner decision D-06).
 export const HEADROOM_BYTES = 2048;
 // The analytics tracker chunk (the one build chunk containing "/api/send") is not part of the
-// oracle's initial JS, so it is capped on its own and added to every route's headroom check.
+// oracle's initial JS, so it is capped on its own and added to the 60 KB check: page code plus
+// tracker must be at or under BUDGET_BYTES.
 export const TRACKER_MAX_GZ = 1024;
 export const HARD = [
 	/^tools\/index\.html$/,
@@ -162,6 +164,36 @@ const kb = (bytes) => (bytes / 1024).toFixed(1);
 const kbLimit = (bytes) => String(Math.round((bytes / 1024) * 10) / 10);
 
 /**
+ * The two per-route limit rules, shared with the browser specs (one source of truth).
+ * (a) page code alone (tracker excluded) must be at or under `limit - HEADROOM_BYTES`;
+ * (b) page code plus the tracker chunk must be at or under `limit`.
+ * A page over `limit` on its own reports the single "exceeds" error instead of (a) and (b).
+ * @param {string} route
+ * @param {number} jsGz oracle figure, tracker excluded
+ * @param {number} trackerGz tracker chunk size, 0 when the build ships none
+ * @param {number} [limit]
+ * @returns {string[]}
+ */
+export function routeLimitErrors(route, jsGz, trackerGz, limit = BUDGET_BYTES) {
+	if (jsGz > limit) {
+		return [`${route}: initial JS ${kb(jsGz)} KB gz exceeds the ${kbLimit(limit)} KB budget`];
+	}
+	const errs = [];
+	const line = limit - HEADROOM_BYTES;
+	if (jsGz > line) {
+		errs.push(
+			`${route}: page code ${jsGz} B gz is over the ${line} B headroom line (${kbLimit(limit)} KB limit minus ${HEADROOM_BYTES} B), over by ${jsGz - line} B`
+		);
+	}
+	if (jsGz + trackerGz > limit) {
+		errs.push(
+			`${route}: page code ${jsGz} B + tracker ${trackerGz} B gz is over the ${kbLimit(limit)} KB limit with the tracker, over by ${jsGz + trackerGz - limit} B`
+		);
+	}
+	return errs;
+}
+
+/**
  * @typedef {{ route: string; jsGz: number; cssGz: number; budget: number | null; result: 'PASS' | 'FAIL' | 'REPORT' }} Row
  */
 
@@ -201,20 +233,9 @@ export function checkBudget(dir, { limit = BUDGET_BYTES } = {}) {
 			rows.push({ route, jsGz, cssGz, budget: null, result: 'REPORT' });
 			continue;
 		}
-		// The headroom rule counts the tracker: oracle + tracker must stay under limit - HEADROOM_BYTES.
-		const line = limit - HEADROOM_BYTES;
-		const effective = jsGz + (trackerGz ?? 0);
-		const over = jsGz > limit;
-		const tight = effective > line;
-		const result = over || tight ? 'FAIL' : 'PASS';
-		rows.push({ route, jsGz, cssGz, budget: limit, result });
-		if (over) {
-			errors.push(`${route}: initial JS ${kb(jsGz)} KB gz exceeds the ${kbLimit(limit)} KB budget`);
-		} else if (tight) {
-			errors.push(
-				`${route}: initial JS ${jsGz} B + tracker ${trackerGz ?? 0} B gz is over the ${line} B headroom line (${kbLimit(limit)} KB limit minus ${HEADROOM_BYTES} B), over by ${effective - line} B`
-			);
-		}
+		const errs = routeLimitErrors(route, jsGz, trackerGz ?? 0, limit);
+		rows.push({ route, jsGz, cssGz, budget: limit, result: errs.length ? 'FAIL' : 'PASS' });
+		errors.push(...errs);
 	}
 	return { rows, errors };
 }

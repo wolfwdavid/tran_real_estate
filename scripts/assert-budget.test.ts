@@ -19,6 +19,7 @@ import {
 	initialCss,
 	initialJs,
 	payloadChunkErrors,
+	routeLimitErrors,
 	routeSetErrors
 } from './assert-budget.mjs';
 import type { Row } from './assert-budget.mjs';
@@ -352,17 +353,55 @@ describe('WR-03 tracker size and headroom', () => {
 		]);
 	});
 
-	test('the tracker counts toward the 58 KB line: same route passes without it, fails with it', () => {
-		const t = tracker(700);
-		const oracle = initialJs(build(golden(Buffer.from('x'))), 'tools/x/index.html');
-		const limit = oracle + HEADROOM_BYTES + 300;
-		expect(checkBudget(build(golden(Buffer.from('x'))), { limit }).errors).toEqual([]);
-		const { rows, errors } = checkBudget(build(withTracker(t)), { limit });
-		const line = limit - HEADROOM_BYTES;
+	const kbl = (limit: number) => Math.round((limit / 1024) * 10) / 10;
+	const oracle = () => initialJs(build(golden(Buffer.from('x'))), 'tools/x/index.html');
+
+	test('rule (a): page code alone over the headroom line fails with the headroom message', () => {
+		const o = oracle();
+		const limit = o + HEADROOM_BYTES - 1; // line = o - 1
+		const { rows, errors } = checkBudget(build(golden(Buffer.from('x'))), { limit });
 		expect(errors.filter((e) => e.startsWith('tools/x/'))).toEqual([
-			`tools/x/index.html: initial JS ${oracle} B + tracker ${gz(t)} B gz is over the ${line} B headroom line (${Math.round((limit / 1024) * 10) / 10} KB limit minus ${HEADROOM_BYTES} B), over by ${oracle + gz(t) - line} B`
+			`tools/x/index.html: page code ${o} B gz is over the ${limit - HEADROOM_BYTES} B headroom line (${kbl(limit)} KB limit minus ${HEADROOM_BYTES} B), over by 1 B`
 		]);
 		expect(rows.find((r) => r.route === 'tools/x/index.html')?.result).toBe('FAIL');
+	});
+
+	test('the tracker does not count toward the headroom line: page code on the line passes with a tracker', () => {
+		const o = oracle();
+		const t = tracker(700);
+		const limit = o + HEADROOM_BYTES; // line = o, page code exactly on it; o + tracker <= limit
+		expect(checkBudget(build(withTracker(t)), { limit }).errors).toEqual([]);
+	});
+
+	test('rule (b), integrated: page code on the line but page code + tracker over the limit fails with the with-tracker message', () => {
+		const o = oracle();
+		const t = tracker(3000); // over TRACKER_MAX_GZ and over HEADROOM_BYTES, so (b) can trip alone
+		const limit = o + HEADROOM_BYTES; // (a) satisfied: o is not above the line
+		const { errors, rows } = checkBudget(build(withTracker(t)), { limit });
+		const tx = errors.filter((e) => e.startsWith('tools/x/'));
+		expect(tx).toEqual([
+			`tools/x/index.html: page code ${o} B + tracker ${gz(t)} B gz is over the ${kbl(limit)} KB limit with the tracker, over by ${o + gz(t) - limit} B`
+		]);
+		expect(tx[0]).not.toContain('headroom line');
+		// The tracker's own cap is a separate error.
+		expect(errors).toContain(
+			`tracker chunk is ${gz(t)} B gz, over TRACKER_MAX_GZ (${TRACKER_MAX_GZ})`
+		);
+		expect(rows.find((r) => r.route === 'tools/x/index.html')?.result).toBe('FAIL');
+	});
+
+	test('rule (b), by figures: evaluated independently of (a) at the limit boundary', () => {
+		const limit = BUDGET_BYTES;
+		const line = limit - HEADROOM_BYTES;
+		expect(routeLimitErrors('r', line, 2048, limit)).toEqual([]); // line + 2048 === limit
+		const errs = routeLimitErrors('r', line, 2049, limit);
+		expect(errs).toEqual([
+			`r: page code ${line} B + tracker 2049 B gz is over the 60 KB limit with the tracker, over by 1 B`
+		]);
+		// A within-cap tracker cannot trip (b) while (a) holds: documented, not a gap.
+		expect(routeLimitErrors('r', line, TRACKER_MAX_GZ, limit)).toEqual([]);
+		// Both rules can be reported together.
+		expect(routeLimitErrors('r', line + 1, 2048, limit)).toHaveLength(2);
 	});
 });
 

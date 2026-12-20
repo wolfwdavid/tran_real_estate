@@ -9,7 +9,8 @@
 // the string "/api/send" (the beacon endpoint in lib/analytics/beacon.ts). It is imported late and is
 // not counted by the oracle, so it is the one explicitly allowed uncounted file: found by name in the
 // served build, asserted at most 1,024 B gz, subtracted from the measured figure for the exact
-// comparison (tolerance 0) and added back to the oracle for the headroom rule (HEADROOM_BYTES).
+// comparison (tolerance 0). The two limit rules (page code under the headroom line; page code plus
+// tracker at or under the limit) come from routeLimitErrors, the same function the oracle gate uses.
 import { devices, expect, test, type Browser } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,8 +20,8 @@ import {
 	checkBudget,
 	CROSS_CHECK_EXEMPT,
 	CROSS_CHECK_ROUTES,
-	HEADROOM_BYTES,
-	initialJs
+	initialJs,
+	routeLimitErrors
 } from '../../../../../scripts/assert-budget.mjs';
 import { compareTransfer } from '../../../../../scripts/lib/transfer-compare.mjs';
 import { beaconTag, resetBeacons } from './beacons';
@@ -136,11 +137,10 @@ export function budgetTransferTests(project: 'root' | 'configured', dir: string)
 			const { ok, diff } = compareTransfer({ oracle, measured });
 			console.log(`BUDGET ${project} ${route} oracle=${oracle} browser=${measured} diff=${diff}`);
 			expect(ok, `${route}: oracle ${oracle} B vs browser ${measured} B (diff ${diff})`).toBe(true);
-			// Headroom counts the tracker chunk, which `measured` had subtracted.
 			expect(
-				oracle + (bytes - measured),
-				`${route} headroom (oracle + tracker)`
-			).toBeLessThanOrEqual(BUDGET_BYTES - HEADROOM_BYTES);
+				routeLimitErrors(route, oracle, bytes - measured),
+				`${route} limit rules (headroom on page code, ${BUDGET_BYTES} B with tracker)`
+			).toEqual([]);
 		});
 	}
 

@@ -14,6 +14,12 @@ export interface Row {
 export function initialJs(dir: string, page: string): number;
 export function initialCss(dir: string, page: string): number;
 export function findTrackerGz(dir: string): number | null;
+export function routeLimitErrors(
+	route: string,
+	jsGz: number,
+	trackerGz: number,
+	limit?: number
+): string[];
 export function checkBudget(
 	dir: string,
 	opts?: { limit?: number }
