@@ -4,13 +4,13 @@ milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
 stopped_at: Phase 27 context gathered
-last_updated: "2026-12-20T01:29:40.044Z"
-last_activity: 2026-12-20 -- Phase 27 planning complete
+last_updated: "2026-12-20T01:59:27.560Z"
+last_activity: 2026-12-20
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 14
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-19)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** v1.4 Debt Closure and Depth - Phase 27 (Gates and Records Foundation) next
+**Current focus:** Phase 27 — Gates and Records Foundation
 
 ## Current Position
 
-Phase: 27 of 33 (Gates and Records Foundation) - not started
-Plan: —
+Phase: 27 (Gates and Records Foundation) — EXECUTING
+Plan: 2 of 14
 Status: Ready to execute
-Last activity: 2026-12-20 -- Phase 27 planning complete
+Last activity: 2026-12-20
 
-Progress: [░░░░░░░░░░] 0% (0/7 phases)
+Progress: [█░░░░░░░░░] 7%
 
 ## Performance Metrics
 
@@ -313,6 +313,7 @@ Progress: [░░░░░░░░░░] 0% (0/7 phases)
 | Phase 24 P04 | 25min | 3 tasks | 6 files |
 | Phase 24 P05 | 25min | 2 tasks | 4 files |
 | Phase 24 P06 | 50min | 3 tasks | 4 files |
+| Phase 27 P01 | 20min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -819,6 +820,7 @@ Recent decisions affecting current work:
 - [Phase 24]: 24-04: lever prop 'state' destructured as 'sens' (collides with $state rune); diff metric ids are DealAnalysis field names
 - [Phase 24]: 24-05: settle announcement tracks only a counter and builds its message inside the timer
 - [Phase 24]: 24-06: scroll-into-view on open runs after tick(); collapsed row is only in view at 1280x900 after the page scrolls about 406px (flag for plan 07 UAT)
+- [Phase 27]: 27-01: routeSetErrors runs only with --require-tools; payloadChunkErrors always runs; neither is called from checkBudget
 
 ### Pending Todos
 
@@ -852,9 +854,9 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-20T00:28:28.387Z
+Last session: 2026-12-20T01:59:20.084Z
 Stopped at: Phase 27 context gathered
-Resume file: .planning/phases/27-gates-and-records-foundation/27-CONTEXT.md
+Resume file: None
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
 ## Deferred Items
