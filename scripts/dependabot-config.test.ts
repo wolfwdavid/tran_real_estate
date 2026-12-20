@@ -8,8 +8,7 @@ const text = readFileSync(join(import.meta.dirname, '../.github/dependabot.yml')
 const ignoreBlock = text.slice(text.indexOf('ignore:'), text.indexOf('groups:'));
 
 test('svelte >=5.58.1 is ignored', () => {
-	expect(ignoreBlock).toContain("dependency-name: 'svelte'");
-	expect(ignoreBlock).toContain("versions: ['>=5.58.1']");
+	expect(ignoreBlock).toMatch(/- dependency-name: 'svelte'\n\s+versions: \['>=5\.58\.1'\]/);
 });
 
 test('the svelte entry sits inside the npm ignore block', () => {
