@@ -27,7 +27,7 @@ key-files:
 key-decisions:
   - "The run 3 record (823508f) stays local and goes up with the next phase's first push; no fourth push was made"
 
-requirements-completed: [SMOKE-07]
+requirements-completed: [SMOKE-07, SMOKE-08] # SMOKE-08 added in Phase 27: closed by the superseded drill of 2026-11-28 (re-run of chained run 45464746530, attempt 2), recorded in 18-VERIFICATION.md
 
 duration: 3 pushes over 2026-11-24 to 2026-11-25
 completed: 2026-11-25

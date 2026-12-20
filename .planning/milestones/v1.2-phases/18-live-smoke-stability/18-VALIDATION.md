@@ -83,3 +83,17 @@ Task map: SMOKE-07 sample and seo -> 18-02-T1; single install -> 18-02-T2; 429 e
 - [ ] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
+
+---
+
+## Disposition (Phase 27)
+
+`nyquist_compliant` stays `false` and `status` stays `draft`. The automated half of the contract holds: the eight requirement rows are green (full `scripts` run at `c84cc6e`) and the three consecutive proof runs are recorded in `18-VERIFICATION.md`. The sign-off boxes above were never ticked, and four of the six cannot be ticked from recorded evidence:
+
+- The per-task map is requirement-level only ("Filled by the planner"), so "no 3 consecutive tasks without automated verify" was never checked per task.
+- "Feedback latency < 30s" is an estimate ("~30 seconds quick"); no run recorded a timing.
+- "Wave 0 covers all MISSING references" and "All tasks have `<automated>` verify" have no cited proof beyond the Wave 0 checklist.
+- The manual row (three green chained runs) is evidenced in `18-VERIFICATION.md` but the validation table still reads "manual, pending".
+
+Flipping the flag without that check would claim more than the record supports. Re-open only if a future audit wants to re-derive the sign-off per task; it is not worth doing for a closed milestone.
+

@@ -233,3 +233,22 @@ All three pushes were approved by the owner one at a time, each after the previo
 
 _Verified: 2026-11-25T07:17:03Z_
 _Verifier: gsd-verifier_
+
+## Disposition (Phase 27)
+
+Recorded 2026-12-19 under DEBT-13. Records only: no code changed. Nothing below is marked fixed.
+
+| Item | Disposition | Reason |
+| ---- | ----------- | ------ |
+| W1: a green suite never prints the 429 count | Carried, not worth fixing | The three proof runs are still credible (the 381-entry worker install stored every entry); a failing 429 always maps to exit 2. Printing the count would make the next proof direct but changes `smoke.mjs`, which a records-only plan cannot do. Revisit only if a future proof run needs it. |
+| W2: a 429 on the orchestrator's own `version.json` poll reads as "not yet" | Carried, not worth fixing | The result is still red (exit 3 after the 10 minute poll), only mislabelled, and nothing has hit it in three proof runs plus the drill. |
+| W3: `remote()` wiring is pinned by substrings; four unwiring mutants stay silent | Carried, not worth fixing | Removal of the handling is caught (criterion 4 holds). Executing `remote()` in a test needs a refactor of the entry script; deferred to future work with no named phase. |
+| W5: 18-01 and 18-03 probe claims rest on uncommitted scratch probes | Carried, not worth fixing | The claims are consistent with the code and with three green live runs; the probes cannot be reconstructed from the repo. |
+| 1,535 live request projection | Carried, accepted | The owner accepted the emulator-based figure on 2026-11-28 (override in the frontmatter). Nothing counts requests on the live origin and the 1,600 ceiling is a documentation oracle (`runbook.test.ts`), not a run-time limit. Deferred to future work: counting requests in a live run, with no named phase. |
+| W4 (stale RUNBOOK sentence) | Already closed 2026-11-28 | Corrected under the owner decisions section above. |
+| W6: Phase 18 marked complete while criterion 3 was unobserved | Closed | Criterion 3 was observed by the runner drill of 2026-11-28 (owner decisions section above). |
+| I1 (double-quote-only share-tag regex), I2 (hand-kept route-group list), I3 (`18-VALIDATION.md` draft) | Open-info | I1 fails closed if the markup changes; I2 is a known manual list; I3 is explained in `18-VALIDATION.md`'s own Disposition section. |
+| SMOKE-08 missing from `requirements-completed` | Fixed in the record | `18-05-SUMMARY.md` now lists SMOKE-08, citing the superseded drill (re-run of run 45464746530). |
+
+There is no `18-REVIEW.md` for Phase 18. That stays acceptable: this verification report's W1 to W6 and I1 to I3 serve as the review findings, and each is dispositioned above.
+
