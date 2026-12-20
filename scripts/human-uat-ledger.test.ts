@@ -422,12 +422,10 @@ describe('evidence pointer rule', () => {
 		}
 	});
 
-	test('a real commit passes and a well-shaped missing one fails in a full clone', () => {
-		const full: GitProbe = { isShallow: () => false, commitExists: realGit.commitExists };
-		const head = execFileSync('git', ['rev-parse', '--short=10', 'HEAD'], { cwd: ROOT })
-			.toString()
-			.trim();
-		expect(ledgerProblems(row('L04', `commit ${head}`), originIds, full)).toEqual([]);
+	test('an existing commit passes and a well-shaped missing one fails in a full clone', () => {
+		// Stubbed lookup: CI checks out at depth 1, where real git cannot see the ledger's commits.
+		const full: GitProbe = { isShallow: () => false, commitExists: (sha) => sha !== '1234567' };
+		expect(ledgerProblems(row('L04', 'commit abcdef0123'), originIds, full)).toEqual([]);
 		expect(ledgerProblems(row('L04', 'commit 1234567'), originIds, full)).toEqual(pointerless);
 	});
 
