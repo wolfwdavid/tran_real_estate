@@ -827,6 +827,8 @@ Recent decisions affecting current work:
 - [Phase ?]: Phase 27-02: transfer tolerance 0; headroom counts tracker; four configured tool pages over the 58 KB line until 27-04
 - [Phase 27]: 27-03: slider once-only guard extracted to loadOnce; import() literal stays in component and is source-pinned; configured affordability overage now 627 B for 27-04
 - [Phase 27]: 27-04: D-06 (owner, 2026-12-19): budget headroom 2048 B applies to page code only; page code plus tracker chunk must be at or under 60 KB; constants unchanged
+- [Phase 27]: 27-06: a `passed` ledger row must carry a checkable evidence pointer (existing `docs/launch-proof/` path, `/actions/runs/<6+ digit id>` link, or commit SHA that exists in a full clone); no allowlist, no per-row exception; L03/L26/L36/L88 backfilled with commit 74c799e0, L90 with f1dd1607 plus run 44534979713
+- [Phase 27]: 27-06: L91 (zero-network real session) reset from passed to pending by owner decision 2026-12-19 (only record is a written note in f1dd1607, no capture); ledger tally now passed 15 / pending 68; re-run with a capture in the Phase 33 owner rows
 
 ### Pending Todos
 
@@ -883,6 +885,7 @@ Items acknowledged and deferred at milestone close on 2026-12-19 (v1.3; the owne
 | product | W2: calendar export has no keyless demo; sample tasks are excluded | kept by design |
 | size | `fmr.json` 804 KB raw against a 600 KB plan bound (154 KB compressed, fetched on need) | accepted in UAT row 11 |
 | docs | `docs/LAUNCH-AUDIT.md` is still the November version | open |
+| uat_gap | `.planning/HUMAN-UAT.md` L91 (zero-network real session, extension): reset to pending 2026-12-19; re-run with a capture (Phase 33 owner-row recipe) | deferred owner row |
 
 Items carried at milestone close on 2026-12-08 (owner chose to complete v1.2 with the debt after fixing `e88d511` and `9657700`; details in `.planning/milestones/v1.2-MILESTONE-AUDIT.md`):
 
@@ -896,7 +899,7 @@ Items carried at milestone close on 2026-12-08 (owner chose to complete v1.2 wit
 | dependabot | PRs #23 (green on an old base), #21 and #13 (red, stale), #11 (green, stale) | open |
 | docs | README Routes table lacks about 13 of 44 routes | open |
 | records | Phase 18: SMOKE-08 not in a SUMMARY frontmatter, `18-VALIDATION.md` `nyquist_compliant: false`, no `18-REVIEW.md`, 18-VERIFICATION W1/W2/W3/W5 open; live request figure is an emulator projection | open |
-| uat_gap | `.planning/HUMAN-UAT.md`: 67 owner rows pending; L86/L99 (Search Console sitemap read, LIVE-05) carried | owner |
+| uat_gap | `.planning/HUMAN-UAT.md`: 67 owner rows pending at that close (68 since L91 reset 2026-12-19); L86/L99 (Search Console sitemap read, LIVE-05) carried | owner |
 
 ## Operator Next Steps
 
