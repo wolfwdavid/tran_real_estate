@@ -66,6 +66,12 @@ describe('zipFromAddress', () => {
 		['12 Elm St, Tulsa, OK 741034', null],
 		['12 Elm St, Tulsa, OK 74103-12', null],
 		['74103 Elm St, Tulsa, OK', null],
+		['12 Main St, Springfield, IL 62704, USA', '62704'],
+		['12 Main St, Springfield, IL 62704, United States', '62704'],
+		['12 Main St, Springfield, IL 62704, US', '62704'],
+		['12 Main St, Springfield, IL 62704 U.S.A.', '62704'],
+		['12345 Oak Ave, Springfield, IL 62704', '62704'],
+		['12345 Oak Ave, Springfield, IL, USA', null],
 		['', null]
 	])('reads %j as %s', (address, expected) => {
 		expect(zipFromAddress(address)).toBe(expected);

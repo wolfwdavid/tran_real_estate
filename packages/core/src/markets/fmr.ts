@@ -68,9 +68,10 @@ export function parseBedrooms(text: string): number | null {
 	return n <= 20 ? n : null;
 }
 
-/** The ZIP (or ZIP+4) at the very end of a free-text address that contains a comma; else null. */
+/** The ZIP (or ZIP+4) at the end (before an optional country) of a free-text address that contains a comma; else null. */
 export function zipFromAddress(address: string): string | null {
-	const t = address.trim();
+	// A trailing country (USA, US, United States) is dropped so the ZIP before it is still last.
+	const t = address.trim().replace(/[\s,]+(?:u\.?s\.?a?\.?|united states)$/i, '');
 	if (!t.includes(',')) return null;
 	return /[\s,](\d{5})(?:-\d{4})?$/.exec(t)?.[1] ?? null;
 }
