@@ -79,7 +79,7 @@ pnpm verify
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm dev`              | Vite dev server for `apps/web`                                                                                                                                                                                                                                                             |
 | `pnpm hooks:install`    | Install the pre-commit hook (the same command `prepare` runs on install)                                                                                                                                                                                                                   |
-| `pnpm check`            | `svelte-kit sync` plus `svelte-check` and `tsc --noEmit` across the workspace                                                                                                                                                                                                              |
+| `pnpm check`            | `check` in every workspace package: the web app runs `svelte-kit sync`, `svelte-check` and `tsc` on the service worker; core and brand run `tsc --noEmit`; the extension runs `wxt prepare` and `svelte-check`                                                                             |
 | `pnpm lint`             | Prettier check and ESLint (import boundaries, `fetch` and `{@html}` bans)                                                                                                                                                                                                                  |
 | `pnpm format`           | Prettier write over the repository                                                                                                                                                                                                                                                         |
 | `pnpm banned`           | Banned marketing/legal terms check over routes, components and content                                                                                                                                                                                                                     |
@@ -171,9 +171,9 @@ The browser component tests (`*.browser.test.ts`, the `web-browser` project) run
 
 ## Routes
 
-Every page is prerendered with a trailing slash. The table lists the app, marketing and legal
-pages; the complete, tested list is `apps/web/tests/e2e/routes.ts`, and `csp:assert` checks every HTML
-file of each build:
+Every page is prerendered with a trailing slash. The table lists every route in
+`apps/web/tests/e2e/routes.ts` exactly, and `scripts/readme.test.ts` fails when the two differ in
+either direction. `csp:assert` checks every HTML file of each build:
 
 | Route                          | Group                                                                                                |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
@@ -181,9 +181,15 @@ file of each build:
 | `/for-renters/`                | Marketing                                                                                            |
 | `/for-investors/`              | Marketing                                                                                            |
 | `/for-agents/`                 | Marketing                                                                                            |
+| `/tools/`                      | Marketing: the free calculators hub                                                                  |
+| `/tools/affordability/`        | Marketing: affordability calculator                                                                  |
+| `/tools/cap-rate/`             | Marketing: cap rate calculator                                                                       |
+| `/tools/cash-on-cash/`         | Marketing: cash-on-cash calculator                                                                   |
+| `/tools/dscr/`                 | Marketing: DSCR calculator                                                                           |
 | `/tools/fair-housing-checker/` | Marketing: paste ad copy, listed Fair Housing phrases with reasons and suggested wording, no network |
 | `/trust/`                      | Marketing: what Tran never does, with the file that checks each statement, and where data goes       |
 | `/extension/`                  | Marketing: install the Sponsored Listing Filter extension in Chrome or Edge from a release zip       |
+| `/feedback/`                   | Marketing: feedback form                                                                             |
 | `/legal/privacy/`              | Legal                                                                                                |
 | `/legal/terms/`                | Legal                                                                                                |
 | `/legal/fair-housing/`         | Legal                                                                                                |
@@ -208,16 +214,24 @@ file of each build:
 | `/agent/contact/`              | Agent: one contact (`?id=`): stage, tasks, notes, follow-up draft                                    |
 | `/agent/import/`               | Agent: paste a lead email or import a CSV, with duplicate review                                     |
 | `/agent/profile/`              | Agent: profile, disclosures, logo, colors, inquiry share link                                        |
+| `/agent/studio/`               | Agent: Studio hub for the four drafting tools                                                        |
+| `/agent/studio/listing/`       | Agent: Studio listing description                                                                    |
+| `/agent/studio/social/`        | Agent: Studio social post pack                                                                       |
+| `/agent/studio/reel/`          | Agent: Studio reel script                                                                            |
+| `/agent/studio/snapshot/`      | Agent: Studio Market Snapshot (`?id=`)                                                               |
 | `/agent/inquire/`              | Public, noindex inquiry form a lead fills in; posts to Web3Forms                                     |
 | `/settings/`                   | App: keys, RentCast usage, key security, backup, storage, install                                    |
+| `/setup/rentcast/`             | App: guided setup for a free RentCast key                                                            |
 | `/print/`                      | Chrome-free print surface                                                                            |
 | `/print/memo/`                 | Chrome-free memo printout (`?id=&memo=`), print or save as PDF                                       |
+| `/print/snapshot/`             | Chrome-free Market Snapshot printout (`?id=`), print or save as PDF                                  |
 
-Adding or removing a page means updating two lists as well: `apps/web/tests/e2e/routes.ts`
-(a drift test fails if the build and the list disagree) and `EXPECTED_PAGES` in
-`scripts/assert-csp.mjs`. Gated pages also join the HARD list in `scripts/assert-budget.mjs`. The
-60 KB gz budget covers each page's initial shell; the Fair Housing checker's lazy island is capped
-separately at 12 KB gz by its e2e spec.
+Adding or removing a page means updating three lists as well: `apps/web/tests/e2e/routes.ts`
+(a drift test fails if the build and the list disagree), `EXPECTED_PAGES` in
+`scripts/assert-csp.mjs`, and this table. Gated pages also join the HARD list and the cross-check
+list `CROSS_CHECK_ROUTES` in `scripts/assert-budget.mjs`. The 60 KB gz budget covers each page's
+initial shell; the Fair Housing checker's lazy island is capped separately at 12 KB gz by its e2e
+spec.
 
 The fonts (Fraunces for headings, Inter for body text) are self-hosted through Fontsource. The
 only third-party hosts the app ever contacts are the providers the user brings a key for
