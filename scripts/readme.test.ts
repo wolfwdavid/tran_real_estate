@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { TARGETS } from './lib/build-targets.mjs';
+import { ROUTES } from '../apps/web/tests/e2e/routes.ts';
 
 const root = join(import.meta.dirname, '..');
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -36,6 +37,42 @@ function vitestProjects(): string[] {
 		return name as string;
 	});
 }
+
+/** DEBT-12: how the README Routes table differs from the ROUTES registry (landing is '' there, `/` here). */
+function routeRowProblems(text: string): string[] {
+	const start = text.indexOf('\n## Routes');
+	const end = text.indexOf('\n## ', start + 1);
+	const section = text.slice(start, end === -1 ? undefined : end);
+	const listed = [...section.matchAll(/^\| `\/([^`]*)`\s*\|/gm)].map((m) => m[1]);
+	const show = (r: string) => `/${r}`;
+	return [
+		...ROUTES.filter((r) => !listed.includes(r)).map((r) => `missing: ${show(r)}`),
+		...listed.filter((r) => !ROUTES.includes(r)).map((r) => `extra: ${show(r)}`),
+		...listed.filter((r, i) => listed.indexOf(r) !== i).map((r) => `duplicate: ${show(r)}`)
+	];
+}
+
+describe('README Routes table matches the route registry', () => {
+	test('lists every route in routes.ts exactly once and nothing else', () => {
+		expect(routeRowProblems(readme)).toEqual([]);
+	});
+
+	// A table built from the registry, so the plants do not depend on the README being complete.
+	const table = (rs: readonly string[]) =>
+		['', '## Routes', '', ...rs.map((r) => `| \`/${r}\` | Group |`), '', '## Next', ''].join('\n');
+	test('the synthetic table is clean', () => {
+		expect(routeRowProblems(table(ROUTES))).toEqual([]);
+	});
+	test('planted: a removed row is reported as missing', () => {
+		expect(routeRowProblems(table(ROUTES.slice(1)))).toEqual([`missing: /${ROUTES[0]}`]);
+	});
+	test('planted: a bogus row is reported as extra', () => {
+		expect(routeRowProblems(table([...ROUTES, 'bogus/']))).toEqual(['extra: /bogus/']);
+	});
+	test('planted: a repeated row is reported as duplicate', () => {
+		expect(routeRowProblems(table([...ROUTES, ROUTES[1]]))).toEqual([`duplicate: /${ROUTES[1]}`]);
+	});
+});
 
 describe('README matches the repository', () => {
 	test('the verify chain lists exactly the steps of scripts.verify, in order', () => {
