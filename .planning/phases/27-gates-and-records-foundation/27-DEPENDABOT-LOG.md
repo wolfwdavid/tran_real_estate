@@ -56,4 +56,15 @@ History grep over unpushed commit messages (claude, gemini, chatgpt, copilot, an
 
 ## Push and watch
 
-Pending owner approval. ci run id, live-smoke run id and deployed SHA are recorded here after the push.
+Owner approved the push on 2026-12-20. `pnpm audit:deps` was clean immediately before each push.
+
+| Push | HEAD | ci run | Result | live-smoke run | Deployed `version.json` |
+| ---- | ---- | ------ | ------ | -------------- | ----------------------- |
+| 1 | `25706822` | 50618153044 | failed at `pnpm test:unit` on root, sub and configured; deploy skipped | 50618805399 (skipped) | `33dd67fe` (unchanged) |
+| 2 | `d7992400` | 50660604349 | passed on root, sub and configured; deploy succeeded | 50664035563 (passed) | `d7992400` |
+
+Push 1 failed on one test, `evidence pointer rule > a real commit passes and a well-shaped missing one fails in a full clone` in `scripts/human-uat-ledger.test.ts`. The test stubbed `isShallow` to false but still called real `git cat-file`, and the ci build job checks out at depth 1, where commits `74c799e0` and `f1dd1607` do not exist. The local gate run could not see this because the local clone is full. The rule itself was already shallow-safe; only this test was not.
+
+Fix: commit `d7992400` stubs the commit lookup in that test. It was checked against a real depth-1 clone (`GIT_DIR` pointed at a `git clone --depth 1` copy: 29 of 29 passed) and the full clone (29 of 29), and the scripts project passed 1,735 of 1,735. The owner approved the second push separately.
+
+The hardened gate is on `main` and deployed, so the Dependabot plans (27-11 to 27-14) run on it.
