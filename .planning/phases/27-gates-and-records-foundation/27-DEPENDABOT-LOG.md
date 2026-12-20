@@ -110,11 +110,6 @@ Drafted closing comment for #13:
 
 Scripts project 1,735 of 1,735 passed. `pnpm lint` exit 0 (1 pre-existing eslint warning, none in files touched here). `pnpm lint:workflows` exit 0 with no output: it really lints. `.tools/actionlint.exe` (1.7.12, the pinned version) exists, and `scripts/actionlint.mjs` exits 1 with an install hint if no binary resolves, so silence means zero findings, not a skip. `dependabot.yml` is not a workflow file and is not covered by it.
 
-### Pending owner approval
-
-- Close #21 with the comment above: pending.
-- Close #13 with the comment above: pending.
-
 ## Closes (plan 27-11)
 
 The owner approved each close separately on 2026-12-20. Both were closed with the comments drafted above.
