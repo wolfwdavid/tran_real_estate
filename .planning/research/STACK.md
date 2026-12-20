@@ -1,164 +1,142 @@
-# Technology Stack: v1.3 "Portal Features" additions
+# Technology Stack: v1.4 "Debt Closure and Depth" (additions only)
 
-**Project:** Tran Real Estate
-**Researched:** 2026-12-09
-**Scope:** Only what the 8 new features need. The v1.0 stack (Kit 3, Svelte 5, Dexie, bits-ui, LayerChart, etc.) is validated and not re-researched. The v1.0 research is archived at `.planning/milestones/v1.0-research/`.
+**Project:** Tran Real Estate Tools
+**Researched:** 2026-12-19
+**Scope:** only what the new v1.4 features need. The v1.3 stack (CLAUDE.md "Technology Stack" and PROJECT.md Validated) is not re-researched.
 
-## Headline Findings
+## Verdict
 
-1. **Net new npm dependencies for the whole milestone: ZERO.** Sliders already exist (`slider` is installed under `apps/web/src/lib/components/ui/`), `.ics` is a ~40-line pure function, and HUD FMR data ships as a static JSON asset.
-2. **HUD USER FMR API is NOT usable from the browser.** It needs a Bearer token, and it sends no CORS headers (measured, see below). Do not offer a bring-your-own-HUD-token flow.
-3. **Recommended HUD source: bundle a compact FMR table as a lazy static JSON asset** (about 179 KB raw, 56 KB gzipped for all 2,622 FMR areas, measured). It loads via `fetch(resolve('/data/hud-fmr-fy26.json'))`, so there is no CSP change, no third-party call at runtime, and it counts as data, not JS, against the 60 KB budget.
-4. **Open problem the roadmap must resolve: the address-to-FMR-area crosswalk.** RentCast's schema in this repo carries `county` (name), `state`, `zipCode`, not county FIPS (`apps/web/src/lib/data/rentcast/schemas.ts`). Non-metro areas are named "Washington County, OH" and match by county name plus state. Metro areas (about half the population) are named like "Abilene, TX MSA" and need a county-to-FMR-area crosswalk that I could NOT download (HUD's file host sits behind an AWS WAF JS challenge). See "Crosswalk" below.
-5. **ZIP-level Small Area FMR is not available as a clean $0 programmatic source.** The only ArcGIS "Small Area Fair Market Rents" layer is ZIP polygons with no rent columns. Ship county/metro FMR for v1.3 and defer SAFMR by ZIP.
+**No new npm dependency is required for any v1.4 feature.** No new CSP host except one (`https://gateway.umami.is`) and only if the owner turns GTM-04 on. The work is data files, a generator extension, ICS string lines, and one owner-side account.
 
-## Recommended Stack (additions only)
+| Feature | Stack change |
+|---------|--------------|
+| Rate-by-rent sensitivity grid | None. Pure functions in `packages/core` (finance), rendered as an accessible HTML `<table>` (heatmap via CSS classes), not a chart. |
+| Printable portfolio summary | None. Existing print CSS plus `window.print()`. pdfmake stays optional and unused. |
+| Calendar reminders | None. Add `BEGIN:VALARM` lines in `packages/core/src/agent/ics.ts` (hand-rolled generator, `foldLine`/`escapeText` already exist). Do not add `ics` or `ical-generator`. |
+| SAFMR by ZIP | New static JSON file, extend `scripts/gen-hud-fmr.mjs` and `scripts/lib/hud-fmr-rules.mjs`. No library. |
+| FMR history | New static JSON file, same generator. No library. |
+| FMR in Market Snapshot report | None. Reuse the existing FMR loader and `FmrBenchmark` copy rules. |
+| Usage counts (GTM-04) | None in code: `apps/web/src/lib/analytics/{beacon,payload,consent}.ts`, `PUBLIC_ANALYTICS_HOST`, `PUBLIC_ANALYTICS_WEBSITE_ID`, CI vars and `analytics.smoke.ts` already exist (Phase 19, then cut by owner decision P13-4 (b)). Needs an Umami Cloud Hobby website and two repo variables. |
+| Debt (budget oracle, extension proof, Dependabot, README routes table) | None. Dependabot PRs follow the pins already in CLAUDE.md (TS `~6.0.3`, Vitest majors matched). |
 
-### Per-feature decisions
+## 1. HUD Small Area FMR (SAFMR) and history
 
-| # | Feature | Addition | Why | Confidence |
-|---|---------|----------|-----|------------|
-| 1 | Price-dropped / likely-rented badges | None. Pure function over stored listing history in Dexie. | Data already stored; badges are derivations. | HIGH |
-| 2 | Sensitivity sliders (rent, rate, vacancy) | None. Reuse the installed shadcn `slider` (bits-ui 2.22.0). Pair with the existing integer-cents deal math in a `$derived`. | The slider component is already in `ui/`. A live-recompute is a rune derivation; no library. Keep inputs in integer units (basis points for rate and vacancy, cents for rent) and format at the edge. Verify keyboard step and `aria-valuetext` in the existing axe E2E run. | HIGH |
-| 3 | Owned-portfolio tracking | None. New Dexie table via the existing schema-versioning path. | Same pattern as CRM tables. Validate imports with the existing `zod/mini`. | HIGH |
-| 4 | Follow-up tasks to `.ics` | None. Hand-written RFC 5545 serializer (see below). Do NOT add `ics`. | See below. | HIGH |
-| 5 | Fair Housing checker page | None. Mount the existing deterministic checker on a new prerendered route. | Logic exists. | HIGH |
-| 6 | "What Tran never does" page | None. Static prerendered copy. | | HIGH |
-| 7 | Extension install page | None. Static page linking the GitHub Release zip. | See CSP note below on outbound links. | HIGH |
-| 8 | HUD FMR benchmarks | None (npm). One build-time script plus one static JSON asset. | See HUD section. | MEDIUM |
+### Source and format
 
-### `.ics` generation: hand-write it
+| Item | Finding | Confidence |
+|------|---------|------------|
+| What SAFMR is | ZIP-level rents (0 to 4 BR) built from ACS gross rents at ZIP level, published with 90% and 110% payment-standard columns; mandatory for a HUD-designated list of metro areas (65 as of HUD's Aug 2024 designation document; 24 from the 2016 rule plus 41 added, effective 2025-01-01). Once designated, always designated. | MEDIUM (HUD list PDF via search snippet) |
+| Bulk file | HUD User publishes SAFMR as an `.xlsx` of all ZIPs with 90%/110% columns (one search snippet says about 2 MB, another about 4.2 MB for a different year; size not pinned). Data.gov mirrors FY2026 as CSV/XLSX/GeoJSON (ZCTA layer, "Dataset Last Updated 2025-10-01"). The Data.gov/ArcGIS copy is a year behind (FY2026), same trap as the FMR layer in Phase 26. | MEDIUM |
+| FY2027 availability | The FY2027 FMR notice (FR-6553-N-03, effective 2026-10-01) is published; a FY2027 SAFMR workbook exists per third-party ZIP lookups, but I could not read HUD's page (WAF 403 / empty to automated fetch, same as Phase 26). The exact FY2027 filename must be read by the owner in a browser. | LOW on filename |
+| Access path | Same as Phase 26: owner downloads the workbook once a year in a real browser; the generator never downloads. A HUD API token path exists (CORS `*`, bearer token) but is out of scope: it would add a CSP host, a user token field, and a per-ZIP request that tells HUD the user's ZIP. Do not use it. | HIGH (repo decision, v1.3 CONTEXT out-of-scope list) |
+| Licence/terms | HUD FMR data on Data.gov: access "Public", no licence named, no-warranty disclaimer only. US Government work. Redistribution in a public repo is consistent with what Phase 26 concluded; HUD's own terms page was unreadable, so the owner should skim it once. Keep the non-endorsement notice in the file header. | MEDIUM |
+| Historical FMR | HUD keeps prior-year FMR county/metro files per fiscal year on `huduser.gov/portal/datasets/fmr.html` (same workbook family as `FYnn_FMRs.xlsx`). I did not verify exact filenames or how far back the xlsx layout is compatible. Area codes and names change when OMB redelineates metros (large change at FY2025), so a year-over-year join by area code can silently mismatch. | LOW (could not open HUD pages) |
 
-`ics` is at 3.12.4 on npm (verified 2026-12-09); its dependencies are `yup`, `nanoid`, `runes2`. That is a validation library plus an id generator for what is a plain-text format. Per the repo rule "never add a dependency for a few lines", write a ~40-line `buildIcs(tasks)` pure function in `$lib` and unit-test it with Vitest.
+### Size and delivery (the decision)
 
-Rules the function must enforce (RFC 5545; MEDIUM confidence, from the RFC and training knowledge, not re-fetched):
+Measured from the committed FY2027 `apps/web/static/data/hud-fmr/fmr.json`: 803,814 B raw, 157,358 B gzip. Parts, compact-JSON gzip: `areas` (2,423) 54.9 KB; `zips` (24,963 to area index) 69.9 KB; `spanZips` 20.7 KB. The single file was chosen in Phase 26 because ZIP3 shards (834 files, 553 KB total) make the Pages host see the first three digits of the user's ZIP (privacy decision, DATA-08 "a static same-origin file"). Keep that rule.
 
-- `CRLF` (`\r\n`) line endings, and a trailing CRLF.
-- Fold lines longer than 75 octets (octets, not characters; fold on UTF-8 boundaries, continuation line starts with one space).
-- Escape `\`, `;`, `,` and newlines in TEXT values (`\\`, `\;`, `\,`, `\n`).
-- Required: `BEGIN:VCALENDAR`, `VERSION:2.0`, `PRODID`, and per event `UID`, `DTSTAMP` (UTC, `YYYYMMDDTHHMMSSZ`), `DTSTART`, `SUMMARY`.
-- Use all-day events for due dates (`DTSTART;VALUE=DATE:YYYYMMDD`) unless the CRM stores a time. This avoids timezone/VTIMEZONE complexity entirely.
-- `UID` must be stable per task (for example `${task.id}@tran-real-estate`) so re-exporting updates instead of duplicating in the calendar app.
-- Use `VTODO` only if the owner wants task semantics; calendar apps import `VEVENT` more reliably. Recommend `VEVENT` plus an optional `VALARM` (`TRIGGER:-PT15M`, `ACTION:DISPLAY`).
-- Download via `Blob` + `URL.createObjectURL` + a temporary `<a download>`. `blob:` navigation needs no `connect-src` entry.
-- Privacy: do not put client PII in `SUMMARY` by default. The file lands in third-party calendar apps. Make "include client name" an explicit opt-in.
-- Test with a fixture round-trip and a long-line fold test (multi-byte characters straddling byte 75).
+Recommended delivery, in order of preference:
 
-### Sliders: nothing more needed
+1. **Separate lazy files, each one fetched whole, no ZIP in the URL.** Do not grow `fmr.json`.
+   - `static/data/hud-fmr/safmr.json`: `{ fy, zips: { "02108": [r0,r1,r2,r3,r4], ... } }`, SAFMR only. **Do not store the 90%/110% columns**: they are a fixed percentage of the SAFMR and are derivable at render time (verify the rounding rule against the workbook in the generator, assert equality in a test, then drop them). Store each value as a delta against the matching metro FMR in `fmr.json` (small signed ints) so gzip does well.
+   - Estimate: about 25k ZIPs if HUD publishes every metro ZIP. Raw about 0.5 to 0.9 MB, gzip about 120 to 330 KB (a random-number synthetic test gave 335 KB gzip as the worst case; real rents correlate inside a metro, so expect the lower half). **LOW confidence: measure with the real workbook in the first plan of the phase.** If it exceeds about 250 KB gzip, restrict to the designated SAFMR areas only (about 65 metros, roughly a third of ZIPs) and mark every other ZIP "metro FMR applies" (which is also the correct payment-basis fact).
+   - Load only when the user's ZIP is in a SAFMR area. `fmr.json` already knows the area; add a one-bit `safmr: true` flag per area so non-SAFMR users never download the file.
+2. **`static/data/hud-fmr/history.json`**: `{ years: [2023..2027], areas: { code: [[r0..r4] per year] } }` keyed by the same area code as `fmr.json`. Area table only (about 55 KB gzip per year if stored naively, delta-encoded across years about 20 to 30 KB each), so 5 years is about 100 to 150 KB gzip, loaded only when the history view or the Market Snapshot report asks for it. **Cap at 5 fiscal years** and drop any area whose code or name changed across the span (render "no history on file", per D-09 "never a guess"). Pre-OMB-2023 years need a crosswalk this project does not have.
+3. Rejected: ZIP3 or state shards (leaks ZIP prefix or state to the host; per-state sharding also fails the "no other lookup tells the host where you are" rule, and the files are small enough that it buys nothing); HUD API (CSP host + token + ZIP leak); a service-worker precache (Phase 26 rule: never precache, `cache.addAll` is all-or-nothing); bundling the data into JS (would count against the 60 KB route budget and BUDGET-02).
 
-Do not add another slider or form library. bits-ui `Slider` (2.22.0 installed; 2.24.0 is latest on npm, no need to bump for this milestone) already gives ARIA slider semantics and keyboard control. Throttle nothing: deal math is pure integer arithmetic and trivially fast. If LayerChart is used to chart sensitivity, it is already in the graph and lazy.
+### Integration points
 
-## HUD Fair Market Rent: evidence and decision
+- `scripts/gen-hud-fmr.mjs --check` and `hud-fmr-rules.mjs` gates: extend to the two new files (staleness, coverage, header assert, no emails/phones via `real-data-rules.mjs`). Add the new directory to `.prettierignore` (already needed for `hud-fmr/`).
+- `scripts/lib/xlsx-mini.mjs` (the in-repo xlsx reader) is reused for the SAFMR and prior-year workbooks. Do not add `xlsx`/`sheetjs` (supply-chain surface, and the npm `xlsx` package is unmaintained on npm).
+- Copy rules unchanged: "HUD Fair Market Rent" and "benchmark"; never "fair rent", "market rent", "overpriced", "bargain"; HUD figures are never differenced against the RentCast estimate (PROJECT.md key decision). History must be shown as plain figures per fiscal year, with no trend arrows, percent change, or colour (D-03 spirit). The FMR benchmark in the Market Snapshot report is a two-number line, not a verdict.
+- The generator's ZIP-to-area join (Census ZCTA relationship files) is not needed for SAFMR itself, because SAFMR is natively ZIP-keyed. SAFMR ZIPs are ZCTAs in HUD's file, so ZIPs that are not ZCTAs (PO box, unique-organisation ZIPs) will not appear. Show the existing D-09 "No HUD Fair Market Rent on file for this ZIP." line, never a nearby ZIP's value.
 
-### Option A: HUD USER FMR API (`https://www.huduser.gov/hudapi/public/fmr`)
+## 2. .ics VALARM
 
-| Question | Finding | Source | Confidence |
-|----------|---------|--------|------------|
-| Token required | Yes. Unauthenticated `GET /hudapi/public/fmr/listStates` returns `401 Unauthorized`. HUD guidance: create a token in the HUD USER portal and send `Authorization: Bearer <token>`. | Live request 2026-12-09; web search of HUD guidance | HIGH (401) / MEDIUM (flow) |
-| CORS | **No CORS headers.** A `GET` (401) with `Origin: https://wolfwdavid.github.io` returned no `Access-Control-Allow-Origin`. An `OPTIONS` preflight (`Access-Control-Request-Headers: authorization`) returned `200` with `Allow: GET,HEAD` and no `Access-Control-Allow-*` headers. A browser would block the Authorization-bearing call. | Live curl 2026-12-09 | HIGH for the unauthenticated endpoint and preflight; the authenticated path cannot differ for a preflight, which carries no token |
-| Rate limit | Response header `X-RateLimit-Limit: 60`. Search results cite the HUD API terms page as 60 queries per minute. | Live header; search snippet of HUD terms | HIGH (header) / MEDIUM (terms text) |
-| Terms | HUD may monitor use for compliance; HUD data must not be altered while still presented as HUD's. I could not read the terms page itself. | Search snippet only | LOW |
-| Fits BYOK? | **No.** Even with a user-supplied token, CORS blocks it. The only workaround is a proxy, which the project forbids (no backend, and public proxies would see the token). Also adds `huduser.gov` to `connect-src` for nothing. | Derived | HIGH |
+Emit one `VALARM` inside each `VEVENT`, last property before `END:VEVENT`:
 
-**Verdict: reject the live API for the browser.** It could only be used at build time (a script run by the owner with the owner's own token, output committed as static data), which is Option B.
+```
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:<same text as SUMMARY, escaped>
+TRIGGER:-PT15M
+END:VALARM
+```
 
-### Option B (RECOMMENDED): bundle FMR as a static, lazily loaded JSON asset
+Rules, with sources:
 
-| Question | Finding | Confidence |
-|----------|---------|------------|
-| Licence | HUD marks the dataset Access Rights "Public" on Data.gov; no named licence, and a disclaimer of warranty. US federal government work, effectively public domain, but attribution plus an "as of FY2026, not a rent guarantee" label is the safe use. I did not find an explicit "public domain" statement on huduser.gov (page not fetchable). | MEDIUM |
-| Update cadence | Annual; FMRs take effect October 1. Data.gov shows the FY2026 layer last updated 2026-04-20 (a revised FY2026 notice for seven areas was published 2026-04-21 in the Federal Register). FY2027 FMRs should publish around Aug-Sep 2027. | MEDIUM |
-| Size | All 2,622 FMR areas (metro + non-metro county, 0 to 4 bedrooms): **179,222 bytes raw, 56,339 bytes gzipped**, as a compact array-of-arrays `[code, name, br0, br1, br2, br3, br4]`. Measured from the live ArcGIS table, geometry excluded. GitHub Pages serves gzip, so the transfer is about 56 KB. A per-state split (about 52 files, 1-5 KB each) cuts that further and is the better choice if the benchmark appears only on a property detail view. | HIGH |
-| Cost against 60 KB JS budget | None. It is a fetched JSON asset, not bundled JS. Fetch on demand (property detail or analyzer), cache in Dexie keyed by dataset year. | HIGH |
-| CSP | No change: same-origin `fetch` is covered by `connect-src 'self'`. | HIGH |
-| Small Area FMR by ZIP | HUD publishes SAFMR by ZIP (large, around 2.2 MB xlsx in the FY2024 listing per search snippet), but the file is behind HUD's WAF challenge and I could not fetch it or verify the FY2026 name, size, or coverage. HUD's ArcGIS "Small Area Fair Market Rents" feature layer (`HUD_PDR_Small_Area_Fair_Market_Rents`, 33,791 ZIP polygons) has only ZCTA geometry fields, no rent columns. SAFMR also covers only designated metros. | HIGH (layer has no rents) / LOW (xlsx details) |
+| Rule | Why | Confidence |
+|------|-----|------------|
+| `ACTION:DISPLAY`, `DESCRIPTION` and a **negative DURATION `TRIGGER`** (`-PT15M`, `-PT1H`, `-P1D`), related to start (default). | RFC 5545 requires ACTION, TRIGGER and (for DISPLAY) DESCRIPTION. Outlook ignores ACTION and DESCRIPTION on import, treats every VALARM as a reminder, and **ignores any VALARM whose TRIGGER is not a DURATION** (so no absolute `VALUE=DATE-TIME` triggers). | HIGH (Microsoft MS-STANOICAL section 2.2.48, updated 2024-08) |
+| **One VALARM per VEVENT.** | Outlook uses only the first VALARM with a valid TRIGGER and ignores the rest. Multiple reminders (for example 1 day and 1 hour) will silently collapse in Outlook, so do not promise two. | HIGH (same source) |
+| Do not use `REPEAT`/`DURATION` on the alarm, `RELATED=END`, `X-` props, or `ACTION:EMAIL/AUDIO`. | Ignored or not implemented by Outlook. | HIGH (same source) |
+| VALARM must be nested in a VEVENT. | Ignored elsewhere. | HIGH (same source) |
+| **Existing events are all-day** (`DTSTART;VALUE=DATE`). A relative trigger counts from local midnight at the start of that day, so `-PT15M` fires at 23:45 the previous evening. For all-day follow-ups use a time-of-day offset such as `-PT15H` (09:00 the previous day) or a positive `PT9H` (09:00 the same day). Prefer the negative form for Outlook safety (positive durations are valid RFC 5545 but untested here). For timed viewing events, `-PT15M`/`-PT1H` is right. | RFC 5545 semantics; Outlook behaviour for all-day alarms not verified | MEDIUM |
+| **Apple Calendar (macOS, iOS)** honours VALARM on import of an `.ics`. | Long-standing behaviour; a search result also notes Apple's app kept alarms where Google and Outlook did not when subscribing by URL. | MEDIUM (training knowledge plus one forum report) |
+| **Google Calendar**: treat VALARM as best-effort, not a guarantee. Multiple user reports say alarms from a generated `.ics` are dropped or only apply when imported by file (not by URL) or on a second import, with no official Google statement either way. | I found no authoritative Google documentation. | LOW (user-reported only: Google support thread 9627602, Stack Overflow 35863320, 7393774) |
 
-### How to build the asset (build-time, not runtime)
+**Product consequence:** the reminder offer must say "most calendar apps show this reminder; Google Calendar may use your default reminder instead". The export is read-only and never contacts a calendar API (no OAuth, no new host), so the honest fallback is the in-app due list that already exists. Add a Playwright/vitest check that the emitted text has exactly one VALARM per VEVENT with a DURATION trigger (a unit test on the string, no device needed), and keep the device checks (Apple, Google, Outlook import) as `UAT` rows like the nine deferred ones. Do not claim they are passed without a device.
 
-Add a Node script `scripts/build-hud-fmr.mjs` (no new dependency; native `fetch` plus `JSON.stringify`) that:
+Keep existing fields: bump nothing in `UID`; reminders change `SEQUENCE` (already derived from export minute) so re-importing updates in Apple/Outlook. A keyless demo of calendar export (debt item W2) uses the same builder.
 
-1. Pages through the public HUD ArcGIS Feature Service `https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Fair_Market_Rents/FeatureServer/0/query` with `returnGeometry=false`, `resultOffset`/`resultRecordCount=1000` (server `maxRecordCount` is 1000, 3 pages), `orderByFields=OBJECTID`, `f=json`.
-2. Writes `apps/web/static/data/hud-fmr-fy26.json` as `{ fy: 2026, source, fetchedAt, rows: [...] }` in whole dollars.
-3. Is run manually once a year (October to November), and the diff is reviewed.
+## 3. Usage counts (GTM-04): what receives the beacon
 
-Verified on that service: CORS `Access-Control-Allow-Origin: *`, no token, fields `FMR_CODE, FMR_AREANAME, FMR_0BDR..FMR_4BDR`, 2,622 records, `FMR_CODE` always 16 chars (`METRO10180M10180` for metros, `NCNTY39167N39167` for non-metro counties where `39167` is the county FIPS-style key). This is HUD's own ArcGIS organisation (owner id `VTyQ9soqVukalItT`, "U.S. Department of Housing and Urban Development" copyright text), so the data is legitimate. HUD's `data.gov` entry lists this exact service and a CSV export.
+**Recommendation: Umami Cloud Hobby, via the beacon that already exists. Build nothing.**
 
-Fixtures: the committed asset is real federal data, not third-party licensed data, but the repo rule is "never commit real third-party data responses". Resolve in the plan: either (a) accept the asset as an explicit, documented exception because it is public federal data, or (b) generate it in CI at deploy time and keep it out of git. Unit and E2E tests must still use a hand-authored synthetic mini-table (about 5 fictional areas), never the real file.
+| Fact | Value | Confidence |
+|------|-------|------------|
+| Plan | Hobby: $0, up to 100,000 events/month, **1 website**, 6 months retention. (Some third-party sites say 3 websites; Umami's own pricing page says one. One is enough.) | HIGH (umami.is/pricing fetched 2026-12-19; docs.umami.is FAQ confirms free + 6-month retention) |
+| Overage | No free overage; past 100K the account must move to Pro ($20). Events and stored event-data properties each count. Keep it to pageviews plus `data.portal` as today. | MEDIUM |
+| Send endpoint | `POST https://gateway.umami.is/api/send`, no auth, valid User-Agent required (a browser supplies one). The older `cloud.umami.is/api/send` appears in v2 docs and is outdated. | HIGH (docs.umami.is/docs/api/sending-stats); probe 2026-12-19: `gateway.umami.is/api/send` returns 405 to a bare HEAD, i.e. it is live and expects POST |
+| CORS | Not needed: the beacon is `mode: 'no-cors'`, `text/plain` string body, `credentials: 'omit'`, `keepalive`, so no preflight and the response is opaque. | HIGH (own code, `beacon.ts`) |
+| CSP | Add exactly `https://gateway.umami.is` to `connect-src` through the existing single-sourced analytics host (the CSP builder already takes an optional analytics host). Nothing else changes. No `<script>` tag, no `script-src` change. | HIGH (repo: v1.0 audit, `buildCsp`) |
+| Privacy | Payload is whitelisted (path, coarse screen class, portal, external referrer origin); GPC/DNT disables it; no cookie. Umami Cloud is a third-party processor of those events, which `privacy` copy must name once the host is live. | HIGH (own code) / MEDIUM (copy owed) |
 
-### Why not call ArcGIS from the browser at runtime
+**What the owner must do (not buildable):** create an Umami Cloud account and a website for `wolfwdavid.github.io`, copy the website id, set repo variables `PUBLIC_ANALYTICS_HOST=https://gateway.umami.is` and `PUBLIC_ANALYTICS_WEBSITE_ID=<id>` (CI already reads them for the `root` target only), redeploy, then run `analytics.smoke.ts` against the live origin and watch one real pageview arrive in Umami. This is the proof Phase 13 could not produce; mark it a UAT row, not a code requirement.
 
-CORS is open (`*`), so it would technically work, but: it needs `https://services.arcgis.com` added to the strict `connect-src`, it sends the user's coordinates to a third party if used for point-in-polygon, it can break silently if HUD re-hosts the layer, and the data changes once a year, so a runtime fetch buys nothing. Rejected.
+**Free-tier cap gap:** one website per Hobby account matters because the shared `wolfwdavid.github.io` origin hosts other projects. Use the website id for this site only and keep the `hostname`+`url` base-stripping in `payload.ts`; do not add a second website.
 
-### Crosswalk (needs a decision before the HUD phase)
+### Alternatives considered for the receiver
 
-The FMR table is keyed by FMR area, not by county or ZIP. Matching rules:
+| Option | Verdict |
+|--------|---------|
+| **Umami Cloud Hobby** | Chosen. Zero code, already wired and tested, $0, matches the "first-party fetch beacon, named host in connect-src" rule. |
+| Self-hosted Umami | Needs a server and a DB; violates "no backend, $0". |
+| Cloudflare Worker + KV/Analytics Engine as the receiver | Stays $0 (free Workers tier) and puts you in control of the data, but it is a new deployable, a new CSP host, an abuse surface (anyone can POST counts), and a rewrite of `payload.ts` to a custom contract. Only worth it if Umami Hobby's 100K cap is hit or Umami changes terms. LOW (not verified in this run). |
+| GoatCounter | Free for non-commercial use and has a simple count endpoint; this site is a GTM/lead-generation product, so "non-commercial" is arguable. Not verified. LOW. Rejected. |
+| Cloudflare Web Analytics / GA4 / Plausible script | Script tags on an origin that stores user keys. Forbidden by the standing rule. |
+| Counting from GitHub Pages traffic insights | Only 14 days, owner-only, repo-level, no pages by portal. Not a product feature. |
+| Static counter image/pixel to a third host | Same CSP host cost as Umami with worse data and no consent-gating. |
 
-- **Non-metro counties (`NCNTY` codes):** match on county name plus state against `FMR_AREANAME` ("Washington County, OH"). RentCast supplies `county` and `state`. Normalise suffixes (Parish, Borough, City).
-- **Metro areas (`METRO` codes, names like "Reno, NV HUD Metro FMR Area"):** need a county-to-area crosswalk. HUD's county-level FMR workbook carries it (county FIPS plus HUD area code), but I could not download it (WAF challenge). Two options for the plan:
-  1. Build the crosswalk offline by point-in-polygon: query the ArcGIS layer with each county's Census centroid (3,200 queries, once a year, build-time only). Slow but fully automatable with no new dependency, and it never reaches production.
-  2. The owner downloads HUD's county-level FMR xlsx manually in a browser and the script converts it. Simpler, but a manual step.
-- Add a `countyFips` field to the RentCast Zod schema only if the live API actually returns it (the repo schema does not model it today; `countyFips` appears only in a test file). Verify against a real response before relying on it. Otherwise key by county name plus state.
-- ZIP to county is NOT 1:1; ZIPs cross counties. If only a ZIP is known, show the FMR only when the ZIP maps to one FMR area, otherwise label "multiple areas".
+## 4. Installation
 
-Mark this whole feature as the **phase most likely to need `/gsd-research-phase`**.
-
-### UI and legal guardrails for the HUD benchmark
-
-- Label clearly: "HUD Fair Market Rent, FY2026, area: <name>" next to the RentCast estimate. FMR is a 40th-percentile gross rent (base rent plus utilities) used for Section 8 payment standards, **not a market rent comparison and not an appraisal**. Never merge or average it with the RentCast number. This matters under the "never implies appraisal or investment advice" brand rule.
-- Show the dataset year and an "outdated after October" hint when the loaded year is older than the current federal fiscal year.
-- Do not alter HUD values (terms snippet); display as published, in whole dollars.
+```bash
+# Nothing to install for v1.4 features.
+# Debt only: Dependabot PRs land through pnpm; keep the pins in CLAUDE.md
+#   (typescript ~6.0.3, vitest + @vitest/browser-playwright same major, pnpm 12.18.0).
+```
 
 ## What NOT to add
 
 | Avoid | Why | Instead |
 |-------|-----|---------|
-| `ics` (3.12.4), `ical-generator`, `ical.js` | Pulls in `yup`, `nanoid` and friends for a ~40-line text serializer; repo rule against dependencies for a few lines. | Hand-written `buildIcs` plus tests. |
-| A HUD API token field in Settings | CORS blocks the browser call, so the field could never work. | Static asset. |
-| CORS proxy or Cloudflare Worker for HUD | Violates "no backend"; public proxies see the token. | Static asset. |
-| Runtime fetch from `services.arcgis.com` | Needs a new `connect-src` host, third-party dependency, no benefit for annual data. | Build-time script. |
-| A second slider or form-state library | `slider` already installed. | Existing shadcn `slider` plus `$state`/`$derived`. |
-| Bundling the JSON into JS (`import data from ...`) | Counts against the 60 KB gzipped route budget and blocks first paint. | `fetch()` from `static/` on demand. |
-| `xlsx` / SheetJS or CSV parsers | Only needed if parsing HUD xlsx at runtime. Do the conversion at build time. If the owner chooses manual xlsx download, run the conversion in a throwaway local script, not as an app dependency. | Build script emits JSON. |
-| SAFMR-by-ZIP in v1.3 | No clean programmatic tabular source verified; large; covers only designated metros. | Defer; revisit when HUD's ZIP file is reachable. |
-| `Content-Security-Policy` change for `.ics` or the extension zip | Not needed. The release zip is a normal `<a href>` navigation to `github.com` / `objects.githubusercontent.com`, which `connect-src` does not govern. | Plain link with `rel="noopener noreferrer"`. If the CSP meta also sets `navigate-to` or `form-action` restrictions, check (this repo's exact CSP directives were not re-read). |
-
-## Feature 7 notes (extension install page)
-
-The extension ships as a GitHub Release zip. A static page can link to the Releases URL (the stable `https://github.com/wolfwdavid/tran_real_estate/releases/latest` page) rather than hardcode an asset URL, which changes per version. Avoid fetching the GitHub API from the browser for the latest version: it would need `https://api.github.com` in `connect-src` and is rate limited to 60 requests per hour per IP unauthenticated. Optionally bake the version into the page at build time from `apps/extension/package.json` (no runtime call). Load-unpacked steps are static copy with screenshots (self-hosted).
-
-## Installation
-
-```bash
-# Nothing to install for v1.3.
-# New files only:
-#   scripts/build-hud-fmr.mjs                    (build-time, native fetch)
-#   apps/web/static/data/hud-fmr-fy26.json       (generated asset, ~179 KB raw / ~56 KB gzip)
-#   apps/web/src/lib/ics/build-ics.ts + test     (~40 lines)
-```
-
-## Version notes (verified on npm 2026-12-09)
-
-| Package | In repo | Latest | Action |
-|---------|---------|--------|--------|
-| bits-ui | 2.22.0 | 2.24.0 | No bump required for this milestone. |
-| ics | not installed | 3.12.4 | Do not add. |
-
-## Not verified (explicit gaps)
-
-- HUD USER API terms page and the HUD FMR dataset page: not readable (WAF JS challenge returns an empty 202; web fetcher returned nothing). Terms content and the 60/min figure beyond the response header come from search snippets (LOW to MEDIUM).
-- Whether the authenticated HUD API adds CORS headers: inferred NO from the unauthenticated GET and preflight; a preflight carries no token, so this is strong but not a test with a real token.
-- HUD's FY2026 county-level xlsx and SAFMR-by-ZIP file names and sizes: not fetched.
-- Whether RentCast returns county FIPS: not verified against a live response.
-- An explicit HUD licence/public-domain statement: not found; relied on Data.gov "Public" access rights.
-- The repo's current `kit.csp` directives were not re-read; the CLAUDE.md summary shows only `connect-src`.
+| `ics`, `ical-generator`, `ical.js` | A 30-line string builder already exists with RFC 5545 folding and escaping; the library adds weight and Outlook-specific behaviour is a byte-level concern. | Extend `buildIcs` |
+| `xlsx` / SheetJS in the web app or generator | Already have `xlsx-mini.mjs`; avoid the heavy, off-npm-registry package. | `scripts/lib/xlsx-mini.mjs` |
+| HUD User API, a HUD token field, runtime HUD fetches | New CSP host, secret storage, ZIP leak to a third party. | Committed static JSON |
+| ZIP3 / per-state shards for SAFMR | Tells the Pages host (and the logs it keeps) the user's ZIP prefix or state. | Whole-file lazy fetch, flagged by area |
+| Umami's `script.js`, GA4, Plausible, Cloudflare beacon | Third-party script tags on a key-holding origin. | Existing fetch beacon |
+| A new charting library for the sensitivity grid | A rate-by-rent grid is a 2-D table of numbers; a table is more accessible and prints cleanly. | HTML `<table>` with CSS-class cell shading plus text values (contrast-safe, no colour-only meaning) |
+| pdfmake for the portfolio summary | Print CSS is the primary export path (CLAUDE.md override). | Print stylesheet |
+| Precaching the new HUD files in the service worker | Phase 26 rule and `cache.addAll` all-or-nothing install risk. | Runtime fetch, in-memory memo |
 
 ## Sources
 
-- Live requests 2026-12-09 to `https://www.huduser.gov/hudapi/public/fmr/listStates` (401, `X-RateLimit-Limit: 60`, no ACAO, OPTIONS with no CORS headers). HIGH
-- Live requests to `https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Fair_Market_Rents/FeatureServer/0` (CORS `*`, 2,622 records, schema, paging, size measurement) and `.../HUD_PDR_Small_Area_Fair_Market_Rents/FeatureServer/0` (33,791 ZIP polygons, no rent fields). HIGH
-- [Data.gov: Fair Market Rents](https://catalog.data.gov/dataset/fair-market-rents): service and CSV URLs, "Public" access rights, annual cadence, last updated 2026-04-20. MEDIUM
-- [HUD FMR dataset page](https://www.huduser.gov/portal/datasets/fmr.html), [HUD FMR API page](https://www.huduser.gov/portal/dataset/fmr-api.html): referenced by search results, content not retrievable. LOW
-- [Federal Register, FY2026 FMR notice (2025-08-22)](https://www.govinfo.gov/content/pkg/FR-2025-08-22/html/2025-16060.htm) and [revision (2026-04-21)](https://www.govinfo.gov/content/pkg/FR-2026-04-21/html/2026-07741.htm): annual cadence, seven-area revision. MEDIUM
-- [apis.io HUD FMR API listing](https://apis.io/apis/hud/hud-fair-market-rents-api/): base URL and endpoints. LOW
-- npm registry (`npm view ics`, `npm view bits-ui`), 2026-12-09. HIGH
-- Repo inspection: `apps/web/src/lib/components/ui/slider/`, `apps/web/src/lib/data/rentcast/schemas.ts`, `CLAUDE.md`. HIGH
+- [Microsoft MS-STANOICAL, RFC 5545 section 3.6.6 Alarm Component](https://learn.microsoft.com/en-us/openspecs/exchange_standards/ms-stanoical/908dc008-2a3a-48c1-88d0-633cdc0aaeee) (Outlook VALARM import rules, updated 2024-08-20). HIGH
+- [Google Calendar help thread "Google Calendar ignores Alarms (Notifications) in Events!"](https://support.google.com/calendar/thread/9627602?hl=en), Stack Overflow [valarms not recognized by google calendar](https://kaweah.freedombox.rocks/kiwix/stackoverflow.com_en_all_2023-11/questions/35863320/valarms-from-icalendars-ics-not-being-recognized-by-google-calendar), [ics alarms not appearing in Google Calendar or Outlook](https://kiwix.lema.org/stackoverflow.com_en_all_2023-11/questions/7393774/ics-alarms-are-not-appearing-in-google-calendar-or-outlook). LOW (user reports; thread body truncated on fetch)
+- [Umami pricing](https://umami.is/pricing) (fetched 2026-12-19: Hobby $0, 100K events, 1 website, 6 months). HIGH. [Umami Cloud FAQ](https://docs.umami.is/docs/cloud/faq). HIGH
+- [Umami: Sending stats](https://docs.umami.is/docs/api/sending-stats) (`gateway.umami.is/api/send`, User-Agent required). HIGH. Live HEAD probe 2026-12-19. HIGH
+- [Data.gov: SAFMR Zip Code Tab Areas (FY2026)](https://catalog.data.gov/dataset/safmr-zip-code-tab-areas) (formats, public access, disclaimer, no licence). MEDIUM
+- [HUD SAFMR methodology FY26](https://www.huduser.gov/portal/datasets/fmr/FY26-Public-SAFMR-Methodology.docx), [HUD list of required metropolitan areas](https://www.hud.gov/sites/dfiles/PA/documents/List_Required_Metropolitan_Areas.pdf), [HUD designated SAFMR areas](https://www.huduser.gov/portal/datasets/fmr/fmr2025/designated-safmr-areas.pdf): visible only as search snippets (the pages are behind a WAF for automated fetch). MEDIUM/LOW
+- [FY2027 FMR notice FR-6553-N-03](https://public-inspection.federalregister.gov/2026-17891.pdf) (search snippet). MEDIUM
+- Repo evidence: `apps/web/static/data/hud-fmr/fmr.json` measured 2026-12-19; `.planning/milestones/v1.3-phases/26-hud-fair-market-rent/26-RESEARCH.md` (Q1 terms, Q4 shard decision); `apps/web/src/lib/analytics/*`; `packages/core/src/agent/ics.ts`; `.github/workflows/ci.yml`. HIGH
