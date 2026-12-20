@@ -1,136 +1,58 @@
-# Project Research Summary: v1.3 Portal Features
+# Research Summary: v1.4 Debt Closure and Depth
 
-**Project:** Tran Real Estate (Tran Real Estate Tools)
-**Domain:** Browser-only, $0, static SvelteKit 3 real-estate tools site
-**Researched:** 2026-12-09
-**Confidence:** MEDIUM overall (HIGH on repo integration, MEDIUM on iCalendar and sizes, LOW on HUD terms and crosswalk)
+**Synthesized:** 2026-12-19
+**Sources:** STACK.md, FEATURES.md, ARCHITECTURE.md, PITFALLS.md (this directory)
+**Overall confidence:** MEDIUM
 
-> The v1.0 research overrides remain in force: raw-fetch LLM adapters, print CSS first, prerender with no `[param]` routes, the RentCast 40-of-50 budget and TTLs, key handling, first-party analytics only, origin, brand, data hygiene and commit rules. They live in `CLAUDE.md` ("Research Reconciliation Overrides") and in the archive at `.planning/milestones/v1.0-research/`.
+## Headline
 
-## Executive Summary
+No new npm dependency is needed for anything in v1.4. The work is new pure functions in `packages/core`, one new print route, two new lazy static data files, an extension of the existing `.ics` writer and the existing analytics tracker, and gate hardening.
 
-v1.3 adds eight features to a live app. None needs a new npm dependency, a backend, a new CSP host or a new secret.
+## Resolved conflicts between the research files
 
-- Six are derivations or static pages over data the repo already has: badges over stored listing history, sliders over the unchanged pure `analyze()`, `.ics` from the date-only `Task` model, and three prerendered public pages.
-- Owned portfolio needs the milestone's only Dexie bump (`version(8)`) plus backup registration.
-- HUD Fair Market Rent is the only feature with real unknowns.
+1. **FMR delivery: whole files, no ZIP3 or state shards.** `26-CONTEXT.md` D-19 is locked: one committed file, because a shard URL would reveal the first three digits of the user's ZIP. v1.4 extends it: keep `fmr.json` and do not grow it; add lazy whole files `safmr.json` and `history.json` with no ZIP or area in the URL. Store SAFMR as deltas against the metro FMR, derive the 90%/110% columns at render time, cap history at 5 fiscal years, drop areas whose code or name changed, and flag areas with `safmr: true` so other users never fetch the file. The shard layout and the "about 1 KB per lookup" claim in ARCHITECTURE.md are discarded. SAFMR size is unmeasured (estimate 120 to 330 KB gzip): measure in the first plan; above about 250 KB gzip, restrict to HUD-designated metros.
+2. **Calendar reminders.** The written requirement (AGT-V2-03) is on the agent follow-up export. The only `.ics` code is `packages/core/src/agent/ics.ts` (all-day events, no VALARM). There is no renter viewing export and the shortlist has no date. A renter viewing export is new scope (owner decision D1).
+3. **Usage counts.** The beacon exists and posts to Umami Cloud. That host is NOT in `connect-src` today: `apps/web/src/lib/csp-policy.js` adds it only when `PUBLIC_ANALYTICS_HOST` and `PUBLIC_ANALYTICS_WEBSITE_ID` are set at build time. Turning it on adds a named third party; it must never be called "first-party". CSP, the fetch allowlist, trust and privacy copy and two pinned tests change in one commit (owner decision D2).
+4. **Budget oracle.** `scripts/assert-budget.mjs` counts only JS over 12 gated routes. Static JSON is not counted, so the FMR data phase adds a static-data size gate with a planted-failure test.
 
-The approach keeps each feature on an existing seam: pure core functions with an injected `now` and thin Svelte wrappers; a hand-written `.ics` serializer; the Fair Housing checker as a lazy island; HUD data as a build-time static JSON asset fetched same-origin. The HUD live API is rejected for the browser: it needs a bearer token and sends no CORS headers (probed on 2026-12-09 by three researchers independently).
+## Owner decisions
 
-The main risks are wording and honesty: "likely rented" inferred from absence, "Fair Market Rent" read as "fair rent", the checker read as legal clearance, and trust-page absolutes that the code later breaks. The second risk class is gates: each new public page touches seven registries, the checker threatens the 60 KB route budget, and the portfolio table must land in backup and its pinned tests together.
+| ID | Decision | Default |
+|----|----------|---------|
+| D1 | Reminders on the agent export only, or also a new renter viewing date and export | Agent export only |
+| D2 | Usage-count receiver: Umami Cloud Hobby ($0, third party) or device-local counts plus GitHub figures | Owner choice |
+| D3 | Whole-file lazy FMR files and the 5-year history cap | Whole files, 5 years (D-19) |
+| D4 | Sample-mode portfolio print | Visible "Sample data" banner |
+| D5 | Extension proof tag: real release or dry run | Dry run first; tags need owner approval |
 
-## Key Findings
+Owner-only items no phase can complete: the nine device or account UAT rows (22/2, 23/1, 23/2, 23/6, 23/8, 24/9, 25/15, 26/7, 26/16), the HUD terms read, downloading the HUD workbooks, the Umami account if chosen, all pushes and tags.
 
-### Stack additions
+## Key findings
 
-- Zero new npm dependencies. Do NOT add `ics`, `ical-generator`, `ical.js`, `xlsx`, a CORS proxy, or a HUD token field.
-- `buildIcs()` in core is about 40 lines following RFC 5545: CRLF, 75-octet fold on UTF-8 boundaries, TEXT escaping, stable UID, `DTSTAMP`, all-day `VALUE=DATE` with exclusive end. It downloads via Blob and needs no CSP change.
-- HUD FMR is a static JSON built by `scripts/gen-hud-fmr.mjs` (native fetch, run yearly by the owner in October to November) from HUD's public ArcGIS `Fair_Market_Rents` table. The full national table measured 179 KB raw and 56 KB gzipped (2,622 areas). It counts as data, not JS, against the 60 KB budget.
-- Repo touches for HUD: an ESLint fetch allowlist entry for `lib/data/hud`, an `isPrecacheable` exclusion for the service worker, a synthetic FMR fixture for sample mode, and a distinct `hud` provenance type.
-- Small Area FMR by ZIP is deferred.
+**Stack.** Rejected: `ics`/`ical-generator`, SheetJS, the HUD API, pdfmake, chart libraries. VALARM rules: exactly one `VALARM` per event, `ACTION:DISPLAY` with a `DESCRIPTION`, a negative-duration trigger. Existing events are all-day, so `-PT15M` fires at 23:45 the day before; use an hour-of-day offset. Google Calendar handling of imported alarms is unproven; never promise a notification.
 
-### Table stakes
+**Features.** Grid: baseline cell equals `analyze(saved)` exactly; a real `<table>` with caption and scoped headers; text plus icon, never colour alone; no "best cell" or verdict wording. Portfolio summary: print route reusing the memo pattern, dated, disclaimer top and bottom, rows do not split across pages. FMR: SAFMR as a separate caveated line with metro fallback; history as a plain per-year table with gaps, no trend wording; the snapshot block repeats attribution and "not a CMA or appraisal". Do not build: FMR scoring of listings, voucher-eligibility wording, AI text on the new surfaces.
 
-- **Badges:** "Price dropped" chip with amount, percent and date, scoped to the current listing episode, at 0 RentCast calls and with an "as of" stamp. "No longer listed" only on positive evidence (a stored delisted event or Inactive status), never from absence in a search.
-- **Sliders:** rent, rate and vacancy, each with a paired number input; baseline vs adjusted with deltas; a reset; no write-back without an explicit "Apply to deal"; at baseline the result equals the saved result exactly.
-- **Portfolio:** user-entered rows with per-property math through the same analyzer, and rollups; "Mark as owned" from a saved deal; included in backup and import.
-- **`.ics`:** per-task and bulk export as all-day events with a stable UID and correct escaping and folding; completed and deleted tasks excluded; no `METHOD` and no `ATTENDEE`; contact PII off by default.
-- **Fair Housing checker:** paste, inline marks, reasons and alternatives; proven zero-network; a scope statement; never a "pass" state.
-- **Trust page:** true "never" statements; a "what leaves your browser" table; how to verify; a last-updated date.
-- **Install page:** separate Chrome and Edge steps; Releases link; checksum steps; permissions; a non-affiliation line.
-- **HUD benchmark:** shown beside the RentCast estimate, never merged with it; labelled "HUD Fair Market Rent, FY, area, bedrooms"; caveat that it is a 40th-percentile gross rent for voucher programs, not a market rent.
-- **Differentiators (cheap):** evidence line under badges, slider break-evens, lease-end list, `.ics` preview, lexicon version stamp, claim-to-evidence links.
-- **Defer:** rate x rent grid, portfolio print view, loan balance and equity, FMR history, FMR in Market Snapshot, SAFMR by ZIP, VALARM, per-property auto-refresh. Voucher filtering: never.
+**Architecture.** No Dexie bump. One new route, `/print/portfolio/` (seven-registry change). Snapshot record gets one optional frozen `fmr` key (`SNAPSHOT_RECORD_KEYS`, `snapshotViolations`), kept out of the AI prompt facts; old rows read `fmr: null`. The grid reads saved inputs, never slider overrides (D-17). `track()` call sites on portal routes only. Extract the ICS helpers to a shared core module under the existing pins, agent output byte-identical. Keyless calendar demo builds from `buildSampleData()` in memory, never written to Dexie.
 
-### Architecture
+**Pitfalls.** A false UAT pass is the top process risk: add a ledger oracle that rejects `passed` without an evidence pointer and mutation-prove it. SAFMR geography: a ZIP is not a ZCTA, a ZIP can sit under several metros; use HUD's ZIP-keyed table, never a majority rule; lookup states `safmr`, `metro-fmr-only`, `spans`, `not-on-file`. Harden the budget oracle before feature phases; tightening the 1,024 B tolerance may fail routes riding the slack; never raise 60 KB. Decide each Dependabot PR on fresh three-build gates (Svelte held at 5.58.0 or lower). The first real `ext-v*` tag is public and not undoable.
 
-- No structural change. New pieces: pure core modules (`renter/badges`, `finance/sensitivity`, `finance/portfolio`, `crm/ics`, `fair-housing/segment`, `markets/fmr`), one Dexie table, one static data directory, three marketing routes and a generator script.
-- Badges derive from `Listing.history`. The "no longer listed" badge is wired only to shortlist, detail and the saved-search "gone" count, because search is Active-only.
-- `applySensitivity(inputs, deltas)` produces `DealInputs`, and the unchanged `analyze()` runs twice. Slider state lives outside `AnalyzerForm`; it never autosaves and never reaches memo or print.
-- A portfolio row is a copy of the deal inputs, not a pointer, and is a built-in backup registry entry.
-- The checker is a marketing-safe island importing only `@tran/core/fair-housing`. `segmentText` moves to core. It loads by dynamic `import()`, which the budget oracle does not count (document this honestly and measure it).
-- The HUD loader sits outside the RentCast gateway with its own provenance type, so the 50-call meter is untouched.
-- A new public page changes seven registries: route, footer link and sitemap glob; CSP `EXPECTED_PAGES`; budget `HARD` and launch-audit; E2E `routes.ts`; README. An unlinked route fails the build, so do all three public pages in one phase.
+## Roadmap implications (phases continue at 27)
 
-### Critical pitfalls
+| Phase | Content | Research |
+|-------|---------|----------|
+| 27 Gates and Records Foundation | Oracle WR-01..05; Phase 26 IN-01, 02, 05, 06, 07; README routes table plus pin; Phase 18, 20, 21 record items; slider mutation proof; evidence-required UAT ledger oracle; Dependabot PRs | Skip |
+| 28 Investor Depth | Rate-by-rent grid, portfolio printout | Skip |
+| 29 FMR Data v2 | `safmr.json` and `history.json` generator, `--check` rewrite, Phase 26 IN-03, IN-04, static-data size gate, refresh doc, discriminated lookup | **Needs phase research**; owner downloads workbooks |
+| 30 FMR Consumers | SAFMR line, history table (first to cut), snapshot FMR block | Skip |
+| 31 Calendar Depth | `ics-core` extraction, VALARM, keyless demo (W2); renter export per D1 | Skip |
+| 32 Usage Counts | Per D2 | Skip |
+| 33 Release Proof and Closing Records | `ext-v*` proof, final deploy, regenerate `docs/LAUNCH-AUDIT.md`, UAT packs | Skip |
 
-1. **"Likely rented" from absence.** Absence has many causes (truncation, filters, stale cache, relisting). Use positive evidence only, with an "as of" date and hedged copy.
-2. **Slider drift and write storms.** Integer cents and basis points; slider-at-centre equals the saved result on the nine reference deals; zero Dexie writes while dragging; mutation-prove the reset guard.
-3. **New Dexie table without full registration.** One additive `version(8)`; update `backup-registry.ts` and the pinned tests (`db.test.ts` verno 7 in three places, `backup-registry.test.ts`, `schema-registry.test.ts`, the DEBT-05 seed count); test importing an old backup that lacks the table.
-4. **HUD framed as live API or "fair rent".** Static asset only. Never average or colour against RentCast, never prefill rent, never filter or rank by voucher status.
-5. **Public copy that over-promises.** The checker gets no pass state. Each trust claim is bound to a test in a claims-to-evidence table, with a drift test.
-6. **Gate collisions.** The checker budget (lexicon alone about 5.2 KB gz, `/tools/` at 52.3 KB, calculators about 59.7 KB); the banned-terms gate trips on example phrases; `(public)` is noindex, so use `(marketing)`; footer links add shared JS everywhere.
+## Gaps
 
-## Resolved Disagreements
-
-| # | Disagreement | Decision | Reason |
-|---|---|---|---|
-| 1 | Native range (PITFALLS) vs shadcn slider (STACK) | Use the installed shadcn slider with a paired number input. Measure the `/investor/analyze/` budget before and after as the phase's first task; fall back to native `<input type="range">` only if headroom is too small. | Already in `components/ui/slider`, so no dependency. The route is tight, but that is measurable. |
-| 2 | VALARM toggle (FEATURES) vs leave out (PITFALLS) | Leave VALARM out of v1.3. The UI promises only "adds events to your calendar". | Smallest complete change; Google may ignore imported alarms (unverified), so reminders cannot be promised. |
-| 3 | Releases list (ARCHITECTURE, PITFALLS) vs `releases/latest` (STACK) | Link to the Releases list, the URL the footer already uses. | `latest` breaks as soon as any non-`ext-v*` release exists. No GitHub API call (would need a new `connect-src` host). |
-| 4 | RentCast county | Settled from the code: `listingSchema` (`apps/web/src/lib/data/rentcast/schemas.ts` line 44) has `county: str` (a nullish name); `mappers.ts` and the domain `Listing` (`packages/core/src/listings/types.ts`) do NOT carry it; no `countyFips` anywhere. | Today the join key is ZIP plus city and state. Passing county through is a one-field mapper change, but stored snapshots would lack it. The key choice goes to the HUD research phase. |
-| 5 | "Likely rented" vs hedged label | Default to "No longer listed" with an "as of" date and evidence ("Delisted <date>"). No "rented" in the label. | Absence is not proof, and a RentCast removal also covers withdrawn listings. Owner may choose otherwise (Open Decision 1). |
-
-Other reconciliations:
-
-- **Drop window and noise floor:** one pure core function; 14 days as a named constant plus a minimum delta, both labelled assumptions. Null rents never badge. A relist at a lower price shows "Relisted", not a drop.
-- **Sample mode:** invented metros get synthetic FMR from a fixture. Real HUD numbers never appear next to fictional metros.
-- **Committing the HUD JSON:** treat it as public federal data with the source and fiscal year in the file header; tests use a synthetic mini-table. If the HUD terms check fails, generate it in CI and keep it out of git.
-
-## Implications for Roadmap (phases continue at 22)
-
-**Phase 22: Public pages (trust, extension install, Fair Housing checker).** Independent of everything else; edits the shared registries once and surfaces budget risk early. Inner order: size spike on a throwaway build; install page with a parity test against `docs/EXTENSION-INSTALL.md`; checker (move `segmentText` to core, lazy island, banned-terms exemption with a non-vacuity test); trust page last, re-read against the shipped code.
-
-**Phase 23: Renter badges + agent `.ics`.** Two parallel plans, schema-free.
-
-**Phase 24: Investor sensitivity sliders.** Schema-free; lands before HUD because both touch the analyzer and estimate components. Includes the mutation test on the reset guard.
-
-**Phase 25: Owned portfolio.** The one Dexie bump. Field allowlist (no tax, depreciation, IRR or sell signals) and no auto-refresh.
-
-**Phase 26: HUD Fair Market Rent.** Most uncertainty and most gates. Delivers the generator plus `--check`, the static JSON, the service-worker precache exclusion and ESLint allowlist, a synthetic fixture, the `FmrBenchmark` component and `hud` provenance type, and a fiscal-year staleness gate.
-
-**Research flags**
-
-- **Phase 26 needs its own research before planning.** Open: HUD terms and attribution, FY2026 vs FY2027 availability, the county/ZIP-to-FMR-area crosswalk, SAFMR scope, shard size.
-- Phase 22 needs a measurement spike, not research.
-- Phases 23, 24 and 25 are standard patterns. Phase 23 should confirm the `Task` date shape (read as `YYYY-MM-DD` by one researcher).
-
-## Confidence
-
-| Area | Confidence | Notes |
-|---|---|---|
-| Stack | MEDIUM | Zero-dependency conclusion is HIGH. The HUD half is MEDIUM to LOW (terms page unreadable behind a WAF). |
-| Features | MEDIUM | HUD definition and the Chrome/Edge steps are from official sources. Badge, landlord and calendar conventions are LOW. |
-| Architecture | HIGH for integration, MEDIUM for sizes | Registries were read. No build was run. |
-| Pitfalls | MEDIUM | Repo findings and RFC 5545 are HIGH. Per-client behaviour and HUD timing are LOW. |
-
-**Not verified (carry into planning):**
-
-- **HUD:** terms and licence and the "not endorsed by HUD" wording; FY2027 publication (FY2026 data was last updated 2026-04-20); Small Area FMR (the ZIP layer has no rent columns, the xlsx was not fetched); the crosswalk method; whether the authenticated API adds CORS (inferred no, untested with a token).
-- **Calendar clients:** Google, Outlook and Apple handling of UID re-import, SEQUENCE, VTODO and alarms. Treat as owner UAT rows, not claims.
-- **All JS size figures:** the checker's 8 to 10 KB gz estimate, the HUD loader cost, slider cost on `/investor/analyze/`, and the footer-link effect on shared chunks. The 56 KB gz HUD JSON figure was measured.
-- Whether live RentCast payloads carry `history`, and whether they return `county`.
-- Whether older backups without `portfolio` import cleanly.
-- The `kit.csp` directives beyond `connect-src`.
-- iOS Safari blob `.ics` download behaviour.
-
-## Open Decisions for the Owner
-
-1. "Likely rented" wording: hedged default ("No longer listed") vs "Likely rented" paired with evidence.
-2. VALARM stays out unless the owner says otherwise.
-3. Slider control: the installed shadcn slider with a measured fallback, or native range up front.
-4. HUD key: ZIP shards with a build-time crosswalk, county name plus state (needs a mapper change), or both. Decide after the HUD research.
-5. Commit the HUD JSON as a documented public-data exception, or generate it at deploy and keep it out of git. Depends on the HUD terms.
-6. Confirm the three public pages should be indexable (they go in `(marketing)`).
-7. Badge rules: 14-day window, minimum delta, and whether a relist at a lower price counts as a drop (proposed: no).
-8. Trust page path (`/trust/` or `/never/`), and whether to add the new routes to the budget `HARD` list (recommended yes).
-9. Owner rows to open: lexicon counsel review (H10), Zillow ToU (L93), `.ics` on three clients plus iOS, trust-claim sign-off.
-
-## Sources
-
-- **Primary (HIGH):** repo reads (`schemas.ts` line 44, `listings/types.ts`, `analyze.ts`, `db.ts`, `backup-registry.ts`, `eslint.config.js`, the budget and CSP oracle scripts, `docs/LAUNCH-AUDIT.md`, `PROJECT.md`); live probes on 2026-12-09 of the HUD API (401, rate limit 60, no CORS) and the HUD ArcGIS `Fair_Market_Rents` service (CORS `*`, 2,622 records, size measured); npm registry; Chrome and Edge load-unpacked docs.
-- **Secondary (MEDIUM):** Data.gov FMR entry, Federal Register FY2026 notice and revision, RFC 5545 (partly read).
-- **Tertiary (LOW):** HUD terms snippets, SAFMR xlsx details, calendar-client behaviour, rental-badge and landlord-tracker conventions, FY2027 publication state.
-
----
-*Synthesized 2026-12-09 from STACK.md, FEATURES.md, ARCHITECTURE.md and PITFALLS.md for milestone v1.3*
+- Real compressed sizes of `safmr.json` and `history.json`.
+- The FY2027 SAFMR workbook name and layout, and whether prior-year workbooks keep a compatible layout (HUD blocks scripted fetch).
+- Whether the two analytics repo variables are set today.
+- Google, Apple and Outlook alarm behaviour (owner rows only).
+- JS headroom on `/investor/analyze/`.
