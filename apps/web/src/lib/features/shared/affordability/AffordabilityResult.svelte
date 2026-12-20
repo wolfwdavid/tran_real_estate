@@ -21,6 +21,7 @@
 		type AffordabilityResult
 	} from '@tran/core/renter/affordability';
 	import { formatRent } from '@tran/core/renter/format';
+	import { loadOnce } from './load-once.js';
 
 	interface Props {
 		result: AffordabilityResult | null;
@@ -35,13 +36,15 @@
 
 	let Slider = $state<typeof SliderComponent | null>(null);
 	let sliderFailed = $state(false);
-	let sliderRequested = false; // plain on purpose: one attempt per lifetime, never re-runs the effect
+	// The import() literal stays here so the slider chunk stays out of the initial closure.
+	const requestSlider = loadOnce(() => import('#lib/components/ui/slider/index.js'));
 	$effect(() => {
-		if (result === null || sliderRequested) return;
-		sliderRequested = true;
-		import('#lib/components/ui/slider/index.js')
-			.then((m) => (Slider = m.Slider))
-			.catch(() => (sliderFailed = true)); // the paired number input stays the way to try a rent
+		if (result === null) return;
+		// the paired number input stays the way to try a rent if the chunk fails
+		requestSlider(
+			(m) => (Slider = m.Slider),
+			() => (sliderFailed = true)
+		);
 	});
 
 	const EMPTY = 'Enter your income to see a rent range.';
