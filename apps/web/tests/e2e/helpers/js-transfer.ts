@@ -8,16 +8,21 @@
 // Tracker rule (shared by both specs): the analytics tracker chunk is the one build chunk containing
 // the string "/api/send" (the beacon endpoint in lib/analytics/beacon.ts). It is imported late and is
 // not counted by the oracle, so it is the one explicitly allowed uncounted file: found by name in the
-// served build, asserted at most 1,024 B gz, subtracted from the measured figure.
+// served build, asserted at most 1,024 B gz, subtracted from the measured figure for the exact
+// comparison (tolerance 0) and added back to the oracle for the headroom rule (HEADROOM_BYTES).
 import { devices, expect, test, type Browser } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { BUDGET_BYTES, initialJs } from '../../../../../scripts/assert-budget.mjs';
 import {
-	compareTransfer,
-	TRANSFER_TOLERANCE_BYTES
-} from '../../../../../scripts/lib/transfer-compare.mjs';
+	BUDGET_BYTES,
+	checkBudget,
+	CROSS_CHECK_EXEMPT,
+	CROSS_CHECK_ROUTES,
+	HEADROOM_BYTES,
+	initialJs
+} from '../../../../../scripts/assert-budget.mjs';
+import { compareTransfer } from '../../../../../scripts/lib/transfer-compare.mjs';
 import { beaconTag, resetBeacons } from './beacons';
 import { siteEnv } from '../site-env';
 
@@ -70,31 +75,14 @@ export function errorNodeName(dir: string): string {
 	return m[1];
 }
 
-// tools/fair-housing-checker/ is intentionally absent: its island chunk is fetched from onMount,
-// which budget-transfer counts and the oracle does not, so the 1,024 B tolerance would fail. Its
-// initial JS is still gated by the oracle's tools pattern and its chunk is capped at 12 KB gz by
-// fair-housing-checker.spec.ts.
-const GATED = [
-	'feedback/',
-	'for-agents/',
-	'for-investors/',
-	'for-renters/',
-	'extension/',
-	'trust/',
-	'tools/',
-	'tools/affordability/',
-	'tools/cap-rate/',
-	'tools/cash-on-cash/',
-	'tools/dscr/'
-];
+// The cross-checked routes are every hard-budget route in the build except CROSS_CHECK_EXEMPT. The
+// Fair Housing checker is exempt: its island chunk is fetched from onMount, which the browser counts
+// and the oracle does not, so the exact comparison would fail. Its initial JS is still gated by the
+// oracle and its island is capped by fair-housing-checker.spec.ts.
 const endsWith = (name: string) => new RegExp(`/${name.replace(/\./g, '\\.')}$`);
 
 /** Registers the cross-check and headroom tests for one build; the spec file picks the project. */
-export function budgetTransferTests(
-	project: 'root' | 'configured',
-	dir: string,
-	headroomBytes: number
-) {
+export function budgetTransferTests(project: 'root' | 'configured', dir: string) {
 	// The spec file is also collected by projects whose CI leg never builds `dir` (the sub leg has
 	// only build-sub), so nothing may read the build at collection time when it is absent.
 	if (!existsSync(join(dir, '_app'))) {
@@ -104,6 +92,11 @@ export function budgetTransferTests(
 		});
 		return;
 	}
+	// Derived here, after the early return: the sub CI leg collects this file without a build.
+	const gated = checkBudget(dir)
+		.rows.filter((r) => r.budget !== null)
+		.map((r) => r.route.replace(/index\.html$/, ''))
+		.filter((r) => !CROSS_CHECK_EXEMPT.includes(r));
 	const tracker = findTracker(dir);
 	const errorNode = errorNodeName(dir);
 	const tag = beaconTag('budget');
@@ -119,7 +112,12 @@ export function budgetTransferTests(
 		if (tracker && testInfo.project.name === project) await resetBeacons(request, collector, tag);
 	});
 
-	for (const route of GATED) {
+	test('the derived route list is CROSS_CHECK_ROUTES', () => {
+		test.skip(test.info().project.name !== project, `${project} build only`);
+		expect([...gated].sort()).toEqual([...CROSS_CHECK_ROUTES].sort());
+	});
+
+	for (const route of gated) {
 		test(`oracle matches the browser: ${route}`, async ({ browser }, testInfo) => {
 			const base = testInfo.project.use.baseURL!;
 			const oracle = initialJs(dir, `${route}index.html`);
@@ -135,14 +133,14 @@ export function budgetTransferTests(
 				expect(gz!, 'tracker chunk gz bytes').toBeLessThanOrEqual(1024);
 				measured -= gz!;
 			}
-			const { ok, diff } = compareTransfer({
-				oracle,
-				measured,
-				tolerance: TRANSFER_TOLERANCE_BYTES
-			});
+			const { ok, diff } = compareTransfer({ oracle, measured });
 			console.log(`BUDGET ${project} ${route} oracle=${oracle} browser=${measured} diff=${diff}`);
 			expect(ok, `${route}: oracle ${oracle} B vs browser ${measured} B (diff ${diff})`).toBe(true);
-			expect(oracle, `${route} headroom`).toBeLessThanOrEqual(BUDGET_BYTES - headroomBytes);
+			// Headroom counts the tracker chunk, which `measured` had subtracted.
+			expect(
+				oracle + (bytes - measured),
+				`${route} headroom (oracle + tracker)`
+			).toBeLessThanOrEqual(BUDGET_BYTES - HEADROOM_BYTES);
 		});
 	}
 

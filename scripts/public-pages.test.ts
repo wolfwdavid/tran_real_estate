@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { LEXICON_ENTRY_COUNT, LEXICON_VERSION } from '../packages/core/src/fair-housing/version.ts';
+import { CROSS_CHECK_EXEMPT, CROSS_CHECK_ROUTES } from './assert-budget.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const WEB = join(ROOT, 'apps', 'web');
@@ -256,18 +257,17 @@ describe('extension install page source', () => {
 });
 
 describe('budget gate lists (PUB-05, D-19)', () => {
-	const transfer = read(WEB, 'tests', 'e2e', 'helpers', 'js-transfer.ts');
-	const gated = /const GATED = \[([\s\S]*?)\];/.exec(transfer)?.[1] ?? '';
 	const hard =
 		/export const HARD = \[([\s\S]*?)\];/.exec(read(ROOT, 'scripts', 'assert-budget.mjs'))?.[1] ??
 		'';
 
 	test('transfer cross-check gates trust and extension but not the lazy checker', () => {
-		expect(gated).toContain("'trust/'");
-		expect(gated).toContain("'extension/'");
-		expect(gated).not.toContain('fair-housing-checker');
-		// non-vacuity: the extraction sees the known entries
-		expect(gated).toContain("'tools/dscr/'");
+		expect(CROSS_CHECK_ROUTES).toContain('trust/');
+		expect(CROSS_CHECK_ROUTES).toContain('extension/');
+		expect(CROSS_CHECK_ROUTES).not.toContain('tools/fair-housing-checker/');
+		expect(CROSS_CHECK_EXEMPT).toContain('tools/fair-housing-checker/');
+		// non-vacuity: the list is not empty
+		expect(CROSS_CHECK_ROUTES).toContain('tools/dscr/');
 	});
 
 	test('the oracle HARD list matches trust, extension and the checker', () => {
