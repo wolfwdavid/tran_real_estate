@@ -26,7 +26,7 @@
 		zip: string | null;
 		bedrooms: number | null;
 		sample: boolean;
-		heading?: 'h3' | 'label';
+		heading?: 'h3' | 'text';
 		class?: string;
 		load?: () => Promise<FmrData>;
 		loadSample?: (fiscalYear: number) => Promise<FmrData>;

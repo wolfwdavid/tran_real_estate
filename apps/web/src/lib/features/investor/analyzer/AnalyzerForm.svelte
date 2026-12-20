@@ -50,7 +50,7 @@
 			zip={zipFromAddress(s.form.address)}
 			bedrooms={parseBedrooms(s.form.bedrooms)}
 			sample={port.mode() === 'sample'}
-			heading="label"
+			heading="text"
 			class="mt-6 border-t border-border pt-6"
 			load={fmrLoad}
 		/>

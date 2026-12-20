@@ -6,6 +6,7 @@
 	import History from '@lucide/svelte/icons/history';
 	import type { Provenance } from '@tran/core/request';
 	import { CHIP_LIVE_PREFIX, CHIP_SAMPLE, CHIP_STALE_SUFFIX } from './copy/provenance';
+	import { PROVENANCE_BASE } from './provenance-base';
 	import { formatRelative, toIso } from './relative-time';
 
 	let { provenance, now }: { provenance: Provenance; now?: number } = $props();
@@ -25,8 +26,6 @@
 	);
 	const relative = $derived(formatRelative(provenance.fetchedAt, now ?? tick));
 
-	const BASE =
-		'inline-flex items-center gap-1 border px-2 py-1 text-label font-semibold tabular-nums';
 	const VARIANT_CLASS = {
 		sample: 'rounded-full whitespace-nowrap border-border-strong bg-accent-surface text-foreground',
 		live: 'rounded-full whitespace-nowrap border-transparent bg-secondary-surface text-secondary',
@@ -36,7 +35,7 @@
 	} as const;
 </script>
 
-<span data-provenance-chip={variant} class="{BASE} {VARIANT_CLASS[variant]}">
+<span data-provenance-chip={variant} class="{PROVENANCE_BASE} {VARIANT_CLASS[variant]}">
 	{#if variant === 'sample'}
 		<FlaskConical class="size-3.5" aria-hidden="true" />
 		{CHIP_SAMPLE}

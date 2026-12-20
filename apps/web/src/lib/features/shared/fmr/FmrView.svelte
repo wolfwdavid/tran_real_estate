@@ -49,17 +49,17 @@
 		fmrLineHud,
 		fmrLineSample
 	} from './copy';
+	import { PROVENANCE_BASE } from '../data/provenance-base';
 
 	let {
 		state: view,
 		heading = 'h3',
 		class: cls = ''
-	}: { state: FmrViewState; heading?: 'h3' | 'label'; class?: string } = $props();
+	}: { state: FmrViewState; heading?: 'h3' | 'text'; class?: string } = $props();
 
 	const SAMPLE = { source: 'sample', fetchedAt: 0, stale: false } as const;
 	// Copied from ProvenanceChip's private BASE (UI-SPEC): this tag is not a Provenance object.
-	const TAG =
-		'inline-flex items-center gap-1 border px-2 py-1 text-label font-semibold tabular-nums rounded-full whitespace-nowrap border-border-strong bg-surface text-foreground';
+	const TAG = `${PROVENANCE_BASE} rounded-full whitespace-nowrap border-border-strong bg-surface text-foreground`;
 	const HEADING = 'text-base leading-[1.6] font-semibold text-balance text-foreground';
 	const LINE = 'text-base leading-[1.6] text-foreground [overflow-wrap:anywhere]';
 	const SUMMARY =

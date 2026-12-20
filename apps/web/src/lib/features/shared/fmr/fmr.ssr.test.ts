@@ -10,7 +10,7 @@ const COMPARISON = /%|\b(above|below|higher|lower|more than|less than)\b/i;
 const COLOUR =
 	/\b(?:text|bg|border)-(?:red|green|amber|yellow|orange|emerald|rose|lime|destructive|success|warning)\b/;
 
-const html = (state: FmrViewState, props: { heading?: 'h3' | 'label'; class?: string } = {}) =>
+const html = (state: FmrViewState, props: { heading?: 'h3' | 'text'; class?: string } = {}) =>
 	render(FmrView, { props: { state, ...props } }).body.replace(/<!--[\s\S]*?-->/g, '');
 const text = (h: string) =>
 	h
@@ -211,7 +211,7 @@ describe('FmrView other states', () => {
 describe('FmrView heading and escaping', () => {
 	test('h3 and label variants share one id and the group name', () => {
 		expect(html(HUD_FIGURE, { heading: 'h3' })).toMatch(/<h3 id="fmr-heading"[^>]*>/);
-		const p = html(HUD_FIGURE, { heading: 'label' });
+		const p = html(HUD_FIGURE, { heading: 'text' });
 		expect(p).toMatch(/<p id="fmr-heading"[^>]*>/);
 		expect(p).not.toContain('<h3');
 		expect(p).toContain('aria-labelledby="fmr-heading"');
