@@ -146,3 +146,17 @@ The first live-smoke attempt failed one test, `tests/smoke/pwa.smoke.ts:13` ("th
 | Post-merge live-smoke | run 50677208658 passed |
 | Deployed | `version.json` = `1c418eea` |
 
+## PR #25: actions/setup-node 7.1.0 to 7.2.0 (plan 27-13)
+
+| Step | Fact |
+| ---- | ---- |
+| Diff | four `uses:` lines across `ci.yml`, `extension-release.yml`, `live-smoke.yml` |
+| Pinned SHA | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`; upstream tag `v7.2.0` points to the same commit |
+| Earlier red check | run 48555860143 (2026-12-10) failed only at `pnpm audit:deps` on the root job; the audit has been clean on main since, so it was not caused by this change |
+| Rebase | owner approved a rebase after #11; Dependabot had already rebased the branch itself to head `4c3366ba` on base `1c418eea` and answered that the PR was up to date, so the comment was redundant |
+| Fresh ci | run 50674138332 passed on root, sub and configured, on a base equal to main |
+| Merge | owner approved; squash-merged at head `4c3366ba` as `2684f4cb`, 2026-12-20T22:07:20Z |
+| Post-merge ci | run 50686390068 passed; deploy succeeded |
+| Post-merge live-smoke | run 50688851793 passed |
+| Deployed | `version.json` = `2684f4cb` |
+
