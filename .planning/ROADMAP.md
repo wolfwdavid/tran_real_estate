@@ -94,7 +94,21 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
   3. The README Routes table lists every route and a test fails when the table and the route registry disagree
   4. Phase 26 IN-01..IN-07 and the Phase 18, 20 and 21 record items are each fixed or closed with a recorded reason; the affordability slider once-only guard fails a mutation test when removed
   5. Every Dependabot PR open at phase start (#29, #25, #21, #13 and #11 on 2026-12-19; #23 already closed) is merged or closed with a recorded reason on fresh gate runs **[OWNER: approves merges and pushes]**
-**Plans**: TBD
+**Plans**: 14 plans
+- [ ] 27-01-PLAN.md - Oracle parser fail-closed, route-set check, payload-chunk check (WR-01, WR-04, WR-05)
+- [ ] 27-02-PLAN.md - Tolerance 0, tracker counted in headroom, derived route list (WR-02, WR-03)
+- [ ] 27-03-PLAN.md - Slider once-only helper and mutation proof (DEBT-14)
+- [ ] 27-04-PLAN.md - Tool-page headroom trim or owner report; budget specs on all projects
+- [ ] 27-05-PLAN.md - README Routes table pinned to the registry (DEBT-12)
+- [ ] 27-06-PLAN.md - UAT ledger evidence-pointer rule and owner-confirmed backfill (DEBT-16)
+- [ ] 27-07-PLAN.md - Phase 26 IN-01, IN-02, IN-07 code fixes
+- [ ] 27-08-PLAN.md - Phase 26 IN-05, IN-06 copy, IN-03/IN-04 closed, review disposition
+- [ ] 27-09-PLAN.md - Phase 18, 19, 20, 21 record dispositions (DEBT-13)
+- [ ] 27-10-PLAN.md - Owner-approved push of the hardened gates, ci and live-smoke watch
+- [ ] 27-11-PLAN.md - Dependabot: close #21 and #13, tailwind-variants ignore and pin
+- [ ] 27-12-PLAN.md - Dependabot: #11 (pnpm/action-setup), rebase and merge approvals
+- [ ] 27-13-PLAN.md - Dependabot: #25 (actions/setup-node), rebase and merge approvals
+- [ ] 27-14-PLAN.md - Dependabot: #29 whole, final disposition table
 
 ### Phase 28: Investor Depth
 **Goal**: An investor can see how a saved deal moves across rate and rent, and print a dated portfolio summary
