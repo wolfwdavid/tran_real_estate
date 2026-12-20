@@ -24,7 +24,7 @@ export const FMR_NOTE_SUMMARY = 'What is this?';
 /** `sr-only` suffix after the visible summary text (rendered with a leading space). */
 export const FMR_NOTE_SUMMARY_SR = 'about the Fair Market Rent benchmark';
 export const FMR_NOTE_1 =
-	'HUD sets this figure at about the 40th percentile of gross rents in the area, for voucher programs. It is not a market rent, a price limit or an offer.';
+	'HUD generally sets this figure at about the 40th percentile of gross rents in the area, for voucher programs. It is not a market rent, a price limit or an offer.';
 export const FMR_NOTE_2 = 'It includes utilities, while an asking rent usually does not.';
 export const FMR_NOTE_3 =
 	'If you use a housing voucher, your local housing authority sets the payment standard and decides what qualifies. Some areas use ZIP-level figures instead.';

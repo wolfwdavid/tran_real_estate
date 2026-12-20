@@ -158,6 +158,9 @@
 		<p data-fmr-caveat class="text-label text-muted-foreground">
 			{sample ? FMR_CAVEAT_SAMPLE : FMR_CAVEAT}
 		</p>
+		{#if !sample}
+			<p data-fmr-endorsement class="text-label text-muted-foreground">{FMR_NOTE_5}</p>
+		{/if}
 		<details data-fmr-note class="min-w-0">
 			<summary class={SUMMARY}>
 				{FMR_NOTE_SUMMARY}<span class="sr-only">{` ${FMR_NOTE_SUMMARY_SR}`}</span>
@@ -175,7 +178,6 @@
 					>
 						<ExternalLink href={FMR_NOTE_LINK_HREF}>{FMR_NOTE_LINK}</ExternalLink>
 					</p>
-					<p class={LINE}>{FMR_NOTE_5}</p>
 				{/if}
 			</div>
 		</details>

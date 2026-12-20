@@ -73,7 +73,7 @@ describe('fmr copy', () => {
 	});
 
 	test('the note keeps the D-06 order and the link target', () => {
-		expect(copy.FMR_NOTE_1).toMatch(/^HUD sets this figure at about the 40th percentile/);
+		expect(copy.FMR_NOTE_1).toMatch(/^HUD generally sets this figure at about the 40th percentile/);
 		expect(copy.FMR_NOTE_1).toMatch(/not a market rent, a price limit or an offer\.$/);
 		expect(copy.FMR_NOTE_2).toMatch(/utilities/);
 		expect(copy.FMR_NOTE_3).toMatch(/housing authority/);

@@ -90,11 +90,10 @@ describe('FmrView figure (real)', () => {
 	test('note paragraphs in order, link to the HUD page inside [data-fmr-link]', () => {
 		const note = text(h.match(/<details[\s\S]*<\/details>/)![0]);
 		const at = [
-			'HUD sets this figure at about the 40th percentile',
+			'HUD generally sets this figure at about the 40th percentile',
 			'It includes utilities',
 			'your local housing authority',
-			"Read more on HUD's Fair Market Rent page",
-			'This site is not affiliated with'
+			"Read more on HUD's Fair Market Rent page"
 		].map((s) => note.indexOf(s));
 		expect(at.every((i) => i >= 0)).toBe(true);
 		expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -104,16 +103,27 @@ describe('FmrView figure (real)', () => {
 		expect(link).toContain('(opens external site)');
 	});
 
-	test('DOM order: heading, tag, line, caveat, note', () => {
+	test('DOM order: heading, tag, line, caveat, non-endorsement, note', () => {
 		const order = [
 			'id="fmr-heading"',
 			'data-hud-tag',
 			'data-fmr-line',
 			'data-fmr-caveat',
+			'data-fmr-endorsement',
 			'data-fmr-note'
 		].map((s) => h.indexOf(s));
 		expect([...order].sort((a, b) => a - b)).toEqual(order);
 		expect(order.every((i) => i >= 0)).toBe(true);
+	});
+
+	test('non-endorsement sentence sits after the caveat, outside the closed note', () => {
+		const at = h.indexOf('data-fmr-endorsement');
+		expect(at).toBeGreaterThan(h.indexOf('data-fmr-caveat'));
+		expect(at).toBeLessThan(h.indexOf('<details'));
+		expect(text(h.match(/<p data-fmr-endorsement[\s\S]*?<\/p>/)![0])).toBe(
+			'This site is not affiliated with, endorsed by or certified by the U.S. Department of Housing and Urban Development or HUD User.'
+		);
+		expect(text(h.match(/<details[\s\S]*<\/details>/)![0])).not.toContain('not affiliated with');
 	});
 });
 

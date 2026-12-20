@@ -388,7 +388,7 @@ test('states: spans, not on file, a failed or invalid file; the next change retr
 	expect(stub.count).toBe(3);
 });
 
-test('the note: closed by default, Enter opens it, five items in order, an ordinary HUD link', async ({
+test('the note: closed by default, Enter opens it, four items in order, an ordinary HUD link', async ({
 	page
 }) => {
 	await stubFmr(page);
@@ -410,9 +410,12 @@ test('the note: closed by default, Enter opens it, five items in order, an ordin
 		FMR_NOTE_1,
 		FMR_NOTE_2,
 		FMR_NOTE_3,
-		FMR_NOTE_LINK,
-		FMR_NOTE_5
+		FMR_NOTE_LINK
 	]);
+
+	const endorsement = page.locator('[data-fmr] [data-fmr-endorsement]');
+	await expect(endorsement).toHaveText(FMR_NOTE_5);
+	await expect(endorsement).toBeVisible();
 
 	const link = note.locator('[data-fmr-link] a');
 	await expect(link).toHaveAttribute('href', FMR_NOTE_LINK_HREF);
