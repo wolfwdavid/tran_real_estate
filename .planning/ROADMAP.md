@@ -102,7 +102,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 - [x] 27-05-PLAN.md - README Routes table pinned to the registry (DEBT-12)
 - [x] 27-06-PLAN.md - UAT ledger evidence-pointer rule and owner-confirmed backfill (DEBT-16)
 - [x] 27-07-PLAN.md - Phase 26 IN-01, IN-02, IN-07 code fixes
-- [ ] 27-08-PLAN.md - Phase 26 IN-05, IN-06 copy, IN-03/IN-04 closed, review disposition
+- [x] 27-08-PLAN.md - Phase 26 IN-05, IN-06 copy, IN-03/IN-04 closed, review disposition
 - [ ] 27-09-PLAN.md - Phase 18, 19, 20, 21 record dispositions (DEBT-13)
 - [ ] 27-10-PLAN.md - Owner-approved push of the hardened gates, ci and live-smoke watch
 - [ ] 27-11-PLAN.md - Dependabot: close #21 and #13, tailwind-variants ignore and pin
@@ -209,7 +209,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 | 24. Investor Sensitivity Sliders | v1.3 | 7/7 | Complete    | 2026-12-18 |
 | 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
-| 27. Gates and Records Foundation | v1.4 | 7/14 | In Progress|  |
+| 27. Gates and Records Foundation | v1.4 | 8/14 | In Progress|  |
 | 28. Investor Depth | v1.4 | 0/TBD | Not started | - |
 | 29. FMR Data v2 | v1.4 | 0/TBD | Not started | - |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
