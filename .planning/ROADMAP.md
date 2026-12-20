@@ -106,7 +106,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 - [x] 27-09-PLAN.md - Phase 18, 19, 20, 21 record dispositions (DEBT-13)
 - [x] 27-10-PLAN.md - Owner-approved push of the hardened gates, ci and live-smoke watch
 - [x] 27-11-PLAN.md - Dependabot: close #21 and #13, tailwind-variants ignore and pin
-- [ ] 27-12-PLAN.md - Dependabot: #11 (pnpm/action-setup), rebase and merge approvals
+- [x] 27-12-PLAN.md - Dependabot: #11 (pnpm/action-setup), rebase and merge approvals
 - [ ] 27-13-PLAN.md - Dependabot: #25 (actions/setup-node), rebase and merge approvals
 - [ ] 27-14-PLAN.md - Dependabot: #29 whole, final disposition table
 
@@ -209,7 +209,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 | 24. Investor Sensitivity Sliders | v1.3 | 7/7 | Complete    | 2026-12-18 |
 | 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
-| 27. Gates and Records Foundation | v1.4 | 11/14 | In Progress|  |
+| 27. Gates and Records Foundation | v1.4 | 12/14 | In Progress|  |
 | 28. Investor Depth | v1.4 | 0/TBD | Not started | - |
 | 29. FMR Data v2 | v1.4 | 0/TBD | Not started | - |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
