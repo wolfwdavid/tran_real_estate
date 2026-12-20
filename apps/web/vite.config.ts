@@ -71,7 +71,7 @@ export default defineConfig({
 							name: (id: string) =>
 								id.includes('runtime/client/payload') ? 'kit-payload' : 'shell',
 							minShareCount: 2,
-							test: 'components/layout/(SiteFooter|PortalSwitcher|SiteHeader)|lib/seo/(SeoHead|jsonld|paths)|components/tools/(ToolIcon|Breadcrumb)|content/tools/meta|@sveltejs/kit/src/(runtime/app|runtime/client/payload|utils|messages)'
+							test: 'components/layout/(SiteFooter|PortalSwitcher|SiteHeader)\\.svelte|lib/seo/(SeoHead\\.svelte|jsonld\\.ts|paths\\.ts)|components/tools/(ToolIcon|Breadcrumb)\\.svelte|content/tools/meta\\.ts|@sveltejs/kit/src/(runtime/app/|runtime/client/payload\\.js|utils/|messages/)'
 						}
 					]
 				}
