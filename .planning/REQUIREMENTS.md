@@ -42,7 +42,7 @@ Owner decisions at scoping (2026-12-19): monetization deferred; reminders on the
 - [ ] **DEBT-12**: The README Routes table lists every route, and a test pins it to the route registry
 - [ ] **DEBT-13**: The Phase 18, 20 and 21 record items are closed
 - [ ] **DEBT-14**: The affordability slider's once-only guard is mutation-proven
-- [ ] **DEBT-15**: Dependabot PRs #23, #21, #13 and #11 are each merged or closed with a recorded reason, on fresh gate runs
+- [ ] **DEBT-15**: Every Dependabot PR open at phase start (#29, #25, #21, #13 and #11 on 2026-12-19; #23 already closed) is merged or closed with a recorded reason, on fresh gate runs
 - [ ] **DEBT-16**: The UAT ledger check rejects a "passed" row that has no evidence pointer, proven by planting one
 - [ ] **DEBT-17**: Each of the nine deferred owner rows (22/2, 23/1, 23/2, 23/6, 23/8, 24/9, 25/15, 26/7, 26/16) has a step-by-step recipe; only the owner sets their status
 - [ ] **DEBT-18**: `docs/LAUNCH-AUDIT.md` is regenerated at the deployed commit
