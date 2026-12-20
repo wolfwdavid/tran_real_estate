@@ -39,7 +39,7 @@ Owner decisions at scoping (2026-12-19): monetization deferred; reminders on the
 
 - [x] **DEBT-10**: The budget oracle fails closed and covers the tracker chunk, the derived route list, the tighter tolerance and the shell split (WR-01..WR-05)
 - [ ] **DEBT-11**: Phase 26 review items IN-01..IN-07 are each fixed or closed with a recorded reason
-- [ ] **DEBT-12**: The README Routes table lists every route, and a test pins it to the route registry
+- [x] **DEBT-12**: The README Routes table lists every route, and a test pins it to the route registry
 - [ ] **DEBT-13**: The Phase 18, 20 and 21 record items are closed
 - [x] **DEBT-14**: The affordability slider's once-only guard is mutation-proven
 - [ ] **DEBT-15**: Every Dependabot PR open at phase start (#29, #25, #21, #13 and #11 on 2026-12-19; #23 already closed) is merged or closed with a recorded reason, on fresh gate runs
@@ -101,7 +101,7 @@ Which phases cover which requirements. Roadmap created 2026-12-19.
 | GTM-06 | Phase 32 | Pending |
 | DEBT-10 | Phase 27 | Complete |
 | DEBT-11 | Phase 27 | Pending |
-| DEBT-12 | Phase 27 | Pending |
+| DEBT-12 | Phase 27 | Complete |
 | DEBT-13 | Phase 27 | Pending |
 | DEBT-14 | Phase 27 | Complete |
 | DEBT-15 | Phase 27 | Pending |
