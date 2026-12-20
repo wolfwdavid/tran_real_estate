@@ -15,7 +15,7 @@ const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // The route budget (60 KB, 58 KB page cap in the oracle) measures the INITIAL shell only. The lazy
 // checker (island + lexicon + icons) is capped separately at 12 KB, so the whole page is at most
 // 72 KB gz. This gate is not stricter than that. The analytics tracker chunk (configured builds
-// only) is in neither figure; budget-transfer caps it at 1,024 B on the other gated routes.
+// only) is in neither figure; it is capped separately at 1,024 B gz.
 const INITIAL_CAP = 58 * 1024;
 const ISLAND_CAP = 12 * 1024;
 const TOTAL_CAP = 72 * 1024;

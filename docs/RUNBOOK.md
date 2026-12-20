@@ -367,19 +367,22 @@ imports therefore ships on every page.
 
 - **Browser cross-check.** `apps/web/tests/e2e/budget-transfer.spec.ts` and
   `budget-transfer.configured.spec.ts` (helper `helpers/js-transfer.ts`) compare the oracle with the
-  JS Chromium actually transfers, within 1,024 B, on eleven of the twelve gated routes. They also
-  enforce the headroom rule: each of those routes must sit at least 2,048 B under the limit (58 KB).
-  The analytics tracker chunk is the one named allowance the oracle does not count.
+  JS Chromium actually transfers, exactly (tolerance 0), on every route in `CROSS_CHECK_ROUTES` (all
+  gated routes except `CROSS_CHECK_EXEMPT`, currently the Fair Housing checker). The headroom rule
+  counts the oracle plus the analytics tracker chunk against the 58 KB line (limit minus 2,048 B) and
+  the 60 KB limit; `pnpm budget:assert` enforces it in Node and the specs repeat it in the browser.
+  The tracker chunk is the one named allowance the oracle itself does not count, and it is capped at
+  1,024 B gz.
 - **The Fair Housing checker's lazy island.** The 60 KB budget covers the initial shell only. The
   checker loads its island (the island chunk plus the phrase list, check engine and icon chunks it
   imports) from `onMount`, a dynamic import the oracle does not count. That is why
   `tools/fair-housing-checker/` is the one gated route left out of the browser cross-check: the
-  browser transfers the island, the oracle does not count it, and the 1,024 B tolerance would fail.
+  browser transfers the island, the oracle does not count it, and the exact comparison would fail.
   `apps/web/tests/e2e/fair-housing-checker.spec.ts` gates the route in the browser instead: initial
   shell at most 58 KB gz, island plus its chunks at most 12 KB gz, 72 KB gz in total (owner
   decision, 2026-12-09). The tracker chunk is counted in neither figure.
-- **Headroom is thin.** Point-in-time figures, 2026-12-02, after the Vite 8.4.0 and SvelteKit 3.4.1
-  bump: the tightest gated route is `tools/affordability/` on both builds, 57.1 KB on the root build
+- **Headroom is thin.** Point-in-time figures, 2026-12-02 (oracle only, before the rule added the
+  tracker chunk), after the Vite 8.4.0 and SvelteKit 3.4.1 bump: the tightest gated route is `tools/affordability/` on both builds, 57.1 KB on the root build
   and 57.3 KB on the configured build. Rerun `pnpm build:root && pnpm build:configured && pnpm
 budget:assert` for current numbers.
 - **The `shell` chunk group.** `apps/web/vite.config.ts` has a rolldown `codeSplitting` group
