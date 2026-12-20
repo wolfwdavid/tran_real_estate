@@ -114,3 +114,15 @@ Scripts project 1,735 of 1,735 passed. `pnpm lint` exit 0 (1 pre-existing eslint
 
 - Close #21 with the comment above: pending.
 - Close #13 with the comment above: pending.
+
+## Closes (plan 27-11)
+
+The owner approved each close separately on 2026-12-20. Both were closed with the comments drafted above.
+
+| PR | Action | When (UTC) | Reason |
+| -- | ------ | ---------- | ------ |
+| #21 | closed | 2026-12-20T19:23:09Z | tailwind-variants 4 removes `twMergeConfig`; `svelte-check` fails at three call sites; majors now ignored (`031eb305`) |
+| #13 | closed | 2026-12-20T19:23:12Z | obsolete: the repo is on adapter-static 4.0.1; the PR conflicts with main |
+
+Open after this plan: #29, #25, #11.
+
