@@ -160,3 +160,14 @@ current workflows.
 _Reviewed: 2026-12-08_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+## Disposition (Phase 27)
+
+Recorded 2026-12-19 under DEBT-13. Records only: no workflow or script changed. WR-01 to WR-03 were already fixed (frontmatter, `feb2aa8`, `a35fdfe`, `4f5f1c5`).
+
+| Item | Disposition | Reason |
+| ---- | ----------- | ------ |
+| IN-01 repo regex accepts `..` | Closed, no code change | `repo` comes from `GITHUB_REPOSITORY`, a runner-supplied value, so it is not exploitable. As the reviewer found, `fetch` normalises the path and the request 404s, which the gate reports as a failure; the gate fails closed. Not worth a regex change. |
+| IN-02 token-redaction test is vacuous | Carried (deferred to future work, no named phase) | A real test needs a redaction step in the catch, which is a code change, and `fail()` messages today carry only the status code or `e.message`, never a header. The claim remains untested rather than false. |
+| IN-03 a tag push runs the workflow file from the tagged commit | Closed as accepted design limit | The gate protects against mistakes, not a writer with push access. The damage is bounded by `EXTENSION_RELEASES_ENABLED` and the draft-only flow. A tag ruleset is a repository setting for the owner, not a repo change. |
+| IN-04 local and CI actionlint may disagree on shellcheck | Carried, not worth fixing now | No concrete failing line exists in the current workflows (reviewer's finding; `scripts/actionlint.mjs` and `ci.yml` still do not pass `-shellcheck`). Revisit if a CI-only shell finding appears. |

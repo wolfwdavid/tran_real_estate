@@ -312,3 +312,22 @@ both components import (a string constant costs no icon set); add the two fixtur
 _Reviewed: 2026-12-02T02:17:52Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+## Disposition (Phase 27)
+
+Recorded 2026-12-19 under DEBT-13. Commits are in this repository and were read for what they changed.
+
+| Item | Disposition | Evidence or reason |
+| ---- | ----------- | ------------------ |
+| WR-01 oracle fails open on an unrecognised Kit boot shape | Fixed in Phase 27 (plan 27-01) | `d5e38870`: backtick imports followed, quoted `"node_ids"` parsed, a missing app chunk or missing `node_ids` throws; 4 planted tests, run red against the old code. |
+| WR-02 1,024 B tolerance hides undercounts | Fixed in Phase 27 (plan 27-02) | `4819a886`: `TRANSFER_TOLERANCE_BYTES` is 0, the 902 B undercount is rejected, stale prose rewritten. Measured diff is 0 B on all 11 cross-checked routes. |
+| WR-03 headroom asserted on a figure that excludes the tracker | Fixed in Phase 27 (plans 27-02, 27-04), under owner decision D-06 | `71d73d25` first counted the tracker chunk inside the 58 KB line (stricter than the final rule). `7632de42` replaced it with the rule that landed: the 2,048 B headroom applies to page code (tracker excluded) and page code plus the tracker chunk must be at or under 60 KB, in one exported `routeLimitErrors` used by the Node gate and the browser specs. The tracker chunk is capped at 1,024 B gz. On the configured build the tightest route (`tools/affordability/`) is 232 B under the headroom line and 1,421 B under 60 KB. Not the review's suggested rule (headroom on the full browser figure), which D-06 rejected. |
+| WR-04 nine hard-coded routes | Fixed in Phase 27 (plans 27-01, 27-02) | `432eb1db` adds `routeSetErrors` (the gated set must equal the cross-check list plus the recorded exempt routes); `ea11d0ee` derives the browser loop from the build and shares one list with `public-pages.test.ts`. |
+| WR-05 shell chunk split depends on rolldown ordering | Fixed in Phase 27 (plan 27-01) | `432eb1db` adds `payloadChunkErrors` (the Kit payload must be its own chunk, imported by `start.*.js`), run by `pnpm budget:assert`; `a9d5fbb1` anchors the shell regex to real file names. Mutation-proven against a real build in the 27-01 summary. |
+| WR-06 failed slider import (not in the Phase 27 list; noted for completeness) | Fixed before Phase 27 and hardened in it | `e88d511f` (2026-12-08) loads the slider once; plan 27-03 moved the guard into `loadOnce` with a unit test, a source pin and a mutation proof (`e834e700`, `adb4ec85`). |
+| IN-01 eager dynamic imports invisible to the oracle | Open-info | Not changed. The browser cross-check (now tolerance 0) is the guard and covers it today. The oracle header comment was not reworded. |
+| IN-02 oracle parsing and containment gaps | Open-info | Unreachable with today's Kit output (verified by the reviewer); the new fail-closed guards in `d5e38870` cover the shapes most likely to appear. Quote and `.mjs` handling remain as reviewed. |
+| IN-03 Dependabot test checks two substrings independently | Carried to plan 27-11 | 27-11 tightens the assertion only if it is a one-line change. It is not changed by this plan. The hold itself does not rely on the test: `svelte` is pinned exactly in `package.json`. |
+| IN-04 `supply-chain.test.ts` needs `audit:` last in `pnpm-workspace.yaml` | Open-info | No Phase 27 plan changes it (27-11 only notes the constraint as a pitfall). A change that adds keys after `audit:` turns that test red for an unrelated reason; the RUNBOOK documents the ordering. |
+| IN-05 look-alike characters in the format split | Open-info | Behaviour unchanged (bytes were verified by the reviewer); restoring the escapes is a code change this records-only plan does not make. |
+| IN-06 minor robustness and duplication | Open-info | Not changed; none is reachable as a defect today. |

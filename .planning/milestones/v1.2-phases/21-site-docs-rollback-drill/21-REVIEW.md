@@ -288,3 +288,17 @@ the floor as the number of `vitest*.config.ts` files found, and keep the `.git` 
 _Reviewed: 2026-12-08_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+## Disposition (Phase 27)
+
+Recorded 2026-12-19 under DEBT-13. Records only. WR-01 to WR-06 were already fixed (`5276d62`, `4a606b4`, `bfa3763`, `053217c`).
+
+| Item | Disposition | Reason |
+| ---- | ----------- | ------ |
+| IN-01 repository URL is a literal in several files | Carried, not worth fixing now | The releases URL has a constant in `apps/web/src/lib/content/extension/install.ts`; the privacy page and tests still hold literals. A rename of the repository would need one sweep; the tests keep an independent literal on purpose. |
+| IN-02 footer link has no external cue and sits under "Learn" | Carried | A copy and UI choice for the owner, not a compliance issue (the reviewer found none). Needs a code change, so not made here. |
+| IN-03 e2e footer test asserts only the `href` | Carried | The unit text oracle covers `rel` and the absence of `target`; the e2e addition is a code change outside this plan. |
+| IN-04 `runbook.test.ts` pins procedure wording tightly | Carried (partly improved) | The pins touched by the WR-01 to WR-03 rewording were rewritten to assert facts in `5276d62`. The remaining sentence pins are test-only brittleness with no wrong behaviour. |
+| IN-05 README `pnpm check` row imprecise | Fixed in plan 27-05 | The row now reads per package (web `svelte-kit sync`, `svelte-check`, `tsc` on the service worker; core and brand `tsc --noEmit`; extension `wxt prepare` and `svelte-check`; `README.md` line 82), in the same plan that pinned the README Routes table: `f91a7eed` and `01d7be64`. Checked against the current README. |
+| IN-06 long comment lines; stale-citation sweep covers three files | Carried, not worth fixing | Cosmetic; `pnpm lint` passes. The sweep gap is theoretical until a new stale citation appears. |
+| IN-07 fragile pieces of the lane-import sweep | Carried | Test-only edge cases (deleted tracked file, non-`.ts` imports, no `.git`); none is a defect today. |
