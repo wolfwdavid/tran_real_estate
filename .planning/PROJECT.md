@@ -222,7 +222,7 @@ Validated in v1.3 Portal Features (Phases 22-26, closed 2026-12-18, live 2026-12
 - [x] Market reports: branded market reports (no demographic/school/crime data) agents can export and send to clients — shipped in Phase 9 (Market Snapshot)
 
 **Next milestone**
-- No requirements defined yet; `/gsd-new-milestone` writes them (candidates under Next Milestone Goals). The v1.3 items moved to Validated.
+- v1.4 Debt Closure and Depth: requirements are in `.planning/REQUIREMENTS.md` (scope under Current Milestone). The v1.3 items moved to Validated.
 
 ### Out of Scope
 
@@ -278,17 +278,24 @@ Validated in v1.3 Portal Features (Phases 22-26, closed 2026-12-18, live 2026-12
 
 Archive: `.planning/milestones/v1.3-ROADMAP.md`, `v1.3-REQUIREMENTS.md`, `v1.3-MILESTONE-AUDIT.md`, `v1.2-ROADMAP.md`, `v1.2-REQUIREMENTS.md`, `v1.2-MILESTONE-AUDIT.md`, `v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-MILESTONE-AUDIT.md`, `v1.0-ROADMAP.md`, `v1.0-REQUIREMENTS.md`, `v1.0-MILESTONE-AUDIT.md`; summary in `.planning/MILESTONES.md`; lessons in `.planning/RETROSPECTIVE.md` and `tasks/lessons.md`.
 
-## Next Milestone Goals
+## Current Milestone: v1.4 Debt Closure and Depth
 
-No milestone is open. `/gsd-new-milestone` sets the scope; phase numbering continues at Phase 27. Candidates, none committed:
+**Goal:** Close the debt carried from v1.2 and v1.3 and deepen the investor, renter and agent tools with the features already written down as v2 requirements. Phase numbering continues at Phase 27.
 
-- **v1.3 deferred UAT rows (owner, real device or account):** install steps with a real release zip (22 row 2); calendar import and re-import in Google, Apple and Outlook, download on iOS and Android, and the calendar wording (23 rows 1, 2, 6); one live RentCast search to see whether payloads carry `history` (23 row 8); screen reader checks (24 row 9, 26 row 16); a real phone keyboard on the portfolio form (25 row 15); the HUD terms page (26 row 7).
-- **v1.3 follow-ups:** a keyless demo for calendar export (W2), the `fmr.json` size, Phase 26 review info items IN-01..IN-07, regenerating `docs/LAUNCH-AUDIT.md`.
-- **v2 requirements already written down** (`milestones/v1.3-REQUIREMENTS.md`): rate-by-rent sensitivity grid, printable portfolio summary, calendar reminders, Small Area FMR by ZIP, FMR history and the benchmark in the Market Snapshot report.
+**Target features:**
+
+- **v1.3 debt:** the nine deferred device or account UAT rows (22 row 2; 23 rows 1, 2, 6, 8; 24 row 9; 25 row 15; 26 rows 7, 16), a keyless demo for calendar export (W2), the `fmr.json` size, Phase 26 review items IN-01..IN-07, regenerating `docs/LAUNCH-AUDIT.md`.
+- **v1.2 debt:** budget oracle hardening (WR-01..WR-05), release proof on a real `ext-v*` tag (EXT-10), Dependabot PRs #23, #21, #13, #11, the affordability slider mutation proof, the README Routes table, the Phase 18, 20 and 21 record items.
+- **Investor depth:** rate-by-rent sensitivity grid, printable portfolio summary.
+- **Renter depth:** calendar reminders on exported viewings.
+- **FMR depth:** Small Area FMR by ZIP, FMR history, the FMR benchmark in the Market Snapshot report.
+- **Usage counts (GTM-04):** first-party usage counts, cut from v1.1 and brought back here.
+
+**Key context:** monetization is deferred by owner decision 2026-12-19 (it needs accounts, billing and a host other than GitHub Pages). The $0, browser-only, BYOK rules stand. Device and account UAT rows need the owner's hardware or accounts; the milestone prepares and records them but cannot pass them on the owner's behalf.
 
 ### Carried from v1.2
 
-From the v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the existing Future items; not in scope for v1.3 by owner decision 2026-12-09:
+From the v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the existing Future items; not in scope for v1.3 by owner decision 2026-12-09; taken into v1.4 on 2026-12-19 except the owner items and monetization:
 
 - **Budget oracle hardening:** make the oracle fail closed if Kit's boot script changes shape (WR-01), tighten the 1,024 B cross-check tolerance (WR-02), count the tracker chunk in the headroom rule (WR-03), derive the nine-route list from the gated set (WR-04), and guard the `shell` chunk split against rolldown ordering (WR-05).
 - **Release proof:** run the `ci-status` gate on a real `ext-v*` tag push (EXT-10); decide Dependabot PRs #23, #21, #13 and #11; mutation-prove the affordability slider's once-only guard.
@@ -375,4 +382,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-19 after v1.3 milestone*
+*Last updated: 2026-12-19 after starting the v1.4 milestone*

@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.3
-milestone_name: Portal Features
-status: Awaiting next milestone
-stopped_at: Milestone v1.3 completed, archived and tagged on 2026-12-19 (live at 4c817f38; 9 device or account UAT rows deferred as open debt)
-last_updated: "2026-12-19T16:33:02.259Z"
-last_activity: 2026-12-19 — Milestone v1.3 completed and archived
+milestone: v1.4
+milestone_name: Debt Closure and Depth
+status: planning
+last_updated: "2026-12-20T00:05:26.776Z"
+last_activity: 2026-12-20
 progress:
-  total_phases: 5
-  completed_phases: 5
-  total_plans: 45
-  completed_plans: 45
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -25,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 
 ## Current Position
 
-Phase: Milestone v1.3 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-19 — Milestone v1.3 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-20 — Milestone v1.4 started
 
 ## Performance Metrics
 
