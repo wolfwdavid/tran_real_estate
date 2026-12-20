@@ -22,6 +22,9 @@ Not in this phase: any new user-facing feature, the extension tag proof (Phase 3
 - **D-04:** One owner approval per PR. Show the gate results for that PR and wait for the go-ahead before each merge. Each merge changes `main` and triggers a deploy, so watch ci and the chained live-smoke after each one before starting the next.
 - **D-05:** Svelte stays at 5.58.0 or lower (existing hold). If #29 moves Svelte past it, that package is the one to ignore under D-02.
 
+### Budget rule with the tracker (DEBT-10, owner decision 2026-12-19 at the 27-04 checkpoint)
+- **D-06:** The tracker chunk is counted against the hard 60 KB limit only. Two rules per gated route: (a) page code (the oracle figure, tracker excluded) stays under the headroom line, 60 KB minus 2,048 B, as in v1.3; (b) page code plus the tracker chunk stays at or under 60 KB. The tracker size cap (1,024 B gz) stays. This replaces the 27-02 rule that counted the tracker against the headroom line. Reason: with the tracker counted against the margin, four configured tool pages were 59 to 627 B over (all 1.4 to 2.0 KB under 60 KB); no small trim exists, and the preload-helper spike was rejected because SvelteKit needs the helper on every page. The 60 KB limit itself is unchanged.
+
 ### Claude's Discretion
 The owner chose not to discuss these; the defaults below are the planner's starting point and may be refined by research.
 
