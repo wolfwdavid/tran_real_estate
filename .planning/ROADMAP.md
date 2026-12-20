@@ -93,7 +93,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
   2. A UAT ledger row marked "passed" with no evidence pointer fails the ledger check, shown by planting one
   3. The README Routes table lists every route and a test fails when the table and the route registry disagree
   4. Phase 26 IN-01..IN-07 and the Phase 18, 20 and 21 record items are each fixed or closed with a recorded reason; the affordability slider once-only guard fails a mutation test when removed
-  5. Dependabot PRs #23, #21, #13 and #11 are each merged or closed with a recorded reason on fresh gate runs **[OWNER: approves merges and pushes]**
+  5. Every Dependabot PR open at phase start (#29, #25, #21, #13 and #11 on 2026-12-19; #23 already closed) is merged or closed with a recorded reason on fresh gate runs **[OWNER: approves merges and pushes]**
 **Plans**: TBD
 
 ### Phase 28: Investor Depth
