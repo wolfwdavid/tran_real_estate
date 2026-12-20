@@ -79,15 +79,41 @@ Deferred. Tracked but not in this roadmap.
 
 ## Traceability
 
-Which phases cover which requirements. Filled during roadmap creation.
+Which phases cover which requirements. Roadmap created 2026-12-19.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| INV-15 | Phase 28 | Pending |
+| INV-16 | Phase 28 | Pending |
+| INV-17 | Phase 28 | Pending |
+| INV-18 | Phase 28 | Pending |
+| AGT-10 | Phase 31 | Pending |
+| AGT-11 | Phase 31 | Pending |
+| AGT-12 | Phase 30 | Pending |
+| DATA-10 | Phase 30 | Pending |
+| DATA-11 | Phase 30 | Pending |
+| DATA-12 | Phase 30 | Pending |
+| DATA-13 | Phase 29 | Pending |
+| DATA-14 | Phase 29 | Pending |
+| DATA-15 | Phase 29 | Pending |
+| GTM-04 | Phase 32 | Pending |
+| GTM-05 | Phase 32 | Pending |
+| GTM-06 | Phase 32 | Pending |
+| DEBT-10 | Phase 27 | Pending |
+| DEBT-11 | Phase 27 | Pending |
+| DEBT-12 | Phase 27 | Pending |
+| DEBT-13 | Phase 27 | Pending |
+| DEBT-14 | Phase 27 | Pending |
+| DEBT-15 | Phase 27 | Pending |
+| DEBT-16 | Phase 27 | Pending |
+| DEBT-17 | Phase 33 | Pending |
+| DEBT-18 | Phase 33 | Pending |
+| EXT-10 | Phase 33 | Pending |
 
 **Coverage:**
 - v1.4 requirements: 26 total
-- Mapped to phases: 0
-- Unmapped: 26
+- Mapped to phases: 26
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-19*
