@@ -1,5 +1,7 @@
 // Types for assert-budget.mjs, so typed consumers can import the oracle. Keep in step with its exports.
 export const BUDGET_BYTES: number;
+export const HEADROOM_BYTES: number;
+export const TRACKER_MAX_GZ: number;
 export const HARD: RegExp[];
 export const REPORT: RegExp[];
 export interface Row {
@@ -11,6 +13,7 @@ export interface Row {
 }
 export function initialJs(dir: string, page: string): number;
 export function initialCss(dir: string, page: string): number;
+export function findTrackerGz(dir: string): number | null;
 export function checkBudget(
 	dir: string,
 	opts?: { limit?: number }

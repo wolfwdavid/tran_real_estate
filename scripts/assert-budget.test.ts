@@ -12,7 +12,10 @@ import {
 	BUDGET_BYTES,
 	CROSS_CHECK_EXEMPT,
 	CROSS_CHECK_ROUTES,
+	HEADROOM_BYTES,
+	TRACKER_MAX_GZ,
 	checkBudget,
+	findTrackerGz,
 	initialCss,
 	initialJs,
 	payloadChunkErrors,
@@ -323,6 +326,43 @@ describe('WR-05 payload chunk check', () => {
 
 	test('WR-05: no entry directory fails', () => {
 		expect(payloadChunkErrors(entry({ 'index.html': '' }))).toEqual([ERROR]);
+	});
+});
+
+describe('WR-03 tracker size and headroom', () => {
+	const tracker = (extra: number) =>
+		Buffer.concat([Buffer.from('fetch("/api/send");'), randomBytes(extra)]);
+	const withTracker = (t: Buffer) => ({
+		...golden(Buffer.from('x')),
+		'_app/immutable/chunks/trk.js': t
+	});
+
+	test('a build with no tracker chunk reports null and passes', () => {
+		const dir = build(golden(Buffer.from('x')));
+		expect(findTrackerGz(dir)).toBeNull();
+		expect(checkBudget(dir).errors).toEqual([]);
+	});
+
+	test('a 2 KB tracker chunk fails its own cap', () => {
+		const t = tracker(2048);
+		const dir = build(withTracker(t));
+		expect(findTrackerGz(dir)).toBe(gz(t));
+		expect(checkBudget(dir).errors).toEqual([
+			`tracker chunk is ${gz(t)} B gz, over TRACKER_MAX_GZ (${TRACKER_MAX_GZ})`
+		]);
+	});
+
+	test('the tracker counts toward the 58 KB line: same route passes without it, fails with it', () => {
+		const t = tracker(700);
+		const oracle = initialJs(build(golden(Buffer.from('x'))), 'tools/x/index.html');
+		const limit = oracle + HEADROOM_BYTES + 300;
+		expect(checkBudget(build(golden(Buffer.from('x'))), { limit }).errors).toEqual([]);
+		const { rows, errors } = checkBudget(build(withTracker(t)), { limit });
+		const line = limit - HEADROOM_BYTES;
+		expect(errors.filter((e) => e.startsWith('tools/x/'))).toEqual([
+			`tools/x/index.html: initial JS ${oracle} B + tracker ${gz(t)} B gz is over the ${line} B headroom line (${Math.round((limit / 1024) * 10) / 10} KB limit minus ${HEADROOM_BYTES} B), over by ${oracle + gz(t) - line} B`
+		]);
+		expect(rows.find((r) => r.route === 'tools/x/index.html')?.result).toBe('FAIL');
 	});
 });
 
