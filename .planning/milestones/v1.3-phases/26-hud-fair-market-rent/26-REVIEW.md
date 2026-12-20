@@ -203,3 +203,16 @@ notice and keep a citation in the refresh doc.
 _Reviewed: 2026-12-18_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+## Disposition (Phase 27)
+
+| Finding | Disposition                                                                                                                                                                | Reference     |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| IN-01   | Fixed: heading variant renamed to `text`. The id derivation is left as is because there is one FMR block per page.                                                         | afbfd1f3      |
+| IN-02   | Fixed: `zipFromAddress` ignores a trailing country.                                                                                                                        | 0161a5ac      |
+| IN-03   | Closed: folded into Phase 29 (FMR Data v2), which rewrites the generator.                                                                                                  | Phase 29      |
+| IN-04   | Closed: folded into Phase 29 (FMR Data v2), which rewrites the generator.                                                                                                  | Phase 29      |
+| IN-05   | Fixed: the non-endorsement sentence is its own paragraph beside the caveat, visible without opening the note.                                                              | 72b64da3    |
+| IN-06   | Fixed: the note reads "HUD generally sets this figure at about the 40th percentile".                                                                                       | 72b64da3    |
+| IN-07   | Fixed: the tag shares the provenance chip base classes.                                                                                                                    | afbfd1f3      |
+
