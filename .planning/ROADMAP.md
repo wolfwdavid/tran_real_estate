@@ -98,7 +98,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 - [x] 27-01-PLAN.md - Oracle parser fail-closed, route-set check, payload-chunk check (WR-01, WR-04, WR-05)
 - [x] 27-02-PLAN.md - Tolerance 0, tracker counted in headroom, derived route list (WR-02, WR-03)
 - [x] 27-03-PLAN.md - Slider once-only helper and mutation proof (DEBT-14)
-- [ ] 27-04-PLAN.md - Tool-page headroom trim or owner report; budget specs on all projects
+- [x] 27-04-PLAN.md - Tool-page headroom trim or owner report; budget specs on all projects
 - [ ] 27-05-PLAN.md - README Routes table pinned to the registry (DEBT-12)
 - [ ] 27-06-PLAN.md - UAT ledger evidence-pointer rule and owner-confirmed backfill (DEBT-16)
 - [ ] 27-07-PLAN.md - Phase 26 IN-01, IN-02, IN-07 code fixes
@@ -209,7 +209,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 | 24. Investor Sensitivity Sliders | v1.3 | 7/7 | Complete    | 2026-12-18 |
 | 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
-| 27. Gates and Records Foundation | v1.4 | 3/14 | In Progress|  |
+| 27. Gates and Records Foundation | v1.4 | 4/14 | In Progress|  |
 | 28. Investor Depth | v1.4 | 0/TBD | Not started | - |
 | 29. FMR Data v2 | v1.4 | 0/TBD | Not started | - |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |

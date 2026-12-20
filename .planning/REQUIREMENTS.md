@@ -37,7 +37,7 @@ Owner decisions at scoping (2026-12-19): monetization deferred; reminders on the
 
 ### Debt and Release
 
-- [ ] **DEBT-10**: The budget oracle fails closed and covers the tracker chunk, the derived route list, the tighter tolerance and the shell split (WR-01..WR-05)
+- [x] **DEBT-10**: The budget oracle fails closed and covers the tracker chunk, the derived route list, the tighter tolerance and the shell split (WR-01..WR-05)
 - [ ] **DEBT-11**: Phase 26 review items IN-01..IN-07 are each fixed or closed with a recorded reason
 - [ ] **DEBT-12**: The README Routes table lists every route, and a test pins it to the route registry
 - [ ] **DEBT-13**: The Phase 18, 20 and 21 record items are closed
@@ -99,7 +99,7 @@ Which phases cover which requirements. Roadmap created 2026-12-19.
 | GTM-04 | Phase 32 | Pending |
 | GTM-05 | Phase 32 | Pending |
 | GTM-06 | Phase 32 | Pending |
-| DEBT-10 | Phase 27 | Pending |
+| DEBT-10 | Phase 27 | Complete |
 | DEBT-11 | Phase 27 | Pending |
 | DEBT-12 | Phase 27 | Pending |
 | DEBT-13 | Phase 27 | Pending |

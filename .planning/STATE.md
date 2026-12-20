@@ -4,13 +4,13 @@ milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
 stopped_at: Phase 27 context gathered
-last_updated: "2026-12-20T02:15:29.272Z"
+last_updated: "2026-12-20T02:34:16.674Z"
 last_activity: 2026-12-20
 progress:
   total_phases: 7
   completed_phases: 0
   total_plans: 14
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 ## Current Position
 
 Phase: 27 (Gates and Records Foundation) — EXECUTING
-Plan: 4 of 14
+Plan: 5 of 14
 Status: Ready to execute
 Last activity: 2026-12-20
 
@@ -825,6 +825,7 @@ Recent decisions affecting current work:
 - [Phase 27]: 27-01: routeSetErrors runs only with --require-tools; payloadChunkErrors always runs; neither is called from checkBudget
 - [Phase ?]: Phase 27-02: transfer tolerance 0; headroom counts tracker; four configured tool pages over the 58 KB line until 27-04
 - [Phase 27]: 27-03: slider once-only guard extracted to loadOnce; import() literal stays in component and is source-pinned; configured affordability overage now 627 B for 27-04
+- [Phase 27]: 27-04: D-06 (owner, 2026-12-19): budget headroom 2048 B applies to page code only; page code plus tracker chunk must be at or under 60 KB; constants unchanged
 
 ### Pending Todos
 
@@ -858,7 +859,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-20T02:15:23.168Z
+Last session: 2026-12-20T02:34:16.664Z
 Stopped at: Phase 27 context gathered
 Resume file: None
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
