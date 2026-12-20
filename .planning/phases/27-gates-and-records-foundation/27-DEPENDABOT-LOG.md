@@ -68,3 +68,49 @@ Push 1 failed on one test, `evidence pointer rule > a real commit passes and a w
 Fix: commit `d7992400` stubs the commit lookup in that test. It was checked against a real depth-1 clone (`GIT_DIR` pointed at a `git clone --depth 1` copy: 29 of 29 passed) and the full clone (29 of 29), and the scripts project passed 1,735 of 1,735. The owner approved the second push separately.
 
 The hardened gate is on `main` and deployed, so the Dependabot plans (27-11 to 27-14) run on it.
+
+## Plan 27-11: open PRs, ignore, closes
+
+Re-listed read-only on 2026-12-20. The open Dependabot set is exactly #29, #25, #21, #13, #11: nothing new, nothing missing.
+
+| PR  | Title                                                | Mergeable   | State    | Failing check                                    |
+| --- | ---------------------------------------------------- | ----------- | -------- | ------------------------------------------------ |
+| 29  | npm-minor-patch group, 22 updates                    | MERGEABLE   | CLEAN    | none (all green)                                 |
+| 25  | actions/setup-node 7.1.0 to 7.2.0                    | MERGEABLE   | UNSTABLE | root job failed (run 48555860143)                |
+| 21  | tailwind-variants 3.3.1 to 4.1.0                     | MERGEABLE   | UNSTABLE | root, sub, configured failed (run 46790248889)   |
+| 13  | @sveltejs/adapter-static 3.0.10 to 3.0.11 (apps/web) | CONFLICTING | DIRTY    | root, sub, configured failed (run 43539794057)   |
+| 11  | pnpm/action-setup 6.1.0 to 6.1.1                     | MERGEABLE   | CLEAN    | none (all green)                                 |
+
+### #21 tailwind-variants 3.3.1 to 4.1.0: verified facts
+
+- Failing step: `svelte-check` in apps/web. Log line: `apps/web check: Error: Object literal may only specify known properties, and 'twMergeConfig' does not exist in type 'TVConfig'. (ts)`, 3 errors in 3 files.
+- main pins `tailwind-variants` 3.3.1 in apps/web/package.json. `twMergeConfig` is used in form-classes.ts, guide-buttons.ts and utils.ts under apps/web/src/lib. Taking v4 needs a code migration, not a lockfile bump.
+- Action: major held in `.github/dependabot.yml` (commit 031eb305).
+
+Drafted closing comment for #21:
+
+> Closing: tailwind-variants 4 removes the `twMergeConfig` option, so `svelte-check` fails in apps/web (`'twMergeConfig' does not exist in type 'TVConfig'`, three call sites). The repo stays on 3.3.1. Semver-major updates of this package are now ignored in dependabot.yml; the upgrade will be done as a planned migration.
+
+### #13 adapter-static 3.0.10 to 3.0.11: verified facts
+
+- Failing step: install. Log: `ERR_PNPM_OUTDATED_LOCKFILE ... @sveltejs/adapter-static (lockfile: 3.0.10, manifest: 3.0.11)`. The PR changed only apps/web/package.json, not the lockfile.
+- It is also CONFLICTING/DIRTY. main already has `@sveltejs/adapter-static` 4.0.1 (Phase 16), so the PR targets a superseded 3.x line.
+- No ignore added: the repo is already on 4.x and Dependabot will not propose a downgrade.
+
+Drafted closing comment for #13:
+
+> Closing as obsolete: this repository is already on @sveltejs/adapter-static 4.0.1 (SvelteKit 3), so a 3.0.11 patch no longer applies. The PR also conflicts with main and its install step failed on an outdated lockfile.
+
+### Commits
+
+- 031eb305: tailwind-variants major ignore (dependabot.yml, supply-chain.test.ts pin and comment, RUNBOOK Dependabot policy, which runbook.test.ts requires to name every ignored package).
+- b8f109f6: Phase 19 IN-03, one-line regex assertion, mutation-checked. The 19-REVIEW.md disposition is updated.
+
+### Checks
+
+Scripts project 1,735 of 1,735 passed. `pnpm lint` exit 0 (1 pre-existing eslint warning, none in files touched here). `pnpm lint:workflows` exit 0 with no output: it really lints. `.tools/actionlint.exe` (1.7.12, the pinned version) exists, and `scripts/actionlint.mjs` exits 1 with an install hint if no binary resolves, so silence means zero findings, not a skip. `dependabot.yml` is not a workflow file and is not covered by it.
+
+### Pending owner approval
+
+- Close #21 with the comment above: pending.
+- Close #13 with the comment above: pending.
