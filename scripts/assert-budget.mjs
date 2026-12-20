@@ -68,6 +68,7 @@ function gzSum(dir, page, refs) {
 export function initialJs(dir, page) {
 	const html = readFileSync(join(dir, page), 'utf8');
 	const refs = [];
+	let boot = '';
 	for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
 		const href = attr(tag, 'href');
 		if (/^modulepreload$/i.test(attr(tag, 'rel') ?? '') && href) refs.push(decode(href));
@@ -78,7 +79,8 @@ export function initialJs(dir, page) {
 			refs.push(decode(src));
 			continue;
 		}
-		for (const [, target] of body.matchAll(/import\(\s*["']([^"']+\.js)["']\s*\)/g))
+		if (/__sveltekit_\w+\s*=/.test(body)) boot += body;
+		for (const [, target] of body.matchAll(/import\(\s*["'`]([^"'`]+\.js)["'`]\s*\)/g))
 			refs.push(target);
 	}
 	const root = resolve(dir);
@@ -86,6 +88,7 @@ export function initialJs(dir, page) {
 	const files = new Set([...new Set(refs)].map((r) => resolveRef(root, base, page, r)));
 	// Kit 3 loads the root layout (0), the root error node (1) and the route's node_ids up front.
 	const app = [...files].find((f) => /entry[\\/]app(\.[^\\/]*)?\.js$/.test(f));
+	if (boot && !app) throw new Error(`${page}: Kit boot script found but entry/app.js was not`);
 	if (app) {
 		const nodes = new Map(
 			[...readFileSync(app, 'utf8').matchAll(/import\(`\.\.\/nodes\/(\d+)\.([^`]+)`\)/g)].map(
@@ -95,11 +98,11 @@ export function initialJs(dir, page) {
 		if (nodes.size === 0) {
 			throw new Error(`${page}: Kit layout not recognised (entry/app.js has no node loaders)`);
 		}
-		const ids = [
-			0,
-			1,
-			...(/node_ids:\s*\[([^\]]*)\]/.exec(html)?.[1].match(/\d+/g) ?? []).map(Number)
-		];
+		const nodeIds = /\bnode_ids["']?\s*:\s*\[([^\]]*)\]/.exec(boot);
+		if (!nodeIds) {
+			throw new Error(`${page}: Kit layout not recognised (no node_ids in the boot script)`);
+		}
+		const ids = [0, 1, ...(nodeIds[1].match(/\d+/g) || []).map(Number)];
 		for (const id of ids) {
 			if (!nodes.has(id)) throw new Error(`${page}: node ${id} has no loader in entry/app.js`);
 			files.add(resolveRef(root, dirname(app), page, nodes.get(id)));

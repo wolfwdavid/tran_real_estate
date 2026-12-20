@@ -211,6 +211,48 @@ describe('initialJs Kit 3 boot closure', () => {
 	});
 });
 
+describe('initialJs WR-01 fail-closed boot parsing', () => {
+	const expected = BOOT;
+
+	test('WR-01: a backtick import() of the app chunk is followed, not skipped', () => {
+		const files = golden(Buffer.from('x'));
+		files['index.html'] = page('./').replace(
+			'import("./_app/immutable/entry/app.js")',
+			'import(`./_app/immutable/entry/app.js`)'
+		);
+		expect(files['index.html']).toContain('import(`./_app');
+		expect(initialJs(build(files), 'index.html')).toBe(expected);
+	});
+
+	test('WR-01: a quoted "node_ids" key still parses and counts its nodes', () => {
+		const files = golden(Buffer.from('x'));
+		files['index.html'] = page('./').replace('node_ids:', '"node_ids":');
+		expect(files['index.html']).toContain('"node_ids": [');
+		expect(initialJs(build(files), 'index.html')).toBe(expected);
+	});
+
+	test('WR-01: a Kit boot script with no entry/app chunk throws', () => {
+		const files = golden(Buffer.from('x'));
+		files['index.html'] = page('./').replace(
+			/\s*import\("\.\/_app\/immutable\/entry\/app\.js"\)/,
+			''
+		);
+		expect(files['index.html']).not.toContain('entry/app.js');
+		expect(() => initialJs(build(files), 'index.html')).toThrow(
+			'index.html: Kit boot script found but entry/app.js was not'
+		);
+	});
+
+	test('WR-01: a boot script with no node_ids throws, never an empty node list', () => {
+		const files = golden(Buffer.from('x'));
+		files['index.html'] = page('./').replace('node_ids: [0, 5], ', '');
+		expect(files['index.html']).not.toContain('node_ids');
+		expect(() => initialJs(build(files), 'index.html')).toThrow(
+			'index.html: Kit layout not recognised (no node_ids in the boot script)'
+		);
+	});
+});
+
 describe('initialCss', () => {
 	test('sums gzip sizes of link rel=stylesheet hrefs', () => {
 		const dir = build(golden(Buffer.from('x')));
