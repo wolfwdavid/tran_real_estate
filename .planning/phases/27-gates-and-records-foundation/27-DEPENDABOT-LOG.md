@@ -121,3 +121,28 @@ The owner approved each close separately on 2026-12-20. Both were closed with th
 
 Open after this plan: #29, #25, #11.
 
+## Push 3 (plans 27-10 and 27-11 records, tailwind-variants hold)
+
+Owner asked for the push on 2026-12-20. `pnpm audit:deps` clean and the scripts project 1,735 of 1,735 before it.
+
+| HEAD | ci run | Result | live-smoke run | Deployed `version.json` |
+| ---- | ------ | ------ | -------------- | ----------------------- |
+| `a85ee332` | 50670445138 | passed on root, sub and configured; deploy succeeded | 50673315683: attempt 1 failed 1 of 91, attempt 2 passed 91 of 91 | `a85ee332` |
+
+The first live-smoke attempt failed one test, `tests/smoke/pwa.smoke.ts:13` ("the service worker precache did not install", 20 s timeout), right after the deploy. A direct check of the live site then returned 200 for `service-worker.js` and all 341 precached assets, the push changed no app code, and a re-run of the failed job against the same deployed build passed 91 of 91. Read as post-deploy timing, not a regression. It is the second time a chained smoke has needed a re-run right after a deploy (see the CDN-429 note in PROJECT.md); the precache wait is a candidate for hardening.
+
+## PR #11: pnpm/action-setup 6.1.0 to 6.1.1 (plan 27-12)
+
+| Step | Fact |
+| ---- | ---- |
+| Diff | one `uses:` line in each of `ci.yml`, `extension-release.yml`, `live-smoke.yml` |
+| Pinned SHA | `73e46992e05b19abd31f2f3c20e0e7370d762115`; upstream annotated tag `v6.1.1` dereferences to the same commit |
+| Stale checks | the green run before the rebase was on base `6df24934` (2026-11-17) and was not counted |
+| Rebase | owner approved; `@dependabot rebase` posted; new head `9267a760` on base `d7992400` |
+| Fresh ci | run 50669421336 passed on root, sub and configured |
+| Gap accepted | main moved to `a85ee332` before the merge (dependabot.yml, a RUNBOOK paragraph, two script tests); owner chose to merge without a second rebase |
+| Merge | owner approved; squash-merged at head `9267a760` as `1c418eea`, 2026-12-20T20:09:01Z |
+| Post-merge ci | run 50673910613 passed; deploy succeeded |
+| Post-merge live-smoke | run 50677208658 passed |
+| Deployed | `version.json` = `1c418eea` |
+
