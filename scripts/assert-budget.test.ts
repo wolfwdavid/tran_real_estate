@@ -8,7 +8,17 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { afterAll, describe, expect, test } from 'vitest';
-import { BUDGET_BYTES, checkBudget, initialCss, initialJs } from './assert-budget.mjs';
+import {
+	BUDGET_BYTES,
+	CROSS_CHECK_EXEMPT,
+	CROSS_CHECK_ROUTES,
+	checkBudget,
+	initialCss,
+	initialJs,
+	payloadChunkErrors,
+	routeSetErrors
+} from './assert-budget.mjs';
+import type { Row } from './assert-budget.mjs';
 
 type Files = Record<string, string | Buffer>;
 
@@ -250,6 +260,69 @@ describe('initialJs WR-01 fail-closed boot parsing', () => {
 		expect(() => initialJs(build(files), 'index.html')).toThrow(
 			'index.html: Kit layout not recognised (no node_ids in the boot script)'
 		);
+	});
+});
+
+describe('WR-04 route-set check', () => {
+	const row = (route: string): Row => ({
+		route,
+		jsGz: 1,
+		cssGz: 1,
+		budget: BUDGET_BYTES,
+		result: 'PASS'
+	});
+	const all = [...CROSS_CHECK_ROUTES, ...CROSS_CHECK_EXEMPT].map((r) => row(`${r}index.html`));
+
+	test('WR-04: the cross-check list plus the exempt route is exactly the hard routes', () => {
+		expect(routeSetErrors(all)).toEqual([]);
+		expect(CROSS_CHECK_ROUTES).toHaveLength(11);
+	});
+
+	test('WR-04: a new hard-budget route that is in neither list is named', () => {
+		expect(routeSetErrors([...all, row('tools/new/index.html')])).toEqual([
+			'tools/new/: hard-budget route is not in CROSS_CHECK_ROUTES or CROSS_CHECK_EXEMPT'
+		]);
+	});
+
+	test('WR-04: a listed route missing from the build is named', () => {
+		expect(routeSetErrors(all.filter((r) => r.route !== 'tools/dscr/index.html'))).toEqual([
+			'tools/dscr/: listed in CROSS_CHECK_ROUTES but not a hard-budget route in the build'
+		]);
+	});
+
+	test('WR-04: report-only rows are ignored', () => {
+		const report: Row = { ...row('index.html'), budget: null, result: 'REPORT' };
+		expect(routeSetErrors([...all, report])).toEqual([]);
+	});
+});
+
+describe('WR-05 payload chunk check', () => {
+	const ERROR = 'Kit payload module is not its own chunk (see vite.config.ts shell group)';
+	const entry = (files: Files) => build(files);
+
+	test('WR-05: a payload chunk that start.js references passes', () => {
+		const dir = entry({
+			'_app/immutable/entry/payload.abc123.js': 'export const base = "";\n',
+			'_app/immutable/entry/start.def456.js': 'import { base } from "./payload.abc123.js";\n'
+		});
+		expect(payloadChunkErrors(dir)).toEqual([]);
+	});
+
+	test('WR-05: start.js that does not reference the payload chunk fails', () => {
+		const dir = entry({
+			'_app/immutable/entry/payload.abc123.js': 'export const base = "";\n',
+			'_app/immutable/entry/start.def456.js': 'import { base } from "../chunks/shell.js";\n'
+		});
+		expect(payloadChunkErrors(dir)).toEqual([ERROR]);
+	});
+
+	test('WR-05: no payload chunk fails', () => {
+		const dir = entry({ '_app/immutable/entry/start.def456.js': 'export {};\n' });
+		expect(payloadChunkErrors(dir)).toEqual([ERROR]);
+	});
+
+	test('WR-05: no entry directory fails', () => {
+		expect(payloadChunkErrors(entry({ 'index.html': '' }))).toEqual([ERROR]);
 	});
 });
 

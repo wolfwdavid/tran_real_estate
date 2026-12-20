@@ -15,4 +15,8 @@ export function checkBudget(
 	dir: string,
 	opts?: { limit?: number }
 ): { rows: Row[]; errors: string[] };
+export const CROSS_CHECK_ROUTES: string[];
+export const CROSS_CHECK_EXEMPT: string[];
+export function routeSetErrors(rows: Row[]): string[];
+export function payloadChunkErrors(root: string): string[];
 export function formatRows(rows: Row[]): string;

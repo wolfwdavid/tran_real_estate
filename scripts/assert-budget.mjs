@@ -185,6 +185,62 @@ export function checkBudget(dir, { limit = BUDGET_BYTES } = {}) {
 	return { rows, errors };
 }
 
+// The routes js-transfer.ts cross-checks against a real browser (WR-04). routeSetErrors fails the
+// gate when the hard-budget routes in a build drift from this list plus the exempt list.
+export const CROSS_CHECK_ROUTES = [
+	'tools/',
+	'tools/affordability/',
+	'tools/cap-rate/',
+	'tools/cash-on-cash/',
+	'tools/dscr/',
+	'for-investors/',
+	'for-renters/',
+	'for-agents/',
+	'feedback/',
+	'trust/',
+	'extension/'
+];
+// Its island is fetched from onMount, so a browser cross-check would flake; the oracle still gates it.
+export const CROSS_CHECK_EXEMPT = ['tools/fair-housing-checker/'];
+
+/**
+ * WR-04: every hard-budget route is either browser cross-checked or explicitly exempt, and every
+ * listed route exists in the build.
+ * @param {Row[]} rows
+ * @returns {string[]}
+ */
+export function routeSetErrors(rows) {
+	const hard = rows
+		.filter((r) => r.budget !== null)
+		.map((r) => r.route.replace(/index\.html$/, ''));
+	const listed = [...CROSS_CHECK_ROUTES, ...CROSS_CHECK_EXEMPT];
+	return [
+		...hard
+			.filter((r) => !listed.includes(r))
+			.map((r) => `${r}: hard-budget route is not in CROSS_CHECK_ROUTES or CROSS_CHECK_EXEMPT`),
+		...listed
+			.filter((r) => !hard.includes(r))
+			.map((r) => `${r}: listed in CROSS_CHECK_ROUTES but not a hard-budget route in the build`)
+	];
+}
+
+/**
+ * WR-05: Kit's payload module must stay its own chunk (start.js imports it before init()). When the
+ * shell group swallows it, `version`/`base` are undefined and every error page reloads forever.
+ * @param {string} root
+ * @returns {string[]}
+ */
+export function payloadChunkErrors(root) {
+	const error = 'Kit payload module is not its own chunk (see vite.config.ts shell group)';
+	const entry = join(root, '_app', 'immutable', 'entry');
+	if (!existsSync(entry)) return [error];
+	const names = readdirSync(entry);
+	const payload = names.find((n) => /^payload\.[^.]+\.js$/.test(n));
+	const start = names.find((n) => /^start\.[^.]+\.js$/.test(n));
+	if (!payload || !start) return [error];
+	return readFileSync(join(entry, start), 'utf8').includes(`./${payload}`) ? [] : [error];
+}
+
 /** The table the CLI prints. */
 export function formatRows(rows) {
 	const lines = [['route', 'JS gz KB', 'CSS gz KB', 'budget', 'result']];
@@ -219,6 +275,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	if (requireTools && hardRows === 0) {
 		errors.push(`${dir}: no tools pages found (--require-tools)`);
 	}
+	if (requireTools) errors.push(...routeSetErrors(rows));
+	errors.push(...payloadChunkErrors(dir));
 	if (errors.length) {
 		console.error(`Budget assertion failed (${errors.length}):\n- ` + errors.join('\n- '));
 		process.exit(1);
