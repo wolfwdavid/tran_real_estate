@@ -344,6 +344,9 @@ never skips waiting, so a used profile keeps serving the previous build's HTML a
 decision B (Phase 13), re-evaluated in Phase 14/16. If a major PR for one of these is open from
 before the ignore list landed, close it by hand with a comment naming Phase 16.
 
+`tailwind-variants` majors are also ignored (plan 27-11): v4 removes the `twMergeConfig` option that three call sites in
+`apps/web/src/lib` use, so the major needs a code migration first.
+
 `svelte` is also held at 5.58.0 or lower (`versions: ['>=5.58.1']`, Phase 19 D-01): 5.58.1 and later add about
 3.9 KB gzip to every route (measured in `19-RESEARCH.md`) and the JS budget has no room for it. See
 [JS budget](#js-budget) for how to lift the hold.
