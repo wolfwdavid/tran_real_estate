@@ -14,7 +14,8 @@
 // phase directories there, so the per-phase files are searched under .planning/phases/*/ AND
 // .planning/milestones/**. Each phase 01..12 must be found exactly once; the per-file counts in
 // EXPECTED_COUNTS are the recorded truth if a file moves.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
@@ -93,8 +94,44 @@ function isEmptyEvidence(evidence: string): boolean {
 	return evidence === '' || evidence === '—' || evidence === '-';
 }
 
+interface GitProbe {
+	isShallow: () => boolean;
+	commitExists: (sha: string) => boolean;
+}
+
+const realGit: GitProbe = {
+	isShallow: () =>
+		execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: ROOT })
+			.toString()
+			.trim() === 'true',
+	commitExists: (sha) => {
+		try {
+			execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: ROOT, stdio: 'ignore' });
+			return true;
+		} catch {
+			return false;
+		}
+	}
+};
+
+/** A passed row's evidence must hold a checkable pointer: prose alone is not evidence (DEBT-16). */
+export function hasPointer(evidence: string, git: GitProbe = realGit): boolean {
+	for (const m of evidence.matchAll(/docs\/launch-proof\/[^\s`),;]+/g)) {
+		if (existsSync(join(ROOT, m[0]))) return true;
+	}
+	if (/\/actions\/runs\/\d{6,}/.test(evidence)) return true;
+	// 7-40 hex only: word boundaries reject a 64-hex SHA256; the lookbehind rejects one cut short by an ellipsis.
+	const shas = [...evidence.matchAll(/(?<!SHA256[:= ]*)\b[0-9a-f]{7,40}\b/g)].map((m) => m[0]);
+	// The CI build job checks out at depth 1, so existence is only checked in a full clone.
+	return shas.some((sha) => git.isShallow() || git.commitExists(sha));
+}
+
 /** Every rule the ledger must satisfy, as human-readable problems (empty when the ledger is sound). */
-export function ledgerProblems(rows: LedgerRow[], originIds: string[]): string[] {
+export function ledgerProblems(
+	rows: LedgerRow[],
+	originIds: string[],
+	git: GitProbe = realGit
+): string[] {
 	const problems: string[] = [];
 
 	// L ids contiguous and unique.
@@ -142,6 +179,9 @@ export function ledgerProblems(rows: LedgerRow[], originIds: string[]): string[]
 		}
 		const passed = r.result.startsWith('passed');
 		if (passed && isEmptyEvidence(r.evidence)) problems.push(`${r.id}: passed without evidence`);
+		if (passed && !isEmptyEvidence(r.evidence) && !hasPointer(r.evidence, git)) {
+			problems.push(`${r.id}: passed without an evidence pointer`);
+		}
 		if (passed && parts.includes('smoke') && !r.evidence.includes('/actions/runs/')) {
 			problems.push(`${r.id}: smoke row passed without a live-smoke run link`);
 		}
@@ -326,7 +366,9 @@ describe('planted ledger defects are caught', () => {
 
 	test('a passed smoke row without a run link fails', () => {
 		const rows = parseLedger(readLedger()).map((r) =>
-			r.id === 'L01' ? { ...r, result: 'passed 2026-10-30', evidence: 'looked fine' } : r
+			r.id === 'L01'
+				? { ...r, result: 'passed 2026-10-30', evidence: 'docs/launch-proof/2026-10-30/README.md' }
+				: r
 		);
 		expect(ledgerProblems(rows, originIds)).toEqual([
 			'L01: smoke row passed without a live-smoke run link'
@@ -338,6 +380,59 @@ describe('planted ledger defects are caught', () => {
 			r.id === 'L04' ? { ...r, result: 'passed 2026-10-30', evidence: '—' } : r
 		);
 		expect(ledgerProblems(rows, originIds)).toEqual(['L04: passed without evidence']);
+	});
+});
+
+describe('evidence pointer rule', () => {
+	const row = (id: string, evidence: string) =>
+		parseLedger(readLedger()).map((r) =>
+			r.id === id ? { ...r, result: 'passed 2026-10-30', evidence } : r
+		);
+	const never: GitProbe = {
+		isShallow: () => true,
+		commitExists: () => {
+			throw new Error('existence must be skipped in a shallow repository');
+		}
+	};
+	const pointerless = ['L04: passed without an evidence pointer'];
+
+	test('prose, a missing proof path and a short run id fail', () => {
+		for (const evidence of [
+			'looked fine',
+			'docs/launch-proof/2026-10-30/no-such-file.png',
+			'https://github.com/o/r/actions/runs/123'
+		]) {
+			expect(ledgerProblems(row('L04', evidence), originIds)).toEqual(pointerless);
+		}
+	});
+
+	test('an existing proof path or a long run id passes', () => {
+		for (const evidence of [
+			'docs/launch-proof/2026-10-30/README.md',
+			'https://github.com/o/r/actions/runs/44534979713'
+		]) {
+			expect(ledgerProblems(row('L04', evidence), originIds)).toEqual([]);
+		}
+	});
+
+	test('a SHA256 or a bare 64-hex token is not a commit pointer', () => {
+		const sha256 = 'ec756e6d15fbca83ed5e0a69d7d34b60a0f0ee48ddb13a88a239cb680197ee27';
+		for (const evidence of [`zip SHA256 ${sha256}`, `zip ${sha256}`, 'SHA256 ec756e6d…ee27']) {
+			expect(ledgerProblems(row('L04', evidence), originIds, never)).toEqual(pointerless);
+		}
+	});
+
+	test('a real commit passes and a well-shaped missing one fails in a full clone', () => {
+		const full: GitProbe = { isShallow: () => false, commitExists: realGit.commitExists };
+		const head = execFileSync('git', ['rev-parse', '--short=10', 'HEAD'], { cwd: ROOT })
+			.toString()
+			.trim();
+		expect(ledgerProblems(row('L04', `commit ${head}`), originIds, full)).toEqual([]);
+		expect(ledgerProblems(row('L04', 'commit 1234567'), originIds, full)).toEqual(pointerless);
+	});
+
+	test('a shallow repository skips the existence check and accepts the shape', () => {
+		expect(ledgerProblems(row('L04', 'commit 1234567'), originIds, never)).toEqual([]);
 	});
 });
 
