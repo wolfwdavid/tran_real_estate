@@ -370,7 +370,8 @@ test('axe: each figure, a dropped-rows deal and a figure that is not available',
 	await save(page);
 	await openGrid(page);
 	await expect(page.locator('[data-grid-dropped]')).toContainText('below 0%');
-	await expect(rowCount(page)).not.toHaveCount(9);
+	await expect(rowCount(page)).toHaveCount(7);
+	await expect(savedCell(page)).toHaveCount(1);
 	await expectNoAxeViolations(page, 'dropped rows 375');
 
 	// Nothing down, no closing costs, no repairs: cash-on-cash has no cash invested to divide by.
