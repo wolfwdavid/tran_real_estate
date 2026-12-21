@@ -29,6 +29,10 @@ export interface SummaryModel {
 	anyDatesEntered: boolean;
 }
 
+/** "3 properties · 12 units" for the sheet header; counts do not depend on the hide choice. */
+export const summarySubtitle = (properties: readonly ViewProperty[], today: string): string =>
+	buildSummary(properties, today, false).subtitle;
+
 export function buildSummary(
 	properties: readonly ViewProperty[],
 	today: string,

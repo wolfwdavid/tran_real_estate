@@ -6,6 +6,8 @@
 	import { onMount, tick } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import Printer from '@lucide/svelte/icons/printer';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import { useModeSource } from '../data/investor-port';
 	import { announce, Button } from '#lib/features/shared/data/platform-ui.ts';
 	import { getDeal } from '../deals/dealsRepo';
@@ -235,7 +237,21 @@
 			{c.PAGE_TITLE}
 		</h1>
 		{#if visible.state !== 'loading'}
-			<Button data-add-property onclick={openAdd} bind:ref={addBtnEl}>{c.ADD_PROPERTY}</Button>
+			<div class="flex flex-wrap gap-2">
+				<Button data-add-property onclick={openAdd} bind:ref={addBtnEl}>{c.ADD_PROPERTY}</Button>
+				{#if visible.state === 'real' || visible.state === 'sample'}
+					<!-- eslint-disable svelte/no-navigation-without-resolve -- href is built from resolve() -->
+					<a
+						data-print-summary
+						href="{resolve('print/portfolio/')}{visible.state === 'sample' ? '?sample=1' : ''}"
+						class={buttonVariants({ variant: 'outline' }) + ' gap-2'}
+					>
+						<Printer class="size-4" aria-hidden="true" />
+						Print summary
+					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				{/if}
+			</div>
 		{/if}
 	</div>
 	<p class="mt-2 text-base leading-[1.6] text-foreground">{c.PAGE_LEAD}</p>
