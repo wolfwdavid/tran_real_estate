@@ -142,7 +142,7 @@ Plans:
 
 **Wave 4** *(blocked on Wave 3 completion)*
 
-- [ ] 28-04-PLAN.md — Summary model, copy, 25-property fixture, LeaseEnds prop, PortfolioSummary table
+- [x] 28-04-PLAN.md — Summary model, copy, 25-property fixture, LeaseEnds prop, PortfolioSummary table
 
 **Wave 5** *(blocked on Wave 4 completion)*
 
@@ -257,7 +257,7 @@ Plans:
 | 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
-| 28. Investor Depth | v1.4 | 3/6 | In Progress|  |
+| 28. Investor Depth | v1.4 | 4/6 | In Progress|  |
 | 29. FMR Data v2 | v1.4 | 0/TBD | Not started | - |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |
