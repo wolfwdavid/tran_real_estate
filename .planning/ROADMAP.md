@@ -74,7 +74,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 
 **Owner-dependent marker:** a success criterion tagged **[OWNER]** cannot be completed by Claude alone (device checks, the Umami account and repo variables, approving pushes and the tag, downloading HUD workbooks). No phase may mark an owner-only UAT row passed; only the owner sets row status.
 
-- [ ] **Phase 27: Gates and Records Foundation** - Fail-closed budget oracle, evidence-required UAT ledger, README route pin, debt records, Dependabot decisions
+- [x] **Phase 27: Gates and Records Foundation** - Fail-closed budget oracle, evidence-required UAT ledger, README route pin, debt records, Dependabot decisions (completed 2026-12-21)
 - [ ] **Phase 28: Investor Depth** - Rate-by-rent sensitivity grid and dated portfolio print summary
 - [ ] **Phase 29: FMR Data v2** - Lazy whole-file SAFMR and history data, size and staleness gate, smaller FMR file, one-command refresh
 - [ ] **Phase 30: FMR Consumers** - SAFMR line, five-year history table, Market Snapshot FMR block
@@ -108,7 +108,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 - [x] 27-11-PLAN.md - Dependabot: close #21 and #13, tailwind-variants ignore and pin
 - [x] 27-12-PLAN.md - Dependabot: #11 (pnpm/action-setup), rebase and merge approvals
 - [x] 27-13-PLAN.md - Dependabot: #25 (actions/setup-node), rebase and merge approvals
-- [ ] 27-14-PLAN.md - Dependabot: #29 whole, final disposition table
+- [x] 27-14-PLAN.md - Dependabot: #29 whole, final disposition table
 
 ### Phase 28: Investor Depth
 **Goal**: An investor can see how a saved deal moves across rate and rent, and print a dated portfolio summary
@@ -209,7 +209,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 | 24. Investor Sensitivity Sliders | v1.3 | 7/7 | Complete    | 2026-12-18 |
 | 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
-| 27. Gates and Records Foundation | v1.4 | 13/14 | In Progress|  |
+| 27. Gates and Records Foundation | v1.4 | 14/14 | Complete   | 2026-12-21 |
 | 28. Investor Depth | v1.4 | 0/TBD | Not started | - |
 | 29. FMR Data v2 | v1.4 | 0/TBD | Not started | - |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
