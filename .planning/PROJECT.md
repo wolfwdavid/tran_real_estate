@@ -191,6 +191,16 @@ Validated in v1.3 Portal Features (Phases 22-26, closed 2026-12-18, live 2026-12
 - ✓ INV-10..INV-14 — Owned portfolio: add, edit, remove or "Mark as owned", per-property results, totals, debt and equity, lease ends, and backup export and import with older backups still importing (Dexie version 8) — v1.3 (Phase 25)
 - ✓ DATA-06..DATA-09 — HUD Fair Market Rent as a separately labelled, caveated line from a static same-origin file (no HUD call, no token, no RentCast call), with a build-failing staleness check and a one-command yearly refresh — v1.3 (Phase 26)
 
+**Validated in v1.4 (Phase 27: Gates and Records Foundation)**
+
+- ✓ DEBT-10 — The budget oracle fails closed (unparsed boot scripts, a route missing from its list, a merged payload chunk), the browser cross-check tolerance is 0, and the analytics-on build must ship exactly one tracker chunk; the 2,048 B headroom applies to page code and page code plus the tracker stays within 60 KB (owner decision D-06) — v1.4 (Phase 27)
+- ✓ DEBT-11 — Phase 26 review items IN-01..IN-07 each fixed or closed with a reason; the HUD non-endorsement sentence is visible without opening the note — v1.4 (Phase 27; IN-03 and IN-04 folded into Phase 29)
+- ✓ DEBT-12 — The README Routes table lists all 48 routes and a test pins it to the route registry in both directions — v1.4 (Phase 27)
+- ✓ DEBT-13 — Phase 18 to 21 record items each fixed, closed or carried with a recorded reason — v1.4 (Phase 27; several info items are carried, not fixed)
+- ✓ DEBT-14 — The affordability slider's once-only guard is mutation-proven, with a behavioural browser test and a source pin on the wiring — v1.4 (Phase 27)
+- ✓ DEBT-15 — Every Dependabot PR open at phase start merged or closed with a reason on fresh gate runs: #11, #25, #29 merged; #21, #13 closed; tailwind-variants majors held — v1.4 (Phase 27)
+- ✓ DEBT-16 — A "passed" UAT ledger row needs a checkable pointer (`commit <sha>`, a proof file, or this repo's run URL); row L91 reset to pending by the owner — v1.4 (Phase 27; a shallow clone checks only the shape of a commit pointer)
+
 ### Active
 
 **Platform (shared)**
@@ -278,6 +288,8 @@ Validated in v1.3 Portal Features (Phases 22-26, closed 2026-12-18, live 2026-12
 
 Archive: `.planning/milestones/v1.3-ROADMAP.md`, `v1.3-REQUIREMENTS.md`, `v1.3-MILESTONE-AUDIT.md`, `v1.2-ROADMAP.md`, `v1.2-REQUIREMENTS.md`, `v1.2-MILESTONE-AUDIT.md`, `v1.1-ROADMAP.md`, `v1.1-REQUIREMENTS.md`, `v1.1-MILESTONE-AUDIT.md`, `v1.0-ROADMAP.md`, `v1.0-REQUIREMENTS.md`, `v1.0-MILESTONE-AUDIT.md`; summary in `.planning/MILESTONES.md`; lessons in `.planning/RETROSPECTIVE.md` and `tasks/lessons.md`.
 
+**Phase 27 complete (2026-12-21).** The gates for v1.4 are hardened and the carried debt is closed or honestly deferred; verification passed 5 of 5 criteria and the site is live at `f664cf89` (ci 50725237767, live-smoke 50728115003). Dependencies were updated by Dependabot #29 (SvelteKit 3.5.3, Vite 8.4.4, Playwright 1.66.0; Svelte held at 5.58.0). Open after the phase: the tightest gated route, `tools/affordability/` on the analytics-on build, has 332 B of page-code margin; the landing page `index.html` is not a gated route and sits 165 B under 60 KB with the tracker; Dependabot #30 is undecided; the stack table in `CLAUDE.md` lists the pre-#29 versions. Next: Phase 28 (Investor Depth).
+
 ## Current Milestone: v1.4 Debt Closure and Depth
 
 **Goal:** Close the debt carried from v1.2 and v1.3 and deepen the investor, renter and agent tools with the features already written down as v2 requirements. Phase numbering continues at Phase 27.
@@ -363,6 +375,9 @@ From the v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the exis
 | HUD figures are never labelled "fair rent" or "market rent" and never scored against the RentCast estimate | HUD FMR is a 40th-percentile voucher-program benchmark; a comparison would mislead and raises a steering risk | ✓ Phase 26 |
 | Calendar export has no demo for keyless visitors; sample tasks are excluded | Product call at the milestone audit (W2): an exported sample event would land in a real calendar | ✓ Phase 23; — Pending a demo decision |
 | Close v1.3 with nine device or account UAT rows deferred | The owner delegated the UAT on 2026-12-18; rows that could be checked were passed or accepted at the recommended default, the rest stay open and are not passes | ✓ v1.3 (open debt) |
+| Tracker counted against the hard 60 KB limit only (D-06) | With the tracker counted against the 2,048 B margin, four tool pages were 59 to 627 B over; no small trim exists and SvelteKit needs the preload helper on every page. The 60 KB limit is unchanged | ✓ Phase 27 |
+| UAT ledger row L91 reset from passed to pending | The only record was a written note with no capture | ✓ Phase 27 (owner, 2026-12-19); re-run with a capture in Phase 33 |
+| Hold tailwind-variants at 3.x | Version 4 removes `twMergeConfig`, used at three call sites | ✓ Phase 27; upgrade is a planned migration |
 
 ## Evolution
 
@@ -382,4 +397,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-19 after starting the v1.4 milestone*
+*Last updated: 2026-12-21 after Phase 27*
