@@ -71,12 +71,13 @@
 		announce(announceMetric(m));
 	}
 
-	// Centre the saved column in the visible area right of the pinned column, once, without animation.
+	// Centre the saved column in the visible area right of the pinned column, once per table element
+	// (the table is re-created when the metric has no figure and back), without animation.
 	let region = $state<HTMLElement | null>(null);
-	let centred = false;
+	let centredFor: HTMLElement | null = null;
 	$effect(() => {
-		if (!region || centred) return;
-		centred = true;
+		if (!region || centredFor === region) return;
+		centredFor = region;
 		const col = region.querySelector<HTMLElement>('[data-grid-saved-col]');
 		const pinned = region.querySelector<HTMLElement>('thead th');
 		if (!col || !pinned) return;
