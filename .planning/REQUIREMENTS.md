@@ -10,7 +10,7 @@ Owner decisions at scoping (2026-12-19): monetization deferred; reminders on the
 ### Investor
 
 - [x] **INV-15**: Investor can view a rate-by-rent sensitivity grid for a saved deal, one metric at a time, where the baseline cell equals the saved analysis exactly
-- [ ] **INV-16**: The grid is a real table that works with a screen reader and at phone width, marks the baseline in text, and never ranks cells or calls one "best"
+- [x] **INV-16**: The grid is a real table that works with a screen reader and at phone width, marks the baseline in text, and never ranks cells or calls one "best"
 - [ ] **INV-17**: Investor can print a dated portfolio summary with totals and the not-advice disclaimer, with no property row split across pages
 - [ ] **INV-18**: A portfolio summary printed from sample data carries a visible "Sample data" banner
 
@@ -84,7 +84,7 @@ Which phases cover which requirements. Roadmap created 2026-12-19.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | INV-15 | Phase 28 | Complete |
-| INV-16 | Phase 28 | Pending |
+| INV-16 | Phase 28 | Complete |
 | INV-17 | Phase 28 | Pending |
 | INV-18 | Phase 28 | Pending |
 | AGT-10 | Phase 31 | Pending |
