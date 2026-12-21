@@ -97,7 +97,9 @@ for (const [route, c] of Object.entries(CONTRACT)) {
 		const nav = page.getByRole('navigation', { name: 'Investor', exact: true });
 		if (c.current === undefined) {
 			await expect(nav).toHaveCount(0);
-			await expect(page.getByRole('link', { name: c.back ?? 'Back to memo' })).toBeVisible();
+			await expect(
+				page.getByRole('link', { name: c.back ?? 'Back to memo' }).first()
+			).toBeVisible();
 			return;
 		}
 		await expect(nav.getByRole('link')).toHaveText([
