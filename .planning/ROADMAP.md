@@ -75,7 +75,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 **Owner-dependent marker:** a success criterion tagged **[OWNER]** cannot be completed by Claude alone (device checks, the Umami account and repo variables, approving pushes and the tag, downloading HUD workbooks). No phase may mark an owner-only UAT row passed; only the owner sets row status.
 
 - [x] **Phase 27: Gates and Records Foundation** - Fail-closed budget oracle, evidence-required UAT ledger, README route pin, debt records, Dependabot decisions (completed 2026-12-21)
-- [ ] **Phase 28: Investor Depth** - Rate-by-rent sensitivity grid and dated portfolio print summary
+- [x] **Phase 28: Investor Depth** - Rate-by-rent sensitivity grid and dated portfolio print summary (completed 2026-12-21)
 - [ ] **Phase 29: FMR Data v2** - Lazy whole-file SAFMR and history data, size and staleness gate, smaller FMR file, one-command refresh
 - [ ] **Phase 30: FMR Consumers** - SAFMR line, five-year history table, Market Snapshot FMR block
 - [ ] **Phase 31: Calendar Depth** - Agent export reminders and a keyless sample-data calendar try-out
@@ -150,7 +150,7 @@ Plans:
 
 **Wave 6** *(blocked on Wave 5 completion)*
 
-- [ ] 28-06-PLAN.md — Portfolio print e2e with page-break and privacy mutation proof, phase gate
+- [x] 28-06-PLAN.md — Portfolio print e2e with page-break and privacy mutation proof, phase gate
 
 **UI hint**: yes
 
@@ -257,7 +257,7 @@ Plans:
 | 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
-| 28. Investor Depth | v1.4 | 5/6 | In Progress|  |
+| 28. Investor Depth | v1.4 | 6/6 | Complete   | 2026-12-21 |
 | 29. FMR Data v2 | v1.4 | 0/TBD | Not started | - |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |
