@@ -745,7 +745,7 @@
 					aria-hidden="true"
 				/>
 			</summary>
-			<div class="grid gap-4 px-4 pb-4 sm:px-6 sm:pb-6">
+			<div class="grid grid-cols-[minmax(0,1fr)] gap-4 px-4 pb-4 sm:px-6 sm:pb-6">
 				{#if gridGate.kind !== null}
 					<p data-grid-gate={gridGate.kind} class="text-body text-foreground">{gridGate.text}</p>
 				{:else if gridFailed}

@@ -136,7 +136,7 @@
 			aria-labelledby="grid-title"
 			aria-describedby="grid-axes"
 			data-grid-region
-			class="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+			class="relative overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 		>
 			<table data-grid-table class="w-full border-separate border-spacing-0">
 				<caption class="sr-only">{caption(metric)}</caption>
