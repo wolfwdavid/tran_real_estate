@@ -16,7 +16,7 @@
 // EXPECTED_COUNTS are the recorded truth if a file moves.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -94,36 +94,94 @@ function isEmptyEvidence(evidence: string): boolean {
 	return evidence === '' || evidence === 'â€”' || evidence === '-';
 }
 
-interface GitProbe {
+export interface GitProbe {
 	isShallow: () => boolean;
 	commitExists: (sha: string) => boolean;
 }
 
-const realGit: GitProbe = {
-	isShallow: () =>
-		execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: ROOT })
-			.toString()
-			.trim() === 'true',
-	commitExists: (sha) => {
-		try {
-			execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: ROOT, stdio: 'ignore' });
-			return true;
-		} catch {
-			return false;
+/**
+ * A git probe over `run` (git arguments in, stdout out). It never throws and spawns git at most once
+ * per question: any git error (git missing, not a repository, dubious ownership, non-zero exit) makes
+ * isShallow() true, i.e. existence cannot be verified and only the shape of a pointer is checked.
+ */
+export function makeGit(run: (args: string[]) => string): GitProbe {
+	let shallow: boolean | undefined;
+	const seen = new Map<string, boolean>();
+	return {
+		isShallow: () => {
+			if (shallow === undefined) {
+				try {
+					shallow = run(['rev-parse', '--is-shallow-repository']).trim() === 'true';
+				} catch {
+					shallow = true;
+				}
+			}
+			return shallow;
+		},
+		commitExists: (sha) => {
+			let ok = seen.get(sha);
+			if (ok === undefined) {
+				try {
+					run(['cat-file', '-e', `${sha}^{commit}`]);
+					ok = true;
+				} catch {
+					ok = false;
+				}
+				seen.set(sha, ok);
+			}
+			return ok;
 		}
-	}
-};
+	};
+}
 
-/** A passed row's evidence must hold a checkable pointer: prose alone is not evidence (DEBT-16). */
-export function hasPointer(evidence: string, git: GitProbe = realGit): boolean {
-	for (const m of evidence.matchAll(/docs\/launch-proof\/[^\s`),;]+/g)) {
-		if (existsSync(join(ROOT, m[0]))) return true;
+const realGit = makeGit((args) =>
+	execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString()
+);
+
+const PROOF_DIR = join(ROOT, 'docs', 'launch-proof');
+const PROOF_PATH = /docs\/launch-proof\/[^\s`),;]+/g;
+/** A run of THIS repository; 6+ digits keeps a truncated id out. */
+export const RUN_URL = /https:\/\/github\.com\/wolfwdavid\/tran_real_estate\/actions\/runs\/\d{6,}/;
+// The commit keyword (or this repo's /commit/ URL) must directly precede the hex token, so a bare
+// hex-looking word, a date, a count, `sha256 <hex>` or a second hash in the cell is never a commit.
+// The token needs a digit and a letter (rejects 20261030 and defaced) and is 7-40 hex (not a SHA-256).
+const COMMIT =
+	/(?<![\w-])(?:[Cc]ommit\s+|https:\/\/github\.com\/wolfwdavid\/tran_real_estate\/commit\/)(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])([0-9a-f]{7,40})(?![\w-])/g;
+
+/** An existing FILE under docs/launch-proof/ after normalisation: no directories, no `..` escapes. */
+function isProofFile(rel: string): boolean {
+	const p = resolve(ROOT, rel);
+	if (!p.startsWith(PROOF_DIR + sep)) return false;
+	try {
+		return statSync(p).isFile();
+	} catch {
+		return false;
 	}
-	if (/\/actions\/runs\/\d{6,}/.test(evidence)) return true;
-	// 7-40 hex only: word boundaries reject a 64-hex SHA256; the lookbehind rejects one cut short by an ellipsis.
-	const shas = [...evidence.matchAll(/(?<!SHA256[:= ]*)\b[0-9a-f]{7,40}\b/g)].map((m) => m[0]);
-	// The CI build job checks out at depth 1, so existence is only checked in a full clone.
-	return shas.some((sha) => git.isShallow() || git.commitExists(sha));
+}
+
+/**
+ * A passed row's evidence must hold a checkable pointer: prose alone is not evidence (DEBT-16).
+ * Valid forms: a file under docs/launch-proof/; a run URL of this repository; `commit <sha>` or this
+ * repo's /commit/<sha> URL. In a shallow clone (CI's build job, depth 1) or when git cannot answer,
+ * a commit pointer is checked for shape only; a full clone also verifies the commit exists.
+ */
+export function hasPointer(evidence: string, git: GitProbe = realGit): boolean {
+	for (const m of evidence.matchAll(PROOF_PATH)) if (isProofFile(m[0])) return true;
+	if (RUN_URL.test(evidence)) return true;
+	const shas = [...evidence.matchAll(COMMIT)].map((m) => m[1]);
+	if (shas.length === 0) return false;
+	try {
+		if (git.isShallow()) return true;
+	} catch {
+		return true;
+	}
+	return shas.some((sha) => {
+		try {
+			return git.commitExists(sha);
+		} catch {
+			return true;
+		}
+	});
 }
 
 /** Every rule the ledger must satisfy, as human-readable problems (empty when the ledger is sound). */
@@ -182,7 +240,7 @@ export function ledgerProblems(
 		if (passed && !isEmptyEvidence(r.evidence) && !hasPointer(r.evidence, git)) {
 			problems.push(`${r.id}: passed without an evidence pointer`);
 		}
-		if (passed && parts.includes('smoke') && !r.evidence.includes('/actions/runs/')) {
+		if (passed && parts.includes('smoke') && !RUN_URL.test(r.evidence)) {
 			problems.push(`${r.id}: smoke row passed without a live-smoke run link`);
 		}
 	}
@@ -388,49 +446,154 @@ describe('evidence pointer rule', () => {
 		parseLedger(readLedger()).map((r) =>
 			r.id === id ? { ...r, result: 'passed 2026-10-30', evidence } : r
 		);
+	// A shallow clone checks the SHAPE of a commit pointer only; it must never look up history.
 	const never: GitProbe = {
 		isShallow: () => true,
 		commitExists: () => {
 			throw new Error('existence must be skipped in a shallow repository');
 		}
 	};
+	// A full clone in which every commit exists / none does.
+	const full = (exists: (sha: string) => boolean): GitProbe => ({
+		isShallow: () => false,
+		commitExists: exists
+	});
 	const pointerless = ['L04: passed without an evidence pointer'];
+	const problems = (evidence: string, git: GitProbe = never) =>
+		ledgerProblems(row('L04', evidence), originIds, git);
+	const REPO = 'https://github.com/wolfwdavid/tran_real_estate';
+	const sha256 = 'ec756e6d15fbca83ed5e0a69d7d34b60a0f0ee48ddb13a88a239cb680197ee27';
 
-	test('prose, a missing proof path and a short run id fail', () => {
-		for (const evidence of [
-			'looked fine',
-			'docs/launch-proof/2026-10-30/no-such-file.png',
-			'https://github.com/o/r/actions/runs/123'
-		]) {
-			expect(ledgerProblems(row('L04', evidence), originIds)).toEqual(pointerless);
+	test('prose and a missing proof path fail', () => {
+		for (const evidence of ['looked fine', 'docs/launch-proof/2026-10-30/no-such-file.png']) {
+			expect(problems(evidence)).toEqual(pointerless);
 		}
 	});
 
-	test('an existing proof path or a long run id passes', () => {
+	test('proof paths: only an existing FILE inside docs/launch-proof/ counts', () => {
 		for (const evidence of [
 			'docs/launch-proof/2026-10-30/README.md',
-			'https://github.com/o/r/actions/runs/44534979713'
+			'see `docs/launch-proof/2026-10-30/README.md`, done'
 		]) {
-			expect(ledgerProblems(row('L04', evidence), originIds)).toEqual([]);
+			expect(problems(evidence)).toEqual([]);
+		}
+		for (const evidence of [
+			'docs/launch-proof/', // the directory itself
+			'docs/launch-proof/2026-10-30/', // a directory
+			'docs/launch-proof/2026-10-30', // a directory, no slash
+			'docs/launch-proof/../../README.md', // traversal to an existing file
+			'docs/launch-proof/2026-10-30/../../../README.md',
+			'docs/launch-proof/..\\..\\README.md' // backslash traversal
+		]) {
+			expect(problems(evidence), evidence).toEqual(pointerless);
 		}
 	});
 
-	test('a SHA256 or a bare 64-hex token is not a commit pointer', () => {
-		const sha256 = 'ec756e6d15fbca83ed5e0a69d7d34b60a0f0ee48ddb13a88a239cb680197ee27';
-		for (const evidence of [`zip SHA256 ${sha256}`, `zip ${sha256}`, 'SHA256 ec756e6dâ€¦ee27']) {
-			expect(ledgerProblems(row('L04', evidence), originIds, never)).toEqual(pointerless);
+	test('run pointers: a run of THIS repository with 6+ digits only', () => {
+		expect(problems(`${REPO}/actions/runs/44534979713`)).toEqual([]);
+		for (const evidence of [
+			'https://github.com/o/r/actions/runs/44534979713', // another repository
+			'https://github.com/wolfwdavid/other/actions/runs/44534979713',
+			`${REPO}/actions/runs/123`, // short id
+			`${REPO}/actions/runs/`, // no id
+			'run 44534979713', // bare id
+			`${REPO}x/actions/runs/44534979713`,
+			'https://evilgithub.com/wolfwdavid/tran_real_estate/actions/runs/44534979713'
+		]) {
+			expect(problems(evidence), evidence).toEqual(pointerless);
 		}
 	});
 
-	test('an existing commit passes and a well-shaped missing one fails in a full clone', () => {
-		// Stubbed lookup: CI checks out at depth 1, where real git cannot see the ledger's commits.
-		const full: GitProbe = { isShallow: () => false, commitExists: (sha) => sha !== '1234567' };
-		expect(ledgerProblems(row('L04', 'commit abcdef0123'), originIds, full)).toEqual([]);
-		expect(ledgerProblems(row('L04', 'commit 1234567'), originIds, full)).toEqual(pointerless);
+	test('commit pointers: `commit <sha>` or this repo /commit/ URL, shape-checked in a shallow clone', () => {
+		for (const evidence of [
+			'commit 74c799e0',
+			'Commit abcdef0123',
+			`${REPO}/commit/74c799e0aa`,
+			'tag on 6df2493; commit f1dd1607 and the build'
+		]) {
+			expect(problems(evidence), evidence).toEqual([]);
+		}
+	});
+
+	test('non-commits are rejected even though they look like hex', () => {
+		for (const evidence of [
+			'deadbeef',
+			'20261030',
+			'defaced',
+			'44534979713 users',
+			'tested by 1234567 users',
+			'74c799e0', // a bare 7-40 hex token, no keyword
+			'sha 74c799e0',
+			'commit deadbeef', // no digit
+			'commit 20261030', // no letter
+			'commit defaced',
+			'commit 123', // too short
+			'commit 74c799e0aa74c799e0aa74c799e0aa74c799e0aa1', // 41 hex
+			`zip SHA256 ${sha256}`,
+			`zip ${sha256}`,
+			`commit ${sha256}`,
+			`sha256 ${sha256}`,
+			`sha256 ${sha256.slice(0, 8)}`,
+			`SHA-256 ${sha256.slice(0, 8)}`,
+			'sha256 ec756e6d…ee27',
+			'SHA256 ec756e6d…ee27',
+			'uncommit 74c799e0',
+			'commit sha256 74c799e0',
+			'other/commit/74c799e0aa' // a URL of no repository we trust
+		]) {
+			expect(problems(evidence), evidence).toEqual(pointerless);
+		}
+	});
+
+	test('a second hash in the same cell is not mistaken for a commit', () => {
+		const onlyFirst = full((sha) => sha === '74c799e0');
+		expect(problems('commit 74c799e0, then bbbbbbb1', onlyFirst)).toEqual([]);
+		// The unkeyed second hash is never looked up, so it cannot rescue a missing first commit.
+		expect(problems('commit 1234abc, then 74c799e0', onlyFirst)).toEqual(pointerless);
+		expect(problems('SHA256 aaaaaaa1, bbbbbbb1', never)).toEqual(pointerless);
+	});
+
+	test('a full clone verifies the commit exists', () => {
+		const exists = full((sha) => sha !== '12345a7');
+		expect(problems('commit abcdef0123', exists)).toEqual([]);
+		expect(problems('commit 12345a7', exists)).toEqual(pointerless);
+		// A well-shaped but missing commit does not satisfy the row; another valid pointer does.
+		expect(problems(`commit 12345a7; ${REPO}/actions/runs/44534979713`, exists)).toEqual([]);
 	});
 
 	test('a shallow repository skips the existence check and accepts the shape', () => {
-		expect(ledgerProblems(row('L04', 'commit 1234567'), originIds, never)).toEqual([]);
+		expect(problems('commit 12345a7')).toEqual([]);
+	});
+
+	test('WR-04: a probe that throws means "cannot verify": shape only, never a throw', () => {
+		const boom = (): never => {
+			throw new Error('git: dubious ownership');
+		};
+		expect(problems('commit 12345a7', { isShallow: boom, commitExists: boom })).toEqual([]);
+		expect(problems('commit 12345a7', { isShallow: () => false, commitExists: boom })).toEqual([]);
+		// Shape is still enforced when git is broken.
+		expect(problems('deadbeef', { isShallow: boom, commitExists: boom })).toEqual(pointerless);
+	});
+
+	test('WR-04: makeGit never throws, asks git once, and memoises commit lookups', () => {
+		const calls: string[] = [];
+		const ok = makeGit((args) => {
+			calls.push(args[0]);
+			if (args[0] === 'rev-parse') return 'false\n';
+			if (args[2].startsWith('aaaaaaa')) throw new Error('missing');
+			return '';
+		});
+		expect([ok.isShallow(), ok.isShallow(), ok.isShallow()]).toEqual([false, false, false]);
+		expect([ok.commitExists('bbbbbbb1'), ok.commitExists('bbbbbbb1')]).toEqual([true, true]);
+		expect([ok.commitExists('aaaaaaa1'), ok.commitExists('aaaaaaa1')]).toEqual([false, false]);
+		expect(calls).toEqual(['rev-parse', 'cat-file', 'cat-file']);
+
+		const broken = makeGit(() => {
+			throw new Error('spawn git ENOENT');
+		});
+		expect(broken.isShallow()).toBe(true);
+		expect(() => broken.commitExists('abcdef01')).not.toThrow();
+		expect(hasPointer('commit abcdef01', broken)).toBe(true);
 	});
 });
 
