@@ -186,18 +186,20 @@ test('25 properties: page-break CSS and a multi-page PDF', async ({ page }) => {
 		return {
 			rows,
 			thead: getComputedStyle(document.querySelector('[data-summary-table] thead')!).display,
-			totalsKeep: totals.classList.contains('print-keep'),
 			totalsBreak: getComputedStyle(totals).breakInside
 		};
 	});
 	expect(css.rows).toHaveLength(N);
 	expect(css.rows.filter((v) => v !== 'avoid')).toEqual([]);
 	expect(css.thead).toBe('table-header-group');
-	expect(css.totalsKeep).toBe(true);
 	expect(css.totalsBreak).toBe('avoid');
 
 	const pdf = await page.pdf({ preferCSSPageSize: true });
-	const pages = Number(/\/Count\s+(\d+)/.exec(pdf.toString('latin1'))?.[1] ?? 0);
+	// Page-tree nodes each carry a /Count; the root holds the total, so take the largest.
+	const pages = Math.max(
+		0,
+		...[...pdf.toString('latin1').matchAll(/\/Count\s+(\d+)/g)].map((m) => Number(m[1]))
+	);
 	expect(pages).toBeGreaterThan(1);
 	// Budget: measured 8 pages for 25 properties (Chromium, 2026-12-21, root, 2 workers); 10 keeps
 	// a 25% margin and still fails if a row-per-page layout (25+) ever appears.
