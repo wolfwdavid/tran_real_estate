@@ -19,7 +19,7 @@
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CircleDot from '@lucide/svelte/icons/circle-dot';
 	import Eraser from '@lucide/svelte/icons/eraser';
-	import { parseMoneyInput } from '@tran/core/finance';
+	import { leverAvailability, parseMoneyInput, type DealInputs } from '@tran/core/finance';
 	import { NOT_AVAILABLE, usd } from '@tran/core/format';
 	import {
 		announce,
@@ -38,6 +38,8 @@
 	import { dealName, formToDealData } from './deal-data';
 	import { clearDraft, createAutosaver, readDraft, writeDraft } from './draftRepo';
 	import ExpenseLines from './ExpenseLines.svelte';
+	import { GATE_NOTES, GRID_TITLE, LOAD_FAILED, LOADING } from './grid-copy';
+	import { loadGrid } from './load-grid';
 	import FieldSource from './FieldSource.svelte';
 	import {
 		bpsToText,
@@ -53,6 +55,7 @@
 	import SensitivityPanel from './SensitivityPanel.svelte';
 	import { SensitivityState } from './sensitivity-state.svelte';
 	import { sampleDealCopy } from './sample-deal';
+	import { disabledReason } from './sensitivity-format';
 	import UnitToggle from './UnitToggle.svelte';
 
 	interface Props {
@@ -122,6 +125,46 @@
 	$effect(() => {
 		const id = setInterval(() => (now = Date.now()), 30_000);
 		return () => clearInterval(id);
+	});
+
+	// Rate and rent grid (28-03): a lazy disclosure under the two columns. Built only from the saved
+	// deal's inputs (s.parsed.inputs), never from the what-if overrides; the unsaved gate covers "form
+	// differs from saved". The chunk is requested once, when the row is open and the grid can show.
+	let GridComponent = $state<Awaited<ReturnType<typeof loadGrid>>['default'] | null>(null);
+	let gridOpen = $state(false);
+	let gridFailed = $state(false);
+	let gridLoadRequested = false; // plain on purpose: one import attempt per page life (D-16)
+	const gridGate = $derived.by(
+		():
+			| { kind: 'not-saved' | 'unsaved' | 'unavailable'; text: string }
+			| { kind: null; inputs: DealInputs } => {
+			if (!s.dealId) return { kind: 'not-saved', text: GATE_NOTES['not-saved'] };
+			if (s.unsaved) return { kind: 'unsaved', text: GATE_NOTES.unsaved };
+			const inputs = s.parsed.inputs;
+			if (!inputs || !s.analysis)
+				return {
+					kind: 'unavailable',
+					text: `${GATE_NOTES['unavailable-lead']} ${disabledReason('field-error')}`
+				};
+			const a = leverAvailability(inputs);
+			const bad = !a.rent.ok ? a.rent : !a.rate.ok ? a.rate : null;
+			if (bad && !bad.ok)
+				return {
+					kind: 'unavailable',
+					text: `${GATE_NOTES['unavailable-lead']} ${disabledReason(bad.reason)}`
+				};
+			return { kind: null, inputs };
+		}
+	);
+	$effect(() => {
+		if (!gridOpen || gridGate.kind !== null || gridLoadRequested) return;
+		gridLoadRequested = true;
+		loadGrid()
+			.then((m) => (GridComponent = m.default))
+			.catch(() => {
+				gridFailed = true;
+				announce(LOAD_FAILED);
+			});
 	});
 
 	const err = (key: FieldKey) => {
@@ -684,6 +727,40 @@
 			</div>
 		</div>
 	</div>
+	<section
+		data-rate-rent-grid
+		aria-labelledby="grid-title"
+		class="mt-8 rounded-lg border border-border bg-card"
+	>
+		<details
+			class="group"
+			ontoggle={(e) => (gridOpen = (e.currentTarget as HTMLDetailsElement).open)}
+		>
+			<summary
+				class="flex min-h-11 cursor-pointer touch-manipulation items-center justify-between gap-2 rounded-lg px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-6"
+			>
+				<h2 id="grid-title" class="text-body font-semibold text-foreground">{GRID_TITLE}</h2>
+				<ChevronDown
+					class="size-4 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-150"
+					aria-hidden="true"
+				/>
+			</summary>
+			<div class="grid gap-4 px-4 pb-4 sm:px-6 sm:pb-6">
+				{#if gridGate.kind !== null}
+					<p data-grid-gate={gridGate.kind} class="text-body text-foreground">{gridGate.text}</p>
+				{:else if gridFailed}
+					<p data-grid-failed class="flex items-start gap-2 text-label text-foreground">
+						<CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+						<span>{LOAD_FAILED}</span>
+					</p>
+				{:else if GridComponent}
+					<GridComponent inputs={gridGate.inputs} />
+				{:else}
+					<p data-grid-loading class="text-label text-muted-foreground">{LOADING}</p>
+				{/if}
+			</div>
+		</details>
+	</section>
 {/if}
 
 <style>
