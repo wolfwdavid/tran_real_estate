@@ -131,7 +131,7 @@ test('not saved: the gate note shows and no grid chunk is requested', async ({ p
 	await summary(page).click();
 	await expect(gate(page, 'not-saved')).toBeVisible();
 	await expect(region(page)).toHaveCount(0);
-	await page.waitForTimeout(300);
+	await page.waitForLoadState('networkidle'); // every request has settled; the body match below stays as the check
 	expect(await chunks()).toBe(0);
 });
 
@@ -208,7 +208,7 @@ test('lazy chunk: none before the row opens, none when not saved, exactly one on
 }) => {
 	const chunks = countGridChunk(page);
 	await savedSample(page);
-	await page.waitForTimeout(500);
+	await page.waitForLoadState('networkidle');
 	expect(await chunks()).toBe(0);
 	await openGrid(page);
 	expect(await chunks()).toBe(1);
