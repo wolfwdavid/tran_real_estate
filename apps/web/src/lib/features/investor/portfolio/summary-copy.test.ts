@@ -20,6 +20,7 @@ describe('builders', () => {
 const SAMPLES: Record<string, unknown[][]> = {
 	documentTitle: [['2026-12-21']],
 	propertyLabel: [[1], [12]],
+	unitLabel: [[1], [3]],
 	unitsCell: [[3, 4]],
 	lastEntered: [['2026-12-12']],
 	subtitle: [

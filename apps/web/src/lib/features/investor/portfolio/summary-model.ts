@@ -1,6 +1,7 @@
 // Portfolio summary model: pure rows for the printed table, built from buildPortfolioView so no
-// figure is derived here (D-12). One label map feeds the table and the lease list (D-14), and
-// free-text fields beyond the label are never read.
+// figure is derived here (D-12). One label map feeds the table and the lease list (D-14). The free
+// text it reads is the property address and name and each unit label; hide mode replaces all three
+// with numbers (properties and units by position). Notes and other free text are never read.
 import type { LeaseEnd, PortfolioTotals } from '@tran/core/finance';
 import { buildPortfolioView, type ViewProperty } from './portfolio-view';
 import { localToday } from './dates';
@@ -45,6 +46,9 @@ export function buildSummary(
 			hide ? c.propertyLabel(i + 1) : p.address.trim() || p.name
 		])
 	);
+	const unitPos = new Map(
+		properties.flatMap((p) => p.units.map((u, i) => [`${p.id}:${u.id}`, i + 1] as const))
+	);
 	const rows = view.cards.map(({ property: p, figures: f }): SummaryRow => ({
 		id: p.id,
 		label: labels.get(p.id) ?? '',
@@ -59,7 +63,11 @@ export function buildSummary(
 	return {
 		rows,
 		totals: view.totals,
-		leaseItems: view.leaseEnds.map((l) => ({ ...l, propertyName: labels.get(l.propertyId) ?? '' })),
+		leaseItems: view.leaseEnds.map((l) => ({
+			...l,
+			propertyName: labels.get(l.propertyId) ?? '',
+			label: hide ? c.unitLabel(unitPos.get(`${l.propertyId}:${l.unitId}`) ?? 0) : l.label
+		})),
 		subtitle: c.subtitle(view.totals.propertyCount, view.totals.unitsTotal),
 		anyDatesEntered: view.anyDatesEntered
 	};

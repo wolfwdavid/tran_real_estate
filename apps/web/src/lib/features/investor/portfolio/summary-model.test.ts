@@ -58,6 +58,22 @@ describe('buildSummary', () => {
 		expect(JSON.stringify(buildSummary(props, TODAY, false))).not.toContain('Secret Note');
 	});
 
+	test('hidden mode replaces a free-text unit label with its position, shown mode keeps it', () => {
+		const addr = '9 Larkspur Way #2';
+		const props = sample.map((p) => ({
+			...p,
+			units: p.units.map((u, i) => ({ ...u, label: `${addr} ${p.id} ${i}` }))
+		}));
+		const hidden = buildSummary(props, TODAY, true);
+		expect(JSON.stringify(hidden)).not.toContain('Larkspur');
+		expect(hidden.leaseItems.length).toBeGreaterThan(0);
+		for (const l of hidden.leaseItems) {
+			const p = props.find((x) => x.id === l.propertyId)!;
+			expect(l.label).toBe(`Unit ${p.units.findIndex((u) => u.id === l.unitId) + 1}`);
+		}
+		expect(JSON.stringify(buildSummary(props, TODAY, false))).toContain('Larkspur');
+	});
+
 	test('missing markers and last-entered text', () => {
 		const m = buildSummary(sample, TODAY, false);
 		expect(m.rows[1]!.loanBalanceCents).toBeNull();

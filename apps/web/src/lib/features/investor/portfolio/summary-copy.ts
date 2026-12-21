@@ -17,8 +17,9 @@ export const SAMPLE_ROW = 'Sample data: invented properties and figures';
 
 export const HIDE_LABEL = 'Hide addresses';
 export const HIDE_HELPER =
-	'Replaces each address and property name with "Property 1", "Property 2" and so on, here and on paper. This choice is not saved.';
+	'Replaces each address and property name with "Property 1", "Property 2" and so on, and each unit name with "Unit 1", "Unit 2", here and on paper. This choice is not saved.';
 export const propertyLabel = (n: number): string => `Property ${n}`;
+export const unitLabel = (n: number): string => `Unit ${n}`;
 export const ANNOUNCE_HIDDEN = 'Addresses hidden. Properties are numbered.';
 export const ANNOUNCE_SHOWN = 'Addresses shown.';
 

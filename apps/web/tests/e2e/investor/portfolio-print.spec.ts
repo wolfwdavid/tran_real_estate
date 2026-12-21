@@ -73,7 +73,8 @@ async function seedProperties(page: Page, n: number): Promise<void> {
 						propertyType: units > 1 ? 'multi-family' : 'single-family',
 						units: Array.from({ length: units }, (_, u) => ({
 							id: `5a3b1e00-0000-4000-8800-${String((i + 1) * 10 + u).padStart(12, '0')}`,
-							label: `Unit ${u + 1}`,
+							// Address-like unit label: hide mode must not print it (CR-01).
+							label: `9 Larkspur Way #${u + 1}`,
 							rentCents: 90_000 + ((i + u) % 5) * 12_000,
 							occupied: (i + u) % 5 !== 0,
 							leaseEnd: (i + u) % 5 === 0 ? null : '2027-01-31'
@@ -216,6 +217,7 @@ test('hide addresses: no name or address in body text, title or URL; numbered la
 		address(i),
 		`${3100 + i * 7} Quillon`
 	]).flat();
+	leaks.push('Larkspur');
 
 	// Screen media, then print media: addresses shown first.
 	const bodyText = () => page.evaluate(() => document.body.innerText);
@@ -241,7 +243,7 @@ test('hide addresses: no name or address in body text, title or URL; numbered la
 	const leaseLabels = await page.locator('[data-lease-row]').allInnerTexts();
 	expect(leaseLabels.length).toBeGreaterThan(0);
 	for (const l of leaseLabels) {
-		expect(l).toMatch(/Property \d+/);
+		expect(l).toMatch(/Property \d+, Unit \d+/);
 		expect(l).not.toContain('Quillon');
 		expect(l).not.toContain('Zephyr');
 	}
