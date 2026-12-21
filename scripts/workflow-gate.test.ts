@@ -246,7 +246,7 @@ describe('quality matrix', () => {
 			"if: matrix.target == 'root'\n        run: node scripts/assert-budget.mjs apps/web/build --require-tools\n"
 		);
 		expect(quality).toContain(
-			"if: matrix.target == 'configured'\n        run: node scripts/assert-budget.mjs apps/web/build-configured --require-tools\n"
+			"if: matrix.target == 'configured'\n        run: node scripts/assert-budget.mjs apps/web/build-configured --require-tools --expect-tracker\n"
 		);
 		expect(count(quality, 'scripts/assert-budget.mjs')).toBe(2);
 		// Never on the sub leg and never via matrix.build_dir (that would include build-sub).

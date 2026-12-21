@@ -8,7 +8,7 @@
 // Tracker rule (shared by both specs): the analytics tracker chunk is the one build chunk containing
 // the string "/api/send" (the beacon endpoint in lib/analytics/beacon.ts). It is imported late and is
 // not counted by the oracle, so it is the one explicitly allowed uncounted file: found by name in the
-// served build, asserted at most 1,024 B gz, subtracted from the measured figure for the exact
+// served build, asserted at most TRACKER_MAX_GZ (1,024 B) gz, subtracted from the measured figure for the exact
 // comparison (tolerance 0). The two limit rules (page code under the headroom line; page code plus
 // tracker at or under the limit) come from routeLimitErrors, the same function the oracle gate uses.
 import { devices, expect, test, type Browser } from '@playwright/test';
@@ -21,7 +21,9 @@ import {
 	CROSS_CHECK_EXEMPT,
 	CROSS_CHECK_ROUTES,
 	initialJs,
-	routeLimitErrors
+	routeLimitErrors,
+	TRACKER_MAX_GZ,
+	trackerChunkNames
 } from '../../../../../scripts/assert-budget.mjs';
 import { compareTransfer } from '../../../../../scripts/lib/transfer-compare.mjs';
 import { beaconTag, resetBeacons } from './beacons';
@@ -60,11 +62,16 @@ const jsFiles = (dir: string, sub: string) => {
 	return existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.js')) : [];
 };
 
-/** File name of the analytics tracker chunk in the build, or undefined when the build has none. */
-export const findTracker = (dir: string) =>
-	jsFiles(dir, 'chunks').find((f) =>
-		readFileSync(join(dir, '_app', 'immutable', 'chunks', f), 'utf8').includes('/api/send')
-	);
+/**
+ * File name of the analytics tracker chunk in the build, or undefined when it ships none. More than
+ * one match throws (same rule as the oracle: never measure "the first" and leave the rest uncapped).
+ */
+export const findTracker = (dir: string): string | undefined => {
+	const names = trackerChunkNames(dir);
+	if (names.length > 1)
+		throw new Error(`${names.length} tracker chunks in ${dir}: ${names.join(', ')}`);
+	return names[0];
+};
 
 /** File name of the root error node (nodes/1.*.js), which the oracle counts on every route. */
 export function errorNodeName(dir: string): string {
@@ -113,6 +120,11 @@ export function budgetTransferTests(project: 'root' | 'configured', dir: string)
 		if (tracker && testInfo.project.name === project) await resetBeacons(request, collector, tag);
 	});
 
+	test('the build ships the tracker exactly when the project requires it', () => {
+		test.skip(test.info().project.name !== project, `${project} build only`);
+		expect(tracker !== undefined, `tracker chunk in ${dir}`).toBe(project === 'configured');
+	});
+
 	test('the derived route list is CROSS_CHECK_ROUTES', () => {
 		test.skip(test.info().project.name !== project, `${project} build only`);
 		expect([...gated].sort()).toEqual([...CROSS_CHECK_ROUTES].sort());
@@ -131,7 +143,7 @@ export function budgetTransferTests(project: 'root' | 'configured', dir: string)
 			if (tracker) {
 				const gz = [...files].find(([p]) => p.endsWith(`/${tracker}`))?.[1];
 				expect(gz, `tracker chunk ${tracker} fetched`).toBeDefined();
-				expect(gz!, 'tracker chunk gz bytes').toBeLessThanOrEqual(1024);
+				expect(gz!, 'tracker chunk gz bytes').toBeLessThanOrEqual(TRACKER_MAX_GZ);
 				measured -= gz!;
 			}
 			const { ok, diff } = compareTransfer({ oracle, measured });

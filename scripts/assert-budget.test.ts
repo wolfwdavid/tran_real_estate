@@ -338,10 +338,34 @@ describe('WR-03 tracker size and headroom', () => {
 		'_app/immutable/chunks/trk.js': t
 	});
 
-	test('a build with no tracker chunk reports null and passes', () => {
+	test('a build with no tracker chunk reports null and passes when no tracker is expected', () => {
 		const dir = build(golden(Buffer.from('x')));
 		expect(findTrackerGz(dir)).toBeNull();
 		expect(checkBudget(dir).errors).toEqual([]);
+	});
+
+	test('WR-01: a build with no tracker chunk fails when a tracker is expected', () => {
+		const dir = build(golden(Buffer.from('x')));
+		expect(checkBudget(dir, { expectTracker: true }).errors).toEqual([
+			`${dir}: no tracker chunk (no chunk contains /api/send) but --expect-tracker is set`
+		]);
+	});
+
+	test('WR-01: an expected tracker that is present passes', () => {
+		const dir = build(withTracker(tracker(10)));
+		expect(checkBudget(dir, { expectTracker: true }).errors).toEqual([]);
+	});
+
+	test('WR-01: two chunks containing /api/send fail, with or without the expectation', () => {
+		const dir = build({
+			...withTracker(tracker(10)),
+			'_app/immutable/chunks/trk2.js': tracker(10)
+		});
+		const err = 'chunks contain /api/send (trk.js, trk2.js); expected one tracker';
+		expect(() => findTrackerGz(dir)).toThrow(`2 ${err}`);
+		for (const expectTracker of [false, true]) {
+			expect(checkBudget(dir, { expectTracker }).errors).toEqual([`2 ${err}`]);
+		}
 	});
 
 	test('a 2 KB tracker chunk fails its own cap', () => {

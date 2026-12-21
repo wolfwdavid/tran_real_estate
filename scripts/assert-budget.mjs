@@ -144,19 +144,34 @@ export function initialCss(dir, page) {
 }
 
 /**
+ * File names of every build chunk containing the beacon endpoint "/api/send" (the tracker).
+ * @param {string} dir
+ * @returns {string[]}
+ */
+export function trackerChunkNames(dir) {
+	const chunks = join(dir, '_app', 'immutable', 'chunks');
+	if (!existsSync(chunks)) return [];
+	return readdirSync(chunks)
+		.filter((f) => f.endsWith('.js') && readFileSync(join(chunks, f)).includes('/api/send'))
+		.sort();
+}
+
+/**
  * gzip -9 size of the analytics tracker chunk in a build, or null when it ships none (root build).
+ * More than one matching chunk throws: measuring "the first" would leave the others uncapped.
  * @param {string} dir
  * @returns {number | null}
  */
 export function findTrackerGz(dir) {
-	const chunks = join(dir, '_app', 'immutable', 'chunks');
-	if (!existsSync(chunks)) return null;
-	for (const f of readdirSync(chunks)) {
-		if (!f.endsWith('.js')) continue;
-		const body = readFileSync(join(chunks, f));
-		if (body.includes('/api/send')) return gzipSync(body, { level: 9 }).length;
+	const names = trackerChunkNames(dir);
+	if (names.length > 1) {
+		throw new Error(
+			`${names.length} chunks contain /api/send (${names.join(', ')}); expected one tracker`
+		);
 	}
-	return null;
+	if (names.length === 0) return null;
+	const body = readFileSync(join(dir, '_app', 'immutable', 'chunks', names[0]));
+	return gzipSync(body, { level: 9 }).length;
 }
 
 const kb = (bytes) => (bytes / 1024).toFixed(1);
@@ -200,16 +215,26 @@ export function routeLimitErrors(route, jsGz, trackerGz, limit = BUDGET_BYTES) {
 /**
  * Measures every gated and reported route.
  * @param {string} dir
- * @param {{ limit?: number }} [opts]
+ * @param {{ limit?: number; expectTracker?: boolean }} [opts] expectTracker: the build must ship a tracker chunk
  * @returns {{ rows: Row[]; errors: string[] }}
  */
-export function checkBudget(dir, { limit = BUDGET_BYTES } = {}) {
+export function checkBudget(dir, { limit = BUDGET_BYTES, expectTracker = false } = {}) {
 	/** @type {Row[]} */
 	const rows = [];
 	/** @type {string[]} */
 	const errors = [];
 	if (!existsSync(dir)) return { rows, errors: [`${dir}: build directory missing`] };
-	const trackerGz = findTrackerGz(dir);
+	let trackerGz = null;
+	try {
+		trackerGz = findTrackerGz(dir);
+	} catch (e) {
+		errors.push(e.message);
+	}
+	if (expectTracker && trackerGz === null && !errors.length) {
+		errors.push(
+			`${dir}: no tracker chunk (no chunk contains /api/send) but --expect-tracker is set`
+		);
+	}
 	if (trackerGz !== null && trackerGz > TRACKER_MAX_GZ) {
 		errors.push(`tracker chunk is ${trackerGz} B gz, over TRACKER_MAX_GZ (${TRACKER_MAX_GZ})`);
 	}
@@ -313,7 +338,8 @@ export function formatRows(rows) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-	const usage = 'usage: node scripts/assert-budget.mjs <dir> [--json <file>] [--require-tools]';
+	const usage =
+		'usage: node scripts/assert-budget.mjs <dir> [--json <file>] [--require-tools] [--expect-tracker]';
 	const args = process.argv.slice(2);
 	const j = args.indexOf('--json');
 	const jsonFile = j === -1 ? undefined : args[j + 1];
@@ -323,7 +349,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 	}
 	const requireTools = args.includes('--require-tools');
 	const dir = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--json') ?? 'build';
-	const { rows, errors } = checkBudget(dir);
+	const { rows, errors } = checkBudget(dir, { expectTracker: args.includes('--expect-tracker') });
 	if (rows.length) console.log(formatRows(rows));
 	if (jsonFile) writeFileSync(jsonFile, JSON.stringify(rows, null, '\t') + '\n');
 	const hardRows = rows.filter((r) => r.budget !== null).length;

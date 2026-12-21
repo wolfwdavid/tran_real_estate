@@ -13,6 +13,7 @@ export interface Row {
 }
 export function initialJs(dir: string, page: string): number;
 export function initialCss(dir: string, page: string): number;
+export function trackerChunkNames(dir: string): string[];
 export function findTrackerGz(dir: string): number | null;
 export function routeLimitErrors(
 	route: string,
@@ -22,7 +23,7 @@ export function routeLimitErrors(
 ): string[];
 export function checkBudget(
 	dir: string,
-	opts?: { limit?: number }
+	opts?: { limit?: number; expectTracker?: boolean }
 ): { rows: Row[]; errors: string[] };
 export const CROSS_CHECK_ROUTES: string[];
 export const CROSS_CHECK_EXEMPT: string[];

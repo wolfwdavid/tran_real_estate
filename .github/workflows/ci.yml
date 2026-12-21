@@ -140,7 +140,7 @@ jobs:
         run: node scripts/assert-budget.mjs apps/web/build --require-tools
       - name: JS budget (analytics-on build)
         if: matrix.target == 'configured'
-        run: node scripts/assert-budget.mjs apps/web/build-configured --require-tools
+        run: node scripts/assert-budget.mjs apps/web/build-configured --require-tools --expect-tracker
       # --fail-on-flaky-tests: a test that passes only on its CI retry fails the job (TEST-03).
       - name: E2E + axe
         run: pnpm --filter web exec playwright test --project=${{ matrix.target }} --fail-on-flaky-tests
