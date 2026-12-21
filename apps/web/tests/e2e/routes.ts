@@ -97,7 +97,7 @@ export const PRINT = 'print/';
 /** The Market Snapshot printout (Phase 9): reads ?id= in onMount; linked as ?id=sample from the hub. */
 export const PRINT_SNAPSHOT = 'print/snapshot/';
 /** The chrome-free `(print)` surfaces: no header, portal switcher or footer. */
-export const PRINT_ROUTES = [PRINT, 'print/memo/', PRINT_SNAPSHOT] as const;
+export const PRINT_ROUTES = [PRINT, 'print/memo/', PRINT_SNAPSHOT, 'print/portfolio/'] as const;
 export const isPrintRoute = (r: string): boolean => r.startsWith('print/');
 export const ROUTES: readonly string[] = [
 	...MARKETING_ROUTES,

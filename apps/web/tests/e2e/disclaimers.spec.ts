@@ -87,6 +87,12 @@ export const DISCLAIMER_CHECKS: readonly DisclaimerCheck[] = [
 		scope: 'page'
 	},
 	{
+		name: 'portfolio summary printout',
+		route: 'print/portfolio/?sample=1',
+		text: 'This summary was prepared with Tran Real Estate Tools, a software tool. It is not investment, legal, or tax advice, and Tran is not a real estate brokerage.',
+		scope: 'page'
+	},
+	{
 		name: 'fair-rent check',
 		route: 'renter/listing/?id=SAMPLE-74201-R017 (sample data)',
 		text: 'Estimates can be wrong. Use them as one input when you talk to the listing contact.',
@@ -216,6 +222,15 @@ test(`${TITLE}investor memo printout`, async ({ page }) => {
 	await expectCarries(sheet, check('investor memo printout').text);
 	// The short form sits at the top of the sheet too.
 	await expect(sheet.locator('header')).toContainText('Not investment, legal, or tax advice.');
+});
+
+test(`${TITLE}portfolio summary printout`, async ({ page }) => {
+	await open(page, 'print/portfolio/?sample=1');
+	await expect(page.locator('[data-ready]')).toBeVisible();
+	const sheet = page.locator('article.print-sheet');
+	await expectCarries(sheet, check('portfolio summary printout').text);
+	await expect(sheet.locator('header')).toContainText('Not investment, legal, or tax advice.');
+	await expect(page.getByRole('banner')).toHaveCount(0);
 });
 
 test(`${TITLE}fair-rent check`, async ({ page }) => {

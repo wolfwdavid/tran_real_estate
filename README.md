@@ -225,6 +225,7 @@ either direction. `csp:assert` checks every HTML file of each build:
 | `/print/`                      | Chrome-free print surface                                                                            |
 | `/print/memo/`                 | Chrome-free memo printout (`?id=&memo=`), print or save as PDF                                       |
 | `/print/snapshot/`             | Chrome-free Market Snapshot printout (`?id=`), print or save as PDF                                  |
+| `/print/portfolio/`            | Chrome-free portfolio summary printout (`?sample=1` for sample data), print or save as PDF           |
 
 Adding or removing a page means updating three lists as well: `apps/web/tests/e2e/routes.ts`
 (a drift test fails if the build and the list disagree), `EXPECTED_PAGES` in

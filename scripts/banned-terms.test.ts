@@ -366,7 +366,8 @@ describe('Phase 7 investor-scoped phrases (07-UI-SPEC Copywriting Contract)', ()
 		expect(INVESTOR_SCOPES).toEqual(
 			expect.arrayContaining([
 				'apps/web/src/routes/(app)/investor/',
-				'apps/web/src/routes/(print)/print/memo/'
+				'apps/web/src/routes/(print)/print/memo/',
+				'apps/web/src/routes/(print)/print/portfolio/'
 			])
 		);
 		expect(SCOPE).toEqual(
@@ -392,7 +393,8 @@ describe('Phase 7 investor-scoped phrases (07-UI-SPEC Copywriting Contract)', ()
 			'apps/web/src/lib/features/shared/print/x.svelte',
 			'apps/web/src/lib/features/shared/nav/x.svelte',
 			'apps/web/src/routes/(app)/investor/+page.svelte',
-			'apps/web/src/routes/(print)/print/memo/+page.svelte'
+			'apps/web/src/routes/(print)/print/memo/+page.svelte',
+			'apps/web/src/routes/(print)/print/portfolio/+page.svelte'
 		]) {
 			withTree({ [rel]: '<p>This one is a cash cow.</p>\n' }, (dir) => {
 				expect(collectFiles(dir)).toEqual([rel]);

@@ -11,6 +11,7 @@ test.each([
 	['/(app)/setup/rentcast', '/setup/rentcast/'],
 	['/(app)/(nested)/agent/studio', '/agent/studio/'],
 	['/(print)/print/snapshot', '/print/snapshot/'],
+	['/(print)/print/portfolio', '/print/portfolio/'],
 	['/for-renters', '/for-renters/'],
 	['/for-renters/', '/for-renters/']
 ] as const)('canonicalPath(%s) === %s', (routeId, expected) => {

@@ -76,6 +76,8 @@ export const EXPECTED_PAGES = [
 	'agent/studio/reel/index.html',
 	'agent/studio/snapshot/index.html',
 	'print/snapshot/index.html',
+	// Phase 28: the portfolio summary printout.
+	'print/portfolio/index.html',
 	// Phase 10: the free tools hub and calculators, the feedback form, the guided RentCast setup,
 	// and the SEO / share-card files every build must ship (10-07..10-18).
 	'tools/index.html',

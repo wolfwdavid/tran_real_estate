@@ -93,6 +93,7 @@ export const RENTER_BANNED = [
 export const INVESTOR_SCOPES = [
 	'apps/web/src/routes/(app)/investor/',
 	'apps/web/src/routes/(print)/print/memo/',
+	'apps/web/src/routes/(print)/print/portfolio/',
 	'apps/web/src/lib/features/investor/',
 	'apps/web/src/lib/features/shared/markets/',
 	'apps/web/src/lib/features/shared/print/',

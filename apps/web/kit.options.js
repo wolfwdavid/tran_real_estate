@@ -47,6 +47,7 @@ export default {
 			// them however later plans render those links (09-UI-SPEC Planner Note 11).
 			'/agent/studio/',
 			'/print/snapshot/',
+			'/print/portfolio/',
 			// The guided key setup (10-16) is linked only from the guide's client-rendered tour step;
 			// Settings links it statically from 10-18 on.
 			'/setup/rentcast/'

@@ -40,13 +40,13 @@
 				const rows = isSample ? buildSampleProperties(now) : await listProperties();
 				if (disposed) return;
 				today = now;
-				document.title = c.documentTitle(now);
 				if (rows.length === 0) {
 					view = 'not-found';
 					return;
 				}
 				properties = rows;
 				sample = isSample;
+				document.title = c.documentTitle(now);
 				view = 'ready';
 				await tick();
 				document.querySelector<HTMLButtonElement>('[data-print-button]')?.focus();

@@ -28,7 +28,7 @@ import { expectLiveMode } from '../support/seed';
 
 test.use(INVESTOR_TEST_OPTIONS);
 
-const CONTRACT: Record<string, { h1: string; title: string; current?: string }> = {
+const CONTRACT: Record<string, { h1: string; title: string; current?: string; back?: string }> = {
 	'investor/': {
 		h1: 'Investor portal',
 		title: 'Investor portal: Tran Real Estate Tools',
@@ -74,12 +74,17 @@ const CONTRACT: Record<string, { h1: string; title: string; current?: string }> 
 		title: 'ZIP market: Tran Real Estate Tools',
 		current: 'Markets'
 	},
-	'print/memo/': { h1: 'Investment memo', title: 'Investment memo: Tran Real Estate Tools' }
+	'print/memo/': { h1: 'Investment memo', title: 'Investment memo: Tran Real Estate Tools' },
+	'print/portfolio/': {
+		h1: 'Portfolio summary',
+		title: 'Portfolio summary: Tran Real Estate Tools',
+		back: 'Back to portfolio'
+	}
 };
 
 test('the contract covers exactly the registered investor routes', () => {
 	expect(Object.keys(CONTRACT).sort()).toEqual(
-		[...INVESTOR_ROUTES, 'investor/', 'print/memo/'].sort()
+		[...INVESTOR_ROUTES, 'investor/', 'print/memo/', 'print/portfolio/'].sort()
 	);
 });
 
@@ -92,7 +97,7 @@ for (const [route, c] of Object.entries(CONTRACT)) {
 		const nav = page.getByRole('navigation', { name: 'Investor', exact: true });
 		if (c.current === undefined) {
 			await expect(nav).toHaveCount(0);
-			await expect(page.getByRole('link', { name: 'Back to memo' })).toBeVisible();
+			await expect(page.getByRole('link', { name: c.back ?? 'Back to memo' })).toBeVisible();
 			return;
 		}
 		await expect(nav.getByRole('link')).toHaveText([
