@@ -48,8 +48,12 @@ describe('sensitivityGrid', () => {
 		expect(g.cols).toHaveLength(9);
 		expect(g.cells).toHaveLength(9);
 		expect(g.cells.every((r) => r.length === 9)).toBe(true);
-		expect(g.rows.map((r) => r.rateMilli)).toEqual([...g.rows.map((r) => r.rateMilli)].sort((a, b) => a - b));
-		expect(g.cols.map((c) => c.rentCents)).toEqual([...g.cols.map((c) => c.rentCents)].sort((a, b) => a - b));
+		expect(g.rows.map((r) => r.rateMilli)).toEqual(
+			[...g.rows.map((r) => r.rateMilli)].sort((a, b) => a - b)
+		);
+		expect(g.cols.map((c) => c.rentCents)).toEqual(
+			[...g.cols.map((c) => c.rentCents)].sort((a, b) => a - b)
+		);
 		expect(g.cols.map((c) => c.rentCents)).toEqual(
 			[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((j) => leverValueAt('rent', A.rentCents, 5 * j))
 		);
@@ -112,7 +116,10 @@ describe('sensitivityGrid', () => {
 		const cases: [DealInputs, string][] = [
 			[{ ...A, financing: { kind: 'cash' } }, 'cash'],
 			[withRate(A, null), 'blank-rate'],
-			[{ ...A, financing: { kind: 'mortgage', downBps: 10_000, termYears: 30, annualRatePct: 7 } }, 'zero-loan'],
+			[
+				{ ...A, financing: { kind: 'mortgage', downBps: 10_000, termYears: 30, annualRatePct: 7 } },
+				'zero-loan'
+			],
 			[{ ...A, rentCents: 0 }, 'zero-rent']
 		];
 		for (const [d, reason] of cases) {
