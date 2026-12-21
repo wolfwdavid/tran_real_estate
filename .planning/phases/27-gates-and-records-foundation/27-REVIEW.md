@@ -8,7 +8,7 @@ findings:
   warning: 5
   info: 4
   total: 9
-status: issues_found
+status: fixed
 ---
 
 # Phase 27: Code Review Report
@@ -165,6 +165,19 @@ Separately, `js-transfer.ts` hard-codes `1024` instead of importing `TRACKER_MAX
 
 - Nothing in the hand-written code looks broken by Kit 3.5.3 or Vite 8.4.4. The `shell` group regex still matches. The rolldown `codeSplitting` option is flagged experimental in the code's own comment, so a bump must re-run `budget:assert` and the exact-compare (tolerance 0) specs. I did not run them.
 - Tolerance 0 in `transfer-compare` is brittle against any Playwright or Chromium change in which JS responses it sees. It is also brittle against CDN or service-worker behaviour. A Playwright 1.66.0 difference would show as a hard failure, not a drift.
+
+## Fixes
+
+All five warnings are fixed. The four Info items (IN-01 to IN-04) are not in scope and are unchanged. WR-02, WR-03 and WR-04 share one commit because they edit the same functions in one file; a follow-up commit corrected the file's encoding.
+
+| Finding | Commit | Planted-failure evidence |
+|---------|--------|--------------------------|
+| WR-01 | `21b1d5fa` | `scripts/assert-budget.test.ts`: with the pre-fix `assert-budget.mjs` restored, "no tracker chunk fails when a tracker is expected" and "two chunks containing /api/send fail" were RED (`expected [] to deeply equal [ Array(1) ]`; `expected [Function] to throw an error`); GREEN with the fix. `pnpm budget:assert` now passes `--expect-tracker` for `build-configured` only (also `ci.yml`); a real run of the flag against `apps/web/build` (no tracker) exits 1. |
+| WR-02, WR-03 | `0c5cc0ad` (+ `85d3f8b6`) | With the old loose rules planted back, 4 pointer tests were RED (proof paths, run pointers, non-commits, second hash); GREEN with the fix (34 passed). Rules: commit = `commit <7-40 hex with a letter and a digit>` or this repo's `/commit/<sha>` URL; proof = existing file under `docs/launch-proof/`; run = `https://github.com/wolfwdavid/tran_real_estate/actions/runs/<6+ digits>`; the smoke rule uses the same run regex. No ledger cell was edited: every currently passed row satisfies the tightened rule. |
+| WR-04 | `0c5cc0ad` | `makeGit` never throws, asks git once and memoises lookups. The pre-fix test file run with `GIT_DIR` at a missing path failed (6 tests RED); the new file passes in a full clone, a depth-1 clone and with a broken `GIT_DIR` (34 passed in each). |
+| WR-05 | `3f61b13d` | New behavioural test `AffordabilityResult.slider-loads.browser.test.ts` (2 tests): with the success callback planted as a no-op both were RED, GREEN restored. The source pin was rewritten with comment stripping and 8 rules, each with a planted negative; the old pin passed the no-op plant (4 passed), the new pin fails it, a commented-out call and a static import planted into the real component. `AffordabilityResult.svelte` and `load-once.ts` are unchanged, so no page bytes moved. |
+
+**Still loose after the fixes:** a shallow clone (CI) checks only the shape of a commit pointer, and any one valid pointer in a cell satisfies the row; nothing ties it to that row. A real commit whose hex is all digits or all letters is rejected (write a longer abbreviation). The proof-path check does not resolve symlinks. The load-once count cannot be observed in a browser test (the module cache hides it), so "exactly once" is held by the source pin only.
 
 ---
 
