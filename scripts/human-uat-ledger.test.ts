@@ -15,7 +15,7 @@
 // .planning/milestones/**. Each phase 01..12 must be found exactly once; the per-file counts in
 // EXPECTED_COUNTS are the recorded truth if a file moves.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
@@ -535,8 +535,8 @@ describe('evidence pointer rule', () => {
 			`sha256 ${sha256}`,
 			`sha256 ${sha256.slice(0, 8)}`,
 			`SHA-256 ${sha256.slice(0, 8)}`,
-			'sha256 ec756e6d…ee27',
-			'SHA256 ec756e6d…ee27',
+			'sha256 ec756e6dâ€¦ee27',
+			'SHA256 ec756e6dâ€¦ee27',
 			'uncommit 74c799e0',
 			'commit sha256 74c799e0',
 			'other/commit/74c799e0aa' // a URL of no repository we trust
