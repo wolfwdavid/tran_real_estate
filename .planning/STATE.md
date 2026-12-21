@@ -4,13 +4,13 @@ milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
 stopped_at: Phase 28 UI-SPEC approved
-last_updated: "2026-12-21T23:07:53.437Z"
+last_updated: "2026-12-21T23:18:19.026Z"
 last_activity: 2026-12-21
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 20
-  completed_plans: 18
+  completed_plans: 19
   percent: 14
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 ## Current Position
 
 Phase: 28 (Investor Depth) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 Status: Ready to execute
 Last activity: 2026-12-21
 
-Progress: [█████████░] 90%
+Progress: [██████████] 95%
 
 ## Performance Metrics
 
@@ -869,7 +869,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-21T23:07:53.421Z
+Last session: 2026-12-21T23:18:19.015Z
 Stopped at: Phase 28 UI-SPEC approved
 Resume file: None
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
