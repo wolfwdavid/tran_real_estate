@@ -160,3 +160,39 @@ The first live-smoke attempt failed one test, `tests/smoke/pwa.smoke.ts:13` ("th
 | Post-merge live-smoke | run 50688851793 passed |
 | Deployed | `version.json` = `2684f4cb` |
 
+## PR #29: npm-minor-patch group, 22 updates (plan 27-14)
+
+Handled whole (D-02). Svelte stays at 5.58.0 (D-05).
+
+| Step | Fact |
+| ---- | ---- |
+| Diff | `package.json`, `apps/web/package.json`, `apps/extension/package.json`, `pnpm-lock.yaml`; 22 minor and patch bumps including `@sveltejs/kit` 3.4.1 to 3.5.3, `vite` 8.4.0 to 8.4.4, `@playwright/test` 1.65.1 to 1.66.0, `bits-ui` 2.22.0 to 2.24.1, `layerchart` 2.13.0 to 2.17.0, `@lucide/svelte` 1.82.0 to 1.94.0 |
+| Svelte hold | installed `svelte@5.58.0`; no lockfile line past it; no peer-dependency warnings |
+| Local measurement | PR head `124151e8` merged with main `2684f4cb` in a throwaway worktree (clean merge, workflow files only): three builds, `budget:assert`, `csp:assert`, `seo:assert`, `check`, `lint`, `banned`, `ui:guard`, `audit:deps` all exit 0 |
+| Unit tests in the worktree | 8,386 passed, 2 failed (`commit-hygiene.test.ts`, `precommit.test.ts`): both look for `.git/hooks`, which a worktree does not have. ci's unit step passed on all three builds |
+| Bundle size | every gated route 95 to 134 B smaller than main. Configured `tools/affordability/`: page code 59,060 B (was 59,160), tracker 842 B, margin to the headroom line 332 B (was 232), margin to 60 KB with the tracker 1,538 B |
+| Browser cross-check | budget-transfer specs on `root` and `configured`: 13 passed each, 0 B diff on all 11 routes, on Playwright 1.66.0 |
+| Rebase | owner approved; `@dependabot rebase` posted 2026-12-20T22:47:53Z; Dependabot did not act in 40 minutes. Owner then chose "update the branch": `gh pr update-branch 29` produced head `e70b7abe` (parents `124151e8`, `2684f4cb`) |
+| Fresh ci | run 50709884058 passed on root, sub and configured, on exactly the tree that landed |
+| Merge | owner approved; squash-merged at head `e70b7abe` as `ae17e500`, 2026-12-21T02:46:16Z |
+| Post-merge ci | run 50716552991 passed; deploy succeeded |
+| Post-merge live-smoke | run 50719257819 passed |
+| Deployed | `version.json` = `ae17e500` |
+
+## Final disposition (DEBT-15)
+
+Every Dependabot PR open at phase start (D-01) is decided, each on fresh gate runs and with its own owner approval (D-04).
+
+| PR | Change | Disposition | Commit or reason |
+| -- | ------ | ----------- | ---------------- |
+| #23 | npm-minor-patch group, 2 updates | closed before the phase, 2026-12-10 | superseded by #29 |
+| #21 | tailwind-variants 3.3.1 to 4.1.0 | closed 2026-12-20 | v4 removes `twMergeConfig`; majors now ignored (`031eb305`) |
+| #13 | adapter-static 3.0.10 to 3.0.11 | closed 2026-12-20 | obsolete: the repo is on 4.0.1 |
+| #11 | pnpm/action-setup 6.1.0 to 6.1.1 | merged 2026-12-20 | `1c418eea` |
+| #25 | actions/setup-node 7.1.0 to 7.2.0 | merged 2026-12-20 | `2684f4cb` |
+| #29 | npm-minor-patch group, 22 updates | merged 2026-12-21 | `ae17e500` |
+
+Opened during the phase and not part of it (D-01): #30, `actions/upload-pages-artifact` 5.0.0 to 5.0.1.
+
+Not gated and worth a decision later: `index.html` is reported-only. On the configured build it is 60,433 B of page code, over the 59,392 B headroom line, and 61,275 B with the tracker, 165 B under 60 KB. The same was true on main before #29 (about 98 B larger).
+
