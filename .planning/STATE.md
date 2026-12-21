@@ -4,13 +4,13 @@ milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
 stopped_at: Phase 28 UI-SPEC approved
-last_updated: "2026-12-21T22:35:05.791Z"
+last_updated: "2026-12-21T23:00:59.693Z"
 last_activity: 2026-12-21
 progress:
   total_phases: 7
   completed_phases: 1
   total_plans: 20
-  completed_plans: 16
+  completed_plans: 17
   percent: 14
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 ## Current Position
 
 Phase: 28 (Investor Depth) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
 Last activity: 2026-12-21
 
-Progress: [████████░░] 80%
+Progress: [█████████░] 85%
 
 ## Performance Metrics
 
@@ -321,6 +321,7 @@ Progress: [████████░░] 80%
 | Phase 27 P09 | 15min | 2 tasks | 7 files |
 | Phase 28 P01 | 10 min | 2 tasks | 5 files |
 | Phase 28 P02 | 12 min | 2 tasks | 5 files |
+| Phase 28 P03 | 70 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -834,6 +835,7 @@ Recent decisions affecting current work:
 - [Phase 27]: 27-06: a `passed` ledger row must carry a checkable evidence pointer (existing `docs/launch-proof/` path, `/actions/runs/<6+ digit id>` link, or commit SHA that exists in a full clone); no allowlist, no per-row exception; L03/L26/L36/L88 backfilled with commit 74c799e0, L90 with f1dd1607 plus run 44534979713
 - [Phase 27]: 27-06: L91 (zero-network real session) reset from passed to pending by owner decision 2026-12-19 (only record is a written note in f1dd1607, no capture); ledger tally now passed 15 / pending 68; re-run with a capture in the Phase 33 owner rows
 - [Phase 28]: Grid steps are module constants (rate index 2k, rent index 5j, k,j in -4..4); dropped counts derived from kept steps
+- [Phase 28]: 28-03: grid page strings split into grid-gate-copy.ts and the finance barrel re-exports sensitivity-grid type-only, keeping lazy grid code out of eager chunks (analyze delta +1115/+1128 B gz)
 
 ### Pending Todos
 
@@ -867,7 +869,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-21T22:34:59.873Z
+Last session: 2026-12-21T23:00:53.117Z
 Stopped at: Phase 28 UI-SPEC approved
 Resume file: None
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
