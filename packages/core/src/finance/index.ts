@@ -7,7 +7,8 @@ export * from './definitions.js';
 export * from './expenses.js';
 export * from './analyze.js';
 export * from './sensitivity.js';
-export * from './sensitivity-grid.js';
+// Type-only: a value re-export would put the lazy grid code in the eager finance chunk (28-03).
+export type * from './sensitivity-grid.js';
 export * from './reference-cases.js';
 export * from './compare.js';
 export * from './quick-metrics.js';

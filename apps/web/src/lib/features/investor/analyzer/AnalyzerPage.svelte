@@ -38,7 +38,7 @@
 	import { dealName, formToDealData } from './deal-data';
 	import { clearDraft, createAutosaver, readDraft, writeDraft } from './draftRepo';
 	import ExpenseLines from './ExpenseLines.svelte';
-	import { GATE_NOTES, GRID_TITLE, LOAD_FAILED, LOADING } from './grid-copy';
+	import { GATE_NOTES, GRID_TITLE, LOAD_FAILED, LOADING } from './grid-gate-copy';
 	import { loadGrid } from './load-grid';
 	import FieldSource from './FieldSource.svelte';
 	import {

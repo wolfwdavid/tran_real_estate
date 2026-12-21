@@ -4,7 +4,9 @@
 	// no role grid, no cell focus, no click; the scroll region is the only tab stop (D-05, D-10). Figures
 	// come from the unchanged analyzer through sensitivityGrid(), formatted by the shared formatters.
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
-	import { sensitivityGrid, type DealAnalysis, type DealInputs } from '@tran/core/finance';
+	import type { DealAnalysis, DealInputs } from '@tran/core/finance';
+	// The module path, not the barrel: the barrel is in the page's eager graph and would pull this code with it (28-03).
+	import { sensitivityGrid } from '@tran/core/finance/sensitivity-grid';
 	import { NOT_AVAILABLE, pct, rateLabel, ratio, usd } from '@tran/core/format';
 	import { announce } from '#lib/components/a11y/announcer.svelte.js';
 	import {

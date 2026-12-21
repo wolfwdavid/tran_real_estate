@@ -4,9 +4,10 @@
 import { usd } from '@tran/core/format';
 import { MAX_CENTS, type NullReason } from '@tran/core/finance';
 
+export { GATE_NOTES, GRID_TITLE, LOAD_FAILED, LOADING } from './grid-gate-copy';
+
 export type GridMetric = 'cashFlow' | 'coc' | 'dscr';
 
-export const GRID_TITLE = 'Rate and rent grid';
 export const GRID_INTRO =
 	'Each cell works out the saved deal again at that interest rate and monthly rent. Everything else stays as saved. The what-if sliders do not change this grid, and the grid never changes the deal.';
 export const PICKER_LEGEND = 'Figure shown';
@@ -27,13 +28,6 @@ export const FOOTNOTE_DSCR = `Cells marked "${FLAG_DSCR}" have a DSCR under 1.0 
 export const NOT_ADVICE_LINE =
 	'Arithmetic on the inputs you saved. Not investment, legal, or tax advice.';
 export const NOT_AVAILABLE_SR = 'Not available';
-export const LOADING = 'Loading the grid…';
-export const LOAD_FAILED = 'The grid could not load. Reload the page to try again.';
-export const GATE_NOTES = {
-	'not-saved': 'Save this deal to see the grid. The grid is built from the deal as saved.',
-	unsaved: 'This deal has unsaved changes. Save them to see the grid for the deal as saved.',
-	'unavailable-lead': 'The grid is not available for this deal.'
-} as const;
 
 /** The Results panel's reasons in lower case, for the "{metric} is not available" sentence. */
 const REASON: Record<NullReason, string> = {
