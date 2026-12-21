@@ -18,10 +18,21 @@ Builds: `pnpm build:root` (`apps/web/build`) and `pnpm build:configured` (`apps/
 
 | Route | Build | gz bytes | Delta vs Before | Plan / date |
 |-------|-------|----------|-----------------|-------------|
-| /investor/analyze/ | root | 254018 | +1115 | interim, plan 03, 2026-12-21; final: plan 06 |
-| /investor/analyze/ | configured | 254378 | +1128 | interim, plan 03, 2026-12-21; final: plan 06 |
-| /investor/portfolio/ | root | | | final: plan 06 (after plan 05) |
-| /investor/portfolio/ | configured | | | final: plan 06 (after plan 05) |
+| /investor/analyze/ | root | 254045 | +1142 | FINAL, plan 06, 2026-12-21 (interim plan 03: 254018, +1115) |
+| /investor/analyze/ | configured | 254406 | +1156 | FINAL, plan 06, 2026-12-21 (interim plan 03: 254378, +1128) |
+| /investor/portfolio/ | root | 242509 | +1609 | FINAL, plan 06, 2026-12-21 (after plan 05) |
+| /investor/portfolio/ | configured | 242823 | +1607 | FINAL, plan 06, 2026-12-21 (after plan 05) |
+
+All four deltas are under the 2,048 B default ceiling (default, owner may change): largest +1,609 B
+(portfolio, root), about 79% of the ceiling. `scripts/assert-budget.mjs` unedited; neither route in `HARD`.
+
+### Final structural check (plan 06)
+
+`measure-initial-js.mjs --grep` with the same ten markers over both builds: exit 0, no counted file
+contains any. Positive control: all markers still found in `_app/immutable/chunks/8Fjl_BzH.js` (root) and
+`_app/immutable/chunks/NJExsXnr.js` (configured); neither file is in the analyze counted list.
+
+grid code in eager closure: none
 
 ## Rules
 
