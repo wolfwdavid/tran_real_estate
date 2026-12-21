@@ -85,16 +85,20 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 ## Phase Details (v1.4)
 
 ### Phase 27: Gates and Records Foundation
+
 **Goal**: The gates that guard every later phase fail closed, and the carried debt records are closed or honestly deferred before new features land
 **Depends on**: Nothing (first phase of v1.4)
 **Requirements**: DEBT-10, DEBT-11, DEBT-12, DEBT-13, DEBT-14, DEBT-15, DEBT-16
 **Success Criteria** (what must be TRUE):
+
   1. The budget oracle fails the build when a route is missing from its list, the tracker chunk or shell split regresses, or the tolerance is exceeded; each of WR-01..WR-05 is proven by a planted failure
   2. A UAT ledger row marked "passed" with no evidence pointer fails the ledger check, shown by planting one
   3. The README Routes table lists every route and a test fails when the table and the route registry disagree
   4. Phase 26 IN-01..IN-07 and the Phase 18, 20 and 21 record items are each fixed or closed with a recorded reason; the affordability slider once-only guard fails a mutation test when removed
   5. Every Dependabot PR open at phase start (#29, #25, #21, #13 and #11 on 2026-12-19; #23 already closed) is merged or closed with a recorded reason on fresh gate runs **[OWNER: approves merges and pushes]**
+
 **Plans**: 14 plans
+
 - [x] 27-01-PLAN.md - Oracle parser fail-closed, route-set check, payload-chunk check (WR-01, WR-04, WR-05)
 - [x] 27-02-PLAN.md - Tolerance 0, tracker counted in headroom, derived route list (WR-02, WR-03)
 - [x] 27-03-PLAN.md - Slider once-only helper and mutation proof (DEBT-14)
@@ -111,72 +115,115 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 - [x] 27-14-PLAN.md - Dependabot: #29 whole, final disposition table
 
 ### Phase 28: Investor Depth
+
 **Goal**: An investor can see how a saved deal moves across rate and rent, and print a dated portfolio summary
 **Depends on**: Phase 27 (budget oracle first; JS headroom on the analyze route)
 **Requirements**: INV-15, INV-16, INV-17, INV-18
 **Success Criteria** (what must be TRUE):
+
   1. Investor opens a rate-by-rent grid for a saved deal, picks one metric, and the baseline cell equals the saved analysis exactly
   2. The grid is a real table with caption and scoped headers, reads correctly with a screen reader and at phone width, marks the baseline in text, and shows no "best" cell or ranking
   3. Investor prints a dated portfolio summary with totals and the not-advice disclaimer, and no property row splits across pages
   4. A summary printed from sample data carries a visible "Sample data" banner
-**Plans**: TBD
+
+**Plans**: 6 plans
+Plans:
+**Wave 1**
+
+- [ ] 28-01-PLAN.md — Pure rate-by-rent grid function, baseline guard with mutation proof, before JS measurement
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
+- [ ] 28-02-PLAN.md — Grid copy, lazy loader and SensitivityGrid component with tests
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
+- [ ] 28-03-PLAN.md — Mount the lazy grid on the analyzer, grid e2e, after JS measurement
+
+**Wave 4** *(blocked on Wave 3 completion)*
+
+- [ ] 28-04-PLAN.md — Summary model, copy, 25-property fixture, LeaseEnds prop, PortfolioSummary table
+
+**Wave 5** *(blocked on Wave 4 completion)*
+
+- [ ] 28-05-PLAN.md — /print/portfolio/ route, Print summary link, route registration
+
+**Wave 6** *(blocked on Wave 5 completion)*
+
+- [ ] 28-06-PLAN.md — Portfolio print e2e with page-break and privacy mutation proof, phase gate
+
 **UI hint**: yes
 
 ### Phase 29: FMR Data v2
+
 **Goal**: The new Fair Market Rent data exists as small, fresh, same-origin whole files that are fetched only when needed
 **Depends on**: Phase 27 (static-data size gate rides the hardened oracle)
 **Requirements**: DATA-13, DATA-14, DATA-15
 **Research**: Needs phase research (SAFMR workbook name and layout, prior-year layout compatibility, real compressed sizes; above about 250 KB gzip restrict SAFMR to HUD-designated metros)
 **Success Criteria** (what must be TRUE):
+
   1. The SAFMR and history files load as static same-origin whole files only when a feature needs them, and no request URL contains a ZIP or area **[OWNER: downloads the HUD workbooks the generator reads]**
   2. The build fails when a bundled data file is over its size limit or stale, proven by a planted oversize file and a planted stale file
   3. The yearly refresh is one documented command
   4. The existing FMR file downloads smaller than the 157 KB gzip v1.3 baseline, with the measured figure recorded
+
 **Plans**: TBD
 
 ### Phase 30: FMR Consumers
+
 **Goal**: Users see ZIP-level and historical HUD Fair Market Rent as caveated benchmarks, and agents get the same attributed block in Market Snapshot reports
 **Depends on**: Phase 29
 **Requirements**: DATA-10, DATA-11, DATA-12, AGT-12
 **Success Criteria** (what must be TRUE):
+
   1. User sees the Small Area FMR for a listing's ZIP as a separate caveated line, falling back to the area figure where HUD publishes none
   2. For a ZIP that spans several areas or is not on file, the app says so and shows no guessed figure
   3. User opens up to five fiscal years of FMR as a plain per-year table with gaps shown and no trend or forecast wording
   4. The Market Snapshot report shows an attributed HUD FMR block marked "not a CMA or appraisal", and snapshots saved before v1.4 still open
+
 **Plans**: TBD
 **UI hint**: yes
 
 ### Phase 31: Calendar Depth
+
 **Goal**: Agents can add reminders to the follow-up calendar export, and anyone can try the export from sample data
 **Depends on**: Phase 27 (independent of Phases 28-30)
 **Requirements**: AGT-10, AGT-11
 **Success Criteria** (what must be TRUE):
+
   1. Agent adds one reminder per event with a chosen lead time shown in the export preview; an export without a reminder is byte-identical to v1.3 and re-importing updates events instead of duplicating them
   2. A visitor with no keys or data can try the calendar export from sample data, and sample tasks never appear in a real export
   3. Whether Google, Apple or Outlook actually fires the reminder is not claimed anywhere **[OWNER: device check; UAT row stays with the owner]**
+
 **Plans**: TBD
 **UI hint**: yes
 
 ### Phase 32: Usage Counts
+
 **Goal**: The owner can see pageviews and named feature events from the live site without compromising visitor privacy
 **Depends on**: Phase 28, Phase 30, Phase 31 (event names cover what was built)
 **Requirements**: GTM-04, GTM-05, GTM-06
 **Success Criteria** (what must be TRUE):
+
   1. With the two build variables set, the live site's pageviews and named events appear in Umami; with them unset, nothing is sent **[OWNER: creates the Umami account and sets the repo variables; approves the deploy]**
   2. Nothing is sent when the visitor signals GPC or Do Not Track
   3. The privacy and trust pages name Umami Cloud as a third party and list exactly what is sent (event name and portal only)
   4. Automated test and smoke runs are never counted
+
 **Plans**: TBD
 
 ### Phase 33: Release Proof and Closing Records
+
 **Goal**: The extension release gate is proven on a real tag, the deferred owner rows are ready to walk, and the launch audit matches what is deployed
 **Depends on**: Phase 32 (all feature work deployed)
 **Requirements**: EXT-10, DEBT-17, DEBT-18
 **Success Criteria** (what must be TRUE):
+
   1. A dry run of the extension release gate passes, and the failure case for a non-tip commit is shown to fail
   2. A real `ext-v0.1.1` tag with a changelog entry produces the release **[OWNER: approves the push and the tag; the tag is public and not undoable]**
   3. Each of the nine deferred owner rows (22/2, 23/1, 23/2, 23/6, 23/8, 24/9, 25/15, 26/7, 26/16) has a step-by-step recipe, and every one stays deferred until the owner sets its status **[OWNER: device and account checks]**
   4. `docs/LAUNCH-AUDIT.md` is regenerated at the deployed commit
+
 **Plans**: TBD
 
 ## Progress
