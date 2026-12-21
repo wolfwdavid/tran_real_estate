@@ -10,9 +10,11 @@
 		items: readonly LeaseEnd[];
 		/** At least one occupied unit has a lease end date, in or out of the window. */
 		anyDatesEntered: boolean;
+		/** Replaces the no-dates sentence (the print summary words it for paper). */
+		noDatesText?: string;
 	}
 
-	let { items, anyDatesEntered }: Props = $props();
+	let { items, anyDatesEntered, noDatesText = c.LEASE_EMPTY_NO_DATES }: Props = $props();
 </script>
 
 <section
@@ -26,7 +28,7 @@
 	<p class="mt-1 text-label text-muted-foreground">{c.LEASE_NOTE}</p>
 	{#if items.length === 0}
 		<p data-lease-empty class="mt-4 text-base leading-[1.6] text-foreground">
-			{anyDatesEntered ? c.LEASE_EMPTY_NONE : c.LEASE_EMPTY_NO_DATES}
+			{anyDatesEntered ? c.LEASE_EMPTY_NONE : noDatesText}
 		</p>
 	{:else}
 		<ul data-lease-list class="mt-4 grid">
