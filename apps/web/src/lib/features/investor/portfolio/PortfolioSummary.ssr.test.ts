@@ -1,4 +1,6 @@
 // SSR checks for the printed summary: row structure, escaping, dash twins, sample row, hidden mode.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
@@ -60,8 +62,17 @@ describe('PortfolioSummary', () => {
 	test('hidden mode is off on first render (no name or address removed)', () => {
 		const out = summary(sampleProps, false);
 		expect(out).toContain('418 Quillon Way');
-		expect(out).not.toContain('checked');
-		expect(out).not.toContain('{@html');
+		const box = /<input\b[^>]*\bid="hide-addresses"[^>]*>/.exec(out)?.[0] ?? '';
+		expect(box).toContain('type="checkbox"');
+		expect(box).not.toMatch(/\bchecked\b/);
+	});
+
+	test('the summary components never use {@html}', () => {
+		for (const f of ['PortfolioSummary.svelte', 'LeaseEnds.svelte']) {
+			expect(readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8'), f).not.toContain(
+				'{@html'
+			);
+		}
 	});
 });
 
