@@ -276,4 +276,4 @@ Re-measured with `measure-initial-js.mjs` on fresh root and configured builds at
 | /investor/portfolio/ | root | 240900 | 242509 | +1609 |
 | /investor/portfolio/ | configured | 241216 | 242822 | +1606 |
 
-All four are under the 2,048 B default ceiling. `pnpm budget:assert`, `csp:assert` and `seo:assert` pass on the configured build. The structural marker check was not repeated after the fix pass.
+All four are under the 2,048 B default ceiling. `pnpm budget:assert`, `csp:assert` and `seo:assert` pass on the configured build. The structural marker check was repeated after the fix pass: `measure-initial-js.mjs --grep` with the same ten markers exits 0 on both builds, and `data-grid-saved-cell` is found in exactly one lazy chunk per build (`B9Cxhpjn.js` root, `Uq6zqBnI.js` configured).
