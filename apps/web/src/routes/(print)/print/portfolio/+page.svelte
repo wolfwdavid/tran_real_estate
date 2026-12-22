@@ -22,8 +22,9 @@
 	let view = $state<View>('hydrating');
 	let properties = $state<ViewProperty[]>([]);
 	let sample = $state(false);
+	// The header date is printed in UTC by PrintReport, so it gets the local day as a UTC date: the sheet,
+	// the title and the lease-date maths then all show the reader's own calendar day.
 	let today = $state('');
-	const preparedAt = new Date();
 	const backHref = resolve('investor/portfolio/');
 
 	async function printNow(): Promise<void> {
@@ -70,7 +71,7 @@
 		<PrintReport
 			title={c.SHEET_TITLE}
 			subtitle={summarySubtitle(properties, today)}
-			{preparedAt}
+			preparedAt={new Date(today)}
 			{sample}
 			sampleSentence={c.SAMPLE_SENTENCE}
 			provenance={sample ? c.PROVENANCE_SAMPLE : c.PROVENANCE}
