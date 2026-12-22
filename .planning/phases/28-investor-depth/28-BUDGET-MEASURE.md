@@ -264,3 +264,16 @@ configured build (`apps/web/build-configured`, 90 files):
 - frame-guard.js
 - pwa-capture.js
 - _app/immutable/nodes/1.DaLYYkDC.js
+
+## After the code review fix pass (2026-12-21)
+
+Re-measured with `measure-initial-js.mjs` on fresh root and configured builds at commit 605ff793 (fix pass touched `summary-model.ts`, `summary-copy.ts`, `SensitivityGrid.svelte` and tests).
+
+| Route | Build | Before | After fixes | Delta |
+|---|---|---|---|---|
+| /investor/analyze/ | root | 252903 | 254044 | +1141 |
+| /investor/analyze/ | configured | 253250 | 254405 | +1155 |
+| /investor/portfolio/ | root | 240900 | 242509 | +1609 |
+| /investor/portfolio/ | configured | 241216 | 242822 | +1606 |
+
+All four are under the 2,048 B default ceiling. `pnpm budget:assert`, `csp:assert` and `seo:assert` pass on the configured build. The structural marker check was not repeated after the fix pass.
