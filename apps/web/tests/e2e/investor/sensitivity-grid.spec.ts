@@ -297,10 +297,8 @@ for (const width of [1280, 375, 320]) {
 	});
 }
 
-test('initial scroll centres the saved column at 375', async ({ page }) => {
-	await page.setViewportSize({ width: 375, height: 900 });
-	await savedSample(page);
-	await openGrid(page);
+/** The saved column sits in the middle of the visible area right of the pinned rate column. */
+async function expectSavedColumnCentred(page: Page): Promise<void> {
 	const r = await region(page).boundingBox();
 	const c = await page.locator('[data-grid-saved-col]').boundingBox();
 	const mid = c!.x + c!.width / 2;
@@ -310,7 +308,50 @@ test('initial scroll centres the saved column at 375', async ({ page }) => {
 	expect(c!.x).toBeGreaterThanOrEqual(visibleLeft - 1);
 	expect(mid).toBeLessThanOrEqual(r!.x + r!.width);
 	expect(Math.abs(mid - (visibleLeft + (r!.x + r!.width - visibleLeft) / 2))).toBeLessThan(24);
+}
+
+test('initial scroll centres the saved column at 375', async ({ page }) => {
+	await page.setViewportSize({ width: 375, height: 900 });
+	await savedSample(page);
+	await openGrid(page);
+	await expectSavedColumnCentred(page);
 });
+
+test('saved column is centred again after a figure with no value and back, at 375', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 375, height: 900 });
+	// Nothing down and no closing costs: cash-on-cash has no figure, so picking it removes the table.
+	await savedSample(page, async () => {
+		await type(page, '#down-pct', '0');
+		await type(page, '#closing', '0');
+	});
+	await openGrid(page);
+	await pick(page, 'Cash-on-cash');
+	await expect(page.locator('[data-grid-metric-unavailable]')).toBeVisible();
+	await expect(region(page)).toHaveCount(0);
+	await pick(page, 'Monthly cash flow');
+	await expect(region(page)).toBeVisible();
+	await expectSavedColumnCentred(page);
+});
+
+for (const width of [1024, 1280]) {
+	test(`at ${width} the open grid sits below the two-column block, clear of the results column`, async ({
+		page
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		await savedSample(page);
+		await openGrid(page);
+		for (const target of [section(page), region(page).locator('tbody tr').last()]) {
+			await target.scrollIntoViewIfNeeded();
+			const g = (await section(page).boundingBox())!;
+			// The sticky wrapper clips what is visible; #results inside it can be taller.
+			const res = (await page.locator('.results-col').boundingBox())!;
+			expect(res.y + res.height, 'results column ends above the grid').toBeLessThanOrEqual(g.y + 1);
+		}
+		await expectNoHorizontalScroll(page);
+	});
+}
 
 test('saved cell is outlined and the rate column is pinned (computed styles)', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 900 });
@@ -382,6 +423,8 @@ test('axe: each figure, a dropped-rows deal and a figure that is not available',
 	await openGrid(page);
 	await pick(page, 'Cash-on-cash');
 	await expect(page.locator('[data-grid-metric-unavailable]')).toContainText('not available');
+	await expect(region(page)).toHaveCount(0);
+	await expect(page.locator('[data-grid-table]')).toHaveCount(0);
 	await expectNoAxeViolations(page, 'cash-on-cash not available 375');
 });
 
