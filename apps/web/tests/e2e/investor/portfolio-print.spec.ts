@@ -317,3 +317,15 @@ test('sample: axe at 1280 and 375', async ({ page }) => {
 		await expectNoHorizontalScroll(page);
 	}
 });
+
+test.describe('evening in a US timezone', () => {
+	test.use({ timezoneId: 'America/Los_Angeles' });
+
+	test('title and header show the local day, not the UTC day', async ({ page }) => {
+		// 8 pm on Jun 1 in Los Angeles is already Jun 2 in UTC.
+		await page.clock.setFixedTime(new Date('2026-06-02T03:00:00Z'));
+		await openPrint(page, '?sample=1');
+		await expect(page).toHaveTitle('Portfolio summary - 2026-06-01');
+		await expect(sheet(page)).toContainText('Prepared Jun 1, 2026');
+	});
+});

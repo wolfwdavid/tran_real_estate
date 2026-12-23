@@ -213,3 +213,18 @@ test('notes-only: a number present only in the notes prints', async ({ page }) =
 	await expectNoAxeViolations(page, 'print view, memo with notes-only numbers');
 	expect(await printCount(page)).toBe(0);
 });
+
+test.describe('evening in a US timezone', () => {
+	test.use({ timezoneId: 'America/Los_Angeles' });
+
+	test('title and header show the local day, not the UTC day', async ({ page }) => {
+		// 8 pm on Jun 1 in Los Angeles is already Jun 2 in UTC.
+		await page.clock.setFixedTime(new Date('2026-06-02T03:00:00Z'));
+		await saveSampleDealAndOpenMemo(page);
+		const id = new URL(page.url()).searchParams.get('id');
+		await page.goto(`print/memo/?id=${id}`);
+		await expect(page.locator('[data-ready]')).toBeVisible();
+		await expect(page).toHaveTitle(/ - 2026-06-01$/);
+		await expect(sheet(page)).toContainText('Prepared Jun 1, 2026');
+	});
+});
