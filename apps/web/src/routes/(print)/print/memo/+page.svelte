@@ -13,6 +13,7 @@
 	import type { AiArtifact } from '#lib/ai/storage/artifacts.ts';
 	import { runChecks } from '#lib/ai/ui/panel-controller.ts';
 	import NotFoundPanel from '#lib/features/shared/NotFoundPanel.svelte';
+	import { localToday } from '#lib/features/investor/portfolio/dates.ts';
 	import PrintReport from '#lib/features/shared/print/PrintReport.svelte';
 	import { getDeal } from '#lib/features/investor/deals/dealsRepo.ts';
 	import type { DealRecord } from '#lib/features/investor/deals/schema.ts';
@@ -36,7 +37,8 @@
 	let deal = $state<DealRecord | null>(null);
 	let memo = $state<AiArtifact | null>(null);
 	let dealId = $state('');
-	const preparedAt = new Date();
+	// The local day as a UTC date: the title and the header both format in UTC, so this prints the reader's own day.
+	const preparedAt = new Date(localToday());
 
 	const analysis = $derived(deal ? analyze(deal.inputs) : null);
 	const backHref = $derived(
