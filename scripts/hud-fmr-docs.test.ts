@@ -14,9 +14,17 @@ const FLAT = DOC.replace(/\s+/g, ' ');
 const GENERATOR = read('scripts/gen-hud-fmr.mjs');
 
 describe('docs/HUD-FMR-REFRESH.md', () => {
-	test('carries the exact generate command with its four flags and the check command', () => {
+	test('carries the exact generate command with its flags and the check command', () => {
 		expect(FLAT).toContain('node scripts/gen-hud-fmr.mjs --xlsx ');
-		for (const flag of ['--xlsx', '--zcta-county', '--zcta-cousub', '--fy']) {
+		for (const flag of [
+			'--xlsx',
+			'--safmr-xlsx',
+			'--zcta-county',
+			'--zcta-cousub',
+			'--fy',
+			'--out-dir',
+			'--history-xlsx'
+		]) {
 			expect(DOC, flag).toContain(flag);
 			expect(GENERATOR, flag).toContain(flag);
 		}
@@ -25,7 +33,7 @@ describe('docs/HUD-FMR-REFRESH.md', () => {
 
 	test('every --flag the doc mentions exists in the generator source', () => {
 		const flags = [...new Set(DOC.match(/(?<![\w-])--[a-z][a-z-]*/g) ?? [])];
-		expect(flags.length).toBeGreaterThanOrEqual(5);
+		expect(flags.length).toBeGreaterThanOrEqual(8);
 		for (const flag of flags) expect(GENERATOR, flag).toContain(flag);
 	});
 
@@ -40,14 +48,31 @@ describe('docs/HUD-FMR-REFRESH.md', () => {
 		expect(FLAT).toMatch(/never writes the 10-digit HUD fips/);
 	});
 
-	test('says --check covers the committed file only, not the workbook or the Census files', () => {
-		expect(FLAT).toMatch(/verifies the committed file's own integrity and its fiscal year only/);
-		expect(FLAT).toMatch(/does not compare the committed file with the HUD workbook or the Census/);
+	test('says --check covers the committed files only, not the workbooks or the Census files', () => {
+		expect(FLAT).toMatch(/verifies the committed files' own integrity and their fiscal year only/);
+		expect(FLAT).toMatch(
+			/does not compare the committed files with the HUD workbooks or the Census/
+		);
+		expect(FLAT).toContain('all three files');
+		expect(FLAT).toContain('writes nothing');
 	});
 
-	test('records a sha256 for the workbook and for each Census file', () => {
+	test('pins the limits and the recorded sizes, and the every-ZIP decision', () => {
+		for (const n of ['100,000', '400,000', '120,000', '450,000']) expect(DOC, n).toContain(n);
+		for (const n of ['88,383', '171,133', '102,994', '362,510', '156,007', '152,312', '89,732'])
+			expect(DOC, n).toContain(n);
+		expect(FLAT).toContain('every ZIP ships');
+		expect(FLAT).toContain('designated-metros fallback was not built');
+	});
+
+	test('records a sha256 for every workbook and each Census file', () => {
 		for (const name of [
 			'FY27_FMRs.xlsx',
+			'FY27_safmrs.xlsx',
+			'FY26_FMRs_revised.xlsx',
+			'FY25_FMRs_revised.xlsx',
+			'FY24_FMRs.xlsx',
+			'FY23_FMRs_revised.xlsx',
 			'tab20_zcta520_county20_natl.txt',
 			'tab20_zcta520_cousub20_natl.txt'
 		]) {
