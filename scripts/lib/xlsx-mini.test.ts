@@ -137,16 +137,24 @@ describe('readXlsxRows', () => {
 
 	it('rejects too many rows, and too many padded cells', () => {
 		const rows = makeZip([
-			{ name: 'xl/worksheets/sheet1.xml', data: SHEET('<row/>'.repeat(100_001)) }
+			{ name: 'xl/worksheets/sheet1.xml', data: SHEET('<row/>'.repeat(200_001)) }
 		]);
 		expect(() => readXlsxRows(rows)).toThrow(/too large/);
 		const cells = makeZip([
 			{
 				name: 'xl/worksheets/sheet1.xml',
-				data: SHEET('<row><c r="IV1"><v>1</v></c></row>'.repeat(4000))
+				data: SHEET('<row><c r="IV1"><v>1</v></c></row>'.repeat(10_000))
 			}
 		]);
 		expect(() => readXlsxRows(cells)).toThrow(/too large/);
+	});
+
+	it('accepts a sheet the size of the real Small Area workbook (933,696 cells)', () => {
+		const row = `<row>${'<c><v>1</v></c>'.repeat(18)}</row>`;
+		const zip = makeZip([{ name: 'xl/worksheets/sheet1.xml', data: SHEET(row.repeat(51_872)) }]);
+		const out = readXlsxRows(zip);
+		expect(out).toHaveLength(51_872);
+		expect(out[0]).toHaveLength(18);
 	});
 
 	describe('zip guards', () => {

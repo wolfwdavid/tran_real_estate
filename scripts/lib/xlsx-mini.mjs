@@ -7,10 +7,11 @@
 import { inflateRawSync } from 'node:zlib';
 
 const MAX_ENTRY_BYTES = 64 * 1024 * 1024;
-// Far above the real HUD sheet (14 columns, about 4,800 rows); they bound memory, not the format.
+// Above the real HUD sheets (county: 14 columns, about 4,800 rows; Small Area: 933,696 cells, 51,873
+// rows); they bound memory, not the format.
 const MAX_COLUMN = 255;
-const MAX_ROWS = 100_000;
-const MAX_CELLS = 1_000_000;
+const MAX_ROWS = 200_000;
+const MAX_CELLS = 2_500_000;
 
 /**
  * Central-directory entries of a zip, by name.

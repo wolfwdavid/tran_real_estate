@@ -18,7 +18,10 @@ import {
 	joinZips,
 	parseWorkbook,
 	renderFmr,
-	staleness
+	staleness,
+	SAFMR_HEADER,
+	parsePriorYearWorkbook,
+	parseSafmrWorkbook
 } from './hud-fmr-rules.mjs';
 import { SAMPLE_ZIP3 } from './real-data-rules.mjs';
 import { readXlsxRows } from './xlsx-mini.mjs';
@@ -607,5 +610,133 @@ describe('checkFmrFile', () => {
 		]);
 		expect(run(fy(2025), at(2026, 10, 1)).problems).toEqual([expect.stringMatching(/stale/)]);
 		expect(run(fy(2028), at(2026, 12, 16)).problems).toEqual([]);
+	});
+});
+
+// HUD's header cells hold line breaks; the parser collapses them before the pin.
+const safHeader = SAFMR_HEADER.map((h) => h.replace(' - ', '\n- ').replace(' Rent ', ' Rent\n'));
+const BASE = [1000, 1100, 1300, 1700, 2000];
+const safRow = (zip: string, code: string, name: string, rent = BASE) => [
+	zip,
+	code,
+	name,
+	...rent.flatMap((x) => [String(x), String(Math.round(0.9 * x)), String(Math.round(1.1 * x))])
+];
+
+describe('parseSafmrWorkbook', () => {
+	it('parses typed rows, collapses header whitespace and drops the 90/110 columns', () => {
+		const parsed = parseSafmrWorkbook([
+			safHeader,
+			safRow('01001', 'M1', 'Area one'),
+			Array(18).fill('')
+		]);
+		expect(parsed).toEqual([{ zip: '01001', areaCode: 'M1', areaName: 'Area one', rent: BASE }]);
+	});
+
+	it('parses a workbook built and read through the xlsx reader, keeping the leading zero', () => {
+		const rows = [safHeader, safRow('01001', 'M1', 'Area one'), safRow('30001', 'M2', 'Area two')];
+		const parsed = parseSafmrWorkbook(readXlsxRows(makeXlsx(rows)));
+		expect(parsed.map((r) => r.zip)).toEqual(['01001', '30001']);
+	});
+
+	it('hard-fails on a different header', () => {
+		const renamed = safHeader.map((h, i) => (i === 3 ? 'SAFMR 0 BR' : h));
+		expect(() => parseSafmrWorkbook([renamed, safRow('01001', 'M1', 'A')])).toThrow(
+			/header differs/
+		);
+		expect(() => parseSafmrWorkbook([])).toThrow(/header differs/);
+	});
+
+	it.each(['1234', 'abcde', '123456', ''])('rejects ZIP %j', (zip) => {
+		expect(() => parseSafmrWorkbook([safHeader, safRow(zip, 'M1', 'A')])).toThrow(
+			/workbook row 2: ZIP is not 5 digits/
+		);
+	});
+
+	it.each([
+		['a 90% column off by one', 4, '991'],
+		['a 110% column off by one', 5, '1211'],
+		['a zero figure', 3, '0'],
+		['a fractional figure', 3, '1000.5']
+	])('rejects %s with a row-prefixed message', (_name, col, value) => {
+		const bad = safRow('01001', 'M1', 'A');
+		bad[col] = value;
+		expect(() => parseSafmrWorkbook([safHeader, safRow('30001', 'M1', 'A'), bad])).toThrow(
+			/^workbook row 3:/
+		);
+	});
+
+	it('rejects a missing area code or name', () => {
+		expect(() => parseSafmrWorkbook([safHeader, safRow('01001', '', 'A')])).toThrow(/area code/);
+		expect(() => parseSafmrWorkbook([safHeader, safRow('01001', 'M1', '')])).toThrow(/area code/);
+	});
+});
+
+describe('parsePriorYearWorkbook', () => {
+	const rent = ['947', '1007', '1229', '1611', '1882'];
+	// The FY26 layout: the strict header with a renamed population column.
+	const fy26Header = WORKBOOK_HEADER.map((h) => (h === 'pop2024' ? 'pop2023' : h));
+	// The FY23 layout: reordered and renamed columns (invented values).
+	const fy23Header = [
+		'fips',
+		'hud_area_name',
+		'hud_area_code',
+		'countyname',
+		'county_town_name',
+		'State',
+		'state_alpha',
+		'metro',
+		'pop2020',
+		'fmr_0',
+		'fmr_1',
+		'fmr_2',
+		'fmr_3',
+		'fmr_4'
+	];
+	const fy23Row = (over: Record<number, string> = {}) =>
+		['4014399999', 'Area one', 'AREA1', 'County', '', 'Oklahoma', 'OK', '1', '100', ...rent].map(
+			(v, i) => over[i] ?? v
+		);
+
+	it('reads the FY26 layout by name', () => {
+		expect(parsePriorYearWorkbook([fy26Header, row()], 2026)).toEqual([
+			{
+				code: 'METRO46140M46140',
+				name: 'Tulsa, OK HUD Metro FMR Area',
+				rent: [947, 1007, 1229, 1611, 1882],
+				fips: '4014399999'
+			}
+		]);
+	});
+
+	it('reads the reordered FY23 layout by name', () => {
+		expect(parsePriorYearWorkbook([fy23Header, fy23Row(), Array(14).fill('')], 2023)).toEqual([
+			{ code: 'AREA1', name: 'Area one', rent: [947, 1007, 1229, 1611, 1882], fips: '4014399999' }
+		]);
+	});
+
+	it('reads a workbook built and read through the xlsx reader', () => {
+		const out = parsePriorYearWorkbook(readXlsxRows(makeXlsx([fy23Header, fy23Row()])), 2023);
+		expect(out).toHaveLength(1);
+	});
+
+	it('names the year and the column when one is missing', () => {
+		const noFmr3 = fy23Header.filter((h) => h !== 'fmr_3');
+		expect(() => parsePriorYearWorkbook([noFmr3, fy23Row()], 2023)).toThrow(
+			'FY2023: missing column fmr_3'
+		);
+		expect(() => parsePriorYearWorkbook([], 2024)).toThrow('FY2024: missing column hud_area_code');
+	});
+
+	it.each([
+		['a bad fips', { 0: '123' }, /fips/],
+		['a zero rent', { 11: '0' }, /rent/],
+		['a text rent', { 12: 'abc' }, /rent/],
+		['a missing area name', { 1: '' }, /area code or name/]
+	])('rejects %s with a row-prefixed message', (_name, over, re) => {
+		expect(() => parsePriorYearWorkbook([fy23Header, fy23Row(over)], 2023)).toThrow(re);
+		expect(() => parsePriorYearWorkbook([fy23Header, fy23Row(over)], 2023)).toThrow(
+			/^workbook row 2:/
+		);
 	});
 });

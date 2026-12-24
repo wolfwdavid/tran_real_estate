@@ -354,3 +354,112 @@ export function checkFmrFile(text, now) {
 	}
 	return { problems, warning, fiscalYear: fy };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Workbook parsers for the Small Area workbook and the prior-year county workbooks (29-01).
+// ---------------------------------------------------------------------------------------------
+
+/** The verified header of HUD's Small Area FMR workbook after whitespace is collapsed (18 names). */
+export const SAFMR_HEADER = [
+	'ZIP Code',
+	'HUD Area Code',
+	'HUD Fair Market Rent Area Name',
+	...[0, 1, 2, 3, 4].flatMap((n) => [
+		`SAFMR ${n}BR`,
+		`SAFMR ${n}BR - 90% Payment Standard`,
+		`SAFMR ${n}BR - 110% Payment Standard`
+	])
+];
+const WHOLE = /^[1-9]\d*$/;
+
+/**
+ * The Small Area workbook as typed rows: one row per ZIP and HUD area. The 90% and 110% columns
+ * are checked against the figure and then dropped (they equal Math.round(0.9x) and Math.round(1.1x)).
+ * @param {string[][]} rows header row first
+ * @returns {{ zip: string, areaCode: string, areaName: string, rent: number[] }[]}
+ */
+export function parseSafmrWorkbook(rows) {
+	// HUD's header cells hold line breaks: collapse whitespace before the pin.
+	const header = (rows[0] ?? []).map((h) => h.replace(/\s+/g, ' ').trim());
+	if (header.length !== SAFMR_HEADER.length || SAFMR_HEADER.some((h, i) => header[i] !== h)) {
+		throw new Error(`workbook header differs from the verified layout: ${header.join(',')}`);
+	}
+	const out = [];
+	rows.slice(1).forEach((row, i) => {
+		if (row.every((c) => c === '')) return;
+		const at = `workbook row ${i + 2}`;
+		const [zip, areaCode, areaName] = row;
+		if (!ZIP5.test(zip ?? '')) throw new Error(`${at}: ZIP is not 5 digits`);
+		if (!areaCode || !areaName) throw new Error(`${at}: missing HUD area code or name`);
+		const rent = [];
+		for (let b = 0; b < 5; b++) {
+			const [x, lo, hi] = row.slice(3 + 3 * b, 6 + 3 * b);
+			if (![x, lo, hi].every((c) => WHOLE.test(c ?? ''))) {
+				throw new Error(`${at}: a rent is not a positive whole number`);
+			}
+			if (
+				Number(lo) !== Math.round(0.9 * Number(x)) ||
+				Number(hi) !== Math.round(1.1 * Number(x))
+			) {
+				throw new Error(`${at}: ${b}BR 90% or 110% column is not the rounded 0.9x or 1.1x`);
+			}
+			rent.push(Number(x));
+		}
+		out.push({ zip, areaCode, areaName, rent });
+	});
+	return out;
+}
+
+/**
+ * A prior-year county workbook read by column NAME (FY23 reorders the columns and every year
+ * renames popYYYY). The fips is returned as a string only so the caller can compare county or
+ * town sets; it is never written anywhere.
+ * @param {string[][]} rows header row first
+ * @param {number} fy fiscal year, for messages
+ * @returns {{ code: string, name: string, rent: number[], fips: string }[]}
+ */
+export function parsePriorYearWorkbook(rows, fy) {
+	const header = (rows[0] ?? []).map((h) => h.trim());
+	const need = [
+		'hud_area_code',
+		'hud_area_name',
+		'fips',
+		'fmr_0',
+		'fmr_1',
+		'fmr_2',
+		'fmr_3',
+		'fmr_4'
+	];
+	const col = Object.fromEntries(need.map((n) => [n, header.indexOf(n)]));
+	for (const n of need) if (col[n] < 0) throw new Error(`FY${fy}: missing column ${n}`);
+	const out = [];
+	rows.slice(1).forEach((row, i) => {
+		if (row.every((c) => c === '')) return;
+		const at = `workbook row ${i + 2}`;
+		const code = row[col.hud_area_code];
+		const name = row[col.hud_area_name];
+		const fips = row[col.fips];
+		if (!/^\d{10}$/.test(fips ?? '')) throw new Error(`${at}: fips is not 10 digits`);
+		if (!code || !name) throw new Error(`${at}: missing HUD area code or name`);
+		const rent = [0, 1, 2, 3, 4].map((b) => {
+			const r = row[col[`fmr_${b}`]];
+			return WHOLE.test(r ?? '') ? Number(r) : NaN;
+		});
+		if (rent.some(Number.isNaN)) throw new Error(`${at}: a rent is not a positive whole number`);
+		out.push({ code, name, rent, fips });
+	});
+	return out;
+}
+
+/** area code -> sorted unique 10-digit fips of the current workbook (for the county/town set, D-23). */
+export function fipsByCode(hudRows) {
+	const sets = new Map();
+	for (const r of hudRows) {
+		if (!sets.has(r.areaCode)) sets.set(r.areaCode, new Set());
+		sets.get(r.areaCode).add(r.state2 + r.county3 + r.sub5);
+	}
+	return new Map([...sets].map(([code, s]) => [code, [...s].sort()]));
+}
+
+/** Area codes that have at least one Small Area row (the rest are `noSmall`, D-16). */
+export const safmrAreaCodes = (safmrRows) => new Set(safmrRows.map((r) => r.areaCode));
