@@ -1,5 +1,7 @@
 // Tests for the pure HUD FMR generator rules. Synthetic tables only: the real workbook is never
 // read, and `now` is always injected (no test reads the clock).
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
 	federalFiscalYear as coreFiscalYear,
@@ -29,7 +31,17 @@ import {
 	decodeFmr,
 	decodeSafmr,
 	renderSafmr,
-	safmrAreaCodes
+	safmrAreaCodes,
+	HISTORY_FILE_PATH,
+	DATA_LIMITS,
+	TOTAL_LIMIT,
+	buildHistory,
+	checkDataDir,
+	checkHistoryFile,
+	fipsByCode,
+	gzLen,
+	renderHistory,
+	rollHistory
 } from './hud-fmr-rules.mjs';
 import { SAMPLE_ZIP3, findProblems } from './real-data-rules.mjs';
 import { readXlsxRows } from './xlsx-mini.mjs';
@@ -945,5 +957,414 @@ describe('checkSafmrFile', () => {
 	it('follows the staleness rule', () => {
 		expect(run(safmrText(), at(2027, 11, 30)).problems).toEqual([expect.stringMatching(/stale/)]);
 		expect(run(safmrText(), at(2027, 11, 29)).warning).toMatch(/refresh before 2027-11-30/);
+	});
+});
+
+// A prior-year entry in the shape parsePriorYearWorkbook returns.
+const pe = (code: string, name: string, fips: string, bump = 0) => ({
+	code,
+	name,
+	rent: [1, 2, 3, 4, 5].map((n) => 100 * n + bump),
+	fips
+});
+// 10-digit strings are built from parts so no digit run sits in this source.
+const FA = j('13', '002', '99999');
+const FB = j('13', '001', '99999');
+const CURRENT_FIPS = fipsByCode(HUD_ROWS);
+const fullYear = (bump: number) => [
+	pe('A-AREA', 'Area A-AREA', FA, bump),
+	pe('B-AREA', 'Area B-AREA', FB, bump)
+];
+const tupleOf = (o: { years: number[]; rents: number[] }, area: number, year: number) =>
+	o.rents.slice((area * o.years.length + o.years.indexOf(year)) * 5).slice(0, 5);
+const GAPS = [0, 0, 0, 0, 0];
+
+describe('fipsByCode', () => {
+	it('lists the sorted unique county or town fips of each area', () => {
+		expect(CURRENT_FIPS.get('A-AREA')).toEqual([FA]);
+		expect(CURRENT_FIPS.get('C-UNUSED')).toEqual([j('13', '003', '99999')]);
+	});
+});
+
+describe('buildHistory (D-11, D-12, D-13, D-23)', () => {
+	it('holds each past year and the new year, area-major, with the new year equal to fmr.json', () => {
+		const { object, gapCounts } = buildHistory(
+			good(),
+			[
+				{ fy: 2026, entries: fullYear(10) },
+				{ fy: 2025, entries: fullYear(20) }
+			],
+			2027,
+			CURRENT_FIPS
+		);
+		expect(object.years).toEqual([2025, 2026, 2027]);
+		expect(object.codes).toEqual(['A-AREA', 'B-AREA']);
+		expect(tupleOf(object, 0, 2025)).toEqual([120, 220, 320, 420, 520]);
+		expect(tupleOf(object, 1, 2026)).toEqual([110, 210, 310, 410, 510]);
+		expect(tupleOf(object, 1, 2027)).toEqual([100, 200, 300, 400, 500]);
+		expect(gapCounts).toEqual({
+			2025: { codeNameGap: 0, drawnGap: 0 },
+			2026: { codeNameGap: 0, drawnGap: 0 }
+		});
+	});
+
+	it('makes a gap when the area name differs, never a neighbour figure (D-12)', () => {
+		const entries = [pe('A-AREA', 'Renamed area', FA, 10), pe('B-AREA', 'Area B-AREA', FB, 10)];
+		const { object, gapCounts } = buildHistory(good(), [{ fy: 2026, entries }], 2027, CURRENT_FIPS);
+		expect(tupleOf(object, 0, 2026)).toEqual(GAPS);
+		expect(tupleOf(object, 1, 2026)).toEqual([110, 210, 310, 410, 510]);
+		expect(gapCounts[2026]).toEqual({ codeNameGap: 1, drawnGap: 0 });
+	});
+
+	it('makes a gap when the code is missing that year (D-12)', () => {
+		const { object, gapCounts } = buildHistory(
+			good(),
+			[{ fy: 2026, entries: [pe('B-AREA', 'Area B-AREA', FB, 10)] }],
+			2027,
+			CURRENT_FIPS
+		);
+		expect(tupleOf(object, 0, 2026)).toEqual(GAPS);
+		expect(gapCounts[2026].codeNameGap).toBe(1);
+	});
+
+	it('makes a gap when code and name match but the county or town set differs (D-23)', () => {
+		const entries = [
+			pe('A-AREA', 'Area A-AREA', FA, 10),
+			pe('A-AREA', 'Area A-AREA', j('13', '777', '99999'), 10),
+			pe('B-AREA', 'Area B-AREA', FB, 10)
+		];
+		const { object, gapCounts } = buildHistory(good(), [{ fy: 2026, entries }], 2027, CURRENT_FIPS);
+		expect(tupleOf(object, 0, 2026)).toEqual(GAPS);
+		expect(tupleOf(object, 1, 2026)).toEqual([110, 210, 310, 410, 510]);
+		expect(gapCounts[2026]).toEqual({ codeNameGap: 0, drawnGap: 1 });
+	});
+
+	it('makes a gap when one year lists one area twice with different figures', () => {
+		const entries = [pe('A-AREA', 'Area A-AREA', FA, 10), pe('A-AREA', 'Area A-AREA', FA, 11)];
+		const { object } = buildHistory(good(), [{ fy: 2026, entries }], 2027, CURRENT_FIPS);
+		expect(tupleOf(object, 0, 2026)).toEqual(GAPS);
+	});
+
+	it('leaves an unreadable year out of `years` when the caller drops it (D-13)', () => {
+		const bad = [
+			['hud_area_code', 'hud_area_name', 'fips', 'fmr_0', 'fmr_1', 'fmr_2', 'fmr_4'],
+			[]
+		];
+		expect(() => parsePriorYearWorkbook(bad, 2024)).toThrow('FY2024: missing column fmr_3');
+		const { object } = buildHistory(
+			good(),
+			[
+				{ fy: 2026, entries: fullYear(10) },
+				{ fy: 2023, entries: fullYear(30) }
+			],
+			2027,
+			CURRENT_FIPS
+		);
+		expect(object.years).toEqual([2023, 2026, 2027]);
+	});
+
+	it('refuses a year that is not earlier, a repeated year, or more than five years', () => {
+		const y = (fy: number) => ({ fy, entries: fullYear(0) });
+		expect(() => buildHistory(good(), [y(2027)], 2027, CURRENT_FIPS)).toThrow(/earlier/);
+		expect(() => buildHistory(good(), [y(2026), y(2026)], 2027, CURRENT_FIPS)).toThrow(/distinct/);
+		expect(() =>
+			buildHistory(good(), [y(2022), y(2023), y(2024), y(2025), y(2026)], 2027, CURRENT_FIPS)
+		).toThrow(/at most 5/);
+	});
+});
+
+describe('rollHistory (D-05, D-23)', () => {
+	const fipsOld = CURRENT_FIPS;
+	const oldFmr = () => good({ fiscalYear: 2026, workbookName: 'FY26_FMRs.xlsx' });
+	const oldHistory = () =>
+		buildHistory(
+			oldFmr(),
+			[22, 23, 24, 25].map((n) => ({ fy: 2000 + n, entries: fullYear(n) })),
+			2026,
+			fipsOld
+		).object;
+	const newFmr = (over: Record<string, unknown> = {}) =>
+		good({ hudRows: HUD_ROWS.map((r) => ({ ...r, rent: r.rent.map((n) => n + 7) })), ...over });
+
+	it('appends the new year and drops the oldest at five years', () => {
+		const before = oldHistory();
+		expect(before.years).toEqual([2022, 2023, 2024, 2025, 2026]);
+		const rolled = rollHistory({ oldFmr: oldFmr(), oldHistory: before, newFmr: newFmr() });
+		expect(rolled.years).toEqual([2023, 2024, 2025, 2026, 2027]);
+		expect(rolled.fiscalYear).toBe(2027);
+		expect(tupleOf(rolled, 0, 2023)).toEqual(tupleOf(before, 0, 2023));
+		expect(tupleOf(rolled, 1, 2026)).toEqual(tupleOf(before, 1, 2026));
+		expect(tupleOf(rolled, 0, 2027)).toEqual([107, 207, 307, 407, 507]);
+		expect(rolled.rents).toHaveLength(2 * 5 * 5);
+	});
+
+	it('keeps all years while under five, and carries gaps unchanged', () => {
+		const first = buildHistory(
+			oldFmr(),
+			[{ fy: 2025, entries: [fullYear(1)[1]] }],
+			2026,
+			fipsOld
+		).object;
+		const rolled = rollHistory({ oldFmr: oldFmr(), oldHistory: first, newFmr: newFmr() });
+		expect(rolled.years).toEqual([2025, 2026, 2027]);
+		expect(tupleOf(rolled, 0, 2025)).toEqual(GAPS);
+		expect(tupleOf(rolled, 1, 2025)).toEqual([101, 201, 301, 401, 501]);
+	});
+
+	it('turns every prior year into a gap for an area whose name changed', () => {
+		const renamed = HUD_ROWS.map((r) =>
+			r.areaCode === 'B-AREA' ? { ...r, areaName: 'Another name' } : r
+		);
+		const rolled = rollHistory({
+			oldFmr: oldFmr(),
+			oldHistory: oldHistory(),
+			newFmr: good({ hudRows: renamed })
+		});
+		for (const y of [2023, 2024, 2025, 2026]) expect(tupleOf(rolled, 1, y)).toEqual(GAPS);
+		expect(tupleOf(rolled, 1, 2027)).toEqual([100, 200, 300, 400, 500]);
+		expect(tupleOf(rolled, 0, 2026)).not.toEqual(GAPS);
+	});
+
+	it('turns prior years into gaps for an area whose matched ZIP set changed, and for a new area', () => {
+		const moved = new Map(MATCHED).set('30003', 'B-AREA');
+		const rolled = rollHistory({
+			oldFmr: oldFmr(),
+			oldHistory: oldHistory(),
+			newFmr: good({ matched: moved })
+		});
+		expect(tupleOf(rolled, 0, 2026)).toEqual(GAPS);
+		expect(tupleOf(rolled, 1, 2026)).toEqual(GAPS);
+		const withNew = new Map(MATCHED).set('30004', 'C-UNUSED');
+		const grown = rollHistory({
+			oldFmr: oldFmr(),
+			oldHistory: oldHistory(),
+			newFmr: good({ matched: withNew, smallCodes: new Set(['A-AREA']) })
+		});
+		expect(grown.codes).toEqual(['A-AREA', 'B-AREA', 'C-UNUSED']);
+		expect(tupleOf(grown, 2, 2026)).toEqual(GAPS);
+		expect(tupleOf(grown, 2, 2027)).toEqual([100, 200, 300, 400, 500]);
+	});
+
+	it('refuses when the old files disagree or the year does not advance', () => {
+		const old = oldHistory();
+		expect(() =>
+			rollHistory({ oldFmr: oldFmr(), oldHistory: { ...old, fiscalYear: 2025 }, newFmr: newFmr() })
+		).toThrow(/different fiscal years/);
+		expect(() =>
+			rollHistory({
+				oldFmr: oldFmr(),
+				oldHistory: { ...old, codes: ['B-AREA', 'A-AREA'] },
+				newFmr: newFmr()
+			})
+		).toThrow(/different area codes/);
+		expect(() => rollHistory({ oldFmr: oldFmr(), oldHistory: old, newFmr: oldFmr() })).toThrow(
+			/later/
+		);
+	});
+});
+
+describe('renderHistory and checkHistoryFile', () => {
+	const hist = () =>
+		buildHistory(
+			good(),
+			[
+				{ fy: 2025, entries: [pe('A-AREA', 'Area A-AREA', FA, 20)] },
+				{ fy: 2026, entries: fullYear(10) }
+			],
+			2027,
+			CURRENT_FIPS
+		).object;
+	const histText = () => renderHistory(hist());
+	const run = (text: string, now = NOW) => checkHistoryFile(text, now);
+	type HDoc = {
+		schema?: unknown;
+		version?: unknown;
+		fiscalYear?: number;
+		notice?: unknown;
+		years: number[];
+		codes: string[];
+		rents: number[];
+	};
+	const hmutate = (fn: (o: HDoc) => void) => {
+		const o = JSON.parse(histText());
+		fn(o);
+		return JSON.stringify(o, null, 2) + '\n';
+	};
+
+	it('renders stable text that parses back to the source object, with no real-data hits', () => {
+		const text = histText();
+		expect(text).toBe(renderHistory(hist()));
+		expect(text.endsWith('}\n')).toBe(true);
+		expect(JSON.parse(text)).toEqual(hist());
+		expect(text).toContain('\n  "years": [2025,2026,2027],\n');
+		expect(findProblems(HISTORY_FILE_PATH, text)).toEqual([]);
+		expect(text).not.toMatch(/\d{10,}/);
+	});
+
+	it('accepts a freshly built file', () => {
+		expect(run(histText())).toEqual({ problems: [], warning: null, fiscalYear: 2027 });
+	});
+
+	it.each<[string, (o: HDoc) => void, RegExp]>([
+		['a wrong schema name', (o) => (o.schema = 'x'), /schema is not "tran-hud-history"/],
+		['a wrong version', (o) => (o.version = 2), /version is not 1/],
+		['a missing notice', (o) => delete o.notice, /notice is missing/],
+		['descending years', (o) => (o.years = [2026, 2025, 2027]), /years is not ascending/],
+		[
+			'years not ending at fiscalYear',
+			(o) => (o.years = [2024, 2025, 2026]),
+			/does not end at fiscalYear/
+		],
+		[
+			'six years',
+			(o) => {
+				o.years = [2022, 2023, 2024, 2025, 2026, 2027];
+				o.rents = Array(60).fill(1);
+			},
+			/years holds 1 to 5/
+		],
+		['a duplicate code', (o) => (o.codes = ['A-AREA', 'A-AREA']), /codes holds a duplicate/],
+		['a rents list one short', (o) => o.rents.pop(), /5 numbers per area and year/],
+		['a partly zero tuple', (o) => (o.rents[2] = 0), /rents tuple 0 is neither a gap/],
+		['a negative figure', (o) => (o.rents[7] = -1), /rents tuple 1 is neither a gap/],
+		['a fractional figure', (o) => (o.rents[7] = 1.5), /not a list of whole numbers/]
+	])('reports exactly one problem for %s', (_name, fn, re) => {
+		expect(run(histText()).problems).toEqual([]);
+		const { problems } = run(hmutate(fn));
+		expect(problems).toHaveLength(1);
+		expect(problems[0]).toMatch(re);
+	});
+
+	it('reports a planted 10-digit run, invalid JSON and a stale file', () => {
+		const text = histText().replace('"notice": "', `"notice": "${j('1000', '000000')} `);
+		expect(run(text).problems).toEqual(['file holds a run of 10 or more digits (fips?)']);
+		expect(run('{ nope').problems).toEqual(['file is not valid JSON']);
+		expect(run(histText(), at(2027, 11, 30)).problems).toEqual([expect.stringMatching(/stale/)]);
+		expect(run(histText(), at(2027, 11, 29)).warning).toMatch(/refresh before 2027-11-30/);
+	});
+});
+
+describe('limits and checkDataDir (D-06, D-08, D-09, D-26)', () => {
+	const history = (fmr = good()) => buildHistory(fmr, [], fmr.fiscalYear, CURRENT_FIPS).object;
+	const files = (over: Record<string, string> = {}) => ({
+		'hud-fmr/fmr.json': goodText(),
+		'hud-fmr/safmr.json': safmrText(),
+		'hud-fmr/history.json': renderHistory(history()),
+		...over
+	});
+	const entriesOf = (f: Record<string, string>) =>
+		Object.entries(f).map(([path, text]) => ({ path, buf: Buffer.from(text) }));
+	const check = (f: Record<string, string>, now = NOW) => checkDataDir(entriesOf(f), now);
+	// Valid JSON that does not compress: n random bytes as hex, in 64-character strings (one long
+	// alphanumeric run would make the real-data guard's email pattern quadratic).
+	const bulky = (n: number) =>
+		JSON.stringify({
+			filler: randomBytes(n)
+				.toString('hex')
+				.match(/.{1,64}/g)
+		});
+
+	it('pins the limits and the gzip measure', () => {
+		expect(DATA_LIMITS).toEqual({
+			'hud-fmr/fmr.json': 100_000,
+			'hud-fmr/safmr.json': 400_000,
+			'hud-fmr/history.json': 120_000
+		});
+		expect(TOTAL_LIMIT).toBe(450_000);
+		expect(gzLen(Buffer.alloc(10_000))).toBeLessThan(100);
+	});
+
+	it('passes the clean set and reports the sizes', () => {
+		const r = check(files());
+		expect(r.problems).toEqual([]);
+		expect(r.warnings).toEqual([]);
+		expect(Object.keys(r.sizes).sort()).toEqual(Object.keys(DATA_LIMITS).sort());
+	});
+
+	it('fails an unlisted file, then passes without it', () => {
+		const r = check(files({ 'hud-fmr/extra.json': '{}' }));
+		expect(r.problems).toEqual([expect.stringMatching(/hud-fmr\/extra\.json: unlisted data file/)]);
+		expect(check(files()).problems).toEqual([]);
+	});
+
+	it('fails an oversize file naming the file and both sizes, then passes without it', () => {
+		const r = check(files({ 'hud-fmr/safmr.json': bulky(450_000) }));
+		const over = r.problems.find((p) =>
+			/^hud-fmr\/safmr\.json: gzip size \d+ bytes is over the limit 400000 bytes$/.test(p)
+		);
+		expect(over).toBeDefined();
+		expect(check(files()).problems).toEqual([]);
+	});
+
+	it('fails when the total is over the limit even though no listed file is', () => {
+		const r = check(files({ 'hud-fmr/extra.json': bulky(460_000) }));
+		expect(
+			r.problems.some((p) => /gzip total \d+ bytes is over the limit 450000 bytes/.test(p))
+		).toBe(true);
+		expect(check(files()).problems).toEqual([]);
+	});
+
+	it('fails a missing file without hiding problems in the others', () => {
+		const f = files();
+		delete (f as Partial<typeof f>)['hud-fmr/history.json'];
+		const r = check({ ...f, 'hud-fmr/safmr.json': '{ nope' });
+		expect(r.problems).toContain('hud-fmr/history.json: file is missing');
+		expect(r.problems).toContain('hud-fmr/safmr.json: file is not valid JSON');
+	});
+
+	it('fails files of different fiscal years, then passes with one year', () => {
+		const old = buildSafmrObject(SAF_ROWS, {
+			...SAF_META,
+			fiscalYear: 2026,
+			workbookName: 'FY26_safmrs.xlsx'
+		});
+		// 2026-10-15: the FY2026 file is one year behind, inside the grace period, so only the mismatch fails.
+		const r = check(files({ 'hud-fmr/safmr.json': renderSafmr(old) }), at(2026, 10, 15));
+		expect(r.problems).toEqual([expect.stringMatching(/different fiscal years/)]);
+		expect(check(files()).problems).toEqual([]);
+	});
+
+	it('fails a stale file two years behind, then passes with the current year', () => {
+		const f2025 = good({ fiscalYear: 2025, workbookName: 'FY25_FMRs.xlsx' });
+		const r = check(files({ 'hud-fmr/history.json': renderHistory(history(f2025)) }));
+		expect(r.problems.some((p) => /^hud-fmr\/history\.json: FY2025 data is stale/.test(p))).toBe(
+			true
+		);
+		expect(check(files()).problems).toEqual([]);
+	});
+
+	it('warns for a file one year behind inside the grace period', () => {
+		const r = check(files(), at(2027, 11, 1));
+		expect(r.problems).toEqual([]);
+		expect(r.warnings).toHaveLength(3);
+		expect(r.warnings[0]).toMatch(/^hud-fmr\/fmr\.json: FY2028 is in effect/);
+	});
+
+	it('fails history codes that are not the fmr area codes in order, then passes aligned', () => {
+		const h = history();
+		const swapped = renderHistory({ ...h, codes: [...h.codes].reverse() });
+		const r = check(files({ 'hud-fmr/history.json': swapped }));
+		expect(r.problems).toEqual([
+			'history.json codes are not the fmr.json area codes in the same order'
+		]);
+		expect(check(files()).problems).toEqual([]);
+	});
+
+	it('fails a history last year that differs from fmr.json, but allows a gap', () => {
+		const h = history();
+		const rents = [...h.rents];
+		rents[0] = 1;
+		const r = check(files({ 'hud-fmr/history.json': renderHistory({ ...h, rents }) }));
+		expect(r.problems).toEqual(['history.json last year differs from fmr.json for area A-AREA']);
+		const gap = [...h.rents];
+		gap.splice(0, 5, 0, 0, 0, 0, 0);
+		expect(
+			check(files({ 'hud-fmr/history.json': renderHistory({ ...h, rents: gap }) })).problems
+		).toEqual([]);
+	});
+
+	it('keeps the rules module pure: no file system and no clock', () => {
+		const src = readFileSync(new URL('./hud-fmr-rules.mjs', import.meta.url), 'utf8');
+		expect(src).not.toMatch(/node:fs|new Date\(\)|Date\.now/);
 	});
 });

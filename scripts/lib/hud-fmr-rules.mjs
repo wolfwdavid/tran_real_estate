@@ -4,6 +4,7 @@
 // The refusal rules live here: omit a ZIP on any ambiguity, fail on a stale or defective file.
 // The 10-digit HUD `fips` is read to join rows but is never kept or written (a 10-digit run trips
 // the real-data guard's phone rule, which is never weakened).
+import { gzipSync } from 'node:zlib';
 import { SAMPLE_ZIP3, findProblems } from './real-data-rules.mjs';
 
 export const GRACE_DAYS = 60;
@@ -681,4 +682,293 @@ export function checkSafmrFile(text, now) {
 	if (!isObject(d.source)) problems.push('source is not an object');
 	workbookFy(d, fy, problems);
 	return { problems, warning: freshness(fy, now, problems), fiscalYear: fy };
+}
+
+// ---------------------------------------------------------------------------------------------
+// history.json version 1.
+// ---------------------------------------------------------------------------------------------
+
+const MAX_YEARS = 5;
+const GAP = [0, 0, 0, 0, 0];
+const sameSet = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+/**
+ * First build of the history (bootstrap). A past year counts for an area only when the HUD area
+ * code, the area name AND the county/town set all equal today's (D-12, D-23); otherwise the area
+ * has a gap (five zeros) for that year, never a figure from a differently drawn area.
+ * @param {ReturnType<typeof buildFmrObject>} fmr the new fmr.json object
+ * @param {{ fy: number, entries: ReturnType<typeof parsePriorYearWorkbook> }[]} yearsRead
+ * @param {number} newFiscalYear
+ * @param {Map<string, string[]>} currentFips from fipsByCode(hudRows)
+ */
+export function buildHistory(fmr, yearsRead, newFiscalYear, currentFips) {
+	const past = [...yearsRead].sort((a, b) => a.fy - b.fy);
+	if (past.some((y, i) => y.fy >= newFiscalYear || (i > 0 && y.fy === past[i - 1].fy))) {
+		throw new Error('history years must be distinct and earlier than the new fiscal year');
+	}
+	if (past.length >= MAX_YEARS) throw new Error(`history holds at most ${MAX_YEARS} years`);
+	const areas = decodeFmr(fmr).areas;
+	const gapCounts = {};
+	const perYear = past.map(({ fy, entries }) => {
+		const byCode = new Map();
+		for (const e of entries) {
+			const cur = byCode.get(e.code);
+			if (!cur)
+				byCode.set(e.code, { name: e.name, rent: e.rent, fips: new Set([e.fips]), bad: false });
+			else {
+				cur.fips.add(e.fips);
+				if (cur.name !== e.name || cur.rent.join() !== e.rent.join()) cur.bad = true;
+			}
+		}
+		gapCounts[fy] = { codeNameGap: 0, drawnGap: 0 };
+		return areas.map((a) => {
+			const p = byCode.get(a.code);
+			if (!p || p.name !== a.name || p.bad) {
+				gapCounts[fy].codeNameGap++;
+				return GAP;
+			}
+			if (!sameSet([...p.fips].sort(), currentFips.get(a.code) ?? [])) {
+				gapCounts[fy].drawnGap++;
+				return GAP;
+			}
+			return p.rent;
+		});
+	});
+	const rents = areas.flatMap((a, i) => [...perYear.map((y) => y[i]), a.rent].flat());
+	return {
+		object: {
+			schema: 'tran-hud-history',
+			version: 1,
+			fiscalYear: newFiscalYear,
+			effective: fmr.effective,
+			notice: fmr.notice,
+			years: [...past.map((y) => y.fy), newFiscalYear],
+			codes: areas.map((a) => a.code),
+			rents
+		},
+		gapCounts
+	};
+}
+
+/**
+ * The yearly roll: carry every stored year for an area whose code, name and matched ZIP set equal
+ * the ones in the fmr.json being replaced (the ZIP set stands in for the county/town set, D-23);
+ * any other area restarts with gaps. Appends the new year and drops the oldest beyond five (D-05).
+ * Throws, so the caller writes nothing, when the old files disagree.
+ */
+export function rollHistory({ oldFmr, oldHistory, newFmr }) {
+	if (oldFmr.fiscalYear !== oldHistory.fiscalYear) {
+		throw new Error('old fmr.json and old history.json are different fiscal years');
+	}
+	const oldDec = decodeFmr(oldFmr);
+	if (
+		!sameSet(
+			oldDec.areas.map((a) => a.code),
+			oldHistory.codes
+		)
+	) {
+		throw new Error('old fmr.json and old history.json list different area codes');
+	}
+	if (newFmr.fiscalYear <= oldFmr.fiscalYear) {
+		throw new Error('the new fiscal year must be later than the one on file');
+	}
+	const zipSets = (dec) => {
+		const sets = dec.areas.map(() => []);
+		dec.zips.forEach((z, i) => sets[dec.zipArea[i]].push(z));
+		return sets;
+	};
+	const oldSets = zipSets(oldDec);
+	const newDec = decodeFmr(newFmr);
+	const newSets = zipSets(newDec);
+	const oldYears = oldHistory.years;
+	const years = [...oldYears, newFmr.fiscalYear];
+	const drop = Math.max(0, years.length - MAX_YEARS);
+	const rents = [];
+	newDec.areas.forEach((a, i) => {
+		const k = oldDec.areas.findIndex((o) => o.code === a.code);
+		const same = k >= 0 && oldDec.areas[k].name === a.name && sameSet(oldSets[k], newSets[i]);
+		oldYears.forEach((_, y) => {
+			if (y < drop) return;
+			const from = (k * oldYears.length + y) * 5;
+			rents.push(...(same ? oldHistory.rents.slice(from, from + 5) : GAP));
+		});
+		rents.push(...a.rent);
+	});
+	return {
+		schema: 'tran-hud-history',
+		version: 1,
+		fiscalYear: newFmr.fiscalYear,
+		effective: newFmr.effective,
+		notice: newFmr.notice,
+		years: years.slice(drop),
+		codes: newDec.areas.map((a) => a.code),
+		rents
+	};
+}
+
+/** Stable text for history.json: scalars first, then one comma-separated line per list. */
+export function renderHistory(obj) {
+	return [
+		'{',
+		`  "schema": ${j(obj.schema)},`,
+		`  "version": ${j(obj.version)},`,
+		`  "fiscalYear": ${j(obj.fiscalYear)},`,
+		`  "effective": ${j(obj.effective)},`,
+		`  "notice": ${j(obj.notice)},`,
+		listLine('years', obj.years),
+		listLine('codes', obj.codes),
+		listLine('rents', obj.rents, true),
+		'}',
+		''
+	].join('\n');
+}
+
+/**
+ * Integrity and freshness of a generated history.json text.
+ * @returns {{ problems: string[], warning: string | null, fiscalYear: number | null }}
+ */
+export function checkHistoryFile(text, now) {
+	const problems = [];
+	const d = openFile(HISTORY_FILE_PATH, text, problems);
+	if (!d) return { problems, warning: null, fiscalYear: null };
+	const fy = fiscalYearOf(d, problems);
+
+	// Same gate as parseHudHistory in apps/web/src/lib/data/hud/loadHistory.ts: a file it rejects must fail here.
+	if (d.schema !== 'tran-hud-history') problems.push('schema is not "tran-hud-history"');
+	if (d.version !== 1) problems.push('version is not 1');
+	stringFields(d, ['effective', 'notice'], problems);
+
+	const years = Array.isArray(d.years) && ints(d.years) ? d.years : null;
+	if (!years) problems.push('years is not a list of whole numbers');
+	else {
+		if (!years.length || years.length > MAX_YEARS)
+			problems.push(`years holds 1 to ${MAX_YEARS} years`);
+		if (years.some((y, i) => i > 0 && y <= years[i - 1])) problems.push('years is not ascending');
+		if (fy !== null && years.at(-1) !== fy) problems.push('years does not end at fiscalYear');
+	}
+	const codes = Array.isArray(d.codes) ? d.codes : null;
+	if (!codes) problems.push('codes is not an array');
+	else {
+		if (!codes.length) problems.push('codes is empty');
+		if (codes.some((c) => typeof c !== 'string' || !c))
+			problems.push('codes holds a non-string entry');
+		if (new Set(codes).size !== codes.length) problems.push('codes holds a duplicate');
+	}
+	if (!Array.isArray(d.rents) || !ints(d.rents))
+		problems.push('rents is not a list of whole numbers');
+	else if (years && codes) {
+		if (d.rents.length !== codes.length * years.length * 5) {
+			problems.push('rents is not 5 numbers per area and year');
+		} else {
+			for (let t = 0; t < d.rents.length; t += 5) {
+				const tuple = d.rents.slice(t, t + 5);
+				const zeros = tuple.filter((n) => n === 0).length;
+				if (tuple.some((n) => n < 0) || (zeros !== 0 && zeros !== 5)) {
+					problems.push(`rents tuple ${t / 5} is neither a gap nor 5 positive dollars`);
+					break;
+				}
+			}
+		}
+	}
+	return { problems, warning: freshness(fy, now, problems), fiscalYear: fy };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The size / stale / unlisted / same-year gate for apps/web/static/data (D-06, D-08, D-09, D-26).
+// ---------------------------------------------------------------------------------------------
+
+// Gzip level 9, 1 KB = 1,000 bytes. Limits per D-06 and D-26, set above the measured
+// 88,444 / 172,785 / 102,918 bytes with a small margin.
+export const DATA_LIMITS = {
+	'hud-fmr/fmr.json': 100_000,
+	'hud-fmr/safmr.json': 400_000,
+	'hud-fmr/history.json': 120_000
+};
+export const TOTAL_LIMIT = 450_000;
+
+export const gzLen = (buf) => gzipSync(buf, { level: 9 }).length;
+
+const CHECKERS = {
+	'hud-fmr/fmr.json': checkFmrFile,
+	'hud-fmr/safmr.json': checkSafmrFile,
+	'hud-fmr/history.json': checkHistoryFile
+};
+
+/**
+ * Every rule over the data directory, collected (a broken or missing file never hides the others).
+ * @param {{ path: string, buf: Buffer }[]} entries path is relative, posix, under data/
+ * @param {Date} now
+ * @returns {{ problems: string[], warnings: string[], sizes: Record<string, number> }}
+ */
+export function checkDataDir(entries, now) {
+	const problems = [];
+	const warnings = [];
+	const sizes = {};
+	const byPath = new Map(entries.map((e) => [e.path, e]));
+	let total = 0;
+	for (const { path, buf } of entries) {
+		sizes[path] = gzLen(buf);
+		total += sizes[path];
+		if (!Object.hasOwn(DATA_LIMITS, path))
+			problems.push(`${path}: unlisted data file (add it to DATA_LIMITS or remove it)`);
+		else if (sizes[path] > DATA_LIMITS[path]) {
+			problems.push(
+				`${path}: gzip size ${sizes[path]} bytes is over the limit ${DATA_LIMITS[path]} bytes`
+			);
+		}
+	}
+	if (total > TOTAL_LIMIT)
+		problems.push(
+			`data directory: gzip total ${total} bytes is over the limit ${TOTAL_LIMIT} bytes`
+		);
+
+	const years = new Map();
+	const parsed = {};
+	for (const path of Object.keys(DATA_LIMITS)) {
+		const e = byPath.get(path);
+		if (!e) {
+			problems.push(`${path}: file is missing`);
+			continue;
+		}
+		const text = e.buf.toString('utf8');
+		const r = CHECKERS[path](text, now);
+		problems.push(...r.problems.map((p) => `${path}: ${p}`));
+		if (r.warning) warnings.push(`${path}: ${r.warning}`);
+		if (r.fiscalYear !== null) years.set(path, r.fiscalYear);
+		try {
+			parsed[path] = JSON.parse(text);
+		} catch {
+			/* the checker already reported it */
+		}
+	}
+	if (new Set(years.values()).size > 1) {
+		problems.push(
+			`data files carry different fiscal years: ${[...years].map(([p, y]) => `${p} FY${y}`).join(', ')}`
+		);
+	}
+
+	const fmr = parsed['hud-fmr/fmr.json'];
+	const hist = parsed['hud-fmr/history.json'];
+	const fmrOk = Array.isArray(fmr?.areas) && fmr.areas.every((a) => Array.isArray(a));
+	const histOk =
+		Array.isArray(hist?.codes) && Array.isArray(hist?.years) && Array.isArray(hist?.rents);
+	if (fmrOk && histOk) {
+		if (
+			!sameSet(
+				fmr.areas.map((a) => a[0]),
+				hist.codes
+			)
+		) {
+			problems.push('history.json codes are not the fmr.json area codes in the same order');
+		} else if (hist.rents.length === hist.codes.length * hist.years.length * 5) {
+			const Y = hist.years.length;
+			fmr.areas.forEach((a, i) => {
+				const last = hist.rents.slice((i * Y + Y - 1) * 5, (i * Y + Y) * 5);
+				if (last.some((n) => n !== 0) && last.join() !== a.slice(2).join()) {
+					problems.push(`history.json last year differs from fmr.json for area ${a[0]}`);
+				}
+			});
+		}
+	}
+	return { problems, warnings, sizes };
 }
