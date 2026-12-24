@@ -177,7 +177,7 @@ Plans:
 - [x] 29-02-PLAN.md — One-command three-file refresh with rollback, `--check` as the data gate, planted-failure tests
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 29-03-PLAN.md — Core lookups: four Small Area states, fetch-needed test, history rows
+- [x] 29-03-PLAN.md — Core lookups: four Small Area states, fetch-needed test, history rows
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 29-04-PLAN.md — Web loaders, the real generated files with measurements, precache pins and e2e
@@ -274,7 +274,7 @@ Plans:
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
 | 28. Investor Depth | v1.4 | 6/6 | Complete    | 2026-12-24 |
-| 29. FMR Data v2 | v1.4 | 2/5 | In Progress|  |
+| 29. FMR Data v2 | v1.4 | 3/5 | In Progress|  |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |
 | 32. Usage Counts | v1.4 | 0/TBD | Not started | - |

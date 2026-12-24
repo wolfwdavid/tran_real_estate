@@ -4,13 +4,13 @@ milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
 stopped_at: Phase 29 context gathered
-last_updated: "2026-12-24T19:55:37.428Z"
+last_updated: "2026-12-24T19:58:10.476Z"
 last_activity: 2026-12-24
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 25
-  completed_plans: 22
+  completed_plans: 23
   percent: 29
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 ## Current Position
 
 Phase: 29 (fmr-data-v2) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-12-24
 
-Progress: [█████████░] 88%
+Progress: [█████████░] 92%
 
 ## Performance Metrics
 
@@ -326,6 +326,7 @@ Progress: [█████████░] 88%
 | Phase 28 P06 | 2h | 3 tasks | 4 files |
 | Phase 29 P01 | 25min | 3 tasks | 4 files |
 | Phase 29 P02 | 25min | 3 tasks | 2 files |
+| Phase 29 P03 | 10min | - tasks | - files |
 
 ## Accumulated Context
 
@@ -842,6 +843,7 @@ Recent decisions affecting current work:
 - [Phase 28]: 28-03: grid page strings split into grid-gate-copy.ts and the finance barrel re-exports sensitivity-grid type-only, keeping lazy grid code out of eager chunks (analyze delta +1115/+1128 B gz)
 - [Phase 29-01]: 29-01: noSmall is an absolute ascending index list; buildFmrObject requires smallCodes; buildHistory takes currentFips from fipsByCode
 - [Phase 29-02]: Generator uses --out-dir; roll reads old files from --out-dir; bootstrap ignores them
+- [Phase ?]: 29-03: safmr of a different fiscal year than fmr is ignored entirely; falls to metro-fmr-only or not-on-file
 
 ### Pending Todos
 
@@ -875,7 +877,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-24T19:55:27.579Z
+Last session: 2026-12-24T19:58:10.446Z
 Stopped at: Phase 29 context gathered
 Resume file: None
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
