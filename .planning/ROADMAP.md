@@ -257,7 +257,7 @@ Plans:
 | 25. Owned Portfolio | v1.3 | 11/11 | Complete    | 2026-12-18 |
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
-| 28. Investor Depth | v1.4 | 6/6 | Complete   | 2026-12-21 |
+| 28. Investor Depth | v1.4 | 6/6 | Complete    | 2026-12-24 |
 | 29. FMR Data v2 | v1.4 | 0/TBD | Not started | - |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |

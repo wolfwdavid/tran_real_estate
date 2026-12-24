@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Debt Closure and Depth
-status: verifying
-stopped_at: Phase 28 UI-SPEC approved
-last_updated: "2026-12-21T23:38:56.788Z"
+status: ready_to_plan
+stopped_at: Phase 28 complete (6/6) — ready to discuss Phase 29
+last_updated: 2026-12-24T17:19:28.467Z
 last_activity: 2026-12-21
 progress:
   total_phases: 7
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-19)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 28 — Investor Depth
+**Current focus:** Phase 29 — fmr data v2
 
 ## Current Position
 
-Phase: 28 (Investor Depth) — EXECUTING
-Plan: 6 of 6
-Status: Phase complete — ready for verification
-Last activity: 2026-12-21
+Phase: 29
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-24
 
 Progress: [██████████] 100%
 
@@ -36,7 +36,7 @@ Progress: [██████████] 100%
 
 **Velocity:**
 
-- Total plans completed: 83
+- Total plans completed: 89
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -53,6 +53,7 @@ Progress: [██████████] 100%
 | 25 | 11 | - | - |
 | 26 | 13 | - | - |
 | 27 | 14 | - | - |
+| 28 | 6 | - | - |
 
 **Recent Trend:**
 
