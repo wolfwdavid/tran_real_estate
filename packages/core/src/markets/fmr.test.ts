@@ -6,11 +6,16 @@ import {
 	federalFiscalYear,
 	fmrPlan,
 	fmrSource,
+	historyRows,
 	lookupFmr,
+	lookupSmallArea,
+	needsSafmr,
 	parseBedrooms,
 	sampleFmrData,
 	zipFromAddress,
-	type FmrData
+	type FmrData,
+	type HistoryData,
+	type SafmrData
 } from './fmr.js';
 
 const DATA: FmrData = {
@@ -204,6 +209,107 @@ describe('lookupFmr', () => {
 		};
 		expect(lookupFmr(data, '74201', 4)).toEqual({ kind: 'unknown' });
 		expect(lookupFmr(data, '74201', 0)).toEqual({ kind: 'unknown' });
+	});
+});
+
+const FMR2: FmrData = { ...DATA, noSmall: [2] };
+const SAFMR: SafmrData = {
+	fiscalYear: 2027,
+	zips: { '74103': 0, '74104': 1, '74201': 2, '99001': 3 },
+	rents: [
+		950, 1050, 1250, 1550, 1850, 1, 2, 3, 4, 5, 810, 860, 1110, 1410, 1710, 500, 600, 700, 800, 900
+	],
+	multi: ['74104']
+};
+const HISTORY: HistoryData = {
+	fiscalYear: 2027,
+	years: [2026, 2027],
+	codes: ['A1', 'B2'],
+	rents: [
+		0, 0, 0, 0, 0, 900, 1000, 1200, 1500, 1800, 790, 840, 1090, 1390, 1690, 800, 850, 1100, 1400,
+		1700
+	]
+};
+
+describe('lookupSmallArea', () => {
+	it('safmr: one-area ZIP gives the Small Area figure with the metro beside it', () => {
+		expect(lookupSmallArea(FMR2, SAFMR, '74201', 2)).toEqual({
+			kind: 'safmr',
+			fiscalYear: 2027,
+			bedrooms: 2,
+			rentDollars: 1110,
+			metro: { areaCode: 'B2', areaName: 'Beta Area', rentDollars: 1100 }
+		});
+	});
+	it('safmr: metro is null when fmr does not resolve the ZIP', () => {
+		expect(lookupSmallArea(FMR2, SAFMR, '99001', 0)).toMatchObject({
+			kind: 'safmr',
+			rentDollars: 500,
+			metro: null
+		});
+		expect(lookupSmallArea(null, SAFMR, '74201', 0)).toMatchObject({ kind: 'safmr', metro: null });
+	});
+	it('spans: a multi-area ZIP carries no figure, even when fmr resolves it', () => {
+		expect(lookupSmallArea(FMR2, SAFMR, '74104', 1)).toEqual({ kind: 'spans' });
+		expect(lookupSmallArea(FMR2, { ...SAFMR, multi: ['74103'] }, '74103', 1)).toEqual({
+			kind: 'spans'
+		});
+	});
+	it('metro-fmr-only: ZIP absent from safmr but resolved by fmr', () => {
+		expect(lookupSmallArea(FMR2, SAFMR, '10001', 3)).toEqual({
+			kind: 'metro-fmr-only',
+			fiscalYear: 2027,
+			areaCode: 'C3',
+			areaName: 'Gamma Area',
+			bedrooms: 3,
+			rentDollars: 1100
+		});
+		expect(lookupSmallArea(FMR2, null, '10001', 3)).toMatchObject({ kind: 'metro-fmr-only' });
+	});
+	it('not-on-file: nothing resolves, null data, or a bad rent', () => {
+		expect(lookupSmallArea(FMR2, SAFMR, '55555', 1)).toEqual({ kind: 'not-on-file' });
+		expect(lookupSmallArea(null, null, '74201', 1)).toEqual({ kind: 'not-on-file' });
+		expect(lookupSmallArea(null, { ...SAFMR, rents: [0, 0, 0, 0, 0] }, '74103', 1)).toEqual({
+			kind: 'not-on-file'
+		});
+	});
+	it('a safmr from another fiscal year is not used (not-on-file when fmr cannot answer)', () => {
+		const old = { ...SAFMR, fiscalYear: 2026 };
+		expect(lookupSmallArea(FMR2, old, '99001', 0)).toEqual({ kind: 'not-on-file' });
+		expect(lookupSmallArea(FMR2, old, '74201', 1)).toMatchObject({ kind: 'metro-fmr-only' });
+	});
+	it.each(['constructor', '__proto__', ''])('not-on-file for %j', (zip) => {
+		expect(lookupSmallArea(FMR2, SAFMR, zip, 1)).toEqual({ kind: 'not-on-file' });
+	});
+});
+
+describe('needsSafmr', () => {
+	it('is false only for a ZIP whose area is listed in noSmall', () => {
+		expect(needsSafmr(FMR2, '10001')).toBe(false);
+		expect(needsSafmr(FMR2, '74201')).toBe(true);
+	});
+	it('is true for unresolved ZIPs, null fmr and a file without noSmall', () => {
+		expect(needsSafmr(FMR2, '55555')).toBe(true);
+		expect(needsSafmr(null, '10001')).toBe(true);
+		expect(needsSafmr(DATA, '10001')).toBe(true);
+	});
+});
+
+describe('historyRows', () => {
+	it('decodes an all-zero tuple to a gap and a full tuple to its rents', () => {
+		expect(historyRows(HISTORY, 'A1')).toEqual([
+			{ fiscalYear: 2026, rent: null },
+			{ fiscalYear: 2027, rent: [900, 1000, 1200, 1500, 1800] }
+		]);
+		expect(historyRows(HISTORY, 'B2')[0].rent).toEqual([790, 840, 1090, 1390, 1690]);
+	});
+	it('gives no rows for an unknown code or null history', () => {
+		expect(historyRows(HISTORY, 'ZZ')).toEqual([]);
+		expect(historyRows(null, 'A1')).toEqual([]);
+	});
+	it('treats a partly zero tuple as a gap, never a figure', () => {
+		const h = { ...HISTORY, rents: [900, 0, 1200, 1500, 1800, ...HISTORY.rents.slice(5)] };
+		expect(historyRows(h, 'A1')[0].rent).toBeNull();
 	});
 });
 

@@ -22,7 +22,47 @@ export type FmrData = {
 	areas: readonly FmrArea[];
 	zips: Readonly<Record<string, number>>;
 	spanZips: readonly string[];
+	/** Indexes into `areas` that have no Small Area figures, so their ZIPs never need safmr.json. */
+	noSmall?: readonly number[];
 };
+
+/** Decoded `safmr.json`: `zips` maps a ZIP to its row; `rents` holds five absolute dollars per row. */
+export type SafmrData = {
+	fiscalYear: number;
+	zips: Readonly<Record<string, number>>;
+	rents: readonly number[];
+	/** ZIPs HUD lists under more than one area. */
+	multi: readonly string[];
+};
+
+/** Decoded `history.json`: five absolute dollars per area per year, at (area * years + year) * 5. */
+export type HistoryData = {
+	fiscalYear: number;
+	years: readonly number[];
+	codes: readonly string[];
+	rents: readonly number[];
+};
+
+export type HistoryRow = { fiscalYear: number; rent: readonly number[] | null };
+
+export type SmallAreaLookup =
+	| { kind: 'spans' }
+	| {
+			kind: 'safmr';
+			fiscalYear: number;
+			bedrooms: FmrColumn;
+			rentDollars: number;
+			metro: { areaCode: string; areaName: string; rentDollars: number } | null;
+	  }
+	| {
+			kind: 'metro-fmr-only';
+			fiscalYear: number;
+			areaCode: string;
+			areaName: string;
+			bedrooms: FmrColumn;
+			rentDollars: number;
+	  }
+	| { kind: 'not-on-file' };
 
 export type FmrSource = 'real' | 'sample' | 'none';
 
@@ -117,6 +157,55 @@ export function lookupFmr(data: FmrData | null, zip: string, column: FmrColumn):
 		};
 	}
 	return data.spanZips.includes(zip) ? { kind: 'spans' } : { kind: 'unknown' };
+}
+
+/**
+ * HUD's own ZIP table decides, never a majority or population rule (D-17): multi-area ZIP is
+ * `spans` (no figure), one-area ZIP is the Small Area figure, else the metro FMR, else nothing.
+ */
+export function lookupSmallArea(
+	fmr: FmrData | null,
+	safmr: SafmrData | null,
+	zip: string,
+	column: FmrColumn
+): SmallAreaLookup {
+	const metro = lookupFmr(fmr, zip, column);
+	// A Small Area file from another fiscal year is never mixed with this metro file.
+	if (safmr && (!fmr || safmr.fiscalYear === fmr.fiscalYear) && Object.hasOwn(safmr.zips, zip)) {
+		if (safmr.multi.includes(zip)) return { kind: 'spans' };
+		const rent = safmr.rents[safmr.zips[zip] * 5 + column];
+		if (isRent(rent)) {
+			return {
+				kind: 'safmr',
+				fiscalYear: safmr.fiscalYear,
+				bedrooms: column,
+				rentDollars: rent,
+				metro:
+					metro.kind === 'area'
+						? { areaCode: metro.areaCode, areaName: metro.areaName, rentDollars: metro.rentDollars }
+						: null
+			};
+		}
+	}
+	if (metro.kind === 'area') return { ...metro, kind: 'metro-fmr-only' };
+	return { kind: 'not-on-file' };
+}
+
+/** False only when the ZIP's area has no Small Area figures, so that user never fetches safmr.json (D-16). */
+export function needsSafmr(fmr: FmrData | null, zip: string): boolean {
+	if (!fmr || !Object.hasOwn(fmr.zips, zip)) return true;
+	return !(fmr.noSmall ?? []).includes(fmr.zips[zip]);
+}
+
+/** One row per year for an area; a stored all-zero (or partly zero) tuple is a gap, never a figure (D-12). */
+export function historyRows(history: HistoryData | null, areaCode: string): HistoryRow[] {
+	const a = history?.codes.indexOf(areaCode) ?? -1;
+	if (!history || a < 0) return [];
+	return history.years.map((fiscalYear, y) => {
+		const from = (a * history.years.length + y) * 5;
+		const rent = history.rents.slice(from, from + 5);
+		return { fiscalYear, rent: rent.length === 5 && rent.every(isRent) ? rent : null };
+	});
 }
 
 /** Federal fiscal year: 1 October starts the next one (UTC). */
