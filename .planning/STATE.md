@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Debt Closure and Depth
-status: ready_to_plan
-stopped_at: Phase 28 complete (6/6) — ready to discuss Phase 29
-last_updated: 2026-12-24T17:19:28.467Z
-last_activity: 2026-12-21
+status: planning
+stopped_at: Phase 29 context gathered
+last_updated: "2026-12-24T18:02:46.912Z"
+last_activity: 2026-12-24
 progress:
   total_phases: 7
   completed_phases: 2
@@ -871,9 +871,9 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-21T23:38:51.736Z
-Stopped at: Phase 28 UI-SPEC approved
-Resume file: None
+Last session: 2026-12-24T18:02:46.873Z
+Stopped at: Phase 29 context gathered
+Resume file: .planning/phases/29-fmr-data-v2/29-CONTEXT.md
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
 ## Deferred Items
