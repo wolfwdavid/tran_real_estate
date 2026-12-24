@@ -167,7 +167,23 @@ Plans:
   3. The yearly refresh is one documented command
   4. The existing FMR file downloads smaller than the 157 KB gzip v1.3 baseline, with the measured figure recorded
 
-**Plans**: TBD
+**Plans**: 5 plans
+Plans:
+
+**Wave 1**
+- [ ] 29-01-PLAN.md — Workbook parsers, the three packed file formats, history identity and roll, the size and stale gate rules
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 29-02-PLAN.md — One-command three-file refresh with rollback, `--check` as the data gate, planted-failure tests
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 29-03-PLAN.md — Core lookups: four Small Area states, fetch-needed test, history rows
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 29-04-PLAN.md — Web loaders, the real generated files with measurements, precache pins and e2e
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 29-05-PLAN.md — Refresh document and its pinning test, validation map, phase gate
 
 ### Phase 30: FMR Consumers
 

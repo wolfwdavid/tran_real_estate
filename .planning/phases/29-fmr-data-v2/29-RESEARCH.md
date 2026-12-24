@@ -419,7 +419,9 @@ if (Object.values(at).some((i) => i < 0)) throw new Error(`FY${fy}: missing colu
 | A4 | Whether `spans` (HUD lists the ZIP under more than one area) should withhold the Small Area figure | Pattern 2, Open Question 1 | Wrong choice either hides a valid figure or shows it against an ambiguous metro; the file stores the multi-area flag so Phase 30 can flip it without a data change |
 | A5 | Replacing D-16's metro-base differences with successive-bedroom differences is acceptable to the owner | Measured Facts 2 | Needs owner confirmation; the literal D-16 form is 18 to 30 percent larger and still fits |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+All four are settled in 29-CONTEXT.md: item 1 by D-24, item 2 by D-23, item 3 by D-22, item 4 by D-16 (flag kept).
 
 1. **What does `spans` mean now that HUD's figures are identical across a ZIP's areas?**
    - Known: 10,093 ZIPs list 2 to 6 areas with one set of figures; the Census join says 8,796 span and HUD's table says about 1,580 of the two sets disagree.
