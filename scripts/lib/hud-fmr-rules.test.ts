@@ -21,9 +21,17 @@ import {
 	staleness,
 	SAFMR_HEADER,
 	parsePriorYearWorkbook,
-	parseSafmrWorkbook
+	parseSafmrWorkbook,
+	FMR_FILE_PATH,
+	SAFMR_FILE_PATH,
+	buildSafmrObject,
+	checkSafmrFile,
+	decodeFmr,
+	decodeSafmr,
+	renderSafmr,
+	safmrAreaCodes
 } from './hud-fmr-rules.mjs';
-import { SAMPLE_ZIP3 } from './real-data-rules.mjs';
+import { SAMPLE_ZIP3, findProblems } from './real-data-rules.mjs';
 import { readXlsxRows } from './xlsx-mini.mjs';
 
 // toString is the ISO instant so it.each titles do not depend on the local timezone.
@@ -362,257 +370,6 @@ describe('coverageProblems (M26)', () => {
 	});
 });
 
-// A small good file built the way the CLI builds it.
-const CENSUS = {
-	zctaCounty:
-		'https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt',
-	zctaCousub:
-		'https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_cousub20_natl.txt'
-};
-const NOW = at(2026, 12, 17);
-
-function good(over: Record<string, unknown> = {}) {
-	const hudRows = [
-		hr('13', '001', '99999', 'B-AREA'),
-		hr('13', '002', '99999', 'A-AREA'),
-		hr('13', '003', '99999', 'C-UNUSED')
-	];
-	const matched = new Map([
-		['30002', 'B-AREA'],
-		['30001', 'A-AREA'],
-		['30003', 'A-AREA']
-	]);
-	return buildFmrObject({
-		fiscalYear: 2027,
-		effective: '2026-10-01',
-		workbookName: 'FY27_FMRs.xlsx',
-		censusUrls: CENSUS,
-		notice: 'Rents are HUD figures, unchanged. The ZIP join is this site own work.',
-		hudRows,
-		matched,
-		spanning: new Set(['30050', '30040']),
-		...over
-	});
-}
-type Doc = {
-	schema?: unknown;
-	version?: unknown;
-	effective?: unknown;
-	notice?: unknown;
-	fiscalYear?: number;
-	areas: { code: string; name: string; rent: unknown[] }[];
-	zips: Record<string, number>;
-	spanZips: string[];
-	source: Record<string, unknown>;
-};
-const goodText = () => renderFmr(good());
-const mutate = (fn: (o: Doc) => void) => {
-	const o = JSON.parse(goodText());
-	fn(o);
-	return JSON.stringify(o, null, 2) + '\n';
-};
-
-describe('buildFmrObject and renderFmr', () => {
-	it('keeps only referenced areas and indexes them in code order', () => {
-		const o = good();
-		expect(o.areas.map((a: { code: string }) => a.code)).toEqual(['A-AREA', 'B-AREA']);
-		expect(o.zips).toEqual({ '30001': 0, '30002': 1, '30003': 0 });
-		expect(Object.keys(o.zips)).toEqual(['30001', '30002', '30003']);
-		expect(o.spanZips).toEqual(['30040', '30050']);
-		expect(o.source).toEqual({ workbook: 'FY27_FMRs.xlsx', ...CENSUS });
-		expect(o.areas[0]).toEqual({
-			code: 'A-AREA',
-			name: 'Area A-AREA',
-			rent: [100, 200, 300, 400, 500]
-		});
-	});
-
-	it('throws when HUD rows disagree about one area', () => {
-		expect(() =>
-			good({
-				hudRows: [hr('13', '001', '99999', 'A-AREA'), hr('13', '002', '99999', 'A-AREA', 1)],
-				matched: new Map([['30001', 'A-AREA']])
-			})
-		).toThrow(/conflicting/);
-	});
-
-	it('renders stable text, one entry per line, ending with a newline', () => {
-		const text = goodText();
-		expect(text).toBe(renderFmr(good()));
-		expect(text.endsWith('}\n')).toBe(true);
-		expect(text).toContain('\n    "30001": 0,\n');
-		expect(text.split('\n').filter((l) => l.includes('"code"'))).toHaveLength(2);
-		expect(JSON.parse(text)).toEqual(good());
-		expect(text).not.toMatch(/\d{10,}/);
-	});
-
-	it('renders empty lists as []', () => {
-		const text = renderFmr(good({ spanning: new Set() }));
-		expect(text).toContain('"spanZips": []');
-		expect(JSON.parse(text).spanZips).toEqual([]);
-	});
-});
-
-describe('checkFmrFile', () => {
-	const run = (text: string, now = NOW) => checkFmrFile(text, now);
-
-	it('accepts a freshly built file', () => {
-		expect(run(goodText())).toEqual({ problems: [], warning: null, fiscalYear: 2027 });
-	});
-
-	it('round-trips workbook, join, build, render and check without a problem', () => {
-		const rows = [
-			[...WORKBOOK_HEADER],
-			row({ 7: '1300199999', 0: 'GA', 1: '13', 2: 'AREA1', 6: 'Area one' }),
-			row({ 7: '1300299999', 0: 'GA', 1: '13', 2: 'AREA1', 6: 'Area one' }),
-			row({ 7: '2501712345', 0: 'MA', 1: '25', 2: 'AREA2', 6: 'Area two', 4: 'Town A' })
-		];
-		const hudRows = parseWorkbook(readXlsxRows(makeXlsx(rows)));
-		const joined = joinZips({
-			hudRows,
-			zctaCounty: [zc('30001', '13001'), zc('30001', '13002'), zc('02001', '25017')],
-			zctaCousub: [zc('02001', '2501712345')]
-		});
-		const text = renderFmr(
-			buildFmrObject({
-				fiscalYear: 2027,
-				effective: '2026-10-01',
-				workbookName: 'FY27_FMRs.xlsx',
-				censusUrls: CENSUS,
-				notice: 'n',
-				hudRows,
-				matched: joined.matched,
-				spanning: joined.spanning
-			})
-		);
-		expect(run(text).problems).toEqual([]);
-		// Order is checked on the text: a parsed object puts "30001" before "02001".
-		expect([...text.matchAll(/^ {4}"(\d{5})": \d+,?$/gm)].map((m) => m[1])).toEqual([
-			'02001',
-			'30001'
-		]);
-	});
-
-	// M25: one planted defect, one reported problem.
-	it.each<[string, (o: Doc) => void, RegExp]>([
-		['a missing fiscalYear', (o) => delete o.fiscalYear, /fiscalYear is missing/],
-		['a fractional fiscalYear', (o) => (o.fiscalYear = 2027.5), /fiscalYear is missing/],
-		['a wrong schema name', (o) => (o.schema = 'x'), /schema is not/],
-		['a wrong version', (o) => (o.version = 9), /version is not 1/],
-		['a missing effective date', (o) => delete o.effective, /effective is missing/],
-		['a non-string effective date', (o) => (o.effective = 20261001), /effective is missing/],
-		['a missing notice', (o) => delete o.notice, /notice is missing/],
-		['an empty notice', (o) => (o.notice = ''), /notice is missing/],
-		['a zero rent', (o) => (o.areas[0].rent[2] = 0), /area 0 rent/],
-		['a negative rent', (o) => (o.areas[0].rent[0] = -3), /area 0 rent/],
-		['a fractional rent', (o) => (o.areas[1].rent[4] = 1500.5), /area 1 rent/],
-		['a rent array of length 4', (o) => o.areas[0].rent.pop(), /area 0 rent/],
-		['a rent array of length 6', (o) => o.areas[0].rent.push(1), /area 0 rent/],
-		['a string rent', (o) => (o.areas[0].rent[1] = '900'), /area 0 rent/],
-		['a zips index past the end', (o) => (o.zips['40004'] = 9), /out of range/],
-		['a negative zips index', (o) => (o.zips['40004'] = -1), /out of range/],
-		['a fractional zips index', (o) => (o.zips['40004'] = 0.5), /out of range/],
-		[
-			'an area no ZIP references',
-			(o) => o.areas.push({ code: 'Z', name: 'Z', rent: [1, 2, 3, 4, 5] }),
-			/referenced by no ZIP/
-		],
-		['a non-5-digit zips key', (o) => (o.zips['4004'] = 0), /not a 5-digit ZIP/],
-		['a non-5-digit spanZips entry', (o) => o.spanZips.push('abc'), /spanZips entry abc/],
-		['a ZIP in both lists', (o) => o.spanZips.push('30001'), /both zips and spanZips/],
-		['a duplicate in spanZips', (o) => o.spanZips.push('30040'), /lists 30040 twice/],
-		['a sample-prefix ZIP in zips', (o) => (o.zips['74201'] = 0), /sample-prefix ZIP 74201/],
-		['a sample-prefix ZIP in spanZips', (o) => o.spanZips.push('70211'), /sample-prefix ZIP 70211/],
-		[
-			'a workbook FY that disagrees',
-			(o) => (o.source.workbook = 'FY26_FMRs.xlsx'),
-			/FY2026 but fiscalYear is 2027/
-		],
-		[
-			'a workbook name without a year',
-			(o) => (o.source.workbook = 'counties.xlsx'),
-			/does not name a fiscal year/
-		],
-		[
-			'a missing Census URL',
-			(o) => delete o.source.zctaCousub,
-			/source\.zctaCousub is not an https URL/
-		],
-		[
-			'a non-https Census URL',
-			(o) => (o.source.zctaCounty = 'http://www2.census.gov/x.txt'),
-			/source\.zctaCounty is not an https URL/
-		]
-	])('reports exactly one problem for %s', (_name, fn, re) => {
-		const { problems } = run(mutate(fn));
-		expect(problems).toHaveLength(1);
-		expect(problems[0]).toMatch(re);
-	});
-
-	it('reports an empty areas list and an empty zips map', () => {
-		const { problems } = run(
-			mutate((o) => {
-				o.areas = [];
-				o.zips = {};
-			})
-		);
-		expect(problems).toContain('areas is empty');
-		expect(problems).toContain('zips is empty');
-	});
-
-	it('detects a ZIP twice in zips on the raw text', () => {
-		const text = goodText().replace('    "30001": 0,\n', '    "30001": 0,\n    "30001": 0,\n');
-		const { problems } = run(text);
-		expect(problems).toEqual(['ZIP 30001 appears twice in zips']);
-	});
-
-	it('reports a planted 10-digit string (M22)', () => {
-		const text = goodText().replace('"notice": "', `"notice": "${j('4014', '399999')} `);
-		const { problems } = run(text);
-		expect(problems.some((p) => /run of 10 or more digits/.test(p))).toBe(true);
-		expect(problems.some((p) => /real-looking US phone/.test(p))).toBe(true);
-	});
-
-	it('reports a 10-digit run the phone rule would not flag', () => {
-		const text = goodText().replace('"notice": "', `"notice": "${j('1000', '000000')} `);
-		expect(run(text).problems).toEqual(['file holds a run of 10 or more digits (fips?)']);
-	});
-
-	it('reports an email-like string through the real-data guard', () => {
-		const text = goodText().replace('"notice": "', `"notice": "${j('someone', '@', 'gmail.com')} `);
-		expect(run(text).problems.some((p) => /real-looking email/.test(p))).toBe(true);
-	});
-
-	it('reports invalid JSON and a non-object root', () => {
-		expect(run('{ nope').problems).toEqual(['file is not valid JSON']);
-		expect(run('[1]').problems).toEqual(['file root is not an object']);
-	});
-
-	it('fails a stale file on 2027-11-30 and warns on 2027-11-29', () => {
-		expect(run(goodText(), at(2027, 11, 30)).problems).toEqual([
-			expect.stringMatching(/FY2027 data is stale/)
-		]);
-		const warned = run(goodText(), at(2027, 11, 29));
-		expect(warned.problems).toEqual([]);
-		expect(warned.warning).toMatch(
-			/FY2028 is in effect and the file is FY2027; refresh before 2027-11-30/
-		);
-	});
-
-	it('fails a FY2029 file on 2026-12-16 and a FY2025 file on 2026-10-01', () => {
-		const fy = (n: number) =>
-			mutate((o) => {
-				o.fiscalYear = n;
-				o.source.workbook = `FY${String(n).slice(2)}_FMRs.xlsx`;
-			});
-		expect(run(fy(2029), at(2026, 12, 16)).problems).toEqual([
-			expect.stringMatching(/more than one year ahead/)
-		]);
-		expect(run(fy(2025), at(2026, 10, 1)).problems).toEqual([expect.stringMatching(/stale/)]);
-		expect(run(fy(2028), at(2026, 12, 16)).problems).toEqual([]);
-	});
-});
-
 // HUD's header cells hold line breaks; the parser collapses them before the pin.
 const safHeader = SAFMR_HEADER.map((h) => h.replace(' - ', '\n- ').replace(' Rent ', ' Rent\n'));
 const BASE = [1000, 1100, 1300, 1700, 2000];
@@ -738,5 +495,455 @@ describe('parsePriorYearWorkbook', () => {
 		expect(() => parsePriorYearWorkbook([fy23Header, fy23Row(over)], 2023)).toThrow(
 			/^workbook row 2:/
 		);
+	});
+});
+
+// A small good file built the way the CLI builds it.
+const CENSUS = {
+	zctaCounty:
+		'https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt',
+	zctaCousub:
+		'https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_cousub20_natl.txt'
+};
+const NOW = at(2026, 12, 17);
+const NOTICE = 'Rents are HUD figures, unchanged. The ZIP join is this site own work.';
+const HUD_ROWS = [
+	hr('13', '001', '99999', 'B-AREA'),
+	hr('13', '002', '99999', 'A-AREA'),
+	hr('13', '003', '99999', 'C-UNUSED')
+];
+const MATCHED = new Map([
+	['30002', 'B-AREA'],
+	['30001', 'A-AREA'],
+	['30003', 'A-AREA']
+]);
+
+function good(over: Record<string, unknown> = {}) {
+	return buildFmrObject({
+		fiscalYear: 2027,
+		effective: '2026-10-01',
+		workbookName: 'FY27_FMRs.xlsx',
+		censusUrls: CENSUS,
+		notice: NOTICE,
+		hudRows: HUD_ROWS,
+		matched: MATCHED,
+		spanning: new Set(['30050', '30040']),
+		smallCodes: new Set(['A-AREA']),
+		...over
+	});
+}
+type Doc = {
+	schema?: unknown;
+	version?: unknown;
+	effective?: unknown;
+	notice?: unknown;
+	fiscalYear?: number;
+	areas: unknown[][];
+	zips: number[];
+	zipArea: number[];
+	spanZips: number[];
+	noSmall: number[];
+	source: Record<string, unknown>;
+};
+const goodText = () => renderFmr(good());
+const mutate = (fn: (o: Doc) => void) => {
+	const o = JSON.parse(goodText());
+	fn(o);
+	return JSON.stringify(o, null, 2) + '\n';
+};
+
+describe('buildFmrObject and renderFmr (version 2)', () => {
+	it('keeps only referenced areas in code order, as rows, with deltas and a noSmall index', () => {
+		const o = good();
+		expect(o.version).toBe(2);
+		expect(o.areas).toEqual([
+			['A-AREA', 'Area A-AREA', 100, 200, 300, 400, 500],
+			['B-AREA', 'Area B-AREA', 100, 200, 300, 400, 500]
+		]);
+		expect(o.zips).toEqual([30001, 1, 1]);
+		expect(o.zipArea).toEqual([0, 1, 0]);
+		expect(o.spanZips).toEqual([30040, 10]);
+		expect(o.noSmall).toEqual([1]);
+		expect(o.source).toEqual({ workbook: 'FY27_FMRs.xlsx', ...CENSUS });
+	});
+
+	it('requires smallCodes so noSmall is never silently empty', () => {
+		expect(() => good({ smallCodes: undefined })).toThrow(/smallCodes/);
+	});
+
+	it('throws when HUD rows disagree about one area', () => {
+		expect(() =>
+			good({
+				hudRows: [hr('13', '001', '99999', 'A-AREA'), hr('13', '002', '99999', 'A-AREA', 1)],
+				matched: new Map([['30001', 'A-AREA']])
+			})
+		).toThrow(/conflicting/);
+	});
+
+	it('renders stable text: one area per line, one comma-separated line per list, trailing newline', () => {
+		const text = goodText();
+		expect(text).toBe(renderFmr(good()));
+		expect(text.endsWith('}\n')).toBe(true);
+		expect(text).toContain('\n  "zips": [30001,1,1],\n');
+		expect(text).toContain('\n  "zipArea": [0,1,0],\n');
+		expect(text.split('\n').filter((l) => l.startsWith('    ["'))).toHaveLength(2);
+		expect(JSON.parse(text)).toEqual(good());
+		expect(text).not.toMatch(/\d{10,}/);
+		expect(findProblems(FMR_FILE_PATH, text)).toEqual([]);
+	});
+
+	it('renders empty lists as []', () => {
+		const text = renderFmr(good({ spanning: new Set() }));
+		expect(text).toContain('"spanZips": []');
+		expect(JSON.parse(text).spanZips).toEqual([]);
+	});
+
+	it('decodes to every ZIP, area and spanning ZIP the source had', () => {
+		const dec = decodeFmr(JSON.parse(goodText()));
+		expect(dec.zips).toEqual(['30001', '30002', '30003']);
+		expect(dec.zipArea).toEqual([0, 1, 0]);
+		expect(dec.spanZips).toEqual(['30040', '30050']);
+		expect(dec.areas[1]).toEqual({
+			code: 'B-AREA',
+			name: 'Area B-AREA',
+			rent: [100, 200, 300, 400, 500]
+		});
+		expect(dec.noSmall).toEqual([1]);
+	});
+});
+
+describe('checkFmrFile (version 2)', () => {
+	const run = (text: string, now = NOW) => checkFmrFile(text, now);
+
+	it('accepts a freshly built file', () => {
+		expect(run(goodText())).toEqual({ problems: [], warning: null, fiscalYear: 2027 });
+	});
+
+	it('round-trips workbook, join, build, render and check without a problem', () => {
+		const rows = [
+			[...WORKBOOK_HEADER],
+			row({ 7: '1300199999', 0: 'GA', 1: '13', 2: 'AREA1', 6: 'Area one' }),
+			row({ 7: '1300299999', 0: 'GA', 1: '13', 2: 'AREA1', 6: 'Area one' }),
+			row({ 7: '2501712345', 0: 'MA', 1: '25', 2: 'AREA2', 6: 'Area two', 4: 'Town A' })
+		];
+		const hudRows = parseWorkbook(readXlsxRows(makeXlsx(rows)));
+		const joined = joinZips({
+			hudRows,
+			zctaCounty: [zc('30001', '13001'), zc('30001', '13002'), zc('02001', '25017')],
+			zctaCousub: [zc('02001', '2501712345')]
+		});
+		const text = renderFmr(
+			buildFmrObject({
+				fiscalYear: 2027,
+				effective: '2026-10-01',
+				workbookName: 'FY27_FMRs.xlsx',
+				censusUrls: CENSUS,
+				notice: 'n',
+				hudRows,
+				matched: joined.matched,
+				spanning: joined.spanning,
+				smallCodes: new Set(['AREA1'])
+			})
+		);
+		expect(run(text).problems).toEqual([]);
+		// ZIPs keep ascending order, so "02001" decodes before "30001".
+		expect(decodeFmr(JSON.parse(text)).zips).toEqual(['02001', '30001']);
+	});
+
+	// M25: one planted defect, one reported problem; the clean file is green first.
+	it.each<[string, (o: Doc) => void, RegExp]>([
+		['a missing fiscalYear', (o) => delete o.fiscalYear, /fiscalYear is missing/],
+		['a fractional fiscalYear', (o) => (o.fiscalYear = 2027.5), /fiscalYear is missing/],
+		['a wrong schema name', (o) => (o.schema = 'x'), /schema is not/],
+		['a wrong version', (o) => (o.version = 9), /version is not 2/],
+		['the old version 1', (o) => (o.version = 1), /version is not 2/],
+		['a missing effective date', (o) => delete o.effective, /effective is missing/],
+		['a non-string effective date', (o) => (o.effective = 20261001), /effective is missing/],
+		['a missing notice', (o) => delete o.notice, /notice is missing/],
+		['an empty notice', (o) => (o.notice = ''), /notice is missing/],
+		['a zero rent', (o) => (o.areas[0][4] = 0), /area 0 rent/],
+		['a negative rent', (o) => (o.areas[0][2] = -3), /area 0 rent/],
+		['a fractional rent', (o) => (o.areas[1][6] = 1500.5), /area 1 rent/],
+		['a string rent', (o) => (o.areas[0][3] = '900'), /area 0 rent/],
+		['an area row of 6 entries', (o) => o.areas[0].pop(), /area 0 is not \[code, name, 5 rents\]/],
+		[
+			'an area row of 8 entries',
+			(o) => o.areas[0].push(1),
+			/area 0 is not \[code, name, 5 rents\]/
+		],
+		['an area with no name', (o) => (o.areas[1][1] = ''), /area 1 has no code or name/],
+		['a zipArea index past the end', (o) => (o.zipArea[0] = 9), /out of range/],
+		['a negative zipArea index', (o) => (o.zipArea[0] = -1), /out of range/],
+		['a zipArea one entry short', (o) => o.zipArea.pop(), /differ in length/],
+		['a zipArea of fractions', (o) => (o.zipArea[0] = 0.5), /not a list of whole numbers/],
+		[
+			'an area no ZIP references',
+			(o) => o.areas.push(['Z', 'Z', 1, 2, 3, 4, 5]),
+			/referenced by no ZIP/
+		],
+		[
+			'a non-ascending zips delta',
+			(o) => (o.zips[1] = 0),
+			/zips is not strictly ascending at entry 1/
+		],
+		['a negative zips delta', (o) => (o.zips[2] = -5), /zips is not strictly ascending/],
+		['a zips value past 99999', (o) => (o.zips[0] = 100000), /zips entry 0 is out of range/],
+		[
+			'a fractional zips entry',
+			(o) => (o.zips[1] = 1.5),
+			/zips holds an entry that is not a whole/
+		],
+		[
+			'a non-ascending spanZips delta',
+			(o) => (o.spanZips[1] = 0),
+			/spanZips is not strictly ascending/
+		],
+		[
+			'a ZIP in both lists',
+			(o) => (o.spanZips = [30001]),
+			/ZIP 30001 is in both zips and spanZips/
+		],
+		[
+			'a sample-prefix ZIP in zips',
+			(o) => {
+				o.zips = [30001, 44200];
+				o.zipArea = [0, 1];
+			},
+			/zips holds sample-prefix ZIP 74201/
+		],
+		[
+			'a sample-prefix ZIP in spanZips',
+			(o) => (o.spanZips = [70211]),
+			/spanZips holds sample-prefix ZIP 70211/
+		],
+		[
+			'a noSmall index past the end',
+			(o) => (o.noSmall = [5]),
+			/noSmall is not ascending area indices/
+		],
+		['a descending noSmall', (o) => (o.noSmall = [1, 0]), /noSmall is not ascending area indices/],
+		['a missing noSmall', (o) => delete (o as Partial<Doc>).noSmall, /noSmall is not a list/],
+		[
+			'a workbook FY that disagrees',
+			(o) => (o.source.workbook = 'FY26_FMRs.xlsx'),
+			/FY2026 but fiscalYear is 2027/
+		],
+		[
+			'a workbook name without a year',
+			(o) => (o.source.workbook = 'counties.xlsx'),
+			/does not name a fiscal year/
+		],
+		[
+			'a missing Census URL',
+			(o) => delete o.source.zctaCousub,
+			/source\.zctaCousub is not an https URL/
+		],
+		[
+			'a non-https Census URL',
+			(o) => (o.source.zctaCounty = 'http://www2.census.gov/x.txt'),
+			/source\.zctaCounty is not an https URL/
+		]
+	])('reports exactly one problem for %s', (_name, fn, re) => {
+		expect(run(goodText()).problems).toEqual([]);
+		const { problems } = run(mutate(fn));
+		expect(problems).toHaveLength(1);
+		expect(problems[0]).toMatch(re);
+	});
+
+	it('reports an empty areas list and an empty zips list', () => {
+		const { problems } = run(
+			mutate((o) => {
+				o.areas = [];
+				o.zips = [];
+				o.zipArea = [];
+			})
+		);
+		expect(problems).toContain('areas is empty');
+		expect(problems).toContain('zips is empty');
+	});
+
+	it('reports a planted 10-digit string (M22)', () => {
+		const text = goodText().replace('"notice": "', `"notice": "${j('4014', '399999')} `);
+		const { problems } = run(text);
+		expect(problems.some((p) => /run of 10 or more digits/.test(p))).toBe(true);
+		expect(problems.some((p) => /real-looking US phone/.test(p))).toBe(true);
+	});
+
+	it('reports a 10-digit run planted in a long joined string (D-27)', () => {
+		const text = goodText().replace('"zips": [', `"zips": [${j('3000', '1300', '02003')},`);
+		expect(run(text).problems).toContain('file holds a run of 10 or more digits (fips?)');
+	});
+
+	it('reports a 10-digit run the phone rule would not flag', () => {
+		const text = goodText().replace('"notice": "', `"notice": "${j('1000', '000000')} `);
+		expect(run(text).problems).toEqual(['file holds a run of 10 or more digits (fips?)']);
+	});
+
+	it('reports an email-like string through the real-data guard', () => {
+		const text = goodText().replace('"notice": "', `"notice": "${j('someone', '@', 'gmail.com')} `);
+		expect(run(text).problems.some((p) => /real-looking email/.test(p))).toBe(true);
+	});
+
+	it('reports invalid JSON and a non-object root', () => {
+		expect(run('{ nope').problems).toEqual(['file is not valid JSON']);
+		expect(run('[1]').problems).toEqual(['file root is not an object']);
+	});
+
+	it('fails a stale file on 2027-11-30 and warns on 2027-11-29', () => {
+		expect(run(goodText(), at(2027, 11, 30)).problems).toEqual([
+			expect.stringMatching(/FY2027 data is stale/)
+		]);
+		const warned = run(goodText(), at(2027, 11, 29));
+		expect(warned.problems).toEqual([]);
+		expect(warned.warning).toMatch(
+			/FY2028 is in effect and the file is FY2027; refresh before 2027-11-30/
+		);
+	});
+
+	it('fails a FY2029 file on 2026-12-16 and a FY2025 file on 2026-10-01', () => {
+		const fy = (n: number) =>
+			mutate((o) => {
+				o.fiscalYear = n;
+				o.source.workbook = `FY${String(n).slice(2)}_FMRs.xlsx`;
+			});
+		expect(run(fy(2029), at(2026, 12, 16)).problems).toEqual([
+			expect.stringMatching(/more than one year ahead/)
+		]);
+		expect(run(fy(2025), at(2026, 10, 1)).problems).toEqual([expect.stringMatching(/stale/)]);
+		expect(run(fy(2028), at(2026, 12, 16)).problems).toEqual([]);
+	});
+});
+
+// Small Area rows: one ZIP under one area, one under two areas with the same figures (multi), a
+// leading-zero ZIP, and a sample-prefix ZIP that must stay out.
+const SAF_META = {
+	fiscalYear: 2027,
+	effective: '2026-10-01',
+	workbookName: 'FY27_safmrs.xlsx',
+	notice: NOTICE
+};
+const sr = (zip: string, areaCode: string, rent = BASE) => ({
+	zip,
+	areaCode,
+	areaName: `Area ${areaCode}`,
+	rent
+});
+const SAF_ROWS = [
+	sr('01001', 'M1'),
+	sr('30001', 'M1', [900, 950, 1200, 1500, 1500]),
+	sr('30001', 'N1', [900, 950, 1200, 1500, 1500]),
+	sr('30002', 'M2', [800, 800, 900, 1000, 1100]),
+	sr('74201', 'M2')
+];
+const safmrGood = () => buildSafmrObject(SAF_ROWS, SAF_META);
+const safmrText = () => renderSafmr(safmrGood());
+
+describe('buildSafmrObject, renderSafmr and decodeSafmr', () => {
+	it('stores ZIP deltas and successive-bedroom differences, and flags multi-area ZIPs', () => {
+		const o = safmrGood();
+		expect(o.zips).toEqual([1001, 29000, 1]);
+		expect(o.rents).toEqual([
+			1000, 100, 200, 400, 300, 900, 50, 250, 300, 0, 800, 0, 100, 100, 100
+		]);
+		expect(o.multi).toEqual([1]);
+		expect(o.source).toEqual({ workbook: 'FY27_safmrs.xlsx' });
+		expect(JSON.stringify(o)).not.toMatch(/90%|110%/);
+	});
+
+	it('renders then decodes to every ZIP, figure and multi flag, keeping the leading zero', () => {
+		const dec = decodeSafmr(JSON.parse(safmrText()));
+		expect(dec.zips).toEqual(['01001', '30001', '30002']);
+		expect(dec.rents).toEqual([
+			[1000, 1100, 1300, 1700, 2000],
+			[900, 950, 1200, 1500, 1500],
+			[800, 800, 900, 1000, 1100]
+		]);
+		expect(dec.multi).toEqual(['30001']);
+	});
+
+	it('renders stable text with zero real-data hits and a trailing newline', () => {
+		const text = safmrText();
+		expect(text).toBe(renderSafmr(safmrGood()));
+		expect(text.endsWith('}\n')).toBe(true);
+		expect(findProblems(SAFMR_FILE_PATH, text)).toEqual([]);
+		expect(text).not.toMatch(/\d{10,}/);
+		expect(JSON.parse(text)).toEqual(safmrGood());
+	});
+
+	it('refuses a ZIP whose rows disagree', () => {
+		expect(() =>
+			buildSafmrObject([sr('30001', 'M1'), sr('30001', 'N1', [1, 2, 3, 4, 5])], SAF_META)
+		).toThrow(/ZIP 30001 has rows with different figures/);
+	});
+
+	it('refuses a bedroom below the one before it', () => {
+		expect(() =>
+			buildSafmrObject([sr('30001', 'M1', [1000, 900, 1300, 1700, 2000])], SAF_META)
+		).toThrow(/ZIP 30001: 1BR is below 0BR/);
+	});
+
+	it('leaves sample-prefix ZIPs out', () => {
+		expect(decodeSafmr(safmrGood()).zips).not.toContain('74201');
+	});
+
+	it('lists the area codes that have Small Area rows', () => {
+		expect([...safmrAreaCodes(SAF_ROWS)].sort()).toEqual(['M1', 'M2', 'N1']);
+	});
+});
+
+describe('checkSafmrFile', () => {
+	const run = (text: string, now = NOW) => checkSafmrFile(text, now);
+	type SDoc = {
+		schema?: unknown;
+		version?: unknown;
+		fiscalYear?: number;
+		notice?: unknown;
+		zips: number[];
+		rents: number[];
+		multi: number[];
+		source: Record<string, unknown>;
+	};
+	const smutate = (fn: (o: SDoc) => void) => {
+		const o = JSON.parse(safmrText());
+		fn(o);
+		return JSON.stringify(o, null, 2) + '\n';
+	};
+
+	it('accepts a freshly built file', () => {
+		expect(run(safmrText())).toEqual({ problems: [], warning: null, fiscalYear: 2027 });
+	});
+
+	it.each<[string, (o: SDoc) => void, RegExp]>([
+		['a wrong schema name', (o) => (o.schema = 'tran-hud-fmr'), /schema is not "tran-hud-safmr"/],
+		['a wrong version', (o) => (o.version = 2), /version is not 1/],
+		['a missing notice', (o) => delete o.notice, /notice is missing/],
+		['a non-ascending zips delta', (o) => (o.zips[1] = 0), /zips is not strictly ascending/],
+		['a negative bedroom difference', (o) => (o.rents[7] = -1), /rents entry 7 .* is out of range/],
+		['a zero 0BR figure', (o) => (o.rents[5] = 0), /rents entry 5 .* is out of range/],
+		['a rents list one short', (o) => o.rents.pop(), /5 numbers per ZIP/],
+		['a multi position past the last ZIP', (o) => (o.multi = [3]), /multi entry 0 is out of range/],
+		['a descending multi list', (o) => (o.multi = [2, 0]), /multi is not strictly ascending/],
+		[
+			'a sample-prefix ZIP',
+			(o) => (o.zips = [1001, 73200, 1000]),
+			/zips holds sample-prefix ZIP 74201/
+		],
+		['a workbook FY that disagrees', (o) => (o.source.workbook = 'FY26_safmrs.xlsx'), /FY2026 but/]
+	])('reports exactly one problem for %s', (_name, fn, re) => {
+		expect(run(safmrText()).problems).toEqual([]);
+		const { problems } = run(smutate(fn));
+		expect(problems).toHaveLength(1);
+		expect(problems[0]).toMatch(re);
+	});
+
+	it('reports a planted 10-digit run and invalid JSON', () => {
+		const text = safmrText().replace('"notice": "', `"notice": "${j('1000', '000000')} `);
+		expect(run(text).problems).toEqual(['file holds a run of 10 or more digits (fips?)']);
+		expect(run('{ nope').problems).toEqual(['file is not valid JSON']);
+	});
+
+	it('follows the staleness rule', () => {
+		expect(run(safmrText(), at(2027, 11, 30)).problems).toEqual([expect.stringMatching(/stale/)]);
+		expect(run(safmrText(), at(2027, 11, 29)).warning).toMatch(/refresh before 2027-11-30/);
 	});
 });

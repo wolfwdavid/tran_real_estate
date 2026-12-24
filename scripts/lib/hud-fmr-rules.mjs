@@ -182,179 +182,6 @@ export function coverageProblems(stats) {
 	return problems;
 }
 
-/**
- * The file object: only areas a matched ZIP uses, ZIPs sorted, spanning ZIPs listed apart.
- * Rents and names are HUD's, unchanged. No digests and no fips (see the header comment).
- */
-export function buildFmrObject({
-	fiscalYear,
-	effective,
-	workbookName,
-	censusUrls,
-	notice,
-	hudRows,
-	matched,
-	spanning
-}) {
-	const byCode = new Map();
-	for (const r of hudRows) {
-		const prev = byCode.get(r.areaCode);
-		if (prev && (prev.name !== r.areaName || prev.rent.join() !== r.rent.join())) {
-			throw new Error(`HUD area ${r.areaCode} has conflicting names or rents across rows`);
-		}
-		byCode.set(r.areaCode, { code: r.areaCode, name: r.areaName, rent: r.rent });
-	}
-	const used = [...new Set(matched.values())].sort();
-	const index = new Map(used.map((code, i) => [code, i]));
-	const zips = {};
-	for (const zip of [...matched.keys()].sort()) zips[zip] = index.get(matched.get(zip));
-	return {
-		schema: 'tran-hud-fmr',
-		version: 1,
-		fiscalYear,
-		effective,
-		source: {
-			workbook: workbookName,
-			zctaCounty: censusUrls.zctaCounty,
-			zctaCousub: censusUrls.zctaCousub
-		},
-		notice,
-		areas: used.map((code) => byCode.get(code)),
-		zips,
-		spanZips: [...spanning].sort()
-	};
-}
-
-/** Stable text: one area per line, one ZIP per line, sorted, trailing newline. Never run through Prettier. */
-export function renderFmr(obj) {
-	const j = JSON.stringify;
-	const lines = ['{'];
-	lines.push(`  "schema": ${j(obj.schema)},`, `  "version": ${j(obj.version)},`);
-	lines.push(`  "fiscalYear": ${j(obj.fiscalYear)},`, `  "effective": ${j(obj.effective)},`);
-	lines.push(`  "source": ${j(obj.source)},`, `  "notice": ${j(obj.notice)},`);
-	lines.push('  "areas": [', obj.areas.map((a) => `    ${j(a)}`).join(',\n'), '  ],');
-	lines.push(
-		'  "zips": {',
-		// Sorted explicitly: integer-like keys ("30001") otherwise jump ahead of "02001" in an object.
-		Object.keys(obj.zips)
-			.sort()
-			.map((z) => `    ${j(z)}: ${obj.zips[z]}`)
-			.join(',\n'),
-		'  },'
-	);
-	lines.push('  "spanZips": [', obj.spanZips.map((z) => `    ${j(z)}`).join(',\n'), '  ]', '}', '');
-	return lines
-		.join('\n')
-		.replace(/\[\n\n {2}\]/g, '[]')
-		.replace(/\{\n\n {2}\}/g, '{}');
-}
-
-const isRentList = (r) =>
-	Array.isArray(r) && r.length === 5 && r.every((n) => Number.isInteger(n) && n > 0);
-
-/**
- * Integrity and freshness of a generated file's text. `now` is injected.
- * @param {string} text
- * @param {Date} now
- * @returns {{ problems: string[], warning: string | null, fiscalYear: number | null }}
- */
-export function checkFmrFile(text, now) {
-	const problems = [];
-	let warning = null;
-	// Raw-text rules first: JSON.parse keeps the last of two equal keys and hides the first.
-	const seen = new Set();
-	for (const [, zip] of text.matchAll(/"(\d{5})"\s*:/g)) {
-		if (seen.has(zip)) problems.push(`ZIP ${zip} appears twice in zips`);
-		seen.add(zip);
-	}
-	if (/\d{10,}/.test(text)) problems.push('file holds a run of 10 or more digits (fips?)');
-	problems.push(...findProblems(FMR_FILE_PATH, text));
-
-	let d;
-	try {
-		d = JSON.parse(text);
-	} catch {
-		return { problems: [...problems, 'file is not valid JSON'], warning, fiscalYear: null };
-	}
-	if (d === null || typeof d !== 'object' || Array.isArray(d)) {
-		return { problems: [...problems, 'file root is not an object'], warning, fiscalYear: null };
-	}
-	const fy = Number.isInteger(d.fiscalYear) && d.fiscalYear >= 2000 ? d.fiscalYear : null;
-	if (fy === null) problems.push('fiscalYear is missing or not an integer');
-
-	// Same gate as parseHudFmr in apps/web/src/lib/data/hud/load.ts: a file it rejects must fail here.
-	if (d.schema !== 'tran-hud-fmr') problems.push('schema is not "tran-hud-fmr"');
-	if (d.version !== 1) problems.push('version is not 1');
-	for (const key of ['effective', 'notice']) {
-		if (typeof d[key] !== 'string' || !d[key]) problems.push(`${key} is missing or not a string`);
-	}
-
-	const areas = Array.isArray(d.areas) ? d.areas : [];
-	if (!Array.isArray(d.areas)) problems.push('areas is not an array');
-	else if (!areas.length) problems.push('areas is empty');
-	areas.forEach((a, i) => {
-		if (!a || typeof a.code !== 'string' || !a.code || typeof a.name !== 'string' || !a.name) {
-			problems.push(`area ${i} has no code or name`);
-		}
-		if (!isRentList(a?.rent)) problems.push(`area ${i} rent is not 5 positive whole dollars`);
-	});
-
-	const used = new Set();
-	const zips = d.zips && typeof d.zips === 'object' && !Array.isArray(d.zips) ? d.zips : null;
-	if (!zips) problems.push('zips is not an object');
-	else if (!Object.keys(zips).length) problems.push('zips is empty');
-	for (const [zip, idx] of Object.entries(zips ?? {})) {
-		if (!ZIP5.test(zip)) problems.push(`zips key ${zip} is not a 5-digit ZIP`);
-		else if (isSampleZip(zip)) problems.push(`zips holds sample-prefix ZIP ${zip}`);
-		if (!Number.isInteger(idx) || idx < 0 || idx >= areas.length) {
-			problems.push(`zips ${zip} points at area index ${idx}, out of range`);
-		} else used.add(idx);
-	}
-	areas.forEach((a, i) => {
-		if (!used.has(i)) problems.push(`area ${i} (${a?.code}) is referenced by no ZIP`);
-	});
-
-	const span = Array.isArray(d.spanZips) ? d.spanZips : [];
-	if (!Array.isArray(d.spanZips)) problems.push('spanZips is not an array');
-	const spanSeen = new Set();
-	for (const zip of span) {
-		if (typeof zip !== 'string' || !ZIP5.test(zip)) {
-			problems.push(`spanZips entry ${zip} is not a 5-digit ZIP`);
-			continue;
-		}
-		if (spanSeen.has(zip)) problems.push(`spanZips lists ${zip} twice`);
-		spanSeen.add(zip);
-		if (isSampleZip(zip)) problems.push(`spanZips holds sample-prefix ZIP ${zip}`);
-		if (zips && Object.hasOwn(zips, zip)) problems.push(`ZIP ${zip} is in both zips and spanZips`);
-	}
-
-	const workbook = d.source?.workbook;
-	const wbFy = typeof workbook === 'string' ? /FY(\d{2})/i.exec(workbook)?.[1] : undefined;
-	if (wbFy === undefined) problems.push('source.workbook does not name a fiscal year');
-	else if (fy !== null && 2000 + Number(wbFy) !== fy) {
-		problems.push(`source.workbook is FY20${wbFy} but fiscalYear is ${fy}`);
-	}
-	for (const key of ['zctaCounty', 'zctaCousub']) {
-		if (typeof d.source?.[key] !== 'string' || !d.source[key].startsWith('https://')) {
-			problems.push(`source.${key} is not an https URL`);
-		}
-	}
-
-	if (fy !== null) {
-		const s = staleness(fy, now);
-		if (!s.ok) {
-			problems.push(
-				s.reason === 'stale'
-					? `FY${fy} data is stale: refresh it (docs/HUD-FMR-REFRESH.md)`
-					: `FY${fy} is more than one year ahead of ${isoDay(now.getTime())}`
-			);
-		} else if (s.warn) {
-			warning = `FY${federalFiscalYear(now)} is in effect and the file is FY${fy}; refresh before ${s.deadline}, when this check starts failing`;
-		}
-	}
-	return { problems, warning, fiscalYear: fy };
-}
-
 // ---------------------------------------------------------------------------------------------
 // Workbook parsers for the Small Area workbook and the prior-year county workbooks (29-01).
 // ---------------------------------------------------------------------------------------------
@@ -463,3 +290,395 @@ export function fipsByCode(hudRows) {
 
 /** Area codes that have at least one Small Area row (the rest are `noSmall`, D-16). */
 export const safmrAreaCodes = (safmrRows) => new Set(safmrRows.map((r) => r.areaCode));
+
+// ---------------------------------------------------------------------------------------------
+// Shared encoding helpers.
+// ---------------------------------------------------------------------------------------------
+
+export const SAFMR_FILE_PATH = 'apps/web/static/data/hud-fmr/safmr.json';
+export const HISTORY_FILE_PATH = 'apps/web/static/data/hud-fmr/history.json';
+
+const zipStr = (n) => String(n).padStart(5, '0');
+const toDeltas = (nums) => nums.map((n, i) => (i === 0 ? n : n - nums[i - 1]));
+const fromDeltas = (list) => {
+	let acc = 0;
+	return list.map((d) => (acc += d));
+};
+const j = JSON.stringify;
+const isRentList = (r) => r.length === 5 && r.every((n) => Number.isInteger(n) && n > 0);
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const ints = (a) => Array.isArray(a) && a.every((n) => Number.isInteger(n));
+
+/** `"key": [..],` as one comma-separated JSON list line (D-27: never a joined digit string). */
+const listLine = (key, list, last = false) => `  ${j(key)}: ${j(list)}${last ? '' : ','}`;
+
+/** Text rules every file shares, then JSON.parse. Returns the root object or null. */
+function openFile(path, text, problems) {
+	if (/\d{10,}/.test(text)) problems.push('file holds a run of 10 or more digits (fips?)');
+	problems.push(...findProblems(path, text));
+	let d;
+	try {
+		d = JSON.parse(text);
+	} catch {
+		problems.push('file is not valid JSON');
+		return null;
+	}
+	if (!isObject(d)) {
+		problems.push('file root is not an object');
+		return null;
+	}
+	return d;
+}
+
+const fiscalYearOf = (d, problems) => {
+	const fy = Number.isInteger(d.fiscalYear) && d.fiscalYear >= 2000 ? d.fiscalYear : null;
+	if (fy === null) problems.push('fiscalYear is missing or not an integer');
+	return fy;
+};
+
+const stringFields = (d, keys, problems) => {
+	for (const key of keys) {
+		if (typeof d[key] !== 'string' || !d[key]) problems.push(`${key} is missing or not a string`);
+	}
+};
+
+const workbookFy = (d, fy, problems) => {
+	const workbook = d.source?.workbook;
+	const wbFy = typeof workbook === 'string' ? /FY(\d{2})/i.exec(workbook)?.[1] : undefined;
+	if (wbFy === undefined) problems.push('source.workbook does not name a fiscal year');
+	else if (fy !== null && 2000 + Number(wbFy) !== fy) {
+		problems.push(`source.workbook is FY20${wbFy} but fiscalYear is ${fy}`);
+	}
+};
+
+/** Staleness for one file: pushes a problem or returns the warning text (D-09, one rule for all). */
+function freshness(fy, now, problems) {
+	if (fy === null) return null;
+	const s = staleness(fy, now);
+	if (!s.ok) {
+		problems.push(
+			s.reason === 'stale'
+				? `FY${fy} data is stale: refresh it (docs/HUD-FMR-REFRESH.md)`
+				: `FY${fy} is more than one year ahead of ${isoDay(now.getTime())}`
+		);
+		return null;
+	}
+	return s.warn
+		? `FY${federalFiscalYear(now)} is in effect and the file is FY${fy}; refresh before ${s.deadline}, when this check starts failing`
+		: null;
+}
+
+/**
+ * A delta-encoded ascending list (first value absolute, then positive steps). Pushes ONE problem
+ * and returns null when it is malformed; otherwise the absolute numbers.
+ */
+function readDeltaList(list, name, max, problems) {
+	if (!Array.isArray(list)) {
+		problems.push(`${name} is not an array`);
+		return null;
+	}
+	if (!ints(list)) {
+		problems.push(`${name} holds an entry that is not a whole number`);
+		return null;
+	}
+	const abs = fromDeltas(list);
+	for (let i = 0; i < list.length; i++) {
+		if (i > 0 && list[i] < 1) {
+			problems.push(`${name} is not strictly ascending at entry ${i}`);
+			return null;
+		}
+		if (abs[i] < 0 || abs[i] > max) {
+			problems.push(`${name} entry ${i} is out of range`);
+			return null;
+		}
+	}
+	return abs;
+}
+
+const sampleZipProblems = (name, abs, problems) => {
+	for (const n of abs) {
+		if (isSampleZip(zipStr(n))) problems.push(`${name} holds sample-prefix ZIP ${zipStr(n)}`);
+	}
+};
+
+// ---------------------------------------------------------------------------------------------
+// fmr.json version 2.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * The file object: only areas a matched ZIP uses, ZIPs ascending as deltas, spanning ZIPs apart.
+ * Rents and names are HUD's, unchanged. `smallCodes` is the set of area codes with Small Area
+ * rows; the others are listed in `noSmall` (D-16). No digests and no fips (see the header comment).
+ */
+export function buildFmrObject({
+	fiscalYear,
+	effective,
+	workbookName,
+	censusUrls,
+	notice,
+	hudRows,
+	matched,
+	spanning,
+	smallCodes
+}) {
+	if (!(smallCodes instanceof Set)) throw new Error('buildFmrObject needs smallCodes (a Set)');
+	const byCode = new Map();
+	for (const r of hudRows) {
+		const prev = byCode.get(r.areaCode);
+		if (prev && (prev.name !== r.areaName || prev.rent.join() !== r.rent.join())) {
+			throw new Error(`HUD area ${r.areaCode} has conflicting names or rents across rows`);
+		}
+		byCode.set(r.areaCode, { code: r.areaCode, name: r.areaName, rent: r.rent });
+	}
+	const used = [...new Set(matched.values())].sort();
+	const index = new Map(used.map((code, i) => [code, i]));
+	const zips = [...matched.keys()].sort();
+	return {
+		schema: 'tran-hud-fmr',
+		version: 2,
+		fiscalYear,
+		effective,
+		source: {
+			workbook: workbookName,
+			zctaCounty: censusUrls.zctaCounty,
+			zctaCousub: censusUrls.zctaCousub
+		},
+		notice,
+		areas: used.map((code) => {
+			const a = byCode.get(code);
+			return [a.code, a.name, ...a.rent];
+		}),
+		zips: toDeltas(zips.map(Number)),
+		zipArea: zips.map((z) => index.get(matched.get(z))),
+		spanZips: toDeltas([...spanning].sort().map(Number)),
+		noSmall: used.flatMap((code, i) => (smallCodes.has(code) ? [] : [i]))
+	};
+}
+
+/** Stable text: one area per line, every list on one comma-separated line, trailing newline. Never run through Prettier. */
+export function renderFmr(obj) {
+	const lines = ['{'];
+	lines.push(`  "schema": ${j(obj.schema)},`, `  "version": ${j(obj.version)},`);
+	lines.push(`  "fiscalYear": ${j(obj.fiscalYear)},`, `  "effective": ${j(obj.effective)},`);
+	lines.push(`  "source": ${j(obj.source)},`, `  "notice": ${j(obj.notice)},`);
+	lines.push(
+		obj.areas.length ? '  "areas": [' : '  "areas": [],',
+		...(obj.areas.length ? [obj.areas.map((a) => `    ${j(a)}`).join(',\n'), '  ],'] : [])
+	);
+	lines.push(listLine('zips', obj.zips), listLine('zipArea', obj.zipArea));
+	lines.push(listLine('spanZips', obj.spanZips), listLine('noSmall', obj.noSmall, true), '}', '');
+	return lines.join('\n');
+}
+
+/** Expanded view of a version 2 fmr object: ZIPs as 5-digit strings, areas as records. */
+export function decodeFmr(obj) {
+	return {
+		fiscalYear: obj.fiscalYear,
+		areas: obj.areas.map(([code, name, ...rent]) => ({ code, name, rent })),
+		zips: fromDeltas(obj.zips).map(zipStr),
+		zipArea: [...obj.zipArea],
+		spanZips: fromDeltas(obj.spanZips).map(zipStr),
+		noSmall: [...obj.noSmall]
+	};
+}
+
+/**
+ * Integrity and freshness of a generated fmr.json text. `now` is injected.
+ * @param {string} text
+ * @param {Date} now
+ * @returns {{ problems: string[], warning: string | null, fiscalYear: number | null }}
+ */
+export function checkFmrFile(text, now) {
+	const problems = [];
+	const d = openFile(FMR_FILE_PATH, text, problems);
+	if (!d) return { problems, warning: null, fiscalYear: null };
+	const fy = fiscalYearOf(d, problems);
+
+	// Same gate as parseHudFmr in apps/web/src/lib/data/hud/load.ts: a file it rejects must fail here.
+	if (d.schema !== 'tran-hud-fmr') problems.push('schema is not "tran-hud-fmr"');
+	if (d.version !== 2) problems.push('version is not 2');
+	stringFields(d, ['effective', 'notice'], problems);
+
+	const areas = Array.isArray(d.areas) ? d.areas : [];
+	if (!Array.isArray(d.areas)) problems.push('areas is not an array');
+	else if (!areas.length) problems.push('areas is empty');
+	areas.forEach((a, i) => {
+		if (!Array.isArray(a) || a.length !== 7) {
+			problems.push(`area ${i} is not [code, name, 5 rents]`);
+			return;
+		}
+		if (typeof a[0] !== 'string' || !a[0] || typeof a[1] !== 'string' || !a[1]) {
+			problems.push(`area ${i} has no code or name`);
+		}
+		if (!isRentList(a.slice(2))) problems.push(`area ${i} rent is not 5 positive whole dollars`);
+	});
+
+	const zips = readDeltaList(d.zips, 'zips', 99999, problems);
+	if (zips) {
+		if (!zips.length) problems.push('zips is empty');
+		sampleZipProblems('zips', zips, problems);
+	}
+	const used = new Set();
+	if (!Array.isArray(d.zipArea) || !ints(d.zipArea))
+		problems.push('zipArea is not a list of whole numbers');
+	else {
+		if (zips && d.zipArea.length !== zips.length)
+			problems.push('zipArea and zips differ in length');
+		d.zipArea.forEach((idx, i) => {
+			if (idx < 0 || idx >= areas.length) {
+				problems.push(`zipArea entry ${i} points at area index ${idx}, out of range`);
+			} else used.add(idx);
+		});
+	}
+	// Only judged when zipArea itself is well formed: a broken list says nothing about use.
+	if (ints(d.zipArea)) {
+		areas.forEach((a, i) => {
+			if (!used.has(i))
+				problems.push(`area ${i} (${Array.isArray(a) ? a[0] : a}) is referenced by no ZIP`);
+		});
+	}
+
+	const span = readDeltaList(d.spanZips, 'spanZips', 99999, problems);
+	if (span) {
+		sampleZipProblems('spanZips', span, problems);
+		const inZips = new Set(zips ?? []);
+		for (const n of span)
+			if (inZips.has(n)) problems.push(`ZIP ${zipStr(n)} is in both zips and spanZips`);
+	}
+
+	if (!Array.isArray(d.noSmall) || !ints(d.noSmall))
+		problems.push('noSmall is not a list of whole numbers');
+	else if (
+		d.noSmall.some((n, i) => n < 0 || n >= areas.length || (i > 0 && n <= d.noSmall[i - 1]))
+	) {
+		problems.push('noSmall is not ascending area indices in range');
+	}
+
+	workbookFy(d, fy, problems);
+	for (const key of ['zctaCounty', 'zctaCousub']) {
+		if (typeof d.source?.[key] !== 'string' || !d.source[key].startsWith('https://')) {
+			problems.push(`source.${key} is not an https URL`);
+		}
+	}
+	return { problems, warning: freshness(fy, now, problems), fiscalYear: fy };
+}
+
+// ---------------------------------------------------------------------------------------------
+// safmr.json version 1.
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Small Area figures per ZIP as successive-bedroom differences (0BR absolute, then each bedroom
+ * minus the previous, D-22). Rows of one ZIP (one per HUD area) must agree; a ZIP under more than
+ * one area is listed in `multi` (D-24). Sample-prefix ZIPs are left out.
+ * @param {ReturnType<typeof parseSafmrWorkbook>} rows
+ */
+export function buildSafmrObject(rows, { fiscalYear, effective, workbookName, notice }) {
+	const byZip = new Map();
+	for (const r of rows) {
+		if (isSampleZip(r.zip)) continue;
+		const e = byZip.get(r.zip);
+		if (!e) byZip.set(r.zip, { rent: r.rent, codes: new Set([r.areaCode]) });
+		else {
+			if (e.rent.join() !== r.rent.join()) {
+				throw new Error(`SAFMR ZIP ${r.zip} has rows with different figures`);
+			}
+			e.codes.add(r.areaCode);
+		}
+	}
+	const zips = [...byZip.keys()].sort();
+	const rents = [];
+	const multi = [];
+	zips.forEach((zip, i) => {
+		const { rent, codes } = byZip.get(zip);
+		rent.forEach((v, b) => {
+			const step = b === 0 ? v : v - rent[b - 1];
+			if (step < 0) throw new Error(`SAFMR ZIP ${zip}: ${b}BR is below ${b - 1}BR`);
+			rents.push(step);
+		});
+		if (codes.size > 1) multi.push(i);
+	});
+	return {
+		schema: 'tran-hud-safmr',
+		version: 1,
+		fiscalYear,
+		effective,
+		source: { workbook: workbookName },
+		notice,
+		zips: toDeltas(zips.map(Number)),
+		rents,
+		multi: toDeltas(multi)
+	};
+}
+
+/** Stable text for safmr.json: scalars first, then one comma-separated line per list. */
+export function renderSafmr(obj) {
+	return [
+		'{',
+		`  "schema": ${j(obj.schema)},`,
+		`  "version": ${j(obj.version)},`,
+		`  "fiscalYear": ${j(obj.fiscalYear)},`,
+		`  "effective": ${j(obj.effective)},`,
+		`  "source": ${j(obj.source)},`,
+		`  "notice": ${j(obj.notice)},`,
+		listLine('zips', obj.zips),
+		listLine('rents', obj.rents),
+		listLine('multi', obj.multi, true),
+		'}',
+		''
+	].join('\n');
+}
+
+/** Expanded view of a safmr object: ZIP strings, absolute rent per bedroom, ZIPs under several areas. */
+export function decodeSafmr(obj) {
+	const zips = fromDeltas(obj.zips).map(zipStr);
+	const rents = zips.map((_, i) => fromDeltas(obj.rents.slice(i * 5, i * 5 + 5)));
+	return {
+		fiscalYear: obj.fiscalYear,
+		zips,
+		rents,
+		multi: fromDeltas(obj.multi).map((i) => zips[i])
+	};
+}
+
+/**
+ * Integrity and freshness of a generated safmr.json text.
+ * @returns {{ problems: string[], warning: string | null, fiscalYear: number | null }}
+ */
+export function checkSafmrFile(text, now) {
+	const problems = [];
+	const d = openFile(SAFMR_FILE_PATH, text, problems);
+	if (!d) return { problems, warning: null, fiscalYear: null };
+	const fy = fiscalYearOf(d, problems);
+
+	// Same gate as parseHudSafmr in apps/web/src/lib/data/hud/loadSafmr.ts: a file it rejects must fail here.
+	if (d.schema !== 'tran-hud-safmr') problems.push('schema is not "tran-hud-safmr"');
+	if (d.version !== 1) problems.push('version is not 1');
+	stringFields(d, ['effective', 'notice'], problems);
+
+	const zips = readDeltaList(d.zips, 'zips', 99999, problems);
+	if (zips) {
+		if (!zips.length) problems.push('zips is empty');
+		sampleZipProblems('zips', zips, problems);
+	}
+	if (!Array.isArray(d.rents) || !ints(d.rents))
+		problems.push('rents is not a list of whole numbers');
+	else if (zips) {
+		if (d.rents.length !== zips.length * 5) problems.push('rents is not 5 numbers per ZIP');
+		else {
+			for (let i = 0; i < d.rents.length; i++) {
+				if (d.rents[i] < (i % 5 === 0 ? 1 : 0)) {
+					problems.push(
+						`rents entry ${i} (ZIP ${zipStr(zips[Math.floor(i / 5)])}) is out of range`
+					);
+					break;
+				}
+			}
+		}
+	}
+	if (zips) readDeltaList(d.multi, 'multi', Math.max(zips.length - 1, 0), problems);
+
+	if (!isObject(d.source)) problems.push('source is not an object');
+	workbookFy(d, fy, problems);
+	return { problems, warning: freshness(fy, now, problems), fiscalYear: fy };
+}
