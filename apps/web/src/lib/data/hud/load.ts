@@ -7,31 +7,64 @@ import type { FmrData } from '@tran/core/markets';
 
 export type HudFmr = FmrData;
 
-const zip5 = z.string().check(z.regex(/^\d{5}$/));
 const rentDollars = z.int().check(z.positive());
+const whole = z.int().check(z.nonnegative());
+
+/** A delta-encoded ascending list (first value absolute, then positive steps) back to absolute numbers. */
+export function decodeDeltas(list: readonly number[], name: string, max: number): number[] {
+	let acc = 0;
+	return list.map((d, i) => {
+		if (i > 0 && d < 1) throw new Error(`${name} is not strictly ascending at entry ${i}`);
+		acc += d;
+		if (acc > max) throw new Error(`${name} entry ${i} is out of range`);
+		return acc;
+	});
+}
+
+export const zipText = (n: number): string => String(n).padStart(5, '0');
 
 const schema = z.object({
 	schema: z.literal('tran-hud-fmr'),
-	version: z.literal(1),
+	version: z.literal(2),
 	fiscalYear: z.int().check(z.positive()),
 	areas: z.array(
-		z.object({
-			code: z.string().check(z.minLength(1)),
-			name: z.string().check(z.minLength(1)),
-			rent: z.array(rentDollars).check(z.length(5))
-		})
+		z.tuple([
+			z.string().check(z.minLength(1)),
+			z.string().check(z.minLength(1)),
+			rentDollars,
+			rentDollars,
+			rentDollars,
+			rentDollars,
+			rentDollars
+		])
 	),
-	zips: z.record(zip5, z.int().check(z.nonnegative())),
-	spanZips: z.array(zip5)
+	zips: z.array(whole),
+	zipArea: z.array(whole),
+	spanZips: z.array(whole),
+	noSmall: z.array(whole)
 });
 
 /** Throws on anything that is not a well-formed FY file; a bad file must read as "unknown", never as a figure. */
 export function parseHudFmr(raw: unknown): FmrData {
 	const d = schema.parse(raw);
-	for (const [zip, i] of Object.entries(d.zips)) {
-		if (i >= d.areas.length) throw new Error(`zips[${zip}] points past the areas list`);
-	}
-	return { fiscalYear: d.fiscalYear, areas: d.areas, zips: d.zips, spanZips: d.spanZips };
+	if (d.zips.length !== d.zipArea.length) throw new Error('zips and zipArea differ in length');
+	const n = d.areas.length;
+	const zips: Record<string, number> = {};
+	decodeDeltas(d.zips, 'zips', 99999).forEach((z, i) => {
+		const a = d.zipArea[i]!;
+		if (a >= n) throw new Error(`zips[${zipText(z)}] points past the areas list`);
+		zips[zipText(z)] = a;
+	});
+	// noSmall is an absolute ascending index list on disk, passed through unchanged.
+	if (d.noSmall.some((v, i) => v >= n || (i > 0 && v <= d.noSmall[i - 1]!)))
+		throw new Error('noSmall is not ascending area indices in range');
+	return {
+		fiscalYear: d.fiscalYear,
+		areas: d.areas.map(([code, name, ...rent]) => ({ code, name, rent })),
+		zips,
+		spanZips: decodeDeltas(d.spanZips, 'spanZips', 99999).map(zipText),
+		noSmall: d.noSmall
+	};
 }
 
 let memo: Promise<FmrData> | null = null;
