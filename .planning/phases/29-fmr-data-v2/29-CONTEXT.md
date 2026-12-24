@@ -17,7 +17,7 @@ Out of scope: every screen and every line of user-facing copy that shows a Small
 
 ### Getting the HUD workbooks
 - **D-01:** The five extra HUD files are downloaded during research through the owner's Chrome (owner approved browser use on 2026-12-24): the FY2027 Small Area FMR workbook and the FY2023, FY2024, FY2025 and FY2026 county-level FMR workbooks. They go to `../hud-source/`, outside the repository, beside the FY27 county workbook and the two Census files already there. Never committed.
-- **D-02:** If any workbook is missing when building starts (download blocked, file renamed), the generator, the checks and the tests are built and proven on small invented workbooks kept in the repo as fixtures. The real `safmr.json` and `history.json` are generated when the real files arrive. The phase is not complete until the real files are generated and committed.
+- **D-02:** (All five workbooks were downloaded on 2026-12-24, so the real files are generated in this phase; the invented workbooks remain the test fixtures, built at test time and not committed as binaries.) If any workbook is missing when building starts (download blocked, file renamed), the generator, the checks and the tests are built and proven on small invented workbooks kept in the repo as fixtures. The real `safmr.json` and `history.json` are generated when the real files arrive. The phase is not complete until the real files are generated and committed.
 - **D-03:** Record each workbook's file name, size and sha256 in the refresh document, the way the Census files are recorded today.
 
 ### The yearly refresh
@@ -48,6 +48,15 @@ Out of scope: every screen and every line of user-facing copy that shows a Small
 - **D-18:** Static same-origin data only; the live HUD API stays rejected. No new CSP host, no new npm dependency, no Dexie row, no call-meter change. Lookup and mapping logic are pure functions in `packages/core` (`markets/fmr`) (26 D-10, D-11, D-13, D-17).
 - **D-19:** The generator keeps its existing refusals: it fails below a 65% ZIP match rate or with zero matches in any state, and the committed files hold no run of ten or more digits (26 D-22).
 - **D-20:** Prefer extending the existing `fixtures:check` / `verify` steps over adding root scripts; the README commands table and its test are pinned (26 D-15).
+
+### Settled by research (2026-12-24, measured on the real workbooks)
+- **D-21:** D-07 is resolved: every ZIP ships. The measured `safmr.json` is about 173 KB gzip against the 400 KB limit. The designated-metros fallback is not built.
+- **D-22:** D-16 is amended. Figures are stored as differences between successive bedroom sizes, not as differences from the metro figure: measured 165 KB against 218 KB, and 13,652 ZIPs have no metro figure to differ from. The 90% and 110% columns are still not stored (they equal the rounded figure for all 259,355 values). The encoding was already left to Claude.
+- **D-23:** D-12 is read strictly, following its second sentence ("differently drawn"): a past year also counts as a gap when the area has the same code and name but a different county or town set (8 to 12 areas per year). The first build compares county and town sets across the workbooks; the yearly roll compares each area against the `fmr.json` it is replacing. Nothing extra is stored in `history.json`. The generator prints the count per year.
+- **D-24:** D-17 stands: the `spans` state carries no figure. `safmr.json` keeps the list of ZIPs HUD places under more than one area (about 5 KB), so Phase 30 can decide what to show without a data change.
+- **D-25:** Prior-year workbooks are read by column name, not position (FY23 reorders and renames columns). The workbook reader's cell cap is raised for the Small Area sheet (933,696 cells against a 1,000,000 cap).
+- **D-26:** Limits (D-08): `fmr.json` 100,000 B, `safmr.json` 400,000 B, `history.json` 120,000 B, total 450,000 B gzip. Measured: 88,444, 172,785 and 102,918 B.
+- **D-27:** ZIP lists in the files are comma-separated JSON lists only; joined digit strings would trip the real-data guard's phone rule.
 
 ### Claude's Discretion
 - The packing format of all three files (arrays against objects, key order, how differences are encoded), schema names and version numbers.
