@@ -171,7 +171,7 @@ Plans:
 Plans:
 
 **Wave 1**
-- [ ] 29-01-PLAN.md — Workbook parsers, the three packed file formats, history identity and roll, the size and stale gate rules
+- [x] 29-01-PLAN.md — Workbook parsers, the three packed file formats, history identity and roll, the size and stale gate rules
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 29-02-PLAN.md — One-command three-file refresh with rollback, `--check` as the data gate, planted-failure tests
@@ -274,7 +274,7 @@ Plans:
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
 | 28. Investor Depth | v1.4 | 6/6 | Complete    | 2026-12-24 |
-| 29. FMR Data v2 | v1.4 | 0/TBD | Not started | - |
+| 29. FMR Data v2 | v1.4 | 1/5 | In Progress|  |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |
 | 32. Usage Counts | v1.4 | 0/TBD | Not started | - |

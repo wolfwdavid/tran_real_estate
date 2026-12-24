@@ -4,13 +4,13 @@ milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
 stopped_at: Phase 29 context gathered
-last_updated: "2026-12-24T19:30:25.853Z"
-last_activity: 2026-12-24 -- Phase 29 planning complete
+last_updated: "2026-12-24T19:49:08.584Z"
+last_activity: 2026-12-24
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 25
-  completed_plans: 20
+  completed_plans: 21
   percent: 29
 ---
 
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-19)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 29 — fmr data v2
+**Current focus:** Phase 29 — fmr-data-v2
 
 ## Current Position
 
-Phase: 29
-Plan: Not started
+Phase: 29 (fmr-data-v2) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-12-24 -- Phase 29 planning complete
+Last activity: 2026-12-24
 
-Progress: [██████████] 100%
+Progress: [████████░░] 84%
 
 ## Performance Metrics
 
@@ -324,6 +324,7 @@ Progress: [██████████] 100%
 | Phase 28 P02 | 12 min | 2 tasks | 5 files |
 | Phase 28 P03 | 70 min | 3 tasks | 7 files |
 | Phase 28 P06 | 2h | 3 tasks | 4 files |
+| Phase 29 P01 | 25min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -838,6 +839,7 @@ Recent decisions affecting current work:
 - [Phase 27]: 27-06: L91 (zero-network real session) reset from passed to pending by owner decision 2026-12-19 (only record is a written note in f1dd1607, no capture); ledger tally now passed 15 / pending 68; re-run with a capture in the Phase 33 owner rows
 - [Phase 28]: Grid steps are module constants (rate index 2k, rent index 5j, k,j in -4..4); dropped counts derived from kept steps
 - [Phase 28]: 28-03: grid page strings split into grid-gate-copy.ts and the finance barrel re-exports sensitivity-grid type-only, keeping lazy grid code out of eager chunks (analyze delta +1115/+1128 B gz)
+- [Phase 29-01]: 29-01: noSmall is an absolute ascending index list; buildFmrObject requires smallCodes; buildHistory takes currentFips from fipsByCode
 
 ### Pending Todos
 
@@ -871,9 +873,9 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-24T18:02:46.873Z
+Last session: 2026-12-24T19:48:58.966Z
 Stopped at: Phase 29 context gathered
-Resume file: .planning/phases/29-fmr-data-v2/29-CONTEXT.md
+Resume file: None
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
 ## Deferred Items
