@@ -17,6 +17,13 @@ describe('isPrecacheable', () => {
 		expect(isPrecacheable('/data/hud-fmr/fmr.json')).toBe(false);
 	});
 
+	test('the Small Area and history files are not precached either', () => {
+		for (const f of ['safmr', 'history']) {
+			expect(isPrecacheable(`data/hud-fmr/${f}.json`)).toBe(false);
+			expect(isPrecacheable(`/data/hud-fmr/${f}.json`)).toBe(false);
+		}
+	});
+
 	test('a similarly named hud-fmr path is still precached', () => {
 		expect(isPrecacheable('data/hud-fmr-notes.png')).toBe(true);
 		expect(isPrecacheable('icons/my-hud-fmr/x.png')).toBe(true);

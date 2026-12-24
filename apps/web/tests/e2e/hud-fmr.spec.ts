@@ -45,20 +45,20 @@ const COMPARISON = /%|above|below|higher|lower|more than|less than/i;
 
 const LONG_NAME =
 	'Extraordinarilylongmunicipalitynamewithoutanyspacestowrapat, ZZ HUD Metro FMR Area';
+const STUB_AREA_NAME = 'Stubville, GA HUD Metro FMR Area';
+// Version 2 wire shape: areas as rows, ZIPs as deltas (30301, 30302; span 30305).
 const STUB_FILE = {
 	schema: 'tran-hud-fmr',
-	version: 1,
+	version: 2,
 	fiscalYear: 2027,
 	areas: [
-		{
-			code: 'E2E-A',
-			name: 'Stubville, GA HUD Metro FMR Area',
-			rent: [900, 1000, 1200, 1500, 1800]
-		},
-		{ code: 'E2E-B', name: LONG_NAME, rent: [901, 1001, 1201, 1501, 1801] }
+		['E2E-A', STUB_AREA_NAME, 900, 1000, 1200, 1500, 1800],
+		['E2E-B', LONG_NAME, 901, 1001, 1201, 1501, 1801]
 	],
-	zips: { '30301': 0, '30302': 1 },
-	spanZips: ['30305']
+	zips: [30301, 1],
+	zipArea: [0, 1],
+	spanZips: [30305],
+	noSmall: [0, 1]
 };
 
 interface Stub {
@@ -231,7 +231,7 @@ test('renter live listing in a real ZIP: HUD tag, line from the file, one reques
 	await expect(fmrState(page, 'figure')).toBeVisible();
 	await expect(page.locator('[data-fmr] [data-hud-tag]')).toHaveText('HUD benchmark');
 	await expect(page.locator('[data-fmr] [data-provenance-chip]')).toHaveCount(0);
-	expect(await fmrLine(page)).toBe(hudLine(STUB_FILE.areas[0]!.name, '2 bedrooms', 1200));
+	expect(await fmrLine(page)).toBe(hudLine(STUB_AREA_NAME, '2 bedrooms', 1200));
 	await expect(page.locator('[data-fmr] [data-fmr-caveat]')).toHaveText(FMR_CAVEAT);
 	expect(stub.count).toBe(1);
 
@@ -255,12 +255,15 @@ test('the real committed file: area and rent read verbatim, one same-origin requ
 }) => {
 	const file = JSON.parse(
 		readFileSync(new URL('../../static/data/hud-fmr/fmr.json', import.meta.url), 'utf8')
-	) as { areas: { name: string; rent: number[] }[]; zips: Record<string, number> };
+	) as { areas: (string | number)[][]; zips: number[]; zipArea: number[] };
 	const SAMPLE_PREFIX = ['742', '702', '858'];
-	const first = Object.entries(file.zips).find(
-		([zip]) => !SAMPLE_PREFIX.includes(zip.slice(0, 3))
-	)!;
-	const area = file.areas[first[1]]!;
+	// Version 2: ZIPs are deltas, areas are [code, name, five rents].
+	let acc = 0;
+	const first = file.zips
+		.map((d, i) => [String((acc += d)).padStart(5, '0'), file.zipArea[i]!] as const)
+		.find(([zip]) => !SAMPLE_PREFIX.includes(zip.slice(0, 3)))!;
+	const row = file.areas[first[1]]!;
+	const area = { name: row[1] as string, rent: row.slice(2) as number[] };
 
 	const requests = countRequests(page, REQUEST_MATCH);
 	const blocked = await blockRentCast(page);
@@ -303,7 +306,7 @@ test('investor without a key: appears while typing, one request, goes away, 5 be
 
 	await page.locator('#address').fill(addr('30301'));
 	await expect(fmrState(page, 'figure')).toBeVisible();
-	expect(await fmrLine(page)).toBe(hudLine(STUB_FILE.areas[0]!.name, '2 bedrooms', 1200));
+	expect(await fmrLine(page)).toBe(hudLine(STUB_AREA_NAME, '2 bedrooms', 1200));
 	await expect(page.locator('#address')).toBeFocused();
 	expect(await formValues(page, 'address')).toEqual(valuesBefore);
 	expect(await page.locator('#results').innerText()).toBe(resultsBefore);
@@ -371,7 +374,7 @@ test('states: spans, not on file, a failed or invalid file; the next change retr
 	await page.locator('#bedrooms').fill('2');
 	await expect(fmrState(page, 'figure')).toBeVisible();
 	expect(stub.count).toBe(3);
-	expect(await fmrLine(page)).toBe(hudLine(STUB_FILE.areas[0]!.name, '2 bedrooms', 1200));
+	expect(await fmrLine(page)).toBe(hudLine(STUB_AREA_NAME, '2 bedrooms', 1200));
 
 	// With the file in hand: a spanning ZIP, an absent ZIP, and back, with no further request.
 	await page.locator('#address').fill(addr('30305'));

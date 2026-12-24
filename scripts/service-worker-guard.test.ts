@@ -89,7 +89,9 @@ describe('precache dotfile filter (precache-filter)', () => {
 			{ path: 'manifest.webmanifest' },
 			{ path: 'icons/icon-192.png' },
 			{ path: '.well-known/x' },
-			{ path: 'data/hud-fmr/fmr.json' }
+			{ path: 'data/hud-fmr/fmr.json' },
+			{ path: 'data/hud-fmr/safmr.json' },
+			{ path: 'data/hud-fmr/history.json' }
 		];
 		expect(precacheFiles(assets)).toEqual(['manifest.webmanifest', 'icons/icon-192.png']);
 	});

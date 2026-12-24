@@ -2,7 +2,8 @@
 // /.nojekyll, which GitHub Pages never serves. Keep every dotfile out of the precache.
 // The extension-install screenshots are only needed on one page, and addAll downloads every listed
 // file at install time, so they stay out too (visitors who never open that page never fetch them).
-// The HUD fair market rent file (hud-fmr/) is about 800 KB raw (about 154 KB gzipped) and not worth install time (D-14).
+// The HUD files (hud-fmr/) stay out too: fmr.json is about 88 KB gzipped, and safmr.json and history.json
+// (about 171 KB and 103 KB gzipped) are fetched lazily, never precached (D-14, D-15).
 export function isPrecacheable(path: string): boolean {
 	return (
 		!/(^|[\\/])\./.test(path) &&
