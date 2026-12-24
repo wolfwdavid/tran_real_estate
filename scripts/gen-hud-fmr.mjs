@@ -1,38 +1,62 @@
-// Generator and staleness gate for the HUD Fair Market Rent file (DATA-09).
+// Generator and gate for the HUD Fair Market Rent data set (DATA-09, DATA-14).
 //
 // Yearly refresh (one command, the owner runs it once HUD publishes the new fiscal year):
-//   node scripts/gen-hud-fmr.mjs --xlsx <FY27_FMRs.xlsx> --zcta-county <tab20_zcta520_county20_natl.txt> \
-//        --zcta-cousub <tab20_zcta520_cousub20_natl.txt> --fy 2027 [--out <file>]
-// Check (verify chain and CI; exit 1 when the committed file is stale or defective):
-//   node scripts/gen-hud-fmr.mjs --check [--file <path>] [--now <ISO date>]
+//   node scripts/gen-hud-fmr.mjs --xlsx <FY27_FMRs.xlsx> --safmr-xlsx <fy2027_safmrs.xlsx> \
+//        --zcta-county <tab20_zcta520_county20_natl.txt> --zcta-cousub <tab20_zcta520_cousub20_natl.txt> \
+//        --fy 2027 [--out-dir <dir>] [--history-xlsx <FY23..FY26 county workbook>]...
+// It writes fmr.json, safmr.json and history.json together or nothing. --history-xlsx is for the
+// first build only; later years roll the history already on file.
+// Check (verify chain and CI; exit 1 when the data directory is stale or defective):
+//   node scripts/gen-hud-fmr.mjs --check [--data-dir <dir>] [--now <ISO date>]
+//   node scripts/gen-hud-fmr.mjs --check --file <fmr.json>   (one file only)
 //
-// huduser.gov blocks scripted requests, so the County Level Data workbook is downloaded once a year
-// in a real browser (D-19, D-23); the two Census relationship files are plain downloads from
-// www2.census.gov (CENSUS_URLS). This script never downloads anything. Generation refuses (exit 1,
-// nothing written) on a changed workbook header, a ZIP match share under 65 percent, a New
-// England state with zero matches, or a --fy that disagrees with the workbook file name. The
-// 10-digit HUD fips and the input digests are never written to the file; the digests are printed
-// for the refresh record. All rules live in scripts/lib/hud-fmr-rules.mjs.
+// huduser.gov blocks scripted requests, so the County Level Data and Small Area workbooks are
+// downloaded once a year in a real browser (D-19, D-23); the two Census relationship files are plain
+// downloads from www2.census.gov (CENSUS_URLS). This script never downloads anything. Generation
+// refuses (exit 1, nothing written) on a changed workbook header, a ZIP match share under 65 percent,
+// a New England state with zero matches, a --fy that disagrees with a workbook file name, or any
+// failed rule on the three finished texts. The 10-digit HUD fips and the input digests are never
+// written to the files; the digests are printed for the refresh record. All rules live in
+// scripts/lib/hud-fmr-rules.mjs.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	renameSync,
+	rmSync,
+	writeFileSync
+} from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import {
 	NEW_ENGLAND,
 	buildFmrObject,
+	buildHistory,
+	buildSafmrObject,
+	checkDataDir,
 	checkFmrFile,
 	coverageProblems,
+	fipsByCode,
 	FMR_FILE_PATH,
+	gzLen,
 	joinZips,
+	parsePriorYearWorkbook,
+	parseSafmrWorkbook,
 	parseWorkbook,
-	renderFmr
+	renderFmr,
+	renderHistory,
+	renderSafmr,
+	rollHistory,
+	safmrAreaCodes
 } from './lib/hud-fmr-rules.mjs';
-import { findProblems } from './lib/real-data-rules.mjs';
 import { readXlsxRows } from './lib/xlsx-mini.mjs';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const DEFAULT_OUT = join(REPO_ROOT, FMR_FILE_PATH);
+export const DEFAULT_OUT_DIR = dirname(join(REPO_ROOT, FMR_FILE_PATH));
+export const DEFAULT_DATA_DIR = dirname(DEFAULT_OUT_DIR);
 export const CENSUS_URLS = {
 	zctaCounty:
 		'https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt',
@@ -41,8 +65,8 @@ export const CENSUS_URLS = {
 };
 
 const USAGE = `Usage:
-  node scripts/gen-hud-fmr.mjs --xlsx <workbook> --zcta-county <file> --zcta-cousub <file> --fy <year> [--out <file>]
-  node scripts/gen-hud-fmr.mjs --check [--file <path>] [--now <ISO date>]`;
+  node scripts/gen-hud-fmr.mjs --xlsx <county workbook> --safmr-xlsx <Small Area workbook> --zcta-county <file> --zcta-cousub <file> --fy <year> [--out-dir <dir>] [--history-xlsx <prior-year workbook>]...
+  node scripts/gen-hud-fmr.mjs --check [--data-dir <dir> | --file <fmr.json>] [--now <ISO date>]`;
 
 const noticeFor = (fy) =>
 	`Fair Market Rents are HUD's published figures for fiscal year ${fy}, unchanged. Matching a ZIP code to a HUD area uses Census Bureau relationship files and is this site's own work, not HUD's. This site is not affiliated with, endorsed by or certified by the U.S. Department of Housing and Urban Development or HUD User.`;
@@ -70,42 +94,116 @@ function parseCensus(text, geoidColumn, geoidPattern, label) {
 }
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+const nameFy = (p) => {
+	const m = /FY(\d{2})/i.exec(basename(p));
+	return m ? 2000 + Number(m[1]) : null;
+};
+const DATA_NAMES = ['fmr.json', 'safmr.json', 'history.json'];
+
+/**
+ * Writes the three files as one set: temp files, a re-check of what was read back, then renames
+ * with backups. Any failure restores the old files and removes the temps (T-29-06).
+ */
+function writeSet(outDir, files, now) {
+	mkdirSync(outDir, { recursive: true });
+	const state = files.map((f) => ({
+		...f,
+		path: join(outDir, f.name),
+		tmp: join(outDir, `${f.name}.tmp`),
+		bak: join(outDir, `${f.name}.bak`),
+		baked: false,
+		placed: false
+	}));
+	try {
+		for (const f of state) writeFileSync(f.tmp, f.text);
+		const reread = state.map((f) => ({ path: `hud-fmr/${f.name}`, buf: readFileSync(f.tmp) }));
+		const { problems } = checkDataDir(reread, now);
+		if (problems.length) throw new Error(`temp files failed re-check: ${problems.join('; ')}`);
+		for (const f of state) {
+			if (existsSync(f.path)) {
+				renameSync(f.path, f.bak);
+				f.baked = true;
+			}
+			renameSync(f.tmp, f.path);
+			f.placed = true;
+		}
+	} catch (e) {
+		for (const f of state) {
+			if (f.placed) rmSync(f.path, { force: true });
+			if (f.baked) renameSync(f.bak, f.path);
+			rmSync(f.tmp, { force: true });
+		}
+		console.error(`write failed, old files restored: ${e.message}`);
+		return false;
+	}
+	for (const f of state) if (f.baked) rmSync(f.bak, { force: true });
+	return true;
+}
 
 function generate(values) {
-	const { xlsx, 'zcta-county': countyPath, 'zcta-cousub': cousubPath, fy: fyArg, out } = values;
-	if (!xlsx || !countyPath || !cousubPath || !fyArg || !/^\d{4}$/.test(fyArg)) {
+	const {
+		xlsx,
+		'safmr-xlsx': safmrPath,
+		'zcta-county': countyPath,
+		'zcta-cousub': cousubPath,
+		fy: fyArg,
+		'out-dir': outArg,
+		'history-xlsx': historyPaths = []
+	} = values;
+	if (!xlsx || !safmrPath || !countyPath || !cousubPath || !fyArg || !/^\d{4}$/.test(fyArg)) {
 		console.error(USAGE);
 		return 2;
 	}
 	const fiscalYear = Number(fyArg);
-	const workbookName = basename(xlsx);
-	const nameFy = /FY(\d{2})/i.exec(workbookName)?.[1];
-	if (nameFy === undefined || 2000 + Number(nameFy) !== fiscalYear) {
-		console.error(
-			`--fy ${fiscalYear} does not match the fiscal year in the workbook name "${workbookName}"`
-		);
-		return 1;
+	for (const [label, p] of [
+		['workbook', xlsx],
+		['Small Area workbook', safmrPath]
+	]) {
+		if (nameFy(p) !== fiscalYear) {
+			console.error(
+				`--fy ${fiscalYear} does not match the fiscal year in the ${label} name "${basename(p)}"`
+			);
+			return 1;
+		}
 	}
-	for (const p of [xlsx, countyPath, cousubPath]) {
+	for (const p of historyPaths) {
+		const y = nameFy(p);
+		if (y === null || y >= fiscalYear) {
+			console.error(
+				`history workbook "${basename(p)}" must carry a fiscal year below ${fiscalYear}`
+			);
+			return 1;
+		}
+	}
+	for (const p of [xlsx, safmrPath, countyPath, cousubPath, ...historyPaths]) {
 		if (!existsSync(p)) {
 			console.error(`input not found: ${p}`);
 			return 1;
 		}
 	}
-	const outPath = out ? resolve(process.cwd(), out) : DEFAULT_OUT;
+	const outDir = outArg ? resolve(process.cwd(), outArg) : DEFAULT_OUT_DIR;
+	const workbookName = basename(xlsx);
 
-	let hudRows, zctaCounty, zctaCousub;
-	const buffers = [xlsx, countyPath, cousubPath].map((p) => readFileSync(p));
+	const inputs = [xlsx, safmrPath, countyPath, cousubPath, ...historyPaths].map((p) => ({
+		p,
+		buf: readFileSync(p)
+	}));
+	console.log('Input sha256 (record these in the refresh doc; they are not written to the files):');
+	for (const { p, buf } of inputs)
+		console.log(`  ${sha256(buf)}  ${basename(p)}  ${buf.length} bytes`);
+
+	let hudRows, safmrRows, zctaCounty, zctaCousub;
 	try {
-		hudRows = parseWorkbook(readXlsxRows(buffers[0]));
+		hudRows = parseWorkbook(readXlsxRows(inputs[0].buf));
+		safmrRows = parseSafmrWorkbook(readXlsxRows(inputs[1].buf));
 		zctaCounty = parseCensus(
-			buffers[1].toString('utf8'),
+			inputs[2].buf.toString('utf8'),
 			'GEOID_COUNTY_20',
 			/^\d{5}$/,
 			'county file'
 		);
 		zctaCousub = parseCensus(
-			buffers[2].toString('utf8'),
+			inputs[3].buf.toString('utf8'),
 			'GEOID_COUSUB_20',
 			/^\d{10}$/,
 			'cousub file'
@@ -133,45 +231,103 @@ function generate(values) {
 	}
 
 	const effective = `${fiscalYear - 1}-10-01`;
-	let text;
+	const notice = noticeFor(fiscalYear);
+	let fmr, safmr, history;
 	try {
-		text = renderFmr(
-			buildFmrObject({
-				fiscalYear,
-				effective,
-				workbookName,
-				censusUrls: CENSUS_URLS,
-				notice: noticeFor(fiscalYear),
-				hudRows,
-				matched: joined.matched,
-				spanning: joined.spanning
-			})
-		);
+		fmr = buildFmrObject({
+			fiscalYear,
+			effective,
+			workbookName,
+			censusUrls: CENSUS_URLS,
+			notice,
+			hudRows,
+			matched: joined.matched,
+			spanning: joined.spanning,
+			smallCodes: safmrAreaCodes(safmrRows)
+		});
+		safmr = buildSafmrObject(safmrRows, {
+			fiscalYear,
+			effective,
+			workbookName: basename(safmrPath),
+			notice
+		});
+		if (historyPaths.length) {
+			// An unreadable year is left out for every area; the other years still ship (D-13).
+			const yearsRead = [];
+			historyPaths.forEach((p, i) => {
+				const y = nameFy(p);
+				try {
+					yearsRead.push({
+						fy: y,
+						entries: parsePriorYearWorkbook(readXlsxRows(inputs[4 + i].buf), y)
+					});
+				} catch (e) {
+					console.log(`history: FY${y} left out: ${e.message}`);
+				}
+			});
+			const built = buildHistory(fmr, yearsRead, fiscalYear, fipsByCode(hudRows));
+			history = built.object;
+			for (const [y, g] of Object.entries(built.gapCounts)) {
+				console.log(
+					`history: FY${y}: ${g.codeNameGap} areas are gaps for a different code or name, ${g.drawnGap} for a different county or town set`
+				);
+			}
+		} else {
+			const oldFmrPath = join(outDir, 'fmr.json');
+			const oldHistPath = join(outDir, 'history.json');
+			if (!existsSync(oldFmrPath) || !existsSync(oldHistPath)) {
+				throw new Error(`no history on file in ${outDir}; give --history-xlsx for the first build`);
+			}
+			history = rollHistory({
+				oldFmr: JSON.parse(readFileSync(oldFmrPath, 'utf8')),
+				oldHistory: JSON.parse(readFileSync(oldHistPath, 'utf8')),
+				newFmr: fmr
+			});
+			console.log(`history: rolled to years ${history.years.join(', ')}`);
+		}
 	} catch (e) {
 		console.error(`refusing to write: ${e.message}`);
 		return 1;
 	}
-	// A just-generated file is judged on its own integrity (now = its effective date), not the wall clock.
-	const checked = checkFmrFile(text, new Date(`${effective}T00:00:00Z`));
-	const problems = [...checked.problems, ...findProblems(FMR_FILE_PATH, text)];
+
+	// A just-generated set is judged on its own integrity (now = its effective date), not the wall clock.
+	const now = new Date(`${effective}T00:00:00Z`);
+	const files = [
+		{ name: 'fmr.json', text: renderFmr(fmr) },
+		{ name: 'safmr.json', text: renderSafmr(safmr) },
+		{ name: 'history.json', text: renderHistory(history) }
+	];
+	const { problems } = checkDataDir(
+		files.map((f) => ({ path: `hud-fmr/${f.name}`, buf: Buffer.from(f.text) })),
+		now
+	);
 	if (problems.length) {
 		for (const p of problems) console.error(`refusing to write: ${p}`);
 		return 1;
 	}
-
-	mkdirSync(dirname(outPath), { recursive: true });
-	writeFileSync(outPath, text);
-	const areas = (text.match(/^ {4}\{"code"/gm) ?? []).length;
-	console.log(`Wrote ${outPath}: FY${fiscalYear}, ${areas} areas, ${stats.matched} ZIPs`);
-	console.log('Input sha256 (record these in the refresh doc; they are not written to the file):');
-	console.log(`  workbook   ${sha256(buffers[0])}  ${workbookName}`);
-	console.log(`  zcta-county ${sha256(buffers[1])}  ${basename(countyPath)}`);
-	console.log(`  zcta-cousub ${sha256(buffers[2])}  ${basename(cousubPath)}`);
+	if (!writeSet(outDir, files, now)) return 1;
+	console.log(
+		`Wrote ${outDir}: FY${fiscalYear}, ${fmr.areas.length} areas, ${stats.matched} ZIPs, safmr ${safmr.rents.length / 5} ZIPs, history years ${history.years.join(', ')}`
+	);
+	for (const f of files) {
+		const buf = Buffer.from(f.text);
+		console.log(`  ${f.name}: ${buf.length} bytes raw, ${gzLen(buf)} bytes gzip`);
+	}
 	return 0;
 }
 
-function check(values, now) {
-	const file = values.file ? resolve(process.cwd(), values.file) : DEFAULT_OUT;
+/** Every file under `dir`, as `{ path: relative posix path, buf }`. */
+function listFiles(dir, rel = '') {
+	return readdirSync(join(dir, rel), { withFileTypes: true }).flatMap((e) => {
+		const r = rel ? `${rel}/${e.name}` : e.name;
+		return e.isDirectory() ? listFiles(dir, r) : [{ path: r, buf: readFileSync(join(dir, r)) }];
+	});
+}
+
+const BASELINE_FMR_GZIP = 157_000; // v1.3 gzip size of fmr.json (DATA-15)
+const HINT = 'Refresh with the command in docs/HUD-FMR-REFRESH.md';
+
+function checkSingle(file, now) {
 	if (!existsSync(file)) {
 		console.error(`HUD FMR file not found: ${file}`);
 		return 1;
@@ -180,13 +336,38 @@ function check(values, now) {
 	const { problems, warning, fiscalYear } = checkFmrFile(text, now);
 	if (problems.length) {
 		for (const p of problems) console.error(`HUD FMR file problem: ${p}`);
-		console.error('Refresh with the command in docs/HUD-FMR-REFRESH.md');
+		console.error(HINT);
 		return 1;
 	}
-	if (warning) console.warn(`HUD FMR file warning: ${warning}`);
+	if (warning) console.warn(`warning: ${warning}`);
 	const body = JSON.parse(text);
 	console.log(
-		`HUD FMR file OK: FY${fiscalYear}, ${body.areas.length} areas, ${Object.keys(body.zips).length} ZIPs`
+		`HUD FMR file OK: FY${fiscalYear}, ${body.areas.length} areas, ${body.zipArea.length} ZIPs`
+	);
+	return 0;
+}
+
+function check(values, now) {
+	if (values.file) return checkSingle(resolve(process.cwd(), values.file), now);
+	const dir = values['data-dir'] ? resolve(process.cwd(), values['data-dir']) : DEFAULT_DATA_DIR;
+	if (!existsSync(dir)) {
+		console.error(`HUD data directory not found: ${dir}`);
+		return 1;
+	}
+	const { problems, warnings, sizes } = checkDataDir(listFiles(dir), now);
+	for (const w of warnings) console.warn(`warning: ${w}`);
+	if (problems.length) {
+		for (const p of problems) console.error(`HUD data problem: ${p}`);
+		console.error(HINT);
+		return 1;
+	}
+	const [fmr, safmr, hist] = DATA_NAMES.map((n) =>
+		JSON.parse(readFileSync(join(dir, 'hud-fmr', n), 'utf8'))
+	);
+	const g = (name) => sizes[`hud-fmr/${name}`];
+	const total = Object.values(sizes).reduce((a, b) => a + b, 0);
+	console.log(
+		`HUD data OK: FY${fmr.fiscalYear}, ${fmr.areas.length} areas, ${fmr.zipArea.length} ZIPs, safmr ${safmr.rents.length / 5} ZIPs, history ${hist.years.join(',')}; gzip fmr ${g('fmr.json')} safmr ${g('safmr.json')} history ${g('history.json')} total ${total}; fmr vs v1.3 baseline ${BASELINE_FMR_GZIP}: ${g('fmr.json') - BASELINE_FMR_GZIP}`
 	);
 	return 0;
 }
@@ -202,11 +383,14 @@ export function main(argv) {
 				check: { type: 'boolean' },
 				file: { type: 'string' },
 				now: { type: 'string' },
+				'data-dir': { type: 'string' },
 				xlsx: { type: 'string' },
+				'safmr-xlsx': { type: 'string' },
+				'history-xlsx': { type: 'string', multiple: true },
 				'zcta-county': { type: 'string' },
 				'zcta-cousub': { type: 'string' },
 				fy: { type: 'string' },
-				out: { type: 'string' }
+				'out-dir': { type: 'string' }
 			}
 		}));
 	} catch (e) {
