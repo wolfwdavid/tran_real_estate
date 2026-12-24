@@ -201,6 +201,13 @@ Validated in v1.3 Portal Features (Phases 22-26, closed 2026-12-18, live 2026-12
 - ✓ DEBT-15 — Every Dependabot PR open at phase start merged or closed with a reason on fresh gate runs: #11, #25, #29 merged; #21, #13 closed; tailwind-variants majors held — v1.4 (Phase 27)
 - ✓ DEBT-16 — A "passed" UAT ledger row needs a checkable pointer (`commit <sha>`, a proof file, or this repo's run URL); row L91 reset to pending by the owner — v1.4 (Phase 27; a shallow clone checks only the shape of a commit pointer)
 
+**Validated in v1.4 (Phase 28: Investor Depth)**
+
+- ✓ INV-15 — A saved deal has a rate-by-rent sensitivity grid, one figure at a time, whose saved cell equals the saved analysis exactly — v1.4 (Phase 28)
+- ✓ INV-16 — The grid is a real table with row and column headers, works at phone width, marks the saved cell in text and never ranks cells — v1.4 (Phase 28; the screen-reader pass on a real reader is deferred by the owner, not passed)
+- ✓ INV-17 — The portfolio summary prints dated, with totals and the not-advice disclaimer, and no property row split across pages — v1.4 (Phase 28; a paper or PDF print in Chrome, Safari and Firefox is deferred by the owner, not passed)
+- ✓ INV-18 — A summary printed from sample data carries a visible "Sample data" banner — v1.4 (Phase 28)
+
 ### Active
 
 **Platform (shared)**
@@ -290,6 +297,8 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`, `v1.3-REQUIREMENTS.md`, `v1.3-M
 
 **Phase 27 complete (2026-12-21).** The gates for v1.4 are hardened and the carried debt is closed or honestly deferred; verification passed 5 of 5 criteria and the site is live at `f664cf89` (ci 50725237767, live-smoke 50728115003). Dependencies were updated by Dependabot #29 (SvelteKit 3.5.3, Vite 8.4.4, Playwright 1.66.0; Svelte held at 5.58.0). Open after the phase: the tightest gated route, `tools/affordability/` on the analytics-on build, has 332 B of page-code margin; the landing page `index.html` is not a gated route and sits 165 B under 60 KB with the tracker; Dependabot #30 is undecided; the stack table in `CLAUDE.md` lists the pre-#29 versions. Next: Phase 28 (Investor Depth).
 
+**Phase 28 complete (2026-12-24).** The investor portal has the rate-by-rent grid and the printable portfolio summary; the site is live at `1186d941` (ci 51634741886). Both print pages now date by the reader's local day. Two manual checks are deferred by the owner and are not passes: the grid on a real screen reader, and a paper or PDF print in three browsers; both carry to the Phase 33 owner UAT. `domutils` and `postcss-selector-parser` are pinned to patched versions through workspace overrides. Open: review notes IN-01 to IN-03, Dependabot #30 to #33, and the 2,048 B JS growth ceiling used in this phase is a default, not an owner decision. Next: Phase 29 (FMR Data v2).
+
 ## Current Milestone: v1.4 Debt Closure and Depth
 
 **Goal:** Close the debt carried from v1.2 and v1.3 and deepen the investor, renter and agent tools with the features already written down as v2 requirements. Phase numbering continues at Phase 27.
@@ -378,6 +387,7 @@ From the v1.2 debt (`.planning/milestones/v1.2-MILESTONE-AUDIT.md`) and the exis
 | Tracker counted against the hard 60 KB limit only (D-06) | With the tracker counted against the 2,048 B margin, four tool pages were 59 to 627 B over; no small trim exists and SvelteKit needs the preload helper on every page. The 60 KB limit is unchanged | ✓ Phase 27 |
 | UAT ledger row L91 reset from passed to pending | The only record was a written note with no capture | ✓ Phase 27 (owner, 2026-12-19); re-run with a capture in Phase 33 |
 | Hold tailwind-variants at 3.x | Version 4 removes `twMergeConfig`, used at three call sites | ✓ Phase 27; upgrade is a planned migration |
+| Phase 28 closed with two manual checks deferred | The owner chose to complete the phase; the screen-reader and paper-print rows are recorded as skipped, not passed | ✓ Phase 28 (owner, 2026-12-24); carried to Phase 33 |
 
 ## Evolution
 
@@ -397,4 +407,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-21 after Phase 27*
+*Last updated: 2026-12-24 after Phase 28*
