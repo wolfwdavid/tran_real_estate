@@ -76,7 +76,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 
 - [x] **Phase 27: Gates and Records Foundation** - Fail-closed budget oracle, evidence-required UAT ledger, README route pin, debt records, Dependabot decisions (completed 2026-12-21)
 - [x] **Phase 28: Investor Depth** - Rate-by-rent sensitivity grid and dated portfolio print summary (completed 2026-12-21)
-- [ ] **Phase 29: FMR Data v2** - Lazy whole-file SAFMR and history data, size and staleness gate, smaller FMR file, one-command refresh
+- [x] **Phase 29: FMR Data v2** - Lazy whole-file SAFMR and history data, size and staleness gate, smaller FMR file, one-command refresh (completed 2026-12-25)
 - [ ] **Phase 30: FMR Consumers** - SAFMR line, five-year history table, Market Snapshot FMR block
 - [ ] **Phase 31: Calendar Depth** - Agent export reminders and a keyless sample-data calendar try-out
 - [ ] **Phase 32: Usage Counts** - Umami Cloud pageviews and named events, consent-respecting, disclosed, never from tests
@@ -183,7 +183,7 @@ Plans:
 - [x] 29-04-PLAN.md — Web loaders, the real generated files with measurements, precache pins and e2e
 
 **Wave 5** *(blocked on Wave 4 completion)*
-- [ ] 29-05-PLAN.md — Refresh document and its pinning test, validation map, phase gate
+- [x] 29-05-PLAN.md — Refresh document and its pinning test, validation map, phase gate
 
 ### Phase 30: FMR Consumers
 
@@ -274,7 +274,7 @@ Plans:
 | 26. HUD Fair Market Rent | v1.3 | 13/13 | Complete    | 2026-12-18 |
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
 | 28. Investor Depth | v1.4 | 6/6 | Complete    | 2026-12-24 |
-| 29. FMR Data v2 | v1.4 | 4/5 | In Progress|  |
+| 29. FMR Data v2 | v1.4 | 5/5 | Complete   | 2026-12-25 |
 | 30. FMR Consumers | v1.4 | 0/TBD | Not started | - |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |
 | 32. Usage Counts | v1.4 | 0/TBD | Not started | - |
