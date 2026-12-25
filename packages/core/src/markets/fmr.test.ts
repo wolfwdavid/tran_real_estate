@@ -266,6 +266,10 @@ describe('lookupSmallArea', () => {
 		});
 		expect(lookupSmallArea(FMR2, null, '10001', 3)).toMatchObject({ kind: 'metro-fmr-only' });
 	});
+	it('not-on-file: the Small Area file is missing for a ZIP that needs it (WR-02)', () => {
+		expect(lookupSmallArea(FMR2, null, '74201', 2)).toEqual({ kind: 'not-on-file' });
+		expect(lookupSmallArea(FMR2, null, '74104', 1)).toEqual({ kind: 'not-on-file' });
+	});
 	it('not-on-file: nothing resolves, null data, or a bad rent', () => {
 		expect(lookupSmallArea(FMR2, SAFMR, '55555', 1)).toEqual({ kind: 'not-on-file' });
 		expect(lookupSmallArea(null, null, '74201', 1)).toEqual({ kind: 'not-on-file' });

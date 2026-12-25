@@ -162,6 +162,7 @@ export function lookupFmr(data: FmrData | null, zip: string, column: FmrColumn):
 /**
  * HUD's own ZIP table decides, never a majority or population rule (D-17): multi-area ZIP is
  * `spans` (no figure), one-area ZIP is the Small Area figure, else the metro FMR, else nothing.
+ * With no Small Area file (`safmr` null) the metro FMR answers only for a `noSmall` area.
  */
 export function lookupSmallArea(
 	fmr: FmrData | null,
@@ -187,6 +188,8 @@ export function lookupSmallArea(
 			};
 		}
 	}
+	// A ZIP that needs the Small Area file and does not have it has no answer yet (D-17).
+	if (!safmr && needsSafmr(fmr, zip)) return { kind: 'not-on-file' };
 	if (metro.kind === 'area') return { ...metro, kind: 'metro-fmr-only' };
 	return { kind: 'not-on-file' };
 }
