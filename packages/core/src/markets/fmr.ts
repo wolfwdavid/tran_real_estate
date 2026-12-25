@@ -171,8 +171,9 @@ export function lookupSmallArea(
 	column: FmrColumn
 ): SmallAreaLookup {
 	const metro = lookupFmr(fmr, zip, column);
-	// A Small Area file from another fiscal year is never mixed with this metro file.
-	if (safmr && (!fmr || safmr.fiscalYear === fmr.fiscalYear) && Object.hasOwn(safmr.zips, zip)) {
+	// A Small Area file from another fiscal year is never mixed with this metro file: it counts as missing.
+	if (safmr && fmr && safmr.fiscalYear !== fmr.fiscalYear) safmr = null;
+	if (safmr && Object.hasOwn(safmr.zips, zip)) {
 		if (safmr.multi.includes(zip)) return { kind: 'spans' };
 		const rent = safmr.rents[safmr.zips[zip] * 5 + column];
 		if (isRent(rent)) {

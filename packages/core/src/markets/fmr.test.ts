@@ -277,10 +277,11 @@ describe('lookupSmallArea', () => {
 			kind: 'not-on-file'
 		});
 	});
-	it('a safmr from another fiscal year is not used (not-on-file when fmr cannot answer)', () => {
+	it('a safmr from another fiscal year counts as missing (T-29-11)', () => {
 		const old = { ...SAFMR, fiscalYear: 2026 };
 		expect(lookupSmallArea(FMR2, old, '99001', 0)).toEqual({ kind: 'not-on-file' });
-		expect(lookupSmallArea(FMR2, old, '74201', 1)).toMatchObject({ kind: 'metro-fmr-only' });
+		expect(lookupSmallArea(FMR2, old, '74201', 1)).toEqual({ kind: 'not-on-file' });
+		expect(lookupSmallArea(FMR2, old, '10001', 3)).toMatchObject({ kind: 'metro-fmr-only' });
 	});
 	it.each(['constructor', '__proto__', ''])('not-on-file for %j', (zip) => {
 		expect(lookupSmallArea(FMR2, SAFMR, zip, 1)).toEqual({ kind: 'not-on-file' });
