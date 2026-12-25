@@ -25,9 +25,9 @@ Owner decisions at scoping (2026-12-19): monetization deferred; reminders on the
 - [ ] **DATA-10**: User sees the Small Area Fair Market Rent for the listing's ZIP where HUD publishes one, as a separate caveated line, falling back to the area figure
 - [ ] **DATA-11**: When a ZIP spans several areas or is not on file, the app says so and never guesses
 - [ ] **DATA-12**: User can open Fair Market Rent history for up to five fiscal years as a plain per-year table with gaps shown, with no trend or forecast wording
-- [ ] **DATA-13**: The new figures load from static same-origin whole files, fetched only when needed, with no ZIP or area in any URL
-- [ ] **DATA-14**: A check fails the build when a bundled data file is over its size limit or stale, and the yearly refresh is one documented command
-- [ ] **DATA-15**: The existing FMR file's download size is lower than the v1.3 baseline (157 KB gzip), with the measured figure recorded
+- [x] **DATA-13**: The new figures load from static same-origin whole files, fetched only when needed, with no ZIP or area in any URL
+- [x] **DATA-14**: A check fails the build when a bundled data file is over its size limit or stale, and the yearly refresh is one documented command
+- [x] **DATA-15**: The existing FMR file's download size is lower than the v1.3 baseline (157 KB gzip), with the measured figure recorded
 
 ### Usage Counts
 
@@ -93,9 +93,9 @@ Which phases cover which requirements. Roadmap created 2026-12-19.
 | DATA-10 | Phase 30 | Pending |
 | DATA-11 | Phase 30 | Pending |
 | DATA-12 | Phase 30 | Pending |
-| DATA-13 | Phase 29 | Pending |
-| DATA-14 | Phase 29 | Pending |
-| DATA-15 | Phase 29 | Pending |
+| DATA-13 | Phase 29 | Complete |
+| DATA-14 | Phase 29 | Complete |
+| DATA-15 | Phase 29 | Complete |
 | GTM-04 | Phase 32 | Pending |
 | GTM-05 | Phase 32 | Pending |
 | GTM-06 | Phase 32 | Pending |
