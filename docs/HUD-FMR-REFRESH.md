@@ -56,7 +56,12 @@ nothing downloads on its own: every download below is a manual step.
 5. Read the printed counts (areas, ZIPs matched, spanning, unresolved, history gaps, and the
    per-state table). Around 74 percent of ZIP areas matching is normal for the FY2027 file.
 6. Run `node scripts/gen-hud-fmr.mjs --check`, then `pnpm guard` and `pnpm secrets:scan`.
-7. Commit the three files in `apps/web/static/data/hud-fmr/`. Nothing else changes.
+7. Update this document for the new year: the fiscal years and staleness dates above, the
+   measured sizes, the history years and the input record. Then update
+   `scripts/hud-fmr-docs.test.ts`, which pins those dates, sizes and workbook names on purpose so
+   the document cannot drift from the files. Run `pnpm test:unit`.
+8. Commit the three files in `apps/web/static/data/hud-fmr/` together with this document and that
+   test.
 
 ### Bootstrap only: `--history-xlsx`
 

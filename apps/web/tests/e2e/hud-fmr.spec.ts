@@ -95,8 +95,8 @@ const sectionText = async (page: Page) =>
 	((await section(page).textContent()) ?? '').replace(/\s+/g, ' ');
 
 const dollars = (n: number) => `$${n.toLocaleString('en-US')}`;
-const hudLine = (area: string, beds: string, rent: number) =>
-	`HUD Fair Market Rent, FY2027, ${area}, ${beds}: ${dollars(rent)} a month including utilities`;
+const hudLine = (area: string, beds: string, rent: number, fy = 2027) =>
+	`HUD Fair Market Rent, FY${fy}, ${area}, ${beds}: ${dollars(rent)} a month including utilities`;
 
 // ---------------------------------------------------------------- renter helpers
 
@@ -255,15 +255,22 @@ test('the real committed file: area and rent read verbatim, one same-origin requ
 }) => {
 	const file = JSON.parse(
 		readFileSync(new URL('../../static/data/hud-fmr/fmr.json', import.meta.url), 'utf8')
-	) as { areas: (string | number)[][]; zips: number[]; zipArea: number[] };
+	) as { fiscalYear: number; areas: (string | number)[][]; zips: number[]; zipArea: number[] };
 	const SAMPLE_PREFIX = ['742', '702', '858'];
 	// Version 2: ZIPs are deltas, areas are [code, name, five rents].
 	let acc = 0;
-	const first = file.zips
-		.map((d, i) => [String((acc += d)).padStart(5, '0'), file.zipArea[i]!] as const)
-		.find(([zip]) => !SAMPLE_PREFIX.includes(zip.slice(0, 3)))!;
-	const row = file.areas[first[1]]!;
-	const area = { name: row[1] as string, rent: row.slice(2) as number[] };
+	const zips = file.zips.map(
+		(d, i) => [String((acc += d)).padStart(5, '0'), file.zipArea[i]!] as const
+	);
+	const areaOf = (index: number) => {
+		const row = file.areas[index]!;
+		return { name: row[1] as string, rent: row.slice(2) as number[] };
+	};
+	const first = zips.find(([zip]) => !SAMPLE_PREFIX.includes(zip.slice(0, 3)))!;
+	const area = areaOf(first[1]);
+	// The documented example (Tulsa, ZIP 74103), read from the file so a yearly refresh stays green.
+	const tulsa = areaOf(zips.find(([zip]) => zip === '74103')![1]);
+	expect(tulsa.name).toContain('Tulsa');
 
 	const requests = countRequests(page, REQUEST_MATCH);
 	const blocked = await blockRentCast(page);
@@ -271,16 +278,16 @@ test('the real committed file: area and rent read verbatim, one same-origin requ
 	await enter(page, addr(first[0]), '2');
 
 	await expect(fmrState(page, 'figure')).toBeVisible();
-	expect(await fmrLine(page)).toBe(hudLine(area.name, '2 bedrooms', area.rent[2]!));
-	await expect(page.locator('[data-fmr] [data-hud-tag]')).toBeVisible();
-	await expect(page.locator('[data-fmr] [data-fmr-line]')).toContainText('FY2027');
-
-	// The documented example: Tulsa, ZIP 74103, 2 bedrooms.
-	await enter(page, addr('74103'), '2');
-	await expect(page.locator('[data-fmr] [data-fmr-line]')).toContainText(
-		'Tulsa, OK HUD Metro FMR Area'
+	expect(await fmrLine(page)).toBe(
+		hudLine(area.name, '2 bedrooms', area.rent[2]!, file.fiscalYear)
 	);
-	expect(await fmrLine(page)).toBe(hudLine('Tulsa, OK HUD Metro FMR Area', '2 bedrooms', 1229));
+	await expect(page.locator('[data-fmr] [data-hud-tag]')).toBeVisible();
+
+	await enter(page, addr('74103'), '2');
+	await expect(page.locator('[data-fmr] [data-fmr-line]')).toContainText(tulsa.name);
+	expect(await fmrLine(page)).toBe(
+		hudLine(tulsa.name, '2 bedrooms', tulsa.rent[2]!, file.fiscalYear)
+	);
 
 	expect(requests.count).toBe(1);
 	expect(net.external).toEqual([]);

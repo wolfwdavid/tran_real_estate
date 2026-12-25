@@ -6,6 +6,7 @@ import { parseHudHistory } from './loadHistory';
 import { parseHudSafmr } from './loadSafmr';
 
 // The committed real files, read through the v2 loaders and checked against a plain re-decode of the raw lists.
+// Nothing here names a fiscal year or an exact count, so a correct yearly refresh keeps this green.
 const cum = (l: number[]) => {
 	let a = 0;
 	return l.map((d) => (a += d));
@@ -23,15 +24,15 @@ const safmr = parseHudSafmr(rawSafmr);
 const history = parseHudHistory(rawHistory);
 
 describe('the committed real files', () => {
-	test('fmr.json: 2,423 areas, every ZIP and area equals the raw lists', () => {
+	test('fmr.json: every ZIP and area equals the raw lists', () => {
 		const raw = rawFmr as {
 			zips: number[];
 			zipArea: number[];
 			spanZips: number[];
 			noSmall: number[];
 		};
-		expect(fmr.fiscalYear).toBe(2027);
-		expect(fmr.areas).toHaveLength(2423);
+		expect(fmr.fiscalYear).toBe(rawFmr.fiscalYear);
+		expect(fmr.areas.length).toBeGreaterThan(2000);
 		const zips = cum(raw.zips).map(zip);
 		expect(Object.keys(fmr.zips)).toHaveLength(zips.length);
 		zips.forEach((z, i) => expect(fmr.zips[z]).toBe(raw.zipArea[i]));
@@ -39,11 +40,12 @@ describe('the committed real files', () => {
 		expect(fmr.noSmall).toEqual(raw.noSmall);
 	});
 
-	test('safmr.json: 38,601 ZIPs, figures and multi flags equal the raw lists', () => {
+	test('safmr.json: figures and multi flags equal the raw lists', () => {
 		const raw = rawSafmr as { zips: number[]; rents: number[]; multi: number[] };
 		expect(safmr.fiscalYear).toBe(fmr.fiscalYear);
 		const zips = cum(raw.zips).map(zip);
-		expect(Object.keys(safmr.zips)).toHaveLength(38601);
+		expect(zips.length).toBeGreaterThan(30000);
+		expect(Object.keys(safmr.zips)).toHaveLength(zips.length);
 		zips.forEach((z, i) => {
 			expect(safmr.zips[z]).toBe(i);
 			expect(safmr.rents.slice(i * 5, i * 5 + 5)).toEqual(cum(raw.rents.slice(i * 5, i * 5 + 5)));
@@ -52,8 +54,9 @@ describe('the committed real files', () => {
 		for (const z of safmr.multi) expect(safmr.zips[z]).toBeDefined();
 	});
 
-	test('history.json: FY23 to FY27, codes equal the fmr area codes in order, last year equals fmr', () => {
-		expect(history.years).toEqual([2023, 2024, 2025, 2026, 2027]);
+	test('history.json: at most five years ending at the fmr year, codes equal the fmr area codes in order, last year equals fmr', () => {
+		expect(history.years.at(-1)).toBe(fmr.fiscalYear);
+		expect(history.years.length).toBeLessThanOrEqual(5);
 		expect(history.codes).toEqual(fmr.areas.map((a) => a.code));
 		const n = history.years.length;
 		fmr.areas.forEach((a, i) => {
