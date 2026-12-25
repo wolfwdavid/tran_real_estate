@@ -26,8 +26,8 @@ afterEach(() => resetHudHistoryMemo());
 describe('parseHudHistory', () => {
 	test('accepts a valid file and historyRows reads it, gaps as null', () => {
 		const h = parseHudHistory(good());
-		expect(historyRows(h, 'A1')[1]!.rent).toEqual([6, 7, 8, 9, 10]);
-		expect(historyRows(h, 'A2')[0]!.rent).toBeNull();
+		expect(historyRows(h, 'A1', 2027)[1]!.rent).toEqual([6, 7, 8, 9, 10]);
+		expect(historyRows(h, 'A2', 2027)[0]!.rent).toBeNull();
 	});
 
 	const cases: [string, (d: ReturnType<typeof good>) => void][] = [

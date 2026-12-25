@@ -301,19 +301,22 @@ describe('needsSafmr', () => {
 
 describe('historyRows', () => {
 	it('decodes an all-zero tuple to a gap and a full tuple to its rents', () => {
-		expect(historyRows(HISTORY, 'A1')).toEqual([
+		expect(historyRows(HISTORY, 'A1', 2027)).toEqual([
 			{ fiscalYear: 2026, rent: null },
 			{ fiscalYear: 2027, rent: [900, 1000, 1200, 1500, 1800] }
 		]);
-		expect(historyRows(HISTORY, 'B2')[0].rent).toEqual([790, 840, 1090, 1390, 1690]);
+		expect(historyRows(HISTORY, 'B2', 2027)[0].rent).toEqual([790, 840, 1090, 1390, 1690]);
 	});
 	it('gives no rows for an unknown code or null history', () => {
-		expect(historyRows(HISTORY, 'ZZ')).toEqual([]);
-		expect(historyRows(null, 'A1')).toEqual([]);
+		expect(historyRows(HISTORY, 'ZZ', 2027)).toEqual([]);
+		expect(historyRows(null, 'A1', 2027)).toEqual([]);
+	});
+	it('gives no rows when the history is from another fiscal year than fmr.json (WR-03)', () => {
+		expect(historyRows(HISTORY, 'A1', 2028)).toEqual([]);
 	});
 	it('treats a partly zero tuple as a gap, never a figure', () => {
 		const h = { ...HISTORY, rents: [900, 0, 1200, 1500, 1800, ...HISTORY.rents.slice(5)] };
-		expect(historyRows(h, 'A1')[0].rent).toBeNull();
+		expect(historyRows(h, 'A1', 2027)[0].rent).toBeNull();
 	});
 });
 

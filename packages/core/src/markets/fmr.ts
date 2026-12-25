@@ -200,10 +200,18 @@ export function needsSafmr(fmr: FmrData | null, zip: string): boolean {
 	return !(fmr.noSmall ?? []).includes(fmr.zips[zip]);
 }
 
-/** One row per year for an area; a stored all-zero (or partly zero) tuple is a gap, never a figure (D-12). */
-export function historyRows(history: HistoryData | null, areaCode: string): HistoryRow[] {
-	const a = history?.codes.indexOf(areaCode) ?? -1;
-	if (!history || a < 0) return [];
+/**
+ * One row per year for an area; a stored all-zero (or partly zero) tuple is a gap, never a figure (D-12).
+ * `fiscalYear` is the fmr.json year: a history from another year describes other areas, so it gives no rows.
+ */
+export function historyRows(
+	history: HistoryData | null,
+	areaCode: string,
+	fiscalYear: number
+): HistoryRow[] {
+	if (!history || history.fiscalYear !== fiscalYear) return [];
+	const a = history.codes.indexOf(areaCode);
+	if (a < 0) return [];
 	return history.years.map((fiscalYear, y) => {
 		const from = (a * history.years.length + y) * 5;
 		const rent = history.rents.slice(from, from + 5);
