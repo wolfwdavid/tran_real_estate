@@ -16,8 +16,9 @@ import {
 	writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { basename, dirname, join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
+import { writeSet } from './gen-hud-fmr.mjs';
 import { makeXlsx } from './lib/make-xlsx.mjs';
 import {
 	NEW_ENGLAND,
@@ -27,6 +28,19 @@ import {
 	decodeSafmr
 } from './lib/hud-fmr-rules.mjs';
 import { findProblems } from './lib/real-data-rules.mjs';
+
+// In-process only (the spawned CLI is untouched): lets one test make a chosen rename fail.
+const fsHook = vi.hoisted(() => ({ rename: null as ((from: string, to: string) => void) | null }));
+vi.mock('node:fs', async (importOriginal) => {
+	const real = await importOriginal<typeof import('node:fs')>();
+	return {
+		...real,
+		renameSync: (from: string, to: string) => {
+			fsHook.rename?.(from, to);
+			real.renameSync(from, to);
+		}
+	};
+});
 
 const repoRoot = join(import.meta.dirname, '..');
 const j = (...p: string[]) => p.join('');
@@ -507,6 +521,33 @@ describe('roll', () => {
 		expect(r.err).toMatch(/write failed, old files restored/);
 		expect(snapshot(first.outDir)).toEqual(before);
 		expect(readdirSync(first.outDir).some((f) => f.endsWith('.tmp'))).toBe(false);
+	});
+
+	test('a restore that fails for one file still restores the others and says so (WR-06)', () => {
+		const dir = join(root, `restore-${n++}`);
+		cpSync(fy27.outDir, dir, { recursive: true });
+		const files = ['fmr.json', 'safmr.json', 'history.json'].map((name) => ({
+			name,
+			text: read(fy27, name)
+		}));
+		// The write fails at the last file, then the first file's backup cannot be put back.
+		fsHook.rename = (from, to) => {
+			if (basename(from) === 'history.json.tmp') throw new Error('planted write failure');
+			if (basename(from) === 'fmr.json.bak' && basename(to) === 'fmr.json')
+				throw new Error('planted restore failure');
+		};
+		const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+		try {
+			expect(writeSet(dir, files, new Date('2026-10-01T00:00:00Z'))).toBe(false);
+			expect(errors.mock.calls.flat().join(' ')).toMatch(
+				/write failed \(planted write failure\) and restore failed for fmr\.json: planted restore failure/
+			);
+		} finally {
+			fsHook.rename = null;
+			errors.mockRestore();
+		}
+		// safmr.json and history.json are back with no backup or temp left; only fmr.json is stuck.
+		expect(readdirSync(dir).sort()).toEqual(['fmr.json.bak', 'history.json', 'safmr.json']);
 	});
 });
 

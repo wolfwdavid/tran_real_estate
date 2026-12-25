@@ -102,7 +102,7 @@ const DATA_NAMES = ['fmr.json', 'safmr.json', 'history.json'];
  * Writes the three files as one set: temp files, a re-check of what was read back, then renames
  * with backups. Any failure restores the old files and removes the temps (T-29-06).
  */
-function writeSet(outDir, files, now) {
+export function writeSet(outDir, files, now) {
 	mkdirSync(outDir, { recursive: true });
 	const state = files.map((f) => ({
 		...f,
@@ -126,15 +126,35 @@ function writeSet(outDir, files, now) {
 			f.placed = true;
 		}
 	} catch (e) {
+		// Each file is restored on its own: one stuck file must not strand the others.
+		const stuck = [];
 		for (const f of state) {
-			if (f.placed) rmSync(f.path, { force: true });
-			if (f.baked) renameSync(f.bak, f.path);
-			rmSync(f.tmp, { force: true });
+			try {
+				if (f.placed) rmSync(f.path, { force: true });
+				if (f.baked) renameSync(f.bak, f.path);
+				rmSync(f.tmp, { force: true });
+			} catch (err) {
+				stuck.push(`${f.name}: ${err.message}`);
+			}
 		}
-		console.error(`write failed, old files restored: ${e.message}`);
+		console.error(
+			stuck.length
+				? `write failed (${e.message}) and restore failed for ${stuck.join('; ')}; restore the .bak files by hand`
+				: `write failed, old files restored: ${e.message}`
+		);
 		return false;
 	}
-	for (const f of state) if (f.baked) rmSync(f.bak, { force: true });
+	// The new set is in place; a backup that cannot be removed is reported, not thrown.
+	for (const f of state) {
+		if (!f.baked) continue;
+		try {
+			rmSync(f.bak, { force: true });
+		} catch (err) {
+			console.error(
+				`written, but could not remove ${f.name}.bak (delete it by hand): ${err.message}`
+			);
+		}
+	}
 	return true;
 }
 
