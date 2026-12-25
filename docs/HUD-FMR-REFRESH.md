@@ -67,8 +67,9 @@ nothing downloads on its own: every download below is a manual step.
 
 A normal refresh needs no history workbooks: the generator rolls the history file already on file
 (it adds the new year and drops the oldest, so it holds at most five years). `--history-xlsx <prior
-year county workbook>` (repeatable, each name carrying its `FYyy`) is only for the first build or to
-rebuild a history file that is missing. The FY2027 first build used the FY23 (revised), FY24, FY25
+year county workbook>` (repeatable, each name carrying its `FYyy`) is only for the first build, to
+rebuild a history file that is missing, or to apply a HUD revision of the fiscal year already on
+file. The FY2027 first build used the FY23 (revised), FY24, FY25
 (revised) and FY26 (revised) county workbooks.
 
 ## What `--check` does and does not prove
@@ -166,8 +167,10 @@ ZIP areas seen).
   this phase: stored RentCast snapshots carry no county, so it needs a mapper change and a data
   migration.
 - HUD may publish revised FMRs for areas after reevaluation requests (the FY2026 revision was in
-  April). Re-run the same steps with the revised workbooks, assuming the same layout; if HUD
-  changes the header, the generator refuses. The yearly rename of the population column
+  April). The normal steps refuse a revision of the year already on file ("the new fiscal year
+  must be later than the one on file"), so run the generate command with the revised workbooks
+  plus one `--history-xlsx` for each of the four prior-year county workbooks, then follow the
+  remaining steps. This assumes the same layout; if HUD changes the header, the generator refuses. The yearly rename of the population column
   (`pop2024`, `pop2025`, and so on) is accepted.
 - Some areas use ZIP-level Small Area FMRs for voucher payment standards, so the metro figure is
   not always the one a housing authority applies. The block's caveat says so.
