@@ -64,7 +64,10 @@ export function staleness(fileFy, now) {
  */
 export function parseWorkbook(rows) {
 	const header = rows[0] ?? [];
-	if (header.length !== WORKBOOK_HEADER.length || WORKBOOK_HEADER.some((h, i) => header[i] !== h)) {
+	// HUD renames the population column every year (pop2023, pop2024, ...): pinned by pattern.
+	const headerOk = (h, i) =>
+		WORKBOOK_HEADER[i] === 'pop2024' ? /^pop\d{4}$/.test(h) : h === WORKBOOK_HEADER[i];
+	if (header.length !== WORKBOOK_HEADER.length || !header.every(headerOk)) {
 		throw new Error(`workbook header differs from the verified layout: ${header.join(',')}`);
 	}
 	const out = [];

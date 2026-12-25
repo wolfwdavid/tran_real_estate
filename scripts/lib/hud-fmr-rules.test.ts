@@ -189,7 +189,16 @@ describe('parseWorkbook', () => {
 		expect(parseWorkbook([[...WORKBOOK_HEADER], row(), Array(14).fill('')])).toHaveLength(1);
 	});
 
+	it("accepts next year's population column name (WR-04)", () => {
+		const header = WORKBOOK_HEADER.map((h) => (h === 'pop2024' ? 'pop2025' : h));
+		expect(parseWorkbook([header, row()])).toHaveLength(1);
+	});
+
 	it.each([
+		[
+			'a population column without a year',
+			WORKBOOK_HEADER.map((h) => (h === 'pop2024' ? 'pop' : h))
+		],
 		['a renamed column', WORKBOOK_HEADER.map((h) => (h === 'fmr_4' ? 'fmr_four' : h))],
 		['a missing column', WORKBOOK_HEADER.slice(0, 13)],
 		['an extra column', [...WORKBOOK_HEADER, 'extra']],

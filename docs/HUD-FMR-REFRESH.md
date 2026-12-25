@@ -162,7 +162,8 @@ ZIP areas seen).
   migration.
 - HUD may publish revised FMRs for areas after reevaluation requests (the FY2026 revision was in
   April). Re-run the same steps with the revised workbooks, assuming the same layout; if HUD
-  changes the header, the generator refuses and its alias list is the one place to adjust.
+  changes the header, the generator refuses. The yearly rename of the population column
+  (`pop2024`, `pop2025`, and so on) is accepted.
 - Some areas use ZIP-level Small Area FMRs for voucher payment standards, so the metro figure is
   not always the one a housing authority applies. The block's caveat says so.
 
