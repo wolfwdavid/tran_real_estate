@@ -1,8 +1,8 @@
 ---
 phase: 29
 slug: fmr-data-v2
-status: draft
-threats_open: 1
+status: verified
+threats_open: 0
 asvs_level: 1
 created: 2026-12-25
 ---
@@ -47,7 +47,7 @@ level 1 is the template default.
 | T-29-08 | Denial of Service | oversize or stale bundled data | mitigate | `checkDataDir` `hud-fmr-rules.mjs:913-934` (unlisted, per-file limit, total limit), staleness through the checkers `:944`, missing file `:940`. Called by `--check` at `gen-hud-fmr.mjs:386`, which runs in `fixtures:check` and `verify` (`package.json:29,45`). Tests `gen-hud-fmr.test.ts:684,697,706,747`. | closed |
 | T-29-09 | Information Disclosure | digits in output | mitigate | The three rendered texts go through `checkDataDir` (so `openFile`) before `writeSet` at `gen-hud-fmr.mjs:329-337`, and again on the temp files at `:117-119`. | closed |
 | T-29-10 | Information Disclosure | committed data | mitigate | Generator refusals as T-29-09. Run at audit: `grep -c -E "[0-9]{10,}"` gives 0 for each of the three committed files; `node scripts/guard-real-data.mjs --all` passed (2,617 files). Tests `gen-hud-fmr.test.ts:342,602`. | closed |
-| T-29-11 | Tampering | lookup picks wrong area | mitigate | Present: HUD ZIP table only (`packages/core/src/markets/fmr.ts:175-177`); `spans` carries no figure (`:176`); a Small Area file of another fiscal year is never read (`:175`). **Not present as declared:** a fiscal-year mismatch does not yield `not-on-file` when `fmr.json` resolves the ZIP. See Open Threats. | open |
+| T-29-11 | Tampering | lookup picks wrong area | mitigate | HUD ZIP table only and `spans` carries no figure (`packages/core/src/markets/fmr.ts`, `lookupSmallArea`). A Small Area file of another fiscal year is set aside and counts as missing, so a ZIP that needs it gets `not-on-file` (fixed in `bdbdc57f`; test "a safmr from another fiscal year counts as missing (T-29-11)" in `fmr.test.ts`, seen failing on the old code). | closed |
 | T-29-12 | Repudiation | past figure for a different area | mitigate | `historyRows` `fmr.ts:207-220`: no rows for a history of another fiscal year (`:212`), a tuple with any zero is `null` (`:218`). Tests `fmr.test.ts:303-320`. | closed |
 | T-29-13 | Tampering | poisoned or stale cached file | mitigate | zod schemas with `schema` and `version` literals: `apps/web/src/lib/data/hud/load.ts:26-45`, `loadSafmr.ts:10-17`, `loadHistory.ts:9-16`. Range and shape checks: `load.ts:14-22,50,55,59`, `loadSafmr.ts:22-34`, `loadHistory.ts:21-31`. Decode throws on the first defect, so nothing partial is returned. Version 1 rejected: `load.test.ts:113`. Failure gives `null` for the two new files (`loadSafmr.ts:52-55`, `loadHistory.ts:49-52`); `loadHudFmr` rejects and clears its memo (`load.ts:80-83`), as before this phase. | closed |
 | T-29-14 | Information Disclosure | ZIP in URL | mitigate | Constant URLs: `load.ts:74`, `loadSafmr.ts:46`, `loadHistory.ts:43`; the loaders take no ZIP, area or state argument. Exact-string unit assertions: `load.test.ts:34`, `loadSafmr.test.ts:58`, `loadHistory.test.ts:54`. The e2e does not assert this; see the note below. | closed |
@@ -62,24 +62,8 @@ level 1 is the template default.
 
 ### Open Threats
 
-**T-29-11: a Small Area file of another fiscal year gives the metro figure, not `not-on-file`.**
-
-- Declared mitigation: "fiscal-year mismatch yields not-on-file".
-- Code: `packages/core/src/markets/fmr.ts:175` skips a Small Area file whose year differs from
-  `fmr.json`. Line `:192` returns `not-on-file` only when the file is absent (`!safmr`). A
-  present file of the wrong year falls through to `:193` and returns `metro-fmr-only` with the
-  metro figure. `fmr.test.ts:283` pins that result.
-- Effect: for a ZIP that needs the Small Area file, or one HUD lists under several areas, the
-  answer is the metro figure during a mismatch. This is the same outcome review finding WR-02
-  removed for a missing file. The figure is the right metro area's own figure for the `fmr.json`
-  year; no figure of another year or another area is returned.
-- Reach: `--check` refuses committed files of different years, so a mismatch needs a cached old
-  `safmr.json` beside a new `fmr.json`. No app code calls `lookupSmallArea` yet (Phase 30 is the
-  first caller).
-- To close: either treat a wrong-year file like a missing one at `fmr.ts:192`, or record the
-  fall-through as an accepted risk in the log below. The plan's own behaviour line
-  (`29-03-PLAN.md:61`, "not-on-file for the safmr branch") describes the fall-through, so the
-  register wording and the plan text disagree; the owner should say which one stands.
+None. T-29-11 was open at the first audit (a wrong-year Small Area file gave the metro figure
+instead of `not-on-file`) and was closed by `bdbdc57f`.
 
 ### Note on T-29-14 (what the e2e proves)
 
@@ -114,6 +98,7 @@ Threat Flags section.
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-12-25 | 19 | 18 | 1 | phase security audit |
+| 2026-12-25 | 19 | 19 | 0 | T-29-11 fixed in `bdbdc57f`; closure checked by the new unit test, no second full audit |
 
 Run at audit (read-only): `node scripts/gen-hud-fmr.mjs --check` (exit 0), `node
 scripts/guard-real-data.mjs --all` (passed), the 10-digit grep on the three data files, the git
@@ -126,7 +111,7 @@ passed). Not run: any build, Playwright, `pnpm verify`.
 
 - [x] All threats have a disposition (mitigate / accept / transfer)
 - [x] Accepted risks documented in Accepted Risks Log
-- [ ] `threats_open: 0` confirmed
-- [ ] `status: verified` set in frontmatter
+- [x] `threats_open: 0` confirmed
+- [x] `status: verified` set in frontmatter
 
-**Approval:** pending
+**Approval:** verified 2026-12-25
