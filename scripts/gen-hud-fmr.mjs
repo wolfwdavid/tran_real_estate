@@ -277,8 +277,18 @@ function generate(values) {
 			if (!existsSync(oldFmrPath) || !existsSync(oldHistPath)) {
 				throw new Error(`no history on file in ${outDir}; give --history-xlsx for the first build`);
 			}
+			// The roll carries figures out of the files on disk, so they pass the full gate first.
+			// fmr.json exists (checked above), so it is the first entry.
+			const old = DATA_NAMES.filter((n) => existsSync(join(outDir, n))).map((n) => ({
+				path: `hud-fmr/${n}`,
+				buf: readFileSync(join(outDir, n))
+			}));
+			const oldFmr = JSON.parse(old[0].buf.toString('utf8'));
+			// Judged at the old set's own effective date: only integrity matters here, not the calendar.
+			const { problems } = checkDataDir(old, new Date(`${oldFmr.fiscalYear - 1}-10-01T00:00:00Z`));
+			if (problems.length) throw new Error(`files on disk are defective: ${problems.join('; ')}`);
 			history = rollHistory({
-				oldFmr: JSON.parse(readFileSync(oldFmrPath, 'utf8')),
+				oldFmr,
 				oldHistory: JSON.parse(readFileSync(oldHistPath, 'utf8')),
 				newFmr: fmr
 			});

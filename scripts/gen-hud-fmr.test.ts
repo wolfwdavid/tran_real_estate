@@ -478,6 +478,23 @@ describe('roll', () => {
 		expect(snapshot(first.outDir)).toEqual(before);
 	});
 
+	test('refuses to roll over files on disk that fail the check, and writes nothing (WR-01)', () => {
+		const first = setup({}, 2027, { history: [null, null, null, 'same'] });
+		expect(cli(first.args).code).toBe(0);
+		// One year named, two years of rents: the roll would read FY2026 figures as FY2027.
+		const p = join(first.outDir, 'history.json');
+		const hist = JSON.parse(readFileSync(p, 'utf8'));
+		expect(hist.years).toEqual([2026, 2027]);
+		writeFileSync(p, JSON.stringify({ ...hist, years: [2027] }, null, 2) + '\n');
+		const before = snapshot(first.outDir);
+		const r = cli(setup({}, 2028, { into: first, history: null }).args);
+		expect(r.code).toBe(1);
+		expect(r.err).toMatch(
+			/files on disk are defective: .*rents is not 5 numbers per area and year/
+		);
+		expect(snapshot(first.outDir)).toEqual(before);
+	});
+
 	test('a rename failure restores the old files and leaves no temp file', () => {
 		const first = setup();
 		expect(cli(first.args).code).toBe(0);
