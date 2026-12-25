@@ -980,5 +980,18 @@ export function checkDataDir(entries, now) {
 			});
 		}
 	}
+
+	// A ZIP whose area is flagged noSmall must have no Small Area row, or needsSafmr (core
+	// markets/fmr.ts) hides its figure. If this fires, drop that area from noSmall in buildFmrObject.
+	const safmr = parsed['hud-fmr/safmr.json'];
+	if ([fmr?.zips, fmr?.zipArea, fmr?.noSmall, safmr?.zips].every(ints)) {
+		const small = new Set(fromDeltas(safmr.zips));
+		const flagged = new Set(fmr.noSmall);
+		fromDeltas(fmr.zips).forEach((z, i) => {
+			if (flagged.has(fmr.zipArea[i]) && small.has(z)) {
+				problems.push(`ZIP ${zipStr(z)} is in a noSmall area but has a Small Area row`);
+			}
+		});
+	}
 	return { problems, warnings, sizes };
 }

@@ -1270,9 +1270,11 @@ describe('renderHistory and checkHistoryFile', () => {
 
 describe('limits and checkDataDir (D-06, D-08, D-09, D-26)', () => {
 	const history = (fmr = good()) => buildHistory(fmr, [], fmr.fiscalYear, CURRENT_FIPS).object;
+	// ZIP 30002 sits in B-AREA, which good() flags noSmall, so the clean set has no Small Area row for it.
+	const SAF_CLEAN = SAF_ROWS.filter((r) => r.zip !== '30002');
 	const files = (over: Record<string, string> = {}) => ({
 		'hud-fmr/fmr.json': goodText(),
-		'hud-fmr/safmr.json': safmrText(),
+		'hud-fmr/safmr.json': renderSafmr(buildSafmrObject(SAF_CLEAN, SAF_META)),
 		'hud-fmr/history.json': renderHistory(history()),
 		...over
 	});
@@ -1337,7 +1339,7 @@ describe('limits and checkDataDir (D-06, D-08, D-09, D-26)', () => {
 	});
 
 	it('fails files of different fiscal years, then passes with one year', () => {
-		const old = buildSafmrObject(SAF_ROWS, {
+		const old = buildSafmrObject(SAF_CLEAN, {
 			...SAF_META,
 			fiscalYear: 2026,
 			workbookName: 'FY26_safmrs.xlsx'
@@ -1385,6 +1387,12 @@ describe('limits and checkDataDir (D-06, D-08, D-09, D-26)', () => {
 		expect(
 			check(files({ 'hud-fmr/history.json': renderHistory({ ...h, rents: gap }) })).problems
 		).toEqual([]);
+	});
+
+	it('fails a ZIP in a noSmall area that has a Small Area row, then passes without it (WR-07)', () => {
+		const r = check(files({ 'hud-fmr/safmr.json': safmrText() }));
+		expect(r.problems).toEqual(['ZIP 30002 is in a noSmall area but has a Small Area row']);
+		expect(check(files()).problems).toEqual([]);
 	});
 
 	it('keeps the rules module pure: no file system and no clock', () => {
