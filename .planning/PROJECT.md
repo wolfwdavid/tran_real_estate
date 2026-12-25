@@ -208,6 +208,12 @@ Validated in v1.3 Portal Features (Phases 22-26, closed 2026-12-18, live 2026-12
 - ✓ INV-17 — The portfolio summary prints dated, with totals and the not-advice disclaimer, and no property row split across pages — v1.4 (Phase 28; a paper or PDF print in Chrome, Safari and Firefox is deferred by the owner, not passed)
 - ✓ INV-18 — A summary printed from sample data carries a visible "Sample data" banner — v1.4 (Phase 28)
 
+**Validated in v1.4 (Phase 29: FMR Data v2)**
+
+- ✓ DATA-13 — The Small Area and history figures are static same-origin whole files with lazy loaders, never precached, and no ZIP or area in any URL — v1.4 (Phase 29; no feature calls the loaders until Phase 30, so the on-demand fetch is proven by construction and unit tests only)
+- ✓ DATA-14 — `gen-hud-fmr.mjs --check` fails the build on an oversize, stale, unlisted or mixed-year data file, each proven by a planted file, and the yearly refresh is one documented command — v1.4 (Phase 29)
+- ✓ DATA-15 — `fmr.json` is 88,383 B gzip against the 157,000 B v1.3 baseline; safmr 171,133 B, history 102,994 B, total 362,510 B of a 450,000 B limit — v1.4 (Phase 29)
+
 ### Active
 
 **Platform (shared)**
@@ -298,6 +304,8 @@ Archive: `.planning/milestones/v1.3-ROADMAP.md`, `v1.3-REQUIREMENTS.md`, `v1.3-M
 **Phase 27 complete (2026-12-21).** The gates for v1.4 are hardened and the carried debt is closed or honestly deferred; verification passed 5 of 5 criteria and the site is live at `f664cf89` (ci 50725237767, live-smoke 50728115003). Dependencies were updated by Dependabot #29 (SvelteKit 3.5.3, Vite 8.4.4, Playwright 1.66.0; Svelte held at 5.58.0). Open after the phase: the tightest gated route, `tools/affordability/` on the analytics-on build, has 332 B of page-code margin; the landing page `index.html` is not a gated route and sits 165 B under 60 KB with the tracker; Dependabot #30 is undecided; the stack table in `CLAUDE.md` lists the pre-#29 versions. Next: Phase 28 (Investor Depth).
 
 **Phase 28 complete (2026-12-24).** The investor portal has the rate-by-rent grid and the printable portfolio summary; the site is live at `1186d941` (ci 51634741886). Both print pages now date by the reader's local day. Two manual checks are deferred by the owner and are not passes: the grid on a real screen reader, and a paper or PDF print in three browsers; both carry to the Phase 33 owner UAT. `domutils` and `postcss-selector-parser` are pinned to patched versions through workspace overrides. Open: review notes IN-01 to IN-03, Dependabot #30 to #33, and the 2,048 B JS growth ceiling used in this phase is a default, not an owner decision. Next: Phase 29 (FMR Data v2).
+
+**Phase 29 complete (2026-12-24), local only, not pushed.** The HUD data is three generated files (fmr v2, Small Area, five-year history) from the FY23 to FY27 workbooks, with a size, stale and same-year gate; verification passed 4 of 4 criteria and every `pnpm verify` step is green locally. Code review 29-REVIEW.md is open with 1 critical and 8 warnings, the critical being a four-digit year in a workbook file name read as FY2020.
 
 ## Current Milestone: v1.4 Debt Closure and Depth
 
@@ -407,4 +415,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-24 after Phase 28*
+*Last updated: 2026-12-24 after Phase 29*
