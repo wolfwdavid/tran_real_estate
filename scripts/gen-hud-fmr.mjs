@@ -43,6 +43,7 @@ import {
 	FMR_FILE_PATH,
 	gzLen,
 	joinZips,
+	nameFiscalYear,
 	parsePriorYearWorkbook,
 	parseSafmrWorkbook,
 	parseWorkbook,
@@ -94,10 +95,7 @@ function parseCensus(text, geoidColumn, geoidPattern, label) {
 }
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
-const nameFy = (p) => {
-	const m = /FY(\d{2})/i.exec(basename(p));
-	return m ? 2000 + Number(m[1]) : null;
-};
+const nameFy = (p) => nameFiscalYear(basename(p));
 const DATA_NAMES = ['fmr.json', 'safmr.json', 'history.json'];
 
 /**
@@ -168,9 +166,10 @@ function generate(values) {
 	}
 	for (const p of historyPaths) {
 		const y = nameFy(p);
-		if (y === null || y >= fiscalYear) {
+		// The history holds five years, so a name outside that window is a mislabelled file.
+		if (y === null || y >= fiscalYear || y < fiscalYear - 4) {
 			console.error(
-				`history workbook "${basename(p)}" must carry a fiscal year below ${fiscalYear}`
+				`history workbook "${basename(p)}" must carry a fiscal year from ${fiscalYear - 4} to ${fiscalYear - 1}`
 			);
 			return 1;
 		}

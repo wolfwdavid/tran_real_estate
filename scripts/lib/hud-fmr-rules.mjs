@@ -343,12 +343,19 @@ const stringFields = (d, keys, problems) => {
 	}
 };
 
+/** The fiscal year in a workbook name: FY27 or fy2027. The year must end at a non-digit, so FY2026 is never read as FY20. */
+export const nameFiscalYear = (name) => {
+	const m = /FY(\d{4}|\d{2})(?!\d)/i.exec(name);
+	if (!m) return null;
+	return m[1].length === 4 ? Number(m[1]) : 2000 + Number(m[1]);
+};
+
 const workbookFy = (d, fy, problems) => {
 	const workbook = d.source?.workbook;
-	const wbFy = typeof workbook === 'string' ? /FY(\d{2})/i.exec(workbook)?.[1] : undefined;
-	if (wbFy === undefined) problems.push('source.workbook does not name a fiscal year');
-	else if (fy !== null && 2000 + Number(wbFy) !== fy) {
-		problems.push(`source.workbook is FY20${wbFy} but fiscalYear is ${fy}`);
+	const wbFy = typeof workbook === 'string' ? nameFiscalYear(workbook) : null;
+	if (wbFy === null) problems.push('source.workbook does not name a fiscal year');
+	else if (fy !== null && wbFy !== fy) {
+		problems.push(`source.workbook is FY${wbFy} but fiscalYear is ${fy}`);
 	}
 };
 

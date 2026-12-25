@@ -18,6 +18,7 @@ import {
 	coverageProblems,
 	federalFiscalYear,
 	joinZips,
+	nameFiscalYear,
 	parseWorkbook,
 	renderFmr,
 	staleness,
@@ -59,6 +60,20 @@ describe('constants', () => {
 		expect(GRACE_DAYS).toBe(60);
 		expect(COVERAGE_FLOOR).toBe(0.65);
 		expect(NEW_ENGLAND).toEqual(['09', '23', '25', '33', '44', '50']);
+	});
+});
+
+describe('nameFiscalYear (CR-01)', () => {
+	it.each([
+		['FY27_FMRs.xlsx', 2027],
+		['fy2027_safmrs.xlsx', 2027],
+		['FY2026_FMRs.xlsx', 2026],
+		['FY26_FMRs_revised.xlsx', 2026],
+		['FY202_FMRs.xlsx', null],
+		['FY20261_FMRs.xlsx', null],
+		['counties.xlsx', null]
+	])('%s is %s', (name, fy) => {
+		expect(nameFiscalYear(name)).toBe(fy);
 	});
 });
 

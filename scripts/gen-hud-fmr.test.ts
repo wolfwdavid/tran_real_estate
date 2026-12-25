@@ -404,6 +404,26 @@ describe('generate', () => {
 		expect(snapshot(fy27.outDir)).toEqual(before);
 	});
 
+	test('a four-digit year in a workbook name is read as that year, never as FY20 (CR-01)', () => {
+		const s = setup({}, 2027, { safmrName: 'fy2027_safmrs.xlsx', history: [] });
+		const prior = join(s.dir, 'FY2026_FMRs.xlsx');
+		writeFileSync(prior, makeXlsx(priorYearRows(2026, 'same')));
+		expect(cli([...s.args, '--history-xlsx', prior]).code).toBe(0);
+		expect(JSON.parse(read(s, 'history.json')).years).toEqual([2026, 2027]);
+		expect(JSON.parse(read(s, 'safmr.json')).source.workbook).toBe('fy2027_safmrs.xlsx');
+		expect(cli(['--check', '--data-dir', s.dataDir, '--now', '2027-01-15']).code).toBe(0);
+	});
+
+	test('refuses a history workbook older than the five-year window', () => {
+		const s = setup({}, 2027, { history: [] });
+		const old = join(s.dir, 'FY20_FMRs.xlsx');
+		writeFileSync(old, makeXlsx(priorYearRows(2020, 'same')));
+		const r = cli([...s.args, '--history-xlsx', old]);
+		expect(r.code).toBe(1);
+		expect(r.err).toMatch(/must carry a fiscal year from 2023 to 2026/);
+		expect(existsSync(s.outDir)).toBe(false);
+	});
+
 	test('reads a Census file that starts with a byte order mark', () => {
 		const s = setup();
 		const text = readFileSync(join(s.dir, 'county.txt'), 'utf8');
