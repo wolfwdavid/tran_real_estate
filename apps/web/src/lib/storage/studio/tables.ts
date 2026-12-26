@@ -58,7 +58,8 @@ export const SNAPSHOT_RECORD_KEYS = [
 	'listingsFetchedAt',
 	'narrative',
 	'options',
-	'agent'
+	'agent',
+	'fmr'
 ] as const;
 
 const ROW_STAMP_KEYS = ['ownerId', 'updatedAt', 'schemaVersion', 'deletedAt'] as const;
@@ -107,6 +108,33 @@ function listingsSampleViolations(s: unknown): string[] {
 	return out;
 }
 
+const FMR_KEYS = ['fiscalYear', 'zip', 'source', 'kind', 'rents', 'metro'];
+const FMR_KINDS = ['safmr', 'metro', 'spans', 'not-on-file', 'unavailable'];
+
+const isRentList = (r: unknown): boolean =>
+	Array.isArray(r) && r.length === 5 && r.every((n) => Number.isInteger(n));
+
+/** Shape guard for the optional frozen HUD block (empty = well formed). */
+export function fmrViolations(f: unknown): string[] {
+	if (!isPlainObject(f)) return ['fmr:not-object'];
+	const out = extraKeys(f, FMR_KEYS).map((k) => `fmr.${k}`);
+	if (!Number.isInteger(f.fiscalYear)) out.push('fmr.fiscalYear:not-integer');
+	if (typeof f.zip !== 'string') out.push('fmr.zip:not-string');
+	if (f.source !== 'hud' && f.source !== 'sample') out.push('fmr.source:invalid');
+	if (typeof f.kind !== 'string' || !FMR_KINDS.includes(f.kind)) out.push('fmr.kind:invalid');
+	if (f.rents !== null && !isRentList(f.rents)) out.push('fmr.rents:invalid');
+	const m = f.metro ?? null;
+	if (m !== null) {
+		if (!isPlainObject(m)) out.push('fmr.metro:not-object');
+		else {
+			out.push(...extraKeys(m, ['areaName', 'rents']).map((k) => `fmr.metro.${k}`));
+			if (typeof m.areaName !== 'string') out.push('fmr.metro.areaName:not-string');
+			if (!isRentList(m.rents)) out.push('fmr.metro.rents:invalid');
+		}
+	}
+	return out;
+}
+
 /** Deep walk: forbidden keys and binary values anywhere (cycle-safe). */
 function deepViolations(v: unknown, path: string, seen: Set<unknown>, out: string[]): void {
 	if (isBinary(v)) {
@@ -138,6 +166,7 @@ export function snapshotViolations(record: unknown, o: { stored?: boolean } = {}
 		: SNAPSHOT_RECORD_KEYS;
 	const out = extraKeys(record, allowed).map((k) => `${k}:unknown`);
 	out.push(...listingsSampleViolations(record.listingsSample ?? null));
+	if ('fmr' in record) out.push(...fmrViolations(record.fmr));
 	deepViolations(record, '', new Set(), out);
 	return out;
 }

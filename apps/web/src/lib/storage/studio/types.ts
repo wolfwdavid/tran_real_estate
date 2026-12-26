@@ -29,6 +29,7 @@ export const SNAPSHOT_SECTION_KEYS = [
 	'priceToRent',
 	'rentByBedroom',
 	'domInventory',
+	'hudFmr',
 	'marketNotes'
 ] as const;
 export type SnapshotSectionKey = (typeof SNAPSHOT_SECTION_KEYS)[number];
@@ -62,6 +63,17 @@ export interface SnapshotSeries {
 	priceToRent: MarketStatsInput | null;
 }
 
+/** The HUD Fair Market Rent block frozen at save time (Phase 30, AGT-12). Never read by a prompt builder. */
+export interface SnapshotFmr {
+	fiscalYear: number;
+	zip: string;
+	source: 'hud' | 'sample';
+	kind: 'safmr' | 'metro' | 'spans' | 'not-on-file' | 'unavailable';
+	/** Five integers, studio to 4 bedrooms; null when no figure exists for the ZIP. */
+	rents: readonly number[] | null;
+	metro: { areaName: string; rents: readonly number[] } | null;
+}
+
 export interface SnapshotRecord {
 	/** uuid for saved records; the 09-14 sample record uses 'sample' and is never stored. */
 	id: string;
@@ -79,4 +91,6 @@ export interface SnapshotRecord {
 	narrative: SnapshotNarrative | null;
 	options: SnapshotOptions;
 	agent: SnapshotAgent;
+	/** Optional: records saved before v1.4 have none. */
+	fmr?: SnapshotFmr;
 }

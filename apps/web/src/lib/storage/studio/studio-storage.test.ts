@@ -19,11 +19,12 @@ import { clearStudioDraft, getStudioDraft, putStudioDraft } from './studio-draft
 import {
 	STUDIO_DRAFT_IDS,
 	STUDIO_STORES,
+	fmrViolations,
 	snapshotRowSchema,
 	snapshotViolations,
 	studioDraftRowSchema
 } from './tables';
-import { SNAPSHOT_SECTION_KEYS, type SnapshotRecord } from './types';
+import { SNAPSHOT_SECTION_KEYS, type SnapshotFmr, type SnapshotRecord } from './types';
 
 const T1 = '2026-10-07T12:00:00.000Z';
 const T2 = '2026-10-08T12:00:00.000Z';
@@ -308,6 +309,82 @@ describe('snapshot privacy guard (aggregate-only)', () => {
 				extraAddress: { formattedAddress: 'x' }
 			}).success
 		).toBe(false);
+	});
+});
+
+describe('snapshot fmr block (optional, Phase 30)', () => {
+	const fmr: SnapshotFmr = {
+		fiscalYear: 2027,
+		zip: '00501',
+		source: 'hud',
+		kind: 'safmr',
+		rents: [900, 1000, 1200, 1500, 1700],
+		metro: { areaName: 'Sampleton, ZZ', rents: [800, 900, 1100, 1400, 1600] }
+	};
+
+	it('a valid fmr validates and round-trips through the repo', async () => {
+		const rec = snapshot({ fmr });
+		expect(snapshotViolations(rec)).toEqual([]);
+		await addSnapshot(rec);
+		expect(await getSnapshot(ID1)).toEqual(rec);
+		expect(structuredClone(rec).fmr).toEqual(fmr);
+	});
+
+	it('a record saved before v1.4 (no fmr, six section keys) validates, stores and loads unchanged', async () => {
+		const old = snapshot({
+			options: {
+				eho: true,
+				tranFooter: true,
+				sections: [
+					'keyFigures',
+					'rentTrend',
+					'priceToRent',
+					'rentByBedroom',
+					'domInventory',
+					'marketNotes'
+				]
+			}
+		});
+		expect('fmr' in old).toBe(false);
+		expect(snapshotViolations(old)).toEqual([]);
+		await addSnapshot(old);
+		const back = await getSnapshot(ID1);
+		expect(back).toEqual(old);
+		expect(back && 'fmr' in back).toBe(false);
+		const row = { ...old, ownerId: 'local', updatedAt: T1, schemaVersion: 1 };
+		expect(snapshotRowSchema.safeParse({ ...row, createdAt: T1 }).success).toBe(true);
+	});
+
+	it('the backup schema accepts old and new rows and rejects a malformed fmr', () => {
+		const stamp = { ownerId: 'local', updatedAt: T1, schemaVersion: 1 };
+		expect(snapshotRowSchema.safeParse({ ...snapshot(), ...stamp }).success).toBe(true);
+		expect(snapshotRowSchema.safeParse({ ...snapshot({ fmr }), ...stamp }).success).toBe(true);
+		const bad = { ...snapshot(), ...stamp, fmr: { ...fmr, rents: [1, 2] } };
+		expect(snapshotRowSchema.safeParse(bad).success).toBe(false);
+	});
+
+	it('still names an unknown top-level key', () => {
+		expect(snapshotViolations({ ...snapshot(), extra: 1 })).toContain('extra:unknown');
+	});
+
+	const malformed: [string, unknown][] = [
+		['an extra key', { ...fmr, history: [] }],
+		['a non-array rents', { ...fmr, rents: 'x' }],
+		['rents of length 4', { ...fmr, rents: [1, 2, 3, 4] }],
+		['a non-integer rent', { ...fmr, rents: [1, 2, 3, 4, 5.5] }],
+		['an unknown kind', { ...fmr, kind: 'guess' }],
+		['an unknown source', { ...fmr, source: 'web' }],
+		['a bad metro', { ...fmr, metro: { areaName: 'x', rents: [1] } }],
+		['a non-object', 'x']
+	];
+	it.each(malformed)('rejects %s with an fmr violation', async (_n, value) => {
+		const v = fmrViolations(value);
+		expect(v.length).toBeGreaterThan(0);
+		expect(v.every((x) => x.startsWith('fmr'))).toBe(true);
+		expect(snapshotViolations({ ...snapshot(), fmr: value }).length).toBeGreaterThan(0);
+		await expect(
+			addSnapshot({ ...snapshot(), fmr: value } as SnapshotRecord)
+		).rejects.toBeInstanceOf(SnapshotPrivacyError);
 	});
 });
 
