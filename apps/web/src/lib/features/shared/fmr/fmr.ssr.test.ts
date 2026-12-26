@@ -1,6 +1,7 @@
 // SSR structure and wording of the HUD Fair Market Rent view (26-08, DATA-06/07). svelte/server
 // renders FmrView from a plain state object: no loader, no network. The no-comparison and
 // provenance rules are asserted on the [data-fmr] subtree of every state.
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import FmrView, { type FmrViewState } from './FmrView.svelte';
@@ -36,6 +37,23 @@ const SAMPLE_FIGURE: FmrViewState = {
 	column: 1,
 	rentDollars: 1100
 };
+const SAFMR_FIGURE: FmrViewState = {
+	kind: 'figure',
+	source: 'real',
+	variant: 'safmr',
+	fiscalYear: 2027,
+	zip: '74101',
+	column: 2,
+	rentDollars: 1300,
+	metro: { areaName: 'Tulsa, OK HUD Metro FMR Area', rentDollars: 1217 }
+};
+const FALLBACK_FIGURE: FmrViewState = { ...HUD_FIGURE, variant: 'metro-fallback' } as FmrViewState;
+const SMALL_LOADING: FmrViewState = {
+	kind: 'small-loading',
+	fiscalYear: 2027,
+	column: 2,
+	metro: { areaName: 'Tulsa, OK HUD Metro FMR Area', rentDollars: 1217 }
+};
 const ALL: [string, FmrViewState][] = [
 	['figure real', HUD_FIGURE],
 	['figure sample', SAMPLE_FIGURE],
@@ -44,7 +62,11 @@ const ALL: [string, FmrViewState][] = [
 	['over real', { kind: 'over', source: 'real' }],
 	['over sample', { kind: 'over', source: 'sample' }],
 	['spans', { kind: 'spans' }],
-	['unknown', { kind: 'unknown' }]
+	['unknown', { kind: 'unknown' }],
+	['small area', SAFMR_FIGURE],
+	['metro fallback', FALLBACK_FIGURE],
+	['small loading', SMALL_LOADING],
+	['safmr failed', { kind: 'safmr-failed' }]
 ];
 
 const count = (h: string, needle: string) => h.split(needle).length - 1;
@@ -218,6 +240,62 @@ describe('FmrView other states', () => {
 	});
 });
 
+describe('FmrView Small Area states', () => {
+	test('Small Area figure: main line, then the smaller area line, no ordering word', () => {
+		const h = html(SAFMR_FIGURE);
+		expect(h).toContain('data-fmr-kind="safmr"');
+		const line = text(h.match(/<div[^>]*data-fmr-line[\s\S]*?<\/div>/)![0]);
+		expect(line).toBe(
+			'HUD Small Area Fair Market Rent, FY2027, ZIP 74101, 2 bedrooms: $1,300 a month including utilities'
+		);
+		expect(h).toContain('<span class="font-semibold">$1,300 a month</span>');
+		expect(text(h.match(/<p data-fmr-area-line[\s\S]*?<\/p>/)![0])).toBe(
+			'HUD area Fair Market Rent, Tulsa, OK HUD Metro FMR Area, 2 bedrooms: $1,217 a month'
+		);
+		expect(h.indexOf('data-fmr-line')).toBeLessThan(h.indexOf('data-fmr-area-line'));
+		expect(count(h, 'data-hud-tag')).toBe(1);
+		expect(h).not.toContain('data-fmr-fallback');
+	});
+
+	test('Small Area figure with no metro row has no area line', () => {
+		expect(html({ ...SAFMR_FIGURE, metro: null } as FmrViewState)).not.toContain(
+			'data-fmr-area-line'
+		);
+	});
+
+	test('metro fallback: the plain HUD line plus the one note', () => {
+		const h = html(FALLBACK_FIGURE);
+		expect(h).toContain('data-fmr-kind="metro-fallback"');
+		expect(text(h.match(/<p data-fmr-fallback[\s\S]*?<\/p>/)![0])).toBe(
+			'HUD publishes no Small Area figure for this ZIP, so the area figure is shown.'
+		);
+		expect(text(h.match(/<div[^>]*data-fmr-line[\s\S]*?<\/div>/)![0])).toMatch(
+			/^HUD Fair Market Rent, FY2027,/
+		);
+	});
+
+	test('small-loading: busy, reserve, metro line shown, no Small Area figure', () => {
+		const h = html(SMALL_LOADING);
+		expect(h).toContain('data-fmr-state="small-loading"');
+		expect(h).toMatch(/aria-busy="true" class="min-h-14"/);
+		expect(text(h.match(/<div[^>]*data-fmr-line[\s\S]*?<\/div>/)![0])).toBe(
+			'Checking for a ZIP-level figure…'
+		);
+		expect(h).toContain('data-fmr-area-line');
+	});
+
+	test('safmr-failed: failure line, Try again, no figure, no tag, never "not on file"', () => {
+		const h = html({ kind: 'safmr-failed' });
+		expect(h).toContain('data-fmr-state="safmr-failed"');
+		expect(text(h.match(/<p data-fmr-failed[\s\S]*?<\/p>/)![0])).toBe(
+			'The ZIP-level figure could not be loaded.'
+		);
+		expect(h).toContain('Try again');
+		expect(h).not.toContain('data-hud-tag');
+		expect(text(h)).not.toMatch(/\$\d|not on file/i);
+	});
+});
+
 describe('FmrView heading and escaping', () => {
 	test('h3 and label variants share one id and the group name', () => {
 		expect(html(HUD_FIGURE, { heading: 'h3' })).toMatch(/<h3 id="fmr-heading"[^>]*>/);
@@ -255,5 +333,15 @@ describe.each(ALL)('FmrView %s: provenance and no verdict', (_name, state) => {
 		if (h.includes('data-provenance="sample"')) {
 			expect(h).toContain('data-provenance-chip="sample"');
 		}
+	});
+});
+
+// D-04: both callers already render the shared block, so neither needs an edit for the Small Area line.
+describe('FmrBenchmark callers', () => {
+	test.each([
+		'../../investor/analyzer/AnalyzerForm.svelte',
+		'../../renter/fair-rent/FairRentCheck.svelte'
+	])('%s renders <FmrBenchmark', (rel) => {
+		expect(readFileSync(new URL(rel, import.meta.url), 'utf8')).toContain('<FmrBenchmark');
 	});
 });

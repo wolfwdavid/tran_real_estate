@@ -7,11 +7,14 @@
 		federalFiscalYear,
 		fmrPlan,
 		lookupFmr,
+		needsSafmr,
 		type FmrData,
-		type FmrLookup
+		type FmrLookup,
+		type SafmrData
 	} from '@tran/core/markets';
-	import { loadHudFmr, loadSampleFmr } from '#lib/data/index.ts';
+	import { loadHudFmr, loadHudSafmr, loadSampleFmr } from '#lib/data/index.ts';
 	import FmrView, { type FmrViewState } from './FmrView.svelte';
+	import { smallAreaView } from './smallArea';
 
 	let {
 		zip,
@@ -20,6 +23,7 @@
 		heading = 'h3',
 		class: cls = '',
 		load = loadHudFmr,
+		loadSafmr = loadHudSafmr,
 		loadSample = loadSampleFmr,
 		now = new Date()
 	}: {
@@ -29,6 +33,8 @@
 		heading?: 'h3' | 'text';
 		class?: string;
 		load?: () => Promise<FmrData>;
+		/** Resolves null on failure (the loader never rejects). */
+		loadSafmr?: () => Promise<SafmrData | null>;
 		loadSample?: (fiscalYear: number) => Promise<FmrData>;
 		now?: Date;
 	} = $props();
@@ -43,7 +49,7 @@
 
 	// The data is not ZIP-specific, so a late response is always safe to keep: the view derives from
 	// the CURRENT plan plus the held data, which is what keeps a slow earlier ZIP from showing.
-	const inflight = { real: false, sample: false };
+	const inflight = { real: false, sample: false, safmr: false };
 	$effect(() => {
 		const p = plan;
 		if (p.kind !== 'lookup') return;
@@ -66,7 +72,29 @@
 		);
 	});
 
-	const view: FmrViewState = $derived.by(() => {
+	// Small Area file: fetched only once a real ZIP that needs it is shown (D-03). The loader resolves
+	// null on failure and clears its memo, so Try again just clears the flag and this effect re-runs.
+	let safmr = $state<SafmrData | null>(null);
+	let safmrFailed = $state(false);
+	$effect(() => {
+		const p = plan;
+		if (p.kind !== 'lookup' || p.source !== 'real' || real === null) return;
+		if (!needsSafmr(real, p.zip) || safmr !== null || safmrFailed || inflight.safmr) return;
+		inflight.safmr = true;
+		loadSafmr().then(
+			(d) => {
+				inflight.safmr = false;
+				if (d === null) safmrFailed = true;
+				else safmr = d;
+			},
+			() => {
+				inflight.safmr = false;
+				safmrFailed = true;
+			}
+		);
+	});
+
+	const view: FmrViewState = $derived.by((): FmrViewState => {
 		if (plan.kind === 'none') return { kind: 'none' };
 		if (plan.kind === 'unknown') return { kind: 'unknown' };
 		if (plan.kind === 'over') return { kind: 'over', source: plan.source };
@@ -75,6 +103,51 @@
 			return failed === plan.source
 				? { kind: 'unknown' }
 				: { kind: 'loading', source: plan.source };
+		}
+		if (plan.source === 'real') {
+			const v = smallAreaView({
+				fmr: data,
+				safmr,
+				safmrFailed,
+				zip: plan.zip,
+				column: plan.column
+			});
+			switch (v.kind) {
+				case 'safmr':
+					return {
+						kind: 'figure',
+						source: 'real',
+						variant: 'safmr',
+						fiscalYear: v.fiscalYear,
+						zip: plan.zip,
+						column: v.column,
+						rentDollars: v.rentDollars,
+						metro: v.metro
+					};
+				case 'metro-fallback':
+					return {
+						kind: 'figure',
+						source: 'real',
+						variant: 'metro-fallback',
+						fiscalYear: v.fiscalYear,
+						areaName: v.areaName,
+						column: v.column,
+						rentDollars: v.rentDollars
+					};
+				case 'small-loading':
+					return {
+						kind: 'small-loading',
+						fiscalYear: v.fiscalYear,
+						column: v.column,
+						metro: v.metro
+					};
+				case 'safmr-failed':
+					return { kind: 'safmr-failed' };
+				case 'spans':
+					return { kind: 'spans' };
+				case 'unknown':
+					return { kind: 'unknown' };
+			}
 		}
 		const found: FmrLookup = lookupFmr(data, plan.zip, plan.column);
 		return found.kind === 'area'
@@ -90,4 +163,11 @@
 	});
 </script>
 
-<FmrView state={view} {heading} class={cls} />
+<FmrView
+	state={view}
+	{heading}
+	class={cls}
+	onretry={() => {
+		safmrFailed = false;
+	}}
+/>

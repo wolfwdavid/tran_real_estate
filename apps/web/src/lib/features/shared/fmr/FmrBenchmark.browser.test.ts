@@ -3,18 +3,29 @@
 // data comes from in-memory stub loaders, so no test touches the network.
 import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { FmrData } from '@tran/core/markets';
+import type { FmrData, SafmrData } from '@tran/core/markets';
 import LiveAnnouncer from '#lib/components/a11y/LiveAnnouncer.svelte';
 import { announce, announcerMessage } from '#lib/components/a11y/announcer.svelte.ts';
 import { findUnbadgedSampleCards } from '#lib/features/shared/data/sample-chip-check.ts';
 import { axeViolations } from '#lib/testing/axe.ts';
 import FmrBenchmark from './FmrBenchmark.svelte';
 
+// Area A1 has no Small Area figures (never needs safmr.json); A2 does. One fiscal year throughout (D-21).
 const HUD: FmrData = {
 	fiscalYear: 2027,
-	areas: [{ code: 'A1', name: 'Tulsa, OK HUD Metro FMR Area', rent: [800, 900, 1217, 1500, 1700] }],
-	zips: { '74101': 0 },
-	spanZips: ['74102']
+	areas: [
+		{ code: 'A1', name: 'Tulsa, OK HUD Metro FMR Area', rent: [800, 900, 1217, 1500, 1700] },
+		{ code: 'A2', name: 'Muskogee, OK HUD Metro FMR Area', rent: [500, 600, 700, 900, 1000] }
+	],
+	zips: { '74101': 0, '74401': 1 },
+	spanZips: ['74102'],
+	noSmall: [0]
+};
+const SAFMR: SafmrData = {
+	fiscalYear: 2027,
+	zips: { '74401': 0, '74102': 1 },
+	rents: [510, 610, 710, 910, 1010, 1, 2, 3, 4, 5],
+	multi: ['74102']
 };
 const NOW = new Date('2026-12-17T12:00:00Z'); // federal FY2027
 const sampleData = (fy: number): FmrData => ({
@@ -35,6 +46,7 @@ const deferred = <T>() => {
 
 const stubs = () => ({
 	load: vi.fn(() => Promise.resolve(HUD)),
+	loadSafmr: vi.fn(() => Promise.resolve<SafmrData | null>(SAFMR)),
 	loadSample: vi.fn((fy: number) => Promise.resolve(sampleData(fy))),
 	now: NOW
 });
@@ -86,7 +98,7 @@ describe('FmrBenchmark loading and figure', () => {
 		expect(s.load).toHaveBeenCalledTimes(1);
 	});
 
-	test('a spanning ZIP shows spans; an absent ZIP shows unknown', async () => {
+	test('a spanning ZIP shows spans; an absent ZIP shows unknown (both via the Small Area file)', async () => {
 		const s = stubs();
 		const { container, rerender } = await render(FmrBenchmark, {
 			zip: '74101',
@@ -96,10 +108,13 @@ describe('FmrBenchmark loading and figure', () => {
 		});
 		await settle(container, 'figure');
 		await rerender({ zip: '74102', bedrooms: 2, sample: false, ...s });
-		expect(state(container)).toBe('spans');
+		await settle(container, 'spans');
 		expect(container.querySelector('[data-hud-tag]')).toBeNull();
+		expect(container.querySelector('[data-fmr-area-line]')).toBeNull();
 		await rerender({ zip: '74199', bedrooms: 2, sample: false, ...s });
-		expect(state(container)).toBe('unknown');
+		await settle(container, 'unknown');
+		expect(lineText(container)).toBe('No HUD Fair Market Rent on file for this ZIP.');
+		expect(container.textContent).not.toMatch(/\$\d/);
 	});
 
 	test('5 or more bedrooms: the over line, and the loader is never called', async () => {
@@ -343,5 +358,148 @@ describe('FmrBenchmark announcement', () => {
 		await rerender({ zip: '74102', bedrooms: 2, sample: false, ...s });
 		await vi.waitFor(() => expect(region.textContent?.trim()).toBe(lineText(container)));
 		expect(region.textContent).toMatch(/spans/);
+	});
+});
+
+const small = (c: Element, sel: string) => c.querySelector(sel)?.textContent?.trim() ?? '';
+const JUDGMENT =
+	/\b(value|fair rent|market value|appraisal|appraised|overpriced|underpriced|bargain|good deal|guarantee|should|recommend)\b/i;
+const COMPARISON = /%|\b(above|below|higher|lower|more than|less than)\b/i;
+
+describe('FmrBenchmark Small Area line (DATA-10, DATA-11)', () => {
+	const props = { zip: '74401', bedrooms: 2, sample: false } as const;
+
+	test('metro line first with the loading note, then the Small Area line fills in', async () => {
+		const d = deferred<SafmrData | null>();
+		const s = { ...stubs(), loadSafmr: vi.fn(() => d.promise) };
+		const { container } = await render(FmrBenchmark, { ...props, ...s });
+		await settle(container, 'small-loading');
+		expect(lineText(container)).toBe('Checking for a ZIP-level figure…');
+		expect(container.querySelector('[data-fmr-line]')?.getAttribute('aria-busy')).toBe('true');
+		expect(small(container, '[data-fmr-area-line]')).toBe(
+			'HUD area Fair Market Rent, Muskogee, OK HUD Metro FMR Area, 2 bedrooms: $700 a month'
+		);
+		d.resolve(SAFMR);
+		await settle(container, 'figure');
+		expect(container.querySelector('[data-fmr]')?.getAttribute('data-fmr-kind')).toBe('safmr');
+		expect(lineText(container)).toBe(
+			'HUD Small Area Fair Market Rent, FY2027, ZIP 74401, 2 bedrooms: $710 a month including utilities'
+		);
+		expect(small(container, '[data-fmr-area-line]')).toContain('$700 a month');
+		expect(container.querySelector('[data-fmr-fallback]')).toBeNull();
+		expect(s.loadSafmr).toHaveBeenCalledTimes(1);
+	});
+
+	test('an area with no Small Area figures: metro line, the one note, and no safmr request', async () => {
+		const s = stubs();
+		const { container } = await render(FmrBenchmark, { ...props, zip: '74101', ...s });
+		await settle(container, 'figure');
+		expect(container.querySelector('[data-fmr]')?.getAttribute('data-fmr-kind')).toBe(
+			'metro-fallback'
+		);
+		expect(small(container, '[data-fmr-fallback]')).toBe(
+			'HUD publishes no Small Area figure for this ZIP, so the area figure is shown.'
+		);
+		expect(container.querySelector('[data-fmr-area-line]')).toBeNull();
+		expect(s.loadSafmr).not.toHaveBeenCalled();
+	});
+
+	test('sample mode on a sample ZIP never requests safmr and shows no area line or note', async () => {
+		const s = stubs();
+		const { container } = await render(FmrBenchmark, {
+			zip: '74201',
+			bedrooms: 2,
+			sample: true,
+			...s
+		});
+		await settle(container, 'figure');
+		expect(s.loadSafmr).not.toHaveBeenCalled();
+		expect(container.querySelector('[data-fmr-area-line]')).toBeNull();
+		expect(container.querySelector('[data-fmr-fallback]')).toBeNull();
+		expect(container.querySelector('[data-fmr]')?.hasAttribute('data-fmr-kind')).toBe(false);
+	});
+
+	test('a failed load shows the failure line and Try again, no figure, never "not on file"', async () => {
+		const loadSafmr = vi
+			.fn<() => Promise<SafmrData | null>>()
+			.mockResolvedValueOnce(null)
+			.mockResolvedValue(SAFMR);
+		const s = { ...stubs(), loadSafmr };
+		const { container } = await render(FmrBenchmark, { ...props, ...s });
+		await settle(container, 'safmr-failed');
+		const text = container.querySelector('[data-fmr]')!.textContent!;
+		expect(lineText(container)).toBe('The ZIP-level figure could not be loaded.');
+		expect(text).not.toMatch(/\$\d/);
+		expect(text).not.toMatch(/not on file/i);
+		expect(container.querySelector('[data-hud-tag]')).toBeNull();
+		const retry = [...container.querySelectorAll('button')].find(
+			(b) => b.textContent?.trim() === 'Try again'
+		)!;
+		expect(retry).toBeTruthy();
+		retry.click();
+		expect(document.activeElement).toBe(container.querySelector('[data-fmr-line]'));
+		await settle(container, 'figure');
+		expect(loadSafmr).toHaveBeenCalledTimes(2);
+		expect(lineText(container)).toContain('$710 a month');
+	});
+
+	test('a rejecting loader also lands in the failed state', async () => {
+		const s = { ...stubs(), loadSafmr: vi.fn(() => Promise.reject(new Error('x'))) };
+		const { container } = await render(FmrBenchmark, { ...props, ...s });
+		await settle(container, 'safmr-failed');
+	});
+
+	test('a Small Area file from another fiscal year yields no Small Area figure', async () => {
+		const s = {
+			...stubs(),
+			loadSafmr: vi.fn(() => Promise.resolve({ ...SAFMR, fiscalYear: 2026 }))
+		};
+		const { container } = await render(FmrBenchmark, { ...props, ...s });
+		await settle(container, 'unknown');
+		expect(container.querySelector('[data-fmr]')!.textContent).not.toMatch(/\$\d/);
+	});
+
+	test('a late response for an earlier ZIP never shows', async () => {
+		const d = deferred<SafmrData | null>();
+		const s = { ...stubs(), loadSafmr: vi.fn(() => d.promise) };
+		const { container, rerender } = await render(FmrBenchmark, { ...props, ...s });
+		await rerender({ zip: '74101', bedrooms: 2, sample: false, ...s });
+		await settle(container, 'figure');
+		d.resolve(SAFMR);
+		await vi.waitFor(() => expect(s.loadSafmr).toHaveBeenCalledTimes(1));
+		expect(state(container)).toBe('figure');
+		expect(container.textContent).not.toContain('$710');
+	});
+
+	test('no state words a judgment or a comparison', async () => {
+		const bad = { ...stubs(), loadSafmr: vi.fn(() => Promise.resolve(null)) };
+		for (const [zip, s, want] of [
+			['74401', stubs(), 'figure'],
+			['74101', stubs(), 'figure'],
+			['74401', bad, 'safmr-failed'],
+			['74102', stubs(), 'spans']
+		] as const) {
+			const { container } = await render(FmrBenchmark, { zip, bedrooms: 2, sample: false, ...s });
+			await settle(container, want);
+			const text = container.querySelector('[data-fmr]')!.textContent!;
+			expect(text).not.toMatch(JUDGMENT);
+			expect(text).not.toMatch(COMPARISON);
+		}
+	});
+
+	test.each([
+		['safmr figure', '74401', 'figure'],
+		['fallback', '74101', 'figure']
+	] as const)('%s has no axe violation', async (_n, zip, want) => {
+		const { container } = await render(FmrBenchmark, { ...props, zip, ...stubs() });
+		await settle(container, want);
+		expect(await axeViolations(container)).toEqual([]);
+	});
+
+	test('failed state has no axe violation', async () => {
+		const s = { ...stubs(), loadSafmr: vi.fn(() => Promise.resolve(null)) };
+		const { container } = await render(FmrBenchmark, { ...props, ...s });
+		await settle(container, 'safmr-failed');
+		expect(await axeViolations(container)).toEqual([]);
 	});
 });

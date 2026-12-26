@@ -2,6 +2,7 @@
 	import type { FmrColumn } from '@tran/core/markets';
 
 	type Source = 'real' | 'sample';
+	type Metro = { areaName: string; rentDollars: number };
 	/** Plain, already-resolved state: FmrView holds no async code (D-13). */
 	export type FmrViewState =
 		| { kind: 'none' }
@@ -9,11 +10,30 @@
 		| {
 				kind: 'figure';
 				source: Source;
+				/** Absent: the plain area figure. 'metro-fallback': HUD has no Small Area figure for the ZIP. */
+				variant?: 'metro-fallback';
 				fiscalYear: number;
 				areaName: string;
 				column: FmrColumn;
 				rentDollars: number;
 		  }
+		| {
+				kind: 'figure';
+				source: 'real';
+				variant: 'safmr';
+				fiscalYear: number;
+				zip: string;
+				column: FmrColumn;
+				rentDollars: number;
+				metro: Metro | null;
+		  }
+		| {
+				kind: 'small-loading';
+				fiscalYear: number | null;
+				column: FmrColumn;
+				metro: Metro | null;
+		  }
+		| { kind: 'safmr-failed' }
 		| { kind: 'over'; source: Source }
 		| { kind: 'spans' }
 		| { kind: 'unknown' };
@@ -24,12 +44,14 @@
 	// shows a source and a caveat, never a verdict: no difference, colour, arrow or ordering.
 	import Landmark from '@lucide/svelte/icons/landmark';
 	import { usd } from '@tran/core/format';
+	import { Button } from '#lib/features/shared/data/platform-ui.ts';
 	import { announce } from '#lib/components/a11y/announcer.svelte.ts';
 	import ExternalLink from '#lib/components/legal/ExternalLink.svelte';
 	import ProvenanceChip from '#lib/features/shared/data/ProvenanceChip.svelte';
 	import {
 		FMR_CAVEAT,
 		FMR_CAVEAT_SAMPLE,
+		FMR_FALLBACK_NOTE,
 		FMR_HEADING,
 		FMR_LOADING,
 		FMR_NOTE_1,
@@ -43,10 +65,15 @@
 		FMR_NOTE_SUMMARY_SR,
 		FMR_OVER_HUD,
 		FMR_OVER_SAMPLE,
+		FMR_RETRY,
+		FMR_SMALL_FAILED,
+		FMR_SMALL_LOADING,
 		FMR_SPANS,
 		FMR_TAG_HUD,
 		FMR_UNKNOWN,
+		fmrAreaLine,
 		fmrLineHud,
+		fmrLineSafmr,
 		fmrLineSample
 	} from './copy';
 	import { PROVENANCE_BASE } from '../data/provenance-base';
@@ -54,8 +81,16 @@
 	let {
 		state: view,
 		heading = 'h3',
-		class: cls = ''
-	}: { state: FmrViewState; heading?: 'h3' | 'text'; class?: string } = $props();
+		class: cls = '',
+		onretry
+	}: {
+		state: FmrViewState;
+		heading?: 'h3' | 'text';
+		class?: string;
+		/** Try again on a failed Small Area load; focus moves to the line first (D-07). */
+		onretry?: () => void;
+	} = $props();
+	let lineEl: HTMLDivElement | undefined = $state();
 
 	const SAMPLE = { source: 'sample', fetchedAt: 0, stale: false } as const;
 	// Copied from ProvenanceChip's private BASE (UI-SPEC): this tag is not a Provenance object.
@@ -71,43 +106,72 @@
 	);
 	// The sample chip shows only once there is something sample to badge.
 	const showSampleChip = $derived((view.kind === 'figure' || view.kind === 'over') && sample);
-	const showHudTag = $derived((view.kind === 'figure' || view.kind === 'over') && !sample);
+	const showHudTag = $derived(
+		(view.kind === 'figure' || view.kind === 'over' || view.kind === 'small-loading') && !sample
+	);
+	const figureVariant = $derived(view.kind === 'figure' ? (view.variant ?? null) : null);
 
 	/** The figure line split around the bold "{amount} a month" run; text only, never markup. */
 	const figure = $derived.by(() => {
 		if (view.kind !== 'figure') return null;
 		const amount = usd(view.rentDollars * 100);
-		const parts = {
-			fy: view.fiscalYear,
-			area: view.areaName,
-			column: view.column,
-			amount
-		};
-		const full = sample ? fmrLineSample(parts) : fmrLineHud(parts);
+		let full: string;
+		if (view.variant === 'safmr') {
+			full = fmrLineSafmr({ fy: view.fiscalYear, zip: view.zip, column: view.column, amount });
+		} else {
+			const parts = { fy: view.fiscalYear, area: view.areaName, column: view.column, amount };
+			full = sample ? fmrLineSample(parts) : fmrLineHud(parts);
+		}
 		const bold = `${amount} a month`;
 		const at = full.lastIndexOf(bold);
 		return { before: full.slice(0, at), bold, after: full.slice(at + bold.length) };
 	});
 
+	/** The metro figure on its own smaller line; never ordered or compared against the main line. */
+	const areaLine = $derived.by(() => {
+		if (view.kind === 'small-loading' || (view.kind === 'figure' && view.variant === 'safmr')) {
+			if (!view.metro) return '';
+			return fmrAreaLine({
+				area: view.metro.areaName,
+				column: view.column,
+				amount: usd(view.metro.rentDollars * 100)
+			});
+		}
+		return '';
+	});
+
 	const stateLine = $derived(
 		view.kind === 'loading'
 			? FMR_LOADING
-			: view.kind === 'over'
-				? sample
-					? FMR_OVER_SAMPLE
-					: FMR_OVER_HUD
-				: view.kind === 'spans'
-					? FMR_SPANS
-					: view.kind === 'unknown'
-						? FMR_UNKNOWN
-						: ''
+			: view.kind === 'small-loading'
+				? FMR_SMALL_LOADING
+				: view.kind === 'safmr-failed'
+					? FMR_SMALL_FAILED
+					: view.kind === 'over'
+						? sample
+							? FMR_OVER_SAMPLE
+							: FMR_OVER_HUD
+						: view.kind === 'spans'
+							? FMR_SPANS
+							: view.kind === 'unknown'
+								? FMR_UNKNOWN
+								: ''
 	);
 
 	// WR-05 / WCAG 4.1.3: the settled line goes through the shared polite announcer (root layout, so
 	// the region already exists). Loading and none announce nothing; an unchanged line is not repeated.
 	const spoken = $derived(
-		figure ? figure.before + figure.bold + figure.after : view.kind === 'loading' ? '' : stateLine
+		figure
+			? figure.before + figure.bold + figure.after
+			: view.kind === 'loading' || view.kind === 'small-loading'
+				? ''
+				: stateLine
 	);
+
+	function retry() {
+		lineEl?.focus(); // the Try again button unmounts, so focus must land somewhere stable first
+		onretry?.();
+	}
 	let lastSpoken = '';
 	$effect(() => {
 		if (spoken === lastSpoken) return;
@@ -122,6 +186,7 @@
 		aria-labelledby="fmr-heading"
 		data-fmr
 		data-fmr-state={view.kind}
+		data-fmr-kind={figureVariant ?? undefined}
 		data-provenance={showSampleChip ? 'sample' : undefined}
 		class="grid gap-2 {cls}"
 	>
@@ -141,20 +206,50 @@
 			{/if}
 		</div>
 		<div
+			bind:this={lineEl}
 			data-fmr-line
-			aria-busy={view.kind === 'loading' ? 'true' : undefined}
-			class={view.kind === 'loading' ? 'min-h-28 sm:min-h-14' : ''}
+			aria-busy={view.kind === 'loading' || view.kind === 'small-loading' ? 'true' : undefined}
+			class={view.kind === 'loading'
+				? 'min-h-28 sm:min-h-14'
+				: view.kind === 'small-loading'
+					? 'min-h-14'
+					: ''}
+			tabindex="-1"
 		>
 			{#if figure}
 				<p class="{LINE} tabular-nums">
 					{figure.before}<span class="font-semibold">{figure.bold}</span>{figure.after}
 				</p>
+			{:else if view.kind === 'safmr-failed'}
+				<p data-fmr-failed class={LINE}>{stateLine}</p>
 			{:else}
-				<p class={view.kind === 'loading' ? 'text-label text-muted-foreground' : LINE}>
+				<p
+					class={view.kind === 'loading' || view.kind === 'small-loading'
+						? 'text-label text-muted-foreground'
+						: LINE}
+				>
 					{stateLine}
 				</p>
 			{/if}
 		</div>
+		{#if areaLine}
+			<p
+				data-fmr-area-line
+				class="text-label [overflow-wrap:anywhere] text-muted-foreground tabular-nums"
+			>
+				{areaLine}
+			</p>
+		{/if}
+		{#if figureVariant === 'metro-fallback'}
+			<p data-fmr-fallback class="text-label text-muted-foreground">{FMR_FALLBACK_NOTE}</p>
+		{/if}
+		{#if view.kind === 'safmr-failed'}
+			<div>
+				<Button type="button" variant="outline" class="min-h-11" onclick={retry}>
+					{FMR_RETRY}
+				</Button>
+			</div>
+		{/if}
 		<p data-fmr-caveat class="text-label text-muted-foreground">
 			{sample ? FMR_CAVEAT_SAMPLE : FMR_CAVEAT}
 		</p>
