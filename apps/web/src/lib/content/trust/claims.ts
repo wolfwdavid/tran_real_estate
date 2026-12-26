@@ -120,7 +120,7 @@ export const HUD_FILE_ROW: Destination = {
 	host: 'This site (data/hud-fmr/fmr.json, safmr.json, history.json)',
 	who: 'HUD Fair Market Rent benchmark file',
 	sent: 'Nothing about you. The browser fetches a data file from this site itself, and nothing is sent to HUD.',
-	when: "fmr.json loads when you enter a ZIP code on a tool that shows the HUD benchmark line. safmr.json loads automatically when that ZIP's area publishes ZIP-level figures. history.json loads only when you open past years.",
+	when: "fmr.json loads when you enter a ZIP code on a tool that shows the HUD benchmark line, or when you save a Market Snapshot with the HUD Fair Market Rent section ticked. safmr.json loads right after it in both cases, unless fmr.json shows that HUD publishes no ZIP-level figures for that ZIP's area. history.json loads only when you open past years.",
 	seeIt:
 		'Filter the Network tab by "fmr.json", "safmr.json" or "history.json". None of the requests carries a ZIP code, area or state.'
 };

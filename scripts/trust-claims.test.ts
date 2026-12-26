@@ -149,6 +149,20 @@ describe('destinations table vs CSP', () => {
 		expect(DESTINATIONS).not.toContain(HUD_FILE_ROW);
 	});
 
+	test('the HUD file row names every action that loads a file', () => {
+		const sentences = HUD_FILE_ROW.when.split('. ');
+		const about = (file: string) => sentences.find((s) => s.startsWith(`${file} loads`)) ?? '';
+		// Both triggers: a tool's benchmark line, and saving a Market Snapshot with the HUD section.
+		expect(about('fmr.json')).toContain('benchmark line');
+		expect(about('fmr.json')).toMatch(
+			/save a Market Snapshot with the HUD Fair Market Rent section/
+		);
+		// safmr.json follows fmr.json by default (also for a ZIP fmr.json does not list); the only
+		// exception is an area with no ZIP-level figures (needsSafmr in packages/core markets/fmr.ts).
+		expect(about('safmr.json')).toMatch(/in both cases, unless .*no ZIP-level figures/);
+		expect(about('history.json')).toContain('only when you open past years');
+	});
+
 	test('analytics row is built from the configured host', () => {
 		expect(ANALYTICS_ROW('https://count.example.test/').host).toBe('count.example.test');
 	});
