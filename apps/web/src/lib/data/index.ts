@@ -40,6 +40,10 @@ export {
 } from '@tran/core/request';
 // Read-only static-file loader for the HUD benchmark, not a fetch bridge or a gateway path.
 export { loadHudFmr, type HudFmr } from './hud/load';
-export { loadHudSafmr } from './hud/loadSafmr';
-export { loadHudHistory } from './hud/loadHistory';
+// Lazy wrappers: a static re-export puts both loaders and their validators in the eager data
+// chunk (Phase 30 budget, D-19). A failed chunk load reads as null, like a failed file load.
+export const loadHudSafmr = () =>
+	import('./hud/loadSafmr').then((m) => m.loadHudSafmr()).catch(() => null);
+export const loadHudHistory = () =>
+	import('./hud/loadHistory').then((m) => m.loadHudHistory()).catch(() => null);
 export { loadSampleFmr } from './hud/sample';
