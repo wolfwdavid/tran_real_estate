@@ -80,7 +80,7 @@
 	import { createStudioAutosave } from '#lib/storage/studio/autosave.svelte.ts';
 	import type { SnapshotNarrative, SnapshotRecord } from '#lib/storage/studio/types.ts';
 	import { numberPostCheck, numberWordsPostCheck } from '../post-checks';
-	import { buildSnapshotRecord, fmrForSave, type FmrSaveArgs } from './build-record';
+	import { buildRecordForSave, type FmrSaveArgs } from './build-record';
 	import {
 		builderGateState,
 		choicesData,
@@ -310,8 +310,11 @@
 	}
 
 	/** The reviewed notes as saved, with where they came from (the stored Phase 5 draft). */
-	async function narrative(text: string, fresh: Finding[]): Promise<SnapshotNarrative> {
-		const id = artifactId;
+	async function narrative(
+		text: string,
+		fresh: Finding[],
+		id: string | null
+	): Promise<SnapshotNarrative> {
 		const stored = id && repo ? await repo.get(id).catch(() => undefined) : undefined;
 		if (id && repo && stored) {
 			try {
@@ -332,7 +335,7 @@
 	}
 
 	// Lazy so neither the builder nor the data loaders land in the initial chunk (D-19).
-	// A rejected import here is caught by fmrForSave, so it never blocks the save.
+	// A rejected import here is caught by buildRecordForSave, so it never blocks the save.
 	async function fmrBlock(a: FmrSaveArgs) {
 		const [{ buildFmrForSave }, data] = await Promise.all([
 			import('./fmr-block.ts'),
@@ -378,25 +381,24 @@
 		saveFailed = false;
 		try {
 			const id = crypto.randomUUID();
-			const now = new Date();
-			const fmr = include.sections.includes('hudFmr')
-				? await fmrForSave({ zip: loaded.zip, sample: loaded.source === 'sample', now }, fmrBlock)
-				: null;
-			const record = buildSnapshotRecord({
-				id,
-				now: now.toISOString(),
-				zip: loaded.zip,
-				placeName: loaded.placeName,
-				stats: loaded.stats,
-				fetchedAt: loaded.fetchedAt,
-				source: loaded.source,
-				listings: listingsIncluded,
-				narrative: notesOn ? await narrative(text, fresh) : null,
-				options: { eho: include.eho, tranFooter: include.tranFooter, sections: include.sections },
-				profile: recordProfile,
-				sample: loaded.source === 'sample',
-				fmr
-			});
+			// Everything the record needs is read here, before the first wait: steps 1 and 2 stay
+			// usable during the HUD download, and a later ZIP or section change must not reach it.
+			const draftId = artifactId;
+			const record = await buildRecordForSave(
+				{
+					id,
+					now: new Date(),
+					zip: loaded.zip,
+					placeName: loaded.placeName,
+					stats: loaded.stats,
+					fetchedAt: loaded.fetchedAt,
+					source: loaded.source,
+					listings: listingsIncluded,
+					options: { eho: include.eho, tranFooter: include.tranFooter, sections: include.sections },
+					profile: recordProfile
+				},
+				{ fmr: fmrBlock, narrative: () => narrative(text, fresh, draftId) }
+			);
 			const { addSnapshot } = await import('#lib/storage/studio/snapshots-repo.ts');
 			await addSnapshot(record);
 			await autosave.flush();

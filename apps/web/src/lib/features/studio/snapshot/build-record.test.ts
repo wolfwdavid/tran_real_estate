@@ -29,8 +29,14 @@ import {
 	SAMPLE_MARKET_STATS,
 	SAMPLE_SNAPSHOT_RECORD
 } from '../fixtures/sample-snapshot';
-import { buildSnapshotRecord, fmrForSave, type BuildSnapshotArgs } from './build-record';
-import type { SnapshotFmr } from '#lib/storage/studio/types.ts';
+import {
+	buildRecordForSave,
+	buildSnapshotRecord,
+	fmrForSave,
+	type BuildSnapshotArgs,
+	type SaveInputs
+} from './build-record';
+import type { SnapshotFmr, SnapshotSectionKey } from '#lib/storage/studio/types.ts';
 
 const ID = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
 const NOW = '2026-10-07T12:00:00.000Z';
@@ -291,5 +297,95 @@ describe('fmrForSave', () => {
 		const fmr = await fmrForSave({ ...A, sample: true }, () => Promise.reject(new Error('x')));
 		expect(fmr.source).toBe('sample');
 		expect(fmr.kind).toBe('unavailable');
+	});
+});
+
+describe('buildRecordForSave (the builder changes while the HUD files download)', () => {
+	const WHEN = new Date('2026-12-25T12:00:00.000Z');
+	const NOTES = {
+		text: 'Median rent is $1,615.',
+		artifactId: null,
+		provider: null,
+		model: null,
+		sampleOutput: false
+	};
+	const blockFor = (zip: string): SnapshotFmr => ({
+		fiscalYear: 2027,
+		zip,
+		source: 'hud',
+		kind: 'safmr',
+		rents: [900, 1000, 1200, 1500, 1700],
+		metro: null
+	});
+	function inputs(sections: SnapshotSectionKey[]): SaveInputs {
+		const { id, zip, placeName, stats, fetchedAt, source, listings, profile } = args();
+		const options = { eho: true, tranFooter: false, sections };
+		return { id, now: WHEN, zip, placeName, stats, fetchedAt, source, listings, options, profile };
+	}
+	/** A HUD download the test finishes by hand. */
+	function slowFmr() {
+		let finish!: (f: SnapshotFmr) => void;
+		const fmr = vi.fn(() => new Promise<SnapshotFmr>((r) => (finish = r)));
+		return { fmr, finish: (f: SnapshotFmr) => finish(f) };
+	}
+
+	it('asks for the HUD block of the ZIP being saved and freezes it into that record', async () => {
+		const slow = slowFmr();
+		const a = inputs(['keyFigures', 'hudFmr']);
+		const saving = buildRecordForSave(a, { fmr: slow.fmr, narrative: async () => NOTES });
+		expect(slow.fmr).toHaveBeenCalledExactlyOnceWith({ zip: a.zip, sample: false, now: WHEN });
+		slow.finish(blockFor(a.zip));
+		const r = await saving;
+		expect(r.zip).toBe(a.zip);
+		expect(r.fmr?.zip).toBe(a.zip);
+		expect(r.createdAt).toBe(WHEN.toISOString());
+		expect(snapshotViolations(r)).toEqual([]);
+	});
+
+	it('a row unticked or a ZIP changed during the download does not reach the record', async () => {
+		const slow = slowFmr();
+		const a = inputs(['keyFigures', 'hudFmr']);
+		const zip = a.zip;
+		const saving = buildRecordForSave(a, { fmr: slow.fmr, narrative: async () => NOTES });
+		// The builder moves on while the files download.
+		a.options.sections.splice(0);
+		a.options.sections.push('rentTrend', 'marketNotes');
+		a.zip = '00000';
+		a.listings = null;
+		slow.finish(blockFor(zip));
+		const r = await saving;
+		expect(r.options.sections).toEqual(['keyFigures', 'hudFmr']);
+		expect(r.zip).toBe(zip);
+		expect(r.fmr?.zip).toBe(zip);
+		expect(r.listingsSample).not.toBeNull();
+		expect(r.narrative).toBeNull();
+	});
+
+	it('with the HUD row unticked nothing is loaded and no block is stored', async () => {
+		const fmr = vi.fn(async () => blockFor('74201'));
+		const narrative = vi.fn(async () => NOTES);
+		const r = await buildRecordForSave(inputs(['keyFigures', 'marketNotes']), { fmr, narrative });
+		expect(fmr).not.toHaveBeenCalled();
+		expect('fmr' in r).toBe(false);
+		expect(r.narrative?.text).toBe(NOTES.text);
+	});
+
+	it('market notes are read only when their row is ticked', async () => {
+		const narrative = vi.fn(async () => NOTES);
+		const r = await buildRecordForSave(inputs(['keyFigures']), {
+			fmr: async () => blockFor('74201'),
+			narrative
+		});
+		expect(narrative).not.toHaveBeenCalled();
+		expect(r.narrative).toBeNull();
+	});
+
+	it('a failed chunk import still gives a saved record with an unavailable block', async () => {
+		const r = await buildRecordForSave(inputs(['keyFigures', 'hudFmr']), {
+			fmr: () => Promise.reject(new Error('chunk')),
+			narrative: async () => NOTES
+		});
+		expect(r.fmr?.kind).toBe('unavailable');
+		expect(snapshotViolations(r)).toEqual([]);
 	});
 });

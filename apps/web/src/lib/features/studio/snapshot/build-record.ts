@@ -158,3 +158,31 @@ export function buildSnapshotRecord(args: BuildSnapshotArgs): SnapshotRecord {
 	};
 	return deepFreeze(record);
 }
+
+/** The builder's values for one save. */
+export type SaveInputs = Omit<BuildSnapshotArgs, 'now' | 'sample' | 'narrative' | 'fmr'> & {
+	now: Date;
+};
+
+/**
+ * The record for one press of Save. Every builder value arrives as an argument, read before the
+ * first wait, and the section list is copied on entry. The HUD download can take seconds; a ZIP
+ * change, a cleared ZIP or an unticked row during it cannot reach this record, so the HUD block,
+ * the statistics and the section list always belong to the same ZIP and the same choices.
+ */
+export async function buildRecordForSave(
+	a: SaveInputs,
+	deps: {
+		fmr: (a: FmrSaveArgs) => Promise<SnapshotFmr>;
+		narrative: () => Promise<SnapshotNarrative>;
+	}
+): Promise<SnapshotRecord> {
+	const input = { ...a, options: { ...a.options, sections: [...a.options.sections] } };
+	const { sections } = input.options;
+	const sample = input.source === 'sample';
+	const fmr = sections.includes('hudFmr')
+		? await fmrForSave({ zip: input.zip, sample, now: input.now }, deps.fmr)
+		: null;
+	const narrative = sections.includes('marketNotes') ? await deps.narrative() : null;
+	return buildSnapshotRecord({ ...input, now: input.now.toISOString(), sample, narrative, fmr });
+}
