@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 ## Current Position
 
 Phase: 30 (fmr-consumers) — EXECUTING
-Plan: 2 of 7
-Status: Executing Phase 30 (plan 30-01 complete)
-Last activity: 2026-12-26 -- Completed 30-01 (Small Area line in the shared FMR block)
+Plan: 3 of 7
+Status: Executing Phase 30 (plans 30-01, 30-02 complete)
+Last activity: 2026-12-26 -- Completed 30-02 (lazy past-years history table)
 
 Progress: [██████████] 96%
 
@@ -850,6 +850,9 @@ Recent decisions affecting current work:
 - [Phase 30-01]: safmr.json is fetched only for a real-source plan whose area needsSafmr; spans and unknown ZIPs also fetch it, so they pass through a brief small-loading state before settling
 - [Phase 30-01]: a failed safmr load maps to a distinct safmr-failed state before core lookup (never a figure, never "not on file"); Try again clears the flag and moves focus to the line
 - [Phase 30-01]: smallAreaView (shared/fmr/smallArea.ts) is the single view-state mapper, imported by plan 04's snapshot builder; baseline initialJs recorded in 30-BUDGET-BASELINE.md
+- [Phase 30-02]: FmrHistory stays mounted (hidden) after the first open, so Hide/Show never refetches; the loader is called from FmrHistory on mount, never before the first press
+- [Phase 30-02]: the history control passes an inline min-height 2.75rem because component tests load no Tailwind CSS and axe target-size fails on a 21px button next to the note summary
+- [Phase 30-02]: history-copy.ts holds every history string except Show/Hide (copy.ts); only FmrHistory.svelte imports it, FmrHistory is reached only by dynamic import
 
 ### Pending Todos
 
@@ -884,7 +887,7 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 ## Session Continuity
 
 Last session: 2026-12-26T00:55:00.000Z
-Stopped at: Completed 30-01-PLAN.md
+Stopped at: Completed 30-02-PLAN.md
 Resume file: .planning/phases/30-fmr-consumers/30-02-PLAN.md
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
