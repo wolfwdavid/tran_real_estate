@@ -1,6 +1,6 @@
 // Content Studio storage types (Phase 9, STU-01 / STU-04). Dependency-free at runtime (type
-// imports plus two constant tuples), so routes, builders and the print view can import them
-// without pulling in Dexie.
+// imports, two constant tuples and the pure HUD block guard), so routes, builders and the print
+// view can import them without pulling in Dexie.
 //
 // A SnapshotRecord is FROZEN at save time (09-RESEARCH Pattern 7): the print route renders it with
 // zero RentCast calls and never reads the expiring response cache. It holds computed metrics, the
@@ -72,6 +72,45 @@ export interface SnapshotFmr {
 	/** Five integers, studio to 4 bedrooms; null when no figure exists for the ZIP. */
 	rents: readonly number[] | null;
 	metro: { areaName: string; rents: readonly number[] } | null;
+}
+
+const FMR_KEYS = ['fiscalYear', 'zip', 'source', 'kind', 'rents', 'metro'];
+const FMR_KINDS = ['safmr', 'metro', 'spans', 'not-on-file', 'unavailable'];
+const isObj = (v: unknown): v is Record<string, unknown> =>
+	typeof v === 'object' && v !== null && !Array.isArray(v);
+const isRentList = (r: unknown): boolean =>
+	Array.isArray(r) && r.length === 5 && r.every((n) => Number.isInteger(n) && n > 0);
+
+/**
+ * Shape guard for the frozen HUD block (empty = well formed). The one guard for storage, backup
+ * import and the printed report, as strict as the builder: a kind carries exactly the figures it
+ * prints. 'safmr' has rents (its metro is optional), 'metro' has a metro and no rents, and the
+ * kinds with no figure carry neither. Rents are positive whole dollars.
+ */
+export function fmrViolations(f: unknown): string[] {
+	if (!isObj(f)) return ['fmr:not-object'];
+	const out = Object.keys(f)
+		.filter((k) => !FMR_KEYS.includes(k))
+		.map((k) => `fmr.${k}`);
+	if (!Number.isInteger(f.fiscalYear)) out.push('fmr.fiscalYear:not-integer');
+	if (typeof f.zip !== 'string') out.push('fmr.zip:not-string');
+	if (f.source !== 'hud' && f.source !== 'sample') out.push('fmr.source:invalid');
+	if (typeof f.kind !== 'string' || !FMR_KINDS.includes(f.kind)) out.push('fmr.kind:invalid');
+	if (f.rents !== null && !isRentList(f.rents)) out.push('fmr.rents:invalid');
+	const m = f.metro ?? null;
+	if (m !== null) {
+		if (!isObj(m)) out.push('fmr.metro:not-object');
+		else {
+			for (const k of Object.keys(m))
+				if (k !== 'areaName' && k !== 'rents') out.push(`fmr.metro.${k}`);
+			if (typeof m.areaName !== 'string') out.push('fmr.metro.areaName:not-string');
+			if (!isRentList(m.rents)) out.push('fmr.metro.rents:invalid');
+		}
+	}
+	if ((f.kind === 'safmr') !== (f.rents !== null)) out.push('fmr.rents:kind-mismatch');
+	if (f.kind === 'metro' && m === null) out.push('fmr.metro:missing');
+	if (f.kind !== 'safmr' && f.kind !== 'metro' && m !== null) out.push('fmr.metro:kind-mismatch');
+	return out;
 }
 
 export interface SnapshotRecord {

@@ -375,6 +375,11 @@ describe('snapshot fmr block (optional, Phase 30)', () => {
 		['an unknown kind', { ...fmr, kind: 'guess' }],
 		['an unknown source', { ...fmr, source: 'web' }],
 		['a bad metro', { ...fmr, metro: { areaName: 'x', rents: [1] } }],
+		['a zero rent', { ...fmr, kind: 'safmr', rents: [0, 2, 3, 4, 5] }],
+		['a negative rent', { ...fmr, kind: 'safmr', rents: [1, -2, 3, 4, 5] }],
+		['a figure kind with no figures', { ...fmr, kind: 'safmr', rents: null, metro: null }],
+		['a metro kind with no metro', { ...fmr, kind: 'metro', rents: null, metro: null }],
+		['figures under a kind that has none', { ...fmr, kind: 'unavailable' }],
 		['a non-object', 'x']
 	];
 	it.each(malformed)('rejects %s with an fmr violation', async (_n, value) => {

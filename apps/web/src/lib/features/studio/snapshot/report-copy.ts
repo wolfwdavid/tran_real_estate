@@ -6,7 +6,7 @@
 import { providerById, type ProviderId } from '@tran/core';
 import { formatCount } from '@tran/core/budget';
 import { longDate, NOT_AVAILABLE } from '@tran/core/format';
-import type { SnapshotFmr, SnapshotRecord } from '#lib/storage/studio/types.ts';
+import { fmrViolations, type SnapshotFmr, type SnapshotRecord } from '#lib/storage/studio/types.ts';
 
 export const SHORT_LABEL =
 	'Market information only. Not a comparative market analysis or a professional valuation of any property.';
@@ -47,32 +47,15 @@ export const SNAPSHOT_FMR_ATTRIBUTION = (n: number): string =>
 export const SNAPSHOT_FMR_SAMPLE_NOTE =
 	'These figures are invented for the sample snapshot. Real HUD Fair Market Rents appear for real ZIP codes.';
 
-const FMR_KEYS = ['fiscalYear', 'zip', 'source', 'kind', 'rents', 'metro'];
-const FMR_KINDS = ['safmr', 'metro', 'spans', 'not-on-file', 'unavailable'];
-const isObj = (v: unknown): v is Record<string, unknown> =>
-	typeof v === 'object' && v !== null && !Array.isArray(v);
-const isRents = (r: unknown): boolean =>
-	Array.isArray(r) && r.length === 5 && r.every((n) => Number.isInteger(n));
-
 /**
- * The frozen HUD block when the record prints it, else null. Shape-checks like fmrViolations
- * (storage/studio/tables.ts), kept storage-free here so the report bundle stays small; a drift
- * test in snapshot-components.test.ts keeps the two in step. Never throws on an imported record.
+ * The frozen HUD block when the record prints it, else null. Uses the storage guard (pure, in
+ * storage/studio/types.ts), so a block that could not be saved is never printed. Never throws on
+ * an imported record.
  */
 export function fmrPrinted(r: SnapshotRecord): SnapshotFmr | null {
 	const f: unknown = r.fmr;
-	if (!r.options.sections.includes('hudFmr') || !isObj(f)) return null;
-	if (Object.keys(f).some((k) => !FMR_KEYS.includes(k))) return null;
-	if (!Number.isInteger(f.fiscalYear) || typeof f.zip !== 'string') return null;
-	if (f.source !== 'hud' && f.source !== 'sample') return null;
-	if (typeof f.kind !== 'string' || !FMR_KINDS.includes(f.kind)) return null;
-	if (f.rents !== null && f.rents !== undefined && !isRents(f.rents)) return null;
-	const m = f.metro ?? null;
-	if (m !== null) {
-		if (!isObj(m) || Object.keys(m).some((k) => k !== 'areaName' && k !== 'rents')) return null;
-		if (typeof m.areaName !== 'string' || !isRents(m.rents)) return null;
-	}
-	return f as unknown as SnapshotFmr;
+	if (!r.options.sections.includes('hudFmr') || fmrViolations(f).length > 0) return null;
+	return f as SnapshotFmr;
 }
 
 /** "Mon D, YYYY" (UTC) for an ISO timestamp or YYYY-MM-DD date; the em dash when unparseable. */

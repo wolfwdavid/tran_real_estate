@@ -16,7 +16,7 @@ import {
 import { SAMPLE_AGENT_PROFILE } from '#lib/features/shared/agent-profile/index.ts';
 import { fmrViolations } from '#lib/storage/studio/tables.ts';
 import { SNAPSHOT_SECTION_KEYS, type SnapshotRecord } from '#lib/storage/studio/types.ts';
-import { fmrPrinted } from './report-copy';
+import { dataSourcesSentence, fmrPrinted } from './report-copy';
 import {
 	SAMPLE_FETCHED_AT,
 	SAMPLE_MARKET_STATS,
@@ -564,7 +564,7 @@ describe('SnapshotSectionToggles helpers (pure)', () => {
 	});
 });
 
-describe('fmrPrinted and fmrViolations agree (drift guard)', () => {
+describe('fmrPrinted prints only a block the storage guard accepts', () => {
 	const ok = {
 		fiscalYear: 2027,
 		zip: '74201',
@@ -573,26 +573,54 @@ describe('fmrPrinted and fmrViolations agree (drift guard)', () => {
 		rents: [900, 1000, 1200, 1500, 1800],
 		metro: { areaName: 'Area', rents: [800, 900, 1100, 1400, 1700] }
 	};
-	const cases: Record<string, unknown> = {
-		valid: ok,
-		'valid metro': { ...ok, kind: 'metro', rents: null },
-		'valid unavailable': { ...ok, kind: 'unavailable', rents: null, metro: null },
+	const none = { ...ok, rents: null, metro: null };
+	const printed: Record<string, unknown> = {
+		'safmr with metro': ok,
+		'safmr without metro': { ...ok, metro: null },
+		metro: { ...ok, kind: 'metro', rents: null },
+		spans: { ...none, kind: 'spans' },
+		'not on file': { ...none, kind: 'not-on-file' },
+		unavailable: { ...none, kind: 'unavailable' }
+	};
+	const refused: Record<string, unknown> = {
 		'wrong kind': { ...ok, kind: 'zzz' },
 		'rents length 3': { ...ok, rents: [1, 2, 3] },
 		'unknown key': { ...ok, extra: 1 },
 		'non-integer fiscalYear': { ...ok, fiscalYear: 2027.5 },
 		'bad source': { ...ok, source: 'x' },
-		'null rents': { ...ok, rents: null },
 		'metro bad rents': { ...ok, metro: { areaName: 'A', rents: [1] } },
 		'metro extra key': { ...ok, metro: { areaName: 'A', rents: ok.rents, z: 1 } },
-		'not an object': 'nope'
+		'not an object': 'nope',
+		// A kind must carry exactly the figures it prints.
+		'safmr with no rents': { ...ok, rents: null },
+		'safmr with no figures at all': { ...none, kind: 'safmr' },
+		'safmr with rents left out': { fiscalYear: 2027, zip: '74201', source: 'hud', kind: 'safmr' },
+		'metro with no metro': { ...none, kind: 'metro' },
+		'metro that also has ZIP rents': { ...ok, kind: 'metro' },
+		'spans holding figures': { ...ok, kind: 'spans' },
+		'unavailable holding a metro': { ...ok, kind: 'unavailable', rents: null },
+		'not on file holding rents': { ...ok, kind: 'not-on-file', metro: null },
+		// Rents are positive whole dollars.
+		'a zero rent': { ...ok, rents: [0, 1000, 1200, 1500, 1800] },
+		'a negative rent': { ...ok, rents: [900, -5, 1200, 1500, 1800] },
+		'a zero metro rent': { ...ok, metro: { areaName: 'Area', rents: [800, 900, 0, 1400, 1700] } }
 	};
-	for (const [name, fmr] of Object.entries(cases)) {
-		test(name, () => {
-			const rec = { ...SAMPLE_SNAPSHOT_RECORD, fmr } as unknown as SnapshotRecord;
-			expect(fmrPrinted(rec) !== null).toBe(fmrViolations(fmr).length === 0);
-		});
-	}
+	const rec = (fmr: unknown) => ({ ...SAMPLE_SNAPSHOT_RECORD, fmr }) as unknown as SnapshotRecord;
+
+	test.each(Object.entries(printed))('prints %s', (_name, fmr) => {
+		expect(fmrViolations(fmr)).toEqual([]);
+		expect(fmrPrinted(rec(fmr))).toBe(fmr);
+	});
+
+	test.each(Object.entries(refused))('refuses %s', (_name, fmr) => {
+		expect(fmrViolations(fmr).length).toBeGreaterThan(0);
+		expect(fmrPrinted(rec(fmr))).toBeNull();
+	});
+
+	test('a refused block adds no HUD line to the data sources sentence', () => {
+		const sentence = dataSourcesSentence(rec({ ...none, kind: 'safmr' }));
+		expect(sentence).not.toContain('HUD');
+	});
 
 	test('hudFmr unticked prints nothing', () => {
 		const rec = {

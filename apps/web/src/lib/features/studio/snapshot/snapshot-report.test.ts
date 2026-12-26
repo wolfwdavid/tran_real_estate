@@ -351,7 +351,14 @@ describe('HUD copy', () => {
 			({
 				...SAMPLE_SNAPSHOT_RECORD,
 				options: { ...SAMPLE_SNAPSHOT_RECORD.options, sections },
-				fmr: { ...SAMPLE_SNAPSHOT_RECORD.fmr!, source: 'hud', kind }
+				// Each kind with the figures it really carries (the guard refuses any other pairing).
+				fmr: {
+					...SAMPLE_SNAPSHOT_RECORD.fmr!,
+					source: 'hud',
+					kind,
+					rents: kind === 'safmr' ? [900, 1000, 1200, 1500, 1800] : null,
+					metro: kind === 'safmr' ? SAMPLE_SNAPSHOT_RECORD.fmr!.metro : null
+				}
 			}) as SnapshotRecord;
 		expect(dataSourcesSentence(hud('safmr'))).toContain('HUD Fair Market Rents, FY2027');
 		expect(dataSourcesSentence(hud('unavailable'))).not.toContain('HUD');
