@@ -2,7 +2,14 @@
 // Data-layer free: no #lib/data import, no network, no Dexie. The caller passes the already loaded
 // files. Figures come only from core lookups through smallAreaView (D-20); a missing or failed file
 // yields kind 'unavailable' with no figure, never a guess. Current fiscal year only (D-15).
-import { lookupFmr, type FmrColumn, type FmrData, type SafmrData } from '@tran/core/markets';
+import {
+	federalFiscalYear,
+	lookupFmr,
+	needsSafmr,
+	type FmrColumn,
+	type FmrData,
+	type SafmrData
+} from '@tran/core/markets';
 import { smallAreaView, type SmallAreaView } from '#lib/features/shared/fmr/smallArea.ts';
 import type { SnapshotFmr } from '#lib/storage/studio/types.ts';
 
@@ -83,4 +90,46 @@ export function buildFmrBlock(a: BuildFmrBlockArgs): SnapshotFmr {
 		};
 	}
 	return none(a, 'unavailable');
+}
+
+/** The data-layer loaders, injected so this file stays free of #lib/data. */
+export interface FmrLoaders {
+	fmr: () => Promise<FmrData>;
+	/** Resolves null on any failure. */
+	safmr: () => Promise<SafmrData | null>;
+	sample: (fiscalYear: number) => Promise<FmrData>;
+}
+
+/**
+ * Save-time block (D-13, D-18): loads only the whole files, never history (D-15). Any load failure
+ * yields kind 'unavailable' so a save is never blocked; sample mode fetches no HUD file.
+ */
+export async function buildFmrForSave(
+	a: { zip: string; sample: boolean; now: Date },
+	loaders: FmrLoaders
+): Promise<SnapshotFmr> {
+	const fiscalYear = federalFiscalYear(a.now);
+	const source = a.sample ? 'sample' : 'hud';
+	try {
+		const fmr = await (a.sample ? loaders.sample(fiscalYear) : loaders.fmr());
+		const wants = !a.sample && needsSafmr(fmr, a.zip);
+		const safmr = wants ? await loaders.safmr() : null;
+		return buildFmrBlock({
+			fmr,
+			safmr,
+			safmrFailed: wants && safmr === null,
+			zip: a.zip,
+			source,
+			fiscalYear
+		});
+	} catch {
+		return buildFmrBlock({
+			fmr: null,
+			safmr: null,
+			safmrFailed: false,
+			zip: a.zip,
+			source,
+			fiscalYear
+		});
+	}
 }

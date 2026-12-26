@@ -19,6 +19,10 @@ import { jsonResponse, makeDb, spyFetch, T0, TEST_KEY } from '#lib/data/testing/
 import { listingRows } from '#lib/data/testing/gateway-harness.ts';
 import { loadMarket } from '#lib/features/shared/markets/market-load.ts';
 import { createMarketsPort, type PortRuntime } from '#lib/features/shared/markets/markets-port.ts';
+import { type FmrData, type SafmrData } from '@tran/core/markets';
+// eslint-disable-next-line no-restricted-imports -- test-only: the real sample-mode FMR loader
+import { loadSampleFmr } from '#lib/data/hud/sample.ts';
+import { buildFmrForSave, type FmrLoaders } from './fmr-block';
 import { createSnapshotData, listingsSummaryRequest } from './snapshot-data';
 
 const ZIP = '00199';
@@ -268,5 +272,70 @@ describe('module load', () => {
 		const mod = await import('./snapshot-data');
 		expect(typeof mod.createSnapshotData).toBe('function');
 		expect(globalFetch).not.toHaveBeenCalled();
+	});
+});
+
+describe('save-time FMR block (buildFmrForSave)', () => {
+	// Invented data: 11111 has a Small Area figure, 22222 is metro only.
+	const FMR: FmrData = {
+		fiscalYear: 2027,
+		areas: [
+			{ code: 'A', name: 'Alpha Metro, ZZ', rent: [800, 900, 1100, 1400, 1600] },
+			{ code: 'B', name: 'Beta County, ZZ', rent: [700, 750, 900, 1200, 1300] }
+		],
+		zips: { '11111': 0, '22222': 1 },
+		spanZips: [],
+		noSmall: [1]
+	};
+	const SAFMR: SafmrData = {
+		fiscalYear: 2027,
+		zips: { '11111': 0 },
+		rents: [900, 1000, 1200, 1500, 1700],
+		multi: []
+	};
+	const now = new Date('2026-12-25T00:00:00Z');
+	const loaders = (over: Partial<FmrLoaders> = {}) => ({
+		fmr: vi.fn(async () => FMR),
+		safmr: vi.fn(async () => SAFMR as SafmrData | null),
+		sample: vi.fn(loadSampleFmr),
+		history: vi.fn(),
+		...over
+	});
+
+	it('a ZIP needing Small Area loads both whole files and freezes kind safmr', async () => {
+		const l = loaders();
+		const b = await buildFmrForSave({ zip: '11111', sample: false, now }, l);
+		expect(b.kind).toBe('safmr');
+		expect(l.fmr).toHaveBeenCalledTimes(1);
+		expect(l.safmr).toHaveBeenCalledTimes(1);
+		expect(l.history).not.toHaveBeenCalled();
+	});
+
+	it('a metro-only ZIP never calls the Small Area loader', async () => {
+		const l = loaders();
+		const b = await buildFmrForSave({ zip: '22222', sample: false, now }, l);
+		expect(b.kind).toBe('metro');
+		expect(l.safmr).not.toHaveBeenCalled();
+	});
+
+	it('the fmr file failing yields unavailable with no rents, and does not throw', async () => {
+		const l = loaders({ fmr: vi.fn(async () => Promise.reject(new Error('500'))) });
+		const b = await buildFmrForSave({ zip: '11111', sample: false, now }, l);
+		expect(b).toMatchObject({ kind: 'unavailable', rents: null, metro: null, source: 'hud' });
+	});
+
+	it('the Small Area file failing yields unavailable', async () => {
+		const l = loaders({ safmr: vi.fn(async () => null) });
+		const b = await buildFmrForSave({ zip: '11111', sample: false, now }, l);
+		expect(b.kind).toBe('unavailable');
+		expect(b.rents).toBeNull();
+	});
+
+	it('sample source fetches no HUD file and freezes a sample block', async () => {
+		const l = loaders();
+		const b = await buildFmrForSave({ zip: '74201', sample: true, now }, l);
+		expect(b).toMatchObject({ source: 'sample', kind: 'metro' });
+		expect(l.fmr).not.toHaveBeenCalled();
+		expect(l.safmr).not.toHaveBeenCalled();
 	});
 });

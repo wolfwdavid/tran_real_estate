@@ -331,6 +331,18 @@
 		};
 	}
 
+	// Lazy so neither the builder nor the data loaders land in the initial chunk (D-19).
+	async function fmrBlock(zip: LoadedZip, now: Date) {
+		const [{ buildFmrForSave }, data] = await Promise.all([
+			import('./fmr-block.ts'),
+			import('#lib/data/index.ts')
+		]);
+		return buildFmrForSave(
+			{ zip: zip.zip, sample: zip.source === 'sample', now },
+			{ fmr: data.loadHudFmr, safmr: data.loadHudSafmr, sample: data.loadSampleFmr }
+		);
+	}
+
 	async function save(): Promise<void> {
 		if (saving) return;
 		// Run the notes panel's pending edit recheck so gateReason reads findings (and the Review
@@ -364,9 +376,11 @@
 		saveFailed = false;
 		try {
 			const id = crypto.randomUUID();
+			const now = new Date();
+			const fmr = include.sections.includes('hudFmr') ? await fmrBlock(loaded, now) : null;
 			const record = buildSnapshotRecord({
 				id,
-				now: new Date().toISOString(),
+				now: now.toISOString(),
 				zip: loaded.zip,
 				placeName: loaded.placeName,
 				stats: loaded.stats,
@@ -376,7 +390,8 @@
 				narrative: notesOn ? await narrative(text, fresh) : null,
 				options: { eho: include.eho, tranFooter: include.tranFooter, sections: include.sections },
 				profile: recordProfile,
-				sample: loaded.source === 'sample'
+				sample: loaded.source === 'sample',
+				fmr
 			});
 			const { addSnapshot } = await import('#lib/storage/studio/snapshots-repo.ts');
 			await addSnapshot(record);
