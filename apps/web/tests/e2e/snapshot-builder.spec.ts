@@ -27,6 +27,12 @@ import {
 	type Net
 } from './investor/helpers';
 import { expectHydrated } from './helpers/hydration';
+import {
+	SNAPSHOT_FMR_ATTRIBUTION,
+	SNAPSHOT_FMR_CAVEAT,
+	SNAPSHOT_FMR_SAMPLE_NOTE,
+	SNAPSHOT_FMR_UNAVAILABLE
+} from '../../src/lib/features/studio/snapshot/report-copy';
 
 test.use(INVESTOR_TEST_OPTIONS);
 
@@ -61,6 +67,42 @@ async function expectNoAxeViolations(page: Page, label: string): Promise<void> {
 	expect(results.passes.length, `axe evaluated no rules on ${label}`).toBeGreaterThan(0);
 	const ids = results.violations.map((v) => `${v.id} (${v.impact}): ${v.help}`);
 	expect(results.violations, `axe violations on ${label}:\n${ids.join('\n')}`).toEqual([]);
+}
+
+/** Every request to the HUD data folder, recorded by URL. */
+function hudRequests(page: Page) {
+	const urls: string[] = [];
+	page.on('request', (r) => {
+		if (r.url().includes('/data/hud-fmr/')) urls.push(r.url());
+	});
+	return {
+		urls,
+		of: (file: string) => urls.filter((u) => new URL(u).pathname.endsWith(`/${file}.json`))
+	};
+}
+
+/** D-19: each recorded data request is the bare same-origin file URL (no query, hash, ZIP or area). */
+function expectBareUrls(urls: string[]) {
+	for (const raw of urls) {
+		const u = new URL(raw);
+		expect(u.search, raw).toBe('');
+		expect(u.hash, raw).toBe('');
+		expect(u.pathname, raw).toMatch(/\/data\/hud-fmr\/(fmr|safmr)\.json$/);
+		expect(raw, raw).not.toMatch(/3030\d|E2E-/);
+	}
+}
+
+/** D-12: seven rows, HUD Fair Market Rent ticked by default and sitting between days-on-market and notes. */
+async function expectSevenRows(page: Page): Promise<void> {
+	const boxes = stepSection(page, 2).getByRole('checkbox');
+	const labels = await boxes.evaluateAll((els) =>
+		els.map((e) => (e as HTMLInputElement).labels?.[0]?.textContent?.trim() ?? '')
+	);
+	const i = labels.findIndex((l) => l.startsWith('HUD Fair Market Rent'));
+	expect(i, labels.join(' | ')).toBeGreaterThan(0);
+	expect(labels[i - 1]).toMatch(/^Days on market/);
+	expect(labels[i + 1]).toMatch(/^Market notes/);
+	await expect(boxes.nth(i)).toBeChecked();
 }
 
 /** Opens the builder and waits until the browser reads are done and step 1 is interactive. */
@@ -139,6 +181,7 @@ test('keyless: sample ZIP, notes with a planted number gate Save, then save open
 	// that renders the print sheet. 90 s keeps a 7x margin.
 	test.slow();
 	const outbound = collectRequests(page, [...AI_HOSTS, 'api.rentcast.io']);
+	const hud = hudRequests(page);
 	await openBuilder(page);
 
 	await expect(page.getByRole('region', { name: 'Data source' })).toBeVisible();
@@ -170,6 +213,7 @@ test('keyless: sample ZIP, notes with a planted number gate Save, then save open
 	await expect(stepSection(page, 4).locator('[data-cost-notes]')).toHaveText('Not drafted yet');
 	await expect(saveReason(page)).toHaveText('Draft the market notes, or turn them off in step 2.');
 	await expectNoAxeViolations(page, 'snapshot builder loaded (sample)');
+	await expectSevenRows(page);
 
 	await draftNotes(page);
 	await expect(
@@ -243,6 +287,11 @@ test('keyless: sample ZIP, notes with a planted number gate Save, then save open
 		PRINT_URL
 	);
 
+	// D-18: sample mode freezes the sample block and never asks for a HUD file.
+	await row.getByRole('link', { name: /^Open print view/ }).click();
+	await expect(page.locator('[data-snapshot-fmr]')).toContainText(SNAPSHOT_FMR_SAMPLE_NOTE);
+	expect(hud.urls).toEqual([]);
+
 	expect(outbound).toEqual([]);
 });
 
@@ -284,7 +333,7 @@ test('save gate: no data section; Delete asks first, removes the row and announc
 }) => {
 	// Timeout: test.slow() (3x = 90 s); measured 3.7 s for "save gate: no data section; Delete asks
 	// first, removes the row and announces it" (sub, 4 workers, e2e-report 449ecc5, 2026-11-06).
-	// Cause: six section toggles, two axe passes, a save that opens the print view and the Delete
+	// Cause: seven section toggles, two axe passes, a save that opens the print view and the Delete
 	// dialog. 90 s keeps a 24x margin.
 	test.slow();
 	await openBuilder(page);
@@ -302,7 +351,8 @@ test('save gate: no data section; Delete asks first, removes the row and announc
 		'Rent trend chart',
 		'Price-to-rent chart',
 		'Rent by bedroom table',
-		'Days on market and inventory table'
+		'Days on market and inventory table',
+		'HUD Fair Market Rent'
 	]) {
 		await toggles.getByLabel(label, { exact: true }).uncheck();
 	}
@@ -393,4 +443,155 @@ test('mocked key: a RentCast error shows GatewayError and passes axe', async ({ 
 	await expect(stepSection(page, 1).getByRole('button', { name: /Try again/ })).toBeVisible();
 	await expect(stepSection(page, 2).getByText("Load a ZIP code's data first.")).toBeVisible();
 	await expectNoAxeViolations(page, 'snapshot GatewayError');
+});
+
+// ---------------------------------------------------------------- Phase 30: HUD block at save time
+
+// Version 2 wire shape: ZIPs as deltas (30302 is area B, which has Small Area figures).
+const STUB_FMR = {
+	schema: 'tran-hud-fmr',
+	version: 2,
+	fiscalYear: 2027,
+	areas: [
+		['E2E-A', 'Stubville, GA HUD Metro FMR Area', 900, 1000, 1200, 1500, 1800],
+		['E2E-B', 'Otherville, GA HUD Metro FMR Area', 901, 1001, 1201, 1501, 1801]
+	],
+	zips: [30301, 1],
+	zipArea: [0, 1],
+	spanZips: [30305],
+	noSmall: [0]
+};
+// 30302 reads 950, 1000, 1100, 1300, 1600.
+const STUB_SAFMR = {
+	schema: 'tran-hud-safmr',
+	version: 1,
+	fiscalYear: 2027,
+	zips: [30302, 3],
+	rents: [950, 50, 100, 200, 300, 1000, 1, 1, 1, 1],
+	multi: [1]
+};
+const HUD_ZIP = '30302';
+
+async function stubHud(page: Page, status = 200) {
+	for (const [file, body] of [
+		['fmr', STUB_FMR],
+		['safmr', STUB_SAFMR],
+		['history', {}]
+	] as const) {
+		await page.route(`**/data/hud-fmr/${file}.json`, (route) =>
+			route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+		);
+	}
+}
+
+/** Saves a complete profile (live data needs the disclosure fields before Save opens). */
+async function saveProfile(page: Page): Promise<void> {
+	await page.goto('agent/profile/');
+	await expect(page.getByRole('button', { name: 'Save profile' })).toBeVisible();
+	await expectHydrated(page);
+	await page.evaluate(() => document.fonts.ready.then(() => undefined));
+	const field = (label: string) => page.getByLabel(label, { exact: true });
+	await field('Full name').fill('Sample Agent');
+	await field('Brokerage').fill('Example Realty');
+	await field('License type').selectOption('salesperson');
+	await field('License number').fill('SAMPLE-0001');
+	await field('License state').selectOption('TX');
+	await field('Brokerage phone').fill('(555) 555-0100');
+	await field('Street address').fill('12 Sample Lane');
+	await field('City').fill('Austin');
+	await field('State').selectOption('TX');
+	await field('ZIP code').fill('78701');
+	await page.getByRole('button', { name: 'Save profile' }).click();
+	await expect(page.getByTestId('profile-status')).toHaveText('Saved.');
+}
+
+/** Mocked key, saved profile, the HUD ZIP loaded, notes off; ticks or unticks HUD, then saves. */
+async function saveLive(
+	page: Page,
+	net: Net,
+	hudOn: boolean,
+	loaded?: () => Promise<void>
+): Promise<void> {
+	await liveRentCast(page, net);
+	await saveProfile(page);
+	await openBuilder(page);
+	await stepSection(page, 1).getByLabel('ZIP code to load', { exact: true }).fill(HUD_ZIP);
+	await loadZip(page).click();
+	await expect(zipHeading(page, HUD_ZIP)).toBeFocused();
+	await loaded?.();
+	await stepSection(page, 2).getByLabel('Market notes', { exact: true }).uncheck();
+	const box = stepSection(page, 2).getByLabel('HUD Fair Market Rent', { exact: true });
+	await expect(box).toBeChecked();
+	if (!hudOn) await box.uncheck();
+	await saveButton(page).click();
+	await expect(page).toHaveURL(PRINT_URL);
+	await expect(page.locator('[data-ready]')).toBeVisible();
+}
+
+test('live ZIP, HUD ticked: exact bare URLs once each, block on the print page, reopen makes 0 requests', async ({
+	page,
+	net
+}) => {
+	test.slow();
+	await stubHud(page);
+	const hud = hudRequests(page);
+	await saveLive(page, net, true, async () => {
+		await expectSevenRows(page);
+		await expectNoAxeViolations(page, 'snapshot builder, seven rows at 1280');
+		await page.setViewportSize({ width: 375, height: 812 });
+		await expectNoAxeViolations(page, 'snapshot builder, seven rows at 375');
+		await expectNoHorizontalScroll(page);
+		await page.setViewportSize({ width: 1280, height: 900 });
+	});
+	expect(hud.of('fmr')).toHaveLength(1);
+	expect(hud.of('safmr')).toHaveLength(1);
+	expect(hud.of('history')).toHaveLength(0);
+	expectBareUrls(hud.urls);
+
+	const block = page.locator('[data-snapshot-fmr]');
+	await expect(block).toHaveAttribute('data-fmr-kind', 'safmr');
+	await expect(block).toContainText('$950');
+	await expect(block).toContainText(SNAPSHOT_FMR_ATTRIBUTION(2027));
+	await expect(block).toContainText(SNAPSHOT_FMR_CAVEAT);
+	await expectNoAxeViolations(page, 'snapshot print, safmr block');
+
+	// The print route renders only what was frozen: reopening asks for nothing.
+	const before = hud.urls.length;
+	await page.reload();
+	await expect(page.locator('[data-snapshot-fmr]')).toContainText('$950');
+	expect(hud.urls.length).toBe(before);
+});
+
+test('live ZIP, HUD unticked: 0 HUD requests at save and no block in the print page', async ({
+	page,
+	net
+}) => {
+	test.slow();
+	await stubHud(page);
+	const hud = hudRequests(page);
+	await saveLive(page, net, false);
+	expect(hud.urls).toEqual([]);
+	await expect(page.locator('[data-snapshot-fmr]')).toHaveCount(0);
+});
+
+test('live ZIP, both HUD files answering 500: the save still lands and prints only the unavailable line', async ({
+	page,
+	net
+}) => {
+	test.slow();
+	await stubHud(page, 500);
+	const hud = hudRequests(page);
+	await saveLive(page, net, true);
+
+	const block = page.locator('[data-snapshot-fmr]');
+	await expect(block).toHaveAttribute('data-fmr-kind', 'unavailable');
+	await expect(block).toContainText(SNAPSHOT_FMR_UNAVAILABLE);
+	expect(((await block.textContent()) ?? '').includes('$')).toBe(false);
+	expect(hud.of('history')).toHaveLength(0);
+	await expectNoAxeViolations(page, 'snapshot print, unavailable block');
+
+	const before = hud.urls.length;
+	await page.reload();
+	await expect(page.locator('[data-snapshot-fmr]')).toBeVisible();
+	expect(hud.urls.length).toBe(before);
 });

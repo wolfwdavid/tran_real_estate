@@ -295,7 +295,7 @@ test('unknown id: "We couldn\'t find that snapshot in this browser"', async ({ p
 });
 
 /** A frozen, non-sample record with EHO and the Tran footer off (synthetic, made-up values). */
-function savedRecord(id: string) {
+function savedRecord(id: string, extra: Record<string, unknown> = {}, sections?: string[]) {
 	const at = '2026-09-15T15:00:00.000Z';
 	return {
 		id,
@@ -333,7 +333,7 @@ function savedRecord(id: string) {
 		options: {
 			eho: false,
 			tranFooter: false,
-			sections: ['keyFigures', 'rentByBedroom', 'domInventory']
+			sections: sections ?? ['keyFigures', 'rentByBedroom', 'domInventory']
 		},
 		agent: {
 			disclosure: {
@@ -350,7 +350,8 @@ function savedRecord(id: string) {
 		},
 		ownerId: 'local',
 		updatedAt: at,
-		schemaVersion: 1
+		schemaVersion: 1,
+		...extra
 	};
 }
 
@@ -414,4 +415,89 @@ test('saved record: prints from this browser with EHO and the Tran footer off', 
 
 	await expectNoAxeViolations(page, 'snapshot print, saved record');
 	expect(outbound).toEqual([]);
+});
+
+/** Opens the app database (an unknown id does it) and stores one synthetic record. */
+async function seedRecord(page: Page, row: ReturnType<typeof savedRecord>): Promise<void> {
+	await page.goto('print/snapshot/?id=00000000-0000-4000-8000-000000000000');
+	await expect(page.locator('[data-not-found-panel]')).toBeVisible();
+	await page.evaluate(async (r) => {
+		const db = await new Promise<IDBDatabase>((resolve, reject) => {
+			const req = indexedDB.open('tran');
+			req.onsuccess = () => resolve(req.result);
+			req.onerror = () => reject(req.error);
+		});
+		await new Promise<void>((resolve, reject) => {
+			const tx = db.transaction('snapshots', 'readwrite');
+			tx.objectStore('snapshots').put(r);
+			tx.oncomplete = () => resolve();
+			tx.onerror = () => reject(tx.error);
+		});
+		db.close();
+	}, row);
+}
+
+const HUD_SECTIONS = ['keyFigures', 'hudFmr'];
+const fmrBlock = (kind: string, over: Record<string, unknown> = {}) => ({
+	fiscalYear: 2027,
+	zip: '74201',
+	source: 'hud',
+	kind,
+	rents: null,
+	metro: null,
+	...over
+});
+
+test('HUD block: printing a saved record makes 0 requests to any hud-fmr file; unavailable shows no figure', async ({
+	page
+}) => {
+	test.slow();
+	const hud: string[] = [];
+	page.on('request', (r) => {
+		if (r.url().includes('hud-fmr')) hud.push(r.url());
+	});
+	const safmr = '5d0c2f4e-8a1b-4c3d-9e5f-1a2b3c4d5e01';
+	const down = '5d0c2f4e-8a1b-4c3d-9e5f-1a2b3c4d5e02';
+	await seedRecord(
+		page,
+		savedRecord(
+			safmr,
+			{
+				fmr: fmrBlock('safmr', {
+					rents: [950, 1000, 1100, 1300, 1600],
+					metro: {
+						areaName: 'Stubville, GA HUD Metro FMR Area',
+						rents: [900, 1000, 1200, 1500, 1800]
+					}
+				})
+			},
+			HUD_SECTIONS
+		)
+	);
+	await seedRecord(page, savedRecord(down, { fmr: fmrBlock('unavailable') }, HUD_SECTIONS));
+
+	await openReady(page, `print/snapshot/?id=${safmr}`);
+	const block = page.locator('[data-snapshot-fmr]');
+	await expect(block).toHaveAttribute('data-fmr-kind', 'safmr');
+	await expect(block).toContainText('$950');
+	await expect(block).toContainText('Source: U.S. Department of Housing and Urban Development');
+	await expect(block).toContainText('not a comparative market analysis');
+	await expectNoAxeViolations(page, 'snapshot print, safmr block');
+
+	await openReady(page, `print/snapshot/?id=${down}`);
+	await expect(block).toHaveAttribute('data-fmr-kind', 'unavailable');
+	expect(((await block.textContent()) ?? '').includes('$')).toBe(false);
+	await expectNoAxeViolations(page, 'snapshot print, unavailable block');
+
+	expect(hud).toEqual([]);
+});
+
+test('HUD block: a record saved without fmr, even with the section ticked, prints with no block', async ({
+	page
+}) => {
+	const id = '5d0c2f4e-8a1b-4c3d-9e5f-1a2b3c4d5e03';
+	await seedRecord(page, savedRecord(id, {}, HUD_SECTIONS));
+	await openReady(page, `print/snapshot/?id=${id}`);
+	await expect(sheet(page)).toBeVisible();
+	await expect(page.locator('[data-snapshot-fmr]')).toHaveCount(0);
 });
