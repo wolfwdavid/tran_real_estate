@@ -532,6 +532,8 @@ test('live ZIP, HUD ticked: exact bare URLs once each, block on the print page, 
 	page,
 	net
 }) => {
+	// Timeout: test.slow() (3x = 90 s); measured 3.1 s (root, 2 workers, local run 2026-12-25).
+	// Cause: a mocked RentCast load, two HUD file fetches, a save, the print view and a reopen.
 	test.slow();
 	await stubHud(page);
 	const hud = hudRequests(page);
@@ -566,6 +568,8 @@ test('live ZIP, HUD unticked: 0 HUD requests at save and no block in the print p
 	page,
 	net
 }) => {
+	// Timeout: test.slow() (3x = 90 s); measured 1.4 s (root, 2 workers, local run 2026-12-25).
+	// Cause: a mocked RentCast load, a save and the print view with request counting.
 	test.slow();
 	await stubHud(page);
 	const hud = hudRequests(page);
@@ -578,6 +582,8 @@ test('live ZIP, both HUD files answering 500: the save still lands and prints on
 	page,
 	net
 }) => {
+	// Timeout: test.slow() (3x = 90 s); measured 2.0 s (root, 2 workers, local run 2026-12-25).
+	// Cause: a mocked RentCast load, two failing HUD file requests, a save and the print view.
 	test.slow();
 	await stubHud(page, 500);
 	const hud = hudRequests(page);

@@ -235,7 +235,7 @@ describe('FmrView other states', () => {
 
 	test('class is applied to the root when the state is not none', () => {
 		expect(html(HUD_FIGURE, { class: 'border-t border-border pt-6' })).toMatch(
-			/data-fmr-state="figure"[^>]*class="grid gap-2 border-t border-border pt-6"/
+			/data-fmr-state="figure"[^>]*class="grid grid-cols-1 gap-2 border-t border-border pt-6"/
 		);
 	});
 });

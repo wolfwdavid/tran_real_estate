@@ -12,7 +12,9 @@ const HUD: FmrData = {
 	fiscalYear: 2027,
 	areas: [{ code: 'A1', name: 'Tulsa, OK HUD Metro FMR Area', rent: [800, 900, 1217, 1500, 1700] }],
 	zips: { '74101': 0 },
-	spanZips: []
+	spanZips: [],
+	// The area has no Small Area figures, so the block shows the metro figure with no safmr.json fetch.
+	noSmall: [0]
 };
 const loader = () => vi.fn(() => Promise.resolve(HUD));
 
@@ -111,7 +113,12 @@ describe('HUD block in the analyzer income area', () => {
 		const after = values();
 		const changed = after.filter(([id, v], i) => before[i][0] !== id || before[i][1] !== v);
 		expect(changed).toEqual([['address', '12 Fictional Ln, Tulsa, OK 74101']]);
-		expect(container.querySelectorAll('[data-fmr] button, [data-fmr] input')).toHaveLength(0);
+		// The past-years toggle (Phase 30) is the block's only control; it writes no field.
+		expect(
+			container.querySelectorAll(
+				'[data-fmr] button:not([data-fmr-history-toggle]), [data-fmr] input'
+			)
+		).toHaveLength(0);
 	});
 
 	test('the heading is a labelled paragraph in a named group, never an h3', async () => {

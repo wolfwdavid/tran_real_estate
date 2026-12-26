@@ -238,7 +238,9 @@ describe('FairRentCheck HUD Fair Market Rent block (26-09)', () => {
 			{ code: 'A1', name: 'Tulsa, OK HUD Metro FMR Area', rent: [800, 900, 1217, 1500, 1700] }
 		],
 		zips: { '74101': 0 },
-		spanZips: []
+		spanZips: [],
+		// The area has no Small Area figures, so the block shows the metro figure with no safmr.json fetch.
+		noSmall: [0]
 	};
 	const mountRow = async (
 		runtime: DataRuntime,

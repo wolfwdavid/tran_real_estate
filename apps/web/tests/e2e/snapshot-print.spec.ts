@@ -451,6 +451,8 @@ const fmrBlock = (kind: string, over: Record<string, unknown> = {}) => ({
 test('HUD block: printing a saved record makes 0 requests to any hud-fmr file; unavailable shows no figure', async ({
 	page
 }) => {
+	// Timeout: test.slow() (3x = 90 s); measured 1.4 s (root, 2 workers, local run 2026-12-25).
+	// Cause: two IndexedDB record writes, two print-page loads and two axe passes.
 	test.slow();
 	const hud: string[] = [];
 	page.on('request', (r) => {
