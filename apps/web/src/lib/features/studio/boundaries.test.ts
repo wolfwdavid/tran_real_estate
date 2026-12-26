@@ -15,7 +15,7 @@
 // once with the registries treated as opaque (the studio's own imports must reach no forbidden
 // folder) and once in full (anything forbidden must be exactly those schema modules).
 // (c) Planted controls prove the walker reports what these tests forbid (no vacuous green).
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix, resolve } from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
@@ -99,6 +99,18 @@ describe('Content Studio import-graph boundaries', { timeout: GRAPH_WALK_MS }, (
 		expect([...graph].filter(under(posix.join(LIB, 'data')))).toEqual(
 			graph.has(DATA_TABLES) ? [DATA_TABLES] : []
 		);
+	});
+
+	test('no studio prompt builder reads the HUD block (D-18)', () => {
+		const dir = posix.join(LIB, 'ai/prompts/studio');
+		const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
+		expect(files.length).toBeGreaterThan(0);
+		for (const f of files) {
+			const src = readFileSync(posix.join(dir, f), 'utf8');
+			expect(src, f).not.toMatch(/fmr-block|\.fmr|hudFmr|SnapshotFmr/);
+		}
+		const data = readFileSync(posix.join(STUDIO, 'snapshot/snapshot-data.ts'), 'utf8');
+		expect(data).not.toMatch(/fmr-block|\.fmr/);
 	});
 
 	test('the snapshot print route never reaches the investor portal or the agent CRM (beyond the shared schemas)', () => {

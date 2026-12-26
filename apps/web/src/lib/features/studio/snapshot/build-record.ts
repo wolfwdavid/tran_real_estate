@@ -3,7 +3,7 @@
 // expiring response cache.
 //
 // Pure and data-layer free: no #lib/data import, no network, no Dexie. The record carries only the
-// 14 SNAPSHOT_RECORD_KEYS: computed metrics, the Phase 7 chart inputs, the aggregate-only listings
+// 15 SNAPSHOT_RECORD_KEYS: computed metrics, the Phase 7 chart inputs, the aggregate-only listings
 // summary, the reviewed narrative, the options, provenance, a copy of the disclosure fields and the
 // effective brand colors. Never a raw response, a listing field or the logo bytes (`hasLogo` only).
 import type { ProfileInput } from '@tran/core/agent/types';
@@ -15,6 +15,7 @@ import {
 } from '#lib/features/shared/agent-profile/index.ts';
 import { toMarketStatsInput } from '#lib/features/shared/markets/market-input.ts';
 import type {
+	SnapshotFmr,
 	SnapshotNarrative,
 	SnapshotOptions,
 	SnapshotRecord,
@@ -37,6 +38,8 @@ export interface BuildSnapshotArgs {
 	/** The saved agent profile (AgentProfile is assignable) or the sample agent. */
 	profile: ProfileInput;
 	sample: boolean;
+	/** The frozen HUD block (Phase 30). Never passed to the metrics or any prompt (D-18). */
+	fmr?: SnapshotFmr | null;
 }
 
 function deepFreeze<T>(value: T): T {
@@ -70,6 +73,18 @@ function copySample(s: AggregatedSample): AggregatedSample {
 			median: r.median,
 			medianDom: r.medianDom
 		}))
+	};
+}
+
+/** Rebuilt key by key, so only the whitelisted fields can reach the record. */
+function copyFmr(f: SnapshotFmr): SnapshotFmr {
+	return {
+		fiscalYear: f.fiscalYear,
+		zip: f.zip,
+		source: f.source,
+		kind: f.kind,
+		rents: f.rents ? [...f.rents] : null,
+		metro: f.metro ? { areaName: f.metro.areaName, rents: [...f.metro.rents] } : null
 	};
 }
 
@@ -107,7 +122,8 @@ export function buildSnapshotRecord(args: BuildSnapshotArgs): SnapshotRecord {
 			brandPrimary: colors.primary,
 			brandAccent: colors.accent,
 			hasLogo: args.profile.logo != null
-		}
+		},
+		...(args.fmr ? { fmr: copyFmr(args.fmr) } : {})
 	};
 	return deepFreeze(record);
 }

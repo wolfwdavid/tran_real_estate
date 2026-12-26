@@ -1,5 +1,5 @@
 // The frozen Market Snapshot record and the built-in sample report (STU-04). Saving is pure: no
-// request of any kind, only the 14 record keys, no listing field, logo or raw response anywhere,
+// request of any kind, only the 15 record keys, no listing field, logo or raw response anywhere,
 // and the effective brand colors fall back to Tran's when the agent's choice fails contrast.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkFairHousing } from '@tran/core/fair-housing';
@@ -30,6 +30,7 @@ import {
 	SAMPLE_SNAPSHOT_RECORD
 } from '../fixtures/sample-snapshot';
 import { buildSnapshotRecord, type BuildSnapshotArgs } from './build-record';
+import type { SnapshotFmr } from '#lib/storage/studio/types.ts';
 
 const ID = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
 const NOW = '2026-10-07T12:00:00.000Z';
@@ -148,7 +149,8 @@ describe('buildSnapshotRecord', () => {
 			byBedroom: [{ ...LISTINGS.byBedroom[0], listingAgent: { name: 'x' } }]
 		} as unknown as AggregatedSample;
 		const r = buildSnapshotRecord(args({ listings: { sample: leaky, fetchedAt: NOW } }));
-		expect(Object.keys(r).sort()).toEqual([...SNAPSHOT_RECORD_KEYS].sort());
+		// fmr is optional: absent unless the caller supplies the HUD block.
+		expect(Object.keys(r).sort()).toEqual(SNAPSHOT_RECORD_KEYS.filter((k) => k !== 'fmr').sort());
 		const keys = allKeys(JSON.parse(JSON.stringify(r)));
 		for (const k of LISTING_FIELDS) expect(keys).not.toContain(k === 'id' ? 'listingId' : k);
 		expect(keys.filter((k) => k === 'id')).toEqual(['id']);
@@ -197,7 +199,7 @@ describe('SAMPLE_SNAPSHOT_RECORD', () => {
 			tranFooter: true,
 			sections: [...SNAPSHOT_SECTION_KEYS]
 		});
-		expect(r.options.sections).toHaveLength(6);
+		expect(r.options.sections).toHaveLength(7);
 		expect(r.listingsSample).toEqual(SAMPLE_LISTINGS_SUMMARY);
 		expect(r.listingsSample?.kind).toBe('sale');
 		expect(snapshotViolations(r)).toEqual([]);
@@ -223,5 +225,32 @@ describe('SAMPLE_SNAPSHOT_RECORD', () => {
 			expect(check(text)).toEqual([]);
 		}
 		expect(checkFairHousing(text)).toEqual([]);
+	});
+});
+
+describe('buildSnapshotRecord fmr block', () => {
+	const FMR: SnapshotFmr = {
+		fiscalYear: 2027,
+		zip: '74201',
+		source: 'hud',
+		kind: 'safmr',
+		rents: [900, 1000, 1200, 1500, 1700],
+		metro: { areaName: 'Alpha Metro, ZZ', rents: [800, 900, 1100, 1400, 1600] }
+	};
+
+	it('sets a deep-frozen, clone-safe copy when given, and leaves the metrics untouched', () => {
+		const r = buildSnapshotRecord(args({ fmr: FMR }));
+		expect(r.fmr).toEqual(FMR);
+		expect(r.fmr).not.toBe(FMR);
+		expect(Object.isFrozen(r.fmr)).toBe(true);
+		expect(Object.isFrozen(r.fmr!.rents)).toBe(true);
+		expect(structuredClone(r).fmr).toEqual(FMR);
+		expect(snapshotViolations(r)).toEqual([]);
+		expect(r.metrics).toEqual(buildSnapshotRecord(args()).metrics);
+	});
+
+	it('without fmr (or with null) the key is absent', () => {
+		expect('fmr' in buildSnapshotRecord(args())).toBe(false);
+		expect('fmr' in buildSnapshotRecord(args({ fmr: null }))).toBe(false);
 	});
 });

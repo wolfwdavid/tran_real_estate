@@ -529,7 +529,8 @@ describe('SnapshotSectionToggles helpers (pure)', () => {
 			'rentTrend',
 			'priceToRent',
 			'rentByBedroom',
-			'domInventory'
+			'domInventory',
+			'hudFmr'
 		]);
 	});
 
