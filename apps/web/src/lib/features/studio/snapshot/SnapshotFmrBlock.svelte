@@ -60,32 +60,41 @@
 		{SNAPSHOT_FMR_HEADING}
 	</h2>
 	{#if rows.length > 0}
-		<table class="w-full border-collapse text-base leading-[1.6] text-foreground">
-			<caption class="pb-2 text-left text-label text-muted-foreground">{caption}</caption>
-			<thead>
-				<tr>
-					<td class="border-b border-border px-3 py-2 print:py-1"></td>
-					{#each FMR_COLUMNS as col (col)}
-						<th
-							scope="col"
-							class="border-b border-border px-3 py-2 text-right font-semibold print:py-1"
-						>
-							{col}
-						</th>
-					{/each}
-				</tr>
-			</thead>
-			<tbody>
-				{#each rows as row (row.label)}
-					<tr class="border-b border-border last:border-b-0">
-						<th scope="row" class="px-3 py-2 text-left font-normal print:py-1">{row.label}</th>
-						{#each row.cells as cell, i (i)}
-							<td class="px-3 py-2 text-right tabular-nums print:py-1">{cell}</td>
+		<!-- Six columns do not fit 375px: scroll inside a focusable region, as ListingsSummaryTable does. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div
+			role="region"
+			tabindex="0"
+			aria-label={caption}
+			class="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+		>
+			<table class="w-full border-collapse text-base leading-[1.6] text-foreground">
+				<caption class="pb-2 text-left text-label text-muted-foreground">{caption}</caption>
+				<thead>
+					<tr>
+						<td class="border-b border-border px-3 py-2 print:py-1"></td>
+						{#each FMR_COLUMNS as col (col)}
+							<th
+								scope="col"
+								class="border-b border-border px-3 py-2 text-right font-semibold print:py-1"
+							>
+								{col}
+							</th>
 						{/each}
 					</tr>
-				{/each}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					{#each rows as row (row.label)}
+						<tr class="border-b border-border last:border-b-0">
+							<th scope="row" class="px-3 py-2 text-left font-normal print:py-1">{row.label}</th>
+							{#each row.cells as cell, i (i)}
+								<td class="px-3 py-2 text-right tabular-nums print:py-1">{cell}</td>
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 		{#if fmr.kind === 'metro'}
 			<p class="mt-2 text-label text-muted-foreground">{SNAPSHOT_FMR_FALLBACK}</p>
 		{/if}
