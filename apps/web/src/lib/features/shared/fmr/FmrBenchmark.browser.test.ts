@@ -3,7 +3,7 @@
 // data comes from in-memory stub loaders, so no test touches the network.
 import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { FmrData, SafmrData } from '@tran/core/markets';
+import type { FmrData, HistoryData, SafmrData } from '@tran/core/markets';
 import LiveAnnouncer from '#lib/components/a11y/LiveAnnouncer.svelte';
 import { announce, announcerMessage } from '#lib/components/a11y/announcer.svelte.ts';
 import { findUnbadgedSampleCards } from '#lib/features/shared/data/sample-chip-check.ts';
@@ -37,6 +37,16 @@ const sampleData = (fy: number): FmrData => ({
 	spanZips: []
 });
 
+const HIST: HistoryData = {
+	fiscalYear: 2027,
+	years: [2026, 2027],
+	codes: ['A1', 'A2'],
+	rents: [
+		780, 880, 1200, 1480, 1680, 800, 900, 1217, 1500, 1700, 480, 580, 680, 880, 980, 500, 600, 700,
+		900, 1000
+	]
+};
+
 const deferred = <T>() => {
 	let resolve!: (v: T) => void;
 	let reject!: (e: unknown) => void;
@@ -48,6 +58,7 @@ const stubs = () => ({
 	load: vi.fn(() => Promise.resolve(HUD)),
 	loadSafmr: vi.fn(() => Promise.resolve<SafmrData | null>(SAFMR)),
 	loadSample: vi.fn((fy: number) => Promise.resolve(sampleData(fy))),
+	loadHistory: vi.fn(() => Promise.resolve<HistoryData | null>(HIST)),
 	now: NOW
 });
 
@@ -501,5 +512,144 @@ describe('FmrBenchmark Small Area line (DATA-10, DATA-11)', () => {
 		const { container } = await render(FmrBenchmark, { ...props, ...s });
 		await settle(container, 'safmr-failed');
 		expect(await axeViolations(container)).toEqual([]);
+	});
+});
+
+describe('FmrBenchmark past years (D-08, D-10, D-19)', () => {
+	const toggle = (c: Element) => c.querySelector<HTMLButtonElement>('[data-fmr-history-toggle]');
+	const histState = (c: Element) =>
+		c.querySelector('[data-fmr-history-state]')?.getAttribute('data-fmr-history-state');
+
+	test.each([
+		['a Small Area line', '74401'],
+		['a metro fallback line', '74101']
+	])('%s offers the control closed, with nothing fetched before a press', async (_n, zip) => {
+		const s = stubs();
+		const { container } = await render(FmrBenchmark, { zip, bedrooms: 2, sample: false, ...s });
+		await settle(container, 'figure');
+		const b = toggle(container)!;
+		expect(b.textContent!.trim()).toBe('Show past years');
+		expect(b.getAttribute('aria-expanded')).toBe('false');
+		expect(b.getAttribute('aria-controls')).toBe('fmr-history');
+		expect(s.loadHistory).not.toHaveBeenCalled();
+		expect(container.querySelector('#fmr-history')).toBeNull();
+	});
+
+	test('first press loads once and shows the table; hide then show never reloads; focus stays', async () => {
+		const s = stubs();
+		const { container } = await render(FmrBenchmark, {
+			zip: '74401',
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		await settle(container, 'figure');
+		const b = toggle(container)!;
+		b.focus();
+		b.click();
+		await vi.waitFor(() => expect(histState(container)).toBe('table'));
+		expect(b.textContent!.trim()).toBe('Hide past years');
+		expect(b.getAttribute('aria-expanded')).toBe('true');
+		expect(document.activeElement).toBe(b);
+		expect(container.querySelector('caption')!.textContent).toContain('Muskogee');
+		b.click();
+		await vi.waitFor(() => expect(b.getAttribute('aria-expanded')).toBe('false'));
+		expect(container.querySelector('#fmr-history')!.parentElement!.hidden).toBe(true);
+		b.click();
+		await vi.waitFor(() => expect(b.getAttribute('aria-expanded')).toBe('true'));
+		expect(s.loadHistory).toHaveBeenCalledTimes(1);
+	});
+
+	test('a metro fallback shows its own area rows', async () => {
+		const s = stubs();
+		const { container } = await render(FmrBenchmark, {
+			zip: '74101',
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		await settle(container, 'figure');
+		toggle(container)!.click();
+		await vi.waitFor(() => expect(histState(container)).toBe('table'));
+		expect(container.querySelector('caption')!.textContent).toContain('Tulsa');
+		expect(container.querySelector('tbody')!.textContent).toContain('$1,217');
+	});
+
+	test('changing ZIP closes the panel', async () => {
+		const s = stubs();
+		const { container, rerender } = await render(FmrBenchmark, {
+			zip: '74401',
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		await settle(container, 'figure');
+		toggle(container)!.click();
+		await vi.waitFor(() => expect(histState(container)).toBe('table'));
+		await rerender({ zip: '74101', bedrooms: 2, sample: false, ...s });
+		await vi.waitFor(() => expect(toggle(container)!.getAttribute('aria-expanded')).toBe('false'));
+		expect(container.querySelector('#fmr-history')!.parentElement!.hidden).toBe(true);
+	});
+
+	test.each([
+		['spans', '74102', 2, false],
+		['unknown', '74199', 2, false],
+		['over', '74401', 5, false],
+		['a sample state', '74201', 2, true]
+	] as const)('no control for %s', async (_n, zip, bedrooms, sample) => {
+		const s = stubs();
+		const { container } = await render(FmrBenchmark, { zip, bedrooms, sample, ...s });
+		await vi.waitFor(() => expect(state(container)).not.toBe('loading'));
+		await vi.waitFor(() => expect(state(container)).not.toBe('small-loading'));
+		expect(toggle(container)).toBeNull();
+		expect(s.loadHistory).not.toHaveBeenCalled();
+	});
+
+	test('no control while loading, while the Small Area file loads, or when it failed', async () => {
+		const d = deferred<SafmrData | null>();
+		const s = { ...stubs(), loadSafmr: vi.fn(() => d.promise) };
+		const { container } = await render(FmrBenchmark, {
+			zip: '74401',
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		expect(toggle(container)).toBeNull();
+		await settle(container, 'small-loading');
+		expect(toggle(container)).toBeNull();
+		d.resolve(null);
+		await settle(container, 'safmr-failed');
+		expect(toggle(container)).toBeNull();
+		expect(s.loadHistory).not.toHaveBeenCalled();
+	});
+
+	test('no control when the ZIP is only in the Small Area file (no metro, no area code)', async () => {
+		const safmr: SafmrData = {
+			...SAFMR,
+			zips: { ...SAFMR.zips, '74555': 2 },
+			rents: [...SAFMR.rents, 11, 12, 13, 14, 15]
+		};
+		const s = { ...stubs(), loadSafmr: vi.fn(() => Promise.resolve<SafmrData | null>(safmr)) };
+		const { container } = await render(FmrBenchmark, {
+			zip: '74555',
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		await settle(container, 'figure');
+		expect(container.querySelector('[data-fmr-kind="safmr"]')).not.toBeNull();
+		expect(toggle(container)).toBeNull();
+		expect(s.loadHistory).not.toHaveBeenCalled();
+	});
+
+	test('no control for no ZIP', async () => {
+		const s = stubs();
+		const { container } = await render(FmrBenchmark, {
+			zip: null,
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		expect(toggle(container)).toBeNull();
 	});
 });

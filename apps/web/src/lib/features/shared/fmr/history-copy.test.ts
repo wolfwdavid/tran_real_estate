@@ -6,7 +6,7 @@ const JUDGMENT = /\b(overpriced|underpriced|deal|appraisal|value|bargain|should|
 const TREND = /trend|forecast|change|growth|rise|fall|increase|decrease|percent|arrow|chart/i;
 
 const all = [
-	...Object.values(copy).filter((v): v is string => typeof v === 'string'),
+	...(Object.values(copy).filter((v) => typeof v === 'string') as string[]),
 	...copy.FMR_HISTORY_COLUMNS,
 	copy.fmrHistoryCaption('Tulsa, OK HUD Metro FMR Area')
 ];

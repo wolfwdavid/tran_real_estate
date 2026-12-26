@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { Snippet } from 'svelte';
 	import type { FmrColumn } from '@tran/core/markets';
 
 	type Source = 'real' | 'sample';
@@ -37,6 +38,8 @@
 		| { kind: 'over'; source: Source }
 		| { kind: 'spans' }
 		| { kind: 'unknown' };
+	/** Past-years control: the parent owns open state and the lazy panel (no async code here). */
+	export type FmrHistoryControl = { open: boolean; onToggle: () => void; panel: Snippet };
 </script>
 
 <script lang="ts">
@@ -53,6 +56,8 @@
 		FMR_CAVEAT_SAMPLE,
 		FMR_FALLBACK_NOTE,
 		FMR_HEADING,
+		FMR_HISTORY_HIDE,
+		FMR_HISTORY_SHOW,
 		FMR_LOADING,
 		FMR_NOTE_1,
 		FMR_NOTE_2,
@@ -82,13 +87,16 @@
 		state: view,
 		heading = 'h3',
 		class: cls = '',
-		onretry
+		onretry,
+		history
 	}: {
 		state: FmrViewState;
 		heading?: 'h3' | 'text';
 		class?: string;
 		/** Try again on a failed Small Area load; focus moves to the line first (D-07). */
 		onretry?: () => void;
+		/** Present only where the past-years control is offered (live Small Area or metro-fallback line). */
+		history?: FmrHistoryControl;
 	} = $props();
 	let lineEl: HTMLDivElement | undefined = $state();
 
@@ -255,6 +263,22 @@
 		</p>
 		{#if !sample}
 			<p data-fmr-endorsement class="text-label text-muted-foreground">{FMR_NOTE_5}</p>
+		{/if}
+		{#if history}
+			<div>
+				<button
+					type="button"
+					data-fmr-history-toggle
+					aria-expanded={history.open}
+					aria-controls="fmr-history"
+					class={SUMMARY}
+					style="min-height: 2.75rem"
+					onclick={history.onToggle}
+				>
+					{history.open ? FMR_HISTORY_HIDE : FMR_HISTORY_SHOW}
+				</button>
+			</div>
+			{@render history.panel()}
 		{/if}
 		<details data-fmr-note class="min-w-0">
 			<summary class={SUMMARY}>

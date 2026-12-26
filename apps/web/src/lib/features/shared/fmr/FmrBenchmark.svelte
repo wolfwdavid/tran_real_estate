@@ -8,11 +8,14 @@
 		fmrPlan,
 		lookupFmr,
 		needsSafmr,
+		type FmrColumn,
 		type FmrData,
+		type HistoryData,
 		type FmrLookup,
 		type SafmrData
 	} from '@tran/core/markets';
-	import { loadHudFmr, loadHudSafmr, loadSampleFmr } from '#lib/data/index.ts';
+	import type { Component } from 'svelte';
+	import { loadHudFmr, loadHudHistory, loadHudSafmr, loadSampleFmr } from '#lib/data/index.ts';
 	import FmrView, { type FmrViewState } from './FmrView.svelte';
 	import { smallAreaView } from './smallArea';
 
@@ -25,6 +28,7 @@
 		load = loadHudFmr,
 		loadSafmr = loadHudSafmr,
 		loadSample = loadSampleFmr,
+		loadHistory = loadHudHistory,
 		now = new Date()
 	}: {
 		zip: string | null;
@@ -36,6 +40,8 @@
 		/** Resolves null on failure (the loader never rejects). */
 		loadSafmr?: () => Promise<SafmrData | null>;
 		loadSample?: (fiscalYear: number) => Promise<FmrData>;
+		/** Resolves null on failure; called by the lazy history table on the first open only. */
+		loadHistory?: () => Promise<HistoryData | null>;
 		now?: Date;
 	} = $props();
 
@@ -93,6 +99,48 @@
 			}
 		);
 	});
+
+	// Past years (D-08, D-10): offered only for a live Small Area line with a metro, or a metro fallback.
+	// Open state is not remembered: a new ZIP or area closes it, so a stale panel never shows.
+	const historyArea = $derived.by(() => {
+		if (plan.kind !== 'lookup' || plan.source !== 'real' || real === null) return null;
+		const v = smallAreaView({ fmr: real, safmr, safmrFailed, zip: plan.zip, column: plan.column });
+		if (v.kind === 'safmr' && v.metro)
+			return {
+				code: v.metro.areaCode,
+				name: v.metro.areaName,
+				fiscalYear: v.fiscalYear,
+				column: plan.column as FmrColumn
+			};
+		if (v.kind === 'metro-fallback')
+			return {
+				code: v.areaCode,
+				name: v.areaName,
+				fiscalYear: v.fiscalYear,
+				column: plan.column as FmrColumn
+			};
+		return null;
+	});
+	let historyOpen = $state(false);
+	let HistoryComp = $state.raw<Component<{
+		areaCode: string;
+		areaName: string;
+		fiscalYear: number;
+		column: FmrColumn | null;
+		load: () => Promise<HistoryData | null>;
+	}> | null>(null);
+	let lastKey = '';
+	$effect(() => {
+		const key = `${zip}|${historyArea?.code ?? ''}`;
+		if (key === lastKey) return;
+		lastKey = key;
+		historyOpen = false;
+	});
+	async function toggleHistory() {
+		historyOpen = !historyOpen;
+		// Dynamic import only (D-19): the table and its copy never ride in the eager bundle.
+		if (historyOpen && !HistoryComp) HistoryComp = (await import('./FmrHistory.svelte')).default;
+	}
 
 	const view: FmrViewState = $derived.by((): FmrViewState => {
 		if (plan.kind === 'none') return { kind: 'none' };
@@ -163,7 +211,25 @@
 	});
 </script>
 
+{#snippet historyPanel()}
+	<!-- Kept mounted after the first open (hidden when closed) so reopening never reloads. -->
+	<div hidden={!historyOpen}>
+		{#if HistoryComp && historyArea}
+			<HistoryComp
+				areaCode={historyArea.code}
+				areaName={historyArea.name}
+				fiscalYear={historyArea.fiscalYear}
+				column={historyArea.column}
+				load={loadHistory}
+			/>
+		{/if}
+	</div>
+{/snippet}
+
 <FmrView
+	history={historyArea
+		? { open: historyOpen, onToggle: toggleHistory, panel: historyPanel }
+		: undefined}
 	state={view}
 	{heading}
 	class={cls}
