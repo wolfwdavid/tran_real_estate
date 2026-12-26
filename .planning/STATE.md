@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
-stopped_at: Phase 30 UI-SPEC approved
+stopped_at: Phase 30 plan 30-07 paused at the owner checkpoint (gate green at a7b999d1)
 last_updated: "2026-12-26T00:31:38.150Z"
-last_activity: 2026-12-26 -- Phase 30 execution started
+last_activity: 2026-12-26 -- Phase 30 gate green, awaiting owner UAT
 progress:
   total_phases: 7
   completed_phases: 3
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 
 Phase: 30 (fmr-consumers) — EXECUTING
 Plan: 7 of 7
-Status: Executing Phase 30 (plans 30-01 to 30-06 complete)
-Last activity: 2026-12-26 -- Completed 30-06 (save-time HUD block, e2e)
+Status: Phase 30 awaiting owner UAT (30-07 Task 3; 30-01 to 30-06 complete, gate green at a7b999d1)
+Last activity: 2026-12-26 -- 30-07 Tasks 1-2 done; two owner checks and three owner decisions open (see 30-VALIDATION.md, 30-BUDGET-BASELINE.md)
 
 Progress: [██████████] 96%
 
