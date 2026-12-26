@@ -51,3 +51,28 @@ deferring part of the main line until `safmr.json` arrives, which changes decide
 the plan this is reported with numbers and left to the owner (accept, or ask for the deferral).
 The 2,048 B figure is a planning default carried from Phase 28, not a gated budget; both routes are
 ungated (about 255 KB and 309 KB).
+
+## After the code-review fixes (final)
+
+Measured at HEAD `9ab78bb6` on fresh builds (WR-01..WR-05 and IN-01 applied). These supersede the
+table above.
+
+| Route | Baseline | After (root) | Delta | After (configured) | Within +2,048 |
+|-------|----------|--------------|-------|--------------------|---------------|
+| investor/analyze | 254734 | 257985 | +3251 | 258344 | NO (over by 1203) |
+| renter/listing | 308571 | 311786 | +3215 | 312200 | NO (over by 1167) |
+| agent/studio/snapshot | 214903 | 216308 | +1405 | 216603 | yes |
+| print/snapshot | 241117 | 244294 | +3177 | 244538 | NO (over by 1129) |
+| trust | 54616 | 54765 | +149 | 54940 | yes (gated: PASS, 53.7 KB configured) |
+
+`pnpm budget:assert`: PASS on both builds. String checks repeated: 0 counted files contain the
+history strings or loader file names on investor/analyze and renter/listing; 0 contain
+`history.json`, `safmr.json` or `metro-fallback` on the two snapshot routes.
+
+The review fixes added about 390 B to the two FMR routes (history-panel wrapper and failed-import
+handling, WR-04) and 1,673 B to print/snapshot. Of the print growth, 623 B is the shared record
+guard `fmrViolations` (WR-03: the print page now applies the same strict shape check as storage);
+the remaining roughly 1 KB was not attributed to a specific module.
+
+Three ungated routes are now over the 2,048 B planning ceiling. Owner decision, unchanged in kind:
+accept the growth (about 1% of each route) or ask for specific code to be deferred.

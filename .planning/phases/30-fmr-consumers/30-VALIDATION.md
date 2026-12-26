@@ -51,7 +51,7 @@ Task IDs are filled in by the planner; rows below are the requirement-level cont
 | 30-04-T1,T2 | 04 | 4 | AGT-12 | TBD | A record saved before v1.4 (no `fmr`, no `hudFmr`) renders and opens; `snapshotViolations` accepts `fmr` and still rejects unknown keys; `addSnapshot` round trip | unit | `build-record.test.ts`, snapshots repo tests | ✅ extend | ✅ green |
 | 30-06-T2 | 06 | 6 | AGT-12 | — | Save still succeeds when the FMR files fail, and prints no figure | e2e | `snapshot-builder.spec.ts`, `snapshot-print.spec.ts` | ✅ extend | ✅ green |
 | 30-04-T2 | 04 | 4 | AGT-12 | TBD | `fmr` never reaches the AI prompt facts | unit | studio prompt tests, `boundaries.test.ts` | ✅ extend | ✅ green |
-| 30-01-T1, 30-07-T1 | 01, 07 | 1, 7 | all | — | Initial JS growth at most 2,048 B gz on each touched ungated route; gated routes (incl. `trust/`) still pass | script | before/after `initialJs` measurement, `pnpm budget:assert` | ✅ | ⚠️ gated routes green; investor/analyze +2,860 and renter/listing +2,838 exceed 2,048 (owner decision, see 30-BUDGET-BASELINE.md) |
+| 30-01-T1, 30-07-T1 | 01, 07 | 1, 7 | all | — | Initial JS growth at most 2,048 B gz on each touched ungated route; gated routes (incl. `trust/`) still pass | script | before/after `initialJs` measurement, `pnpm budget:assert` | ✅ | ⚠️ gated routes green; investor/analyze +3,251, renter/listing +3,215 and print/snapshot +3,177 exceed 2,048 (owner decision, see 30-BUDGET-BASELINE.md) |
 | 30-03-T2, 30-06-T2 | 03, 06 | 3, 6 | all | — | axe clean at 375 and 1280; no horizontal scroll at 320 | e2e | `hud-fmr.spec.ts` | ✅ extend | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -68,12 +68,12 @@ Task IDs are filled in by the planner; rows below are the requirement-level cont
 
 ---
 
-## Gate Run (plan 30-07, HEAD `a7b999d1`, 2026-12-25, stage by stage)
+## Gate Run (plan 30-07, final HEAD `9ab78bb6` after the code-review fixes, 2026-12-25, stage by stage)
 
 | Stage | Result |
 |-------|--------|
 | `pnpm check`, `pnpm lint`, `pnpm banned`, `pnpm ui:guard` | green |
-| `pnpm test:unit --maxWorkers=2` | green: 446 files, 9,172 tests |
+| `pnpm test:unit --maxWorkers=2` | green: 446 files, 9,201 tests |
 | `pnpm build:root`, `build:sub`, `build:configured` | green |
 | `pnpm csp:assert`, `pnpm seo:assert`, `pnpm budget:assert` | green |
 | Playwright `--project=root --workers=2` | green: 1,396 passed |
@@ -84,7 +84,7 @@ Task IDs are filled in by the planner; rows below are the requirement-level cont
 
 Not run here: `pnpm audit:deps` (runs with push approval), `lint:workflows` and the extension stages (no workflow or extension file changed in this phase).
 
-Found and fixed by this gate before the green run: 10 stale unit/browser tests outside `shared/fmr` and `studio` (`5324cd5b`), eager loaders (`aad4edfe`), and the HUD report table widening the sample printout to 585 px at 375 px (`a7b999d1`). No new timing-sensitive unit test, so `tooling/vitest/lanes.ts` is unchanged.
+Found and fixed by this gate before the green run: 10 stale unit/browser tests outside `shared/fmr` and `studio` (`5324cd5b`), eager loaders (`aad4edfe`), and the HUD report table widening the sample printout to 585 px at 375 px (`a7b999d1`). The gate was green at `a7b999d1` (9,172 unit tests, same Playwright counts) and was run again in full after the review fixes `f1b440ee`..`e73f7947`. No new timing-sensitive unit test, so `tooling/vitest/lanes.ts` is unchanged.
 
 ---
 
