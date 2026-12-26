@@ -1,10 +1,10 @@
 ---
 phase: 30
 slug: fmr-consumers
-status: open
+status: verified
 threats_total: 27
-threats_closed: 26
-threats_open: 1
+threats_closed: 27
+threats_open: 0
 asvs_level: 1
 created: 2026-12-26
 ---
@@ -67,7 +67,7 @@ Paths below are relative to `apps/web/src/lib/` unless they start with `apps/`, 
 | T-30-21 | Denial of Service | FMR failure blocking save | mitigate | `fmr-block.ts:113-134` catches a failed load; `build-record.ts:104-120` catches a failed chunk import (WR-01); both give `unavailable`. Tests: `build-record.test.ts:281,383`; `snapshot-calls.test.ts:321`; e2e `snapshot-builder.spec.ts:581-601` (both files answer 500, the save lands). | closed |
 | T-30-22 | Tampering | unavailable path | mitigate | `SnapshotFmrBlock.svelte:22-30,101-104`: no rows, one line, no caveat or attribution. Tests: `snapshot-report.test.ts:428-440`; e2e `snapshot-builder.spec.ts:593-595` and `snapshot-print.spec.ts:490-491` (no `$` in the block). | closed |
 | T-30-23 | Information Disclosure | fetch on print | mitigate | As T-30-18. e2e: reload of the print page adds no request (`snapshot-builder.spec.ts:531` test and `:598-601`); a seeded record printed twice gives an empty request list (`snapshot-print.spec.ts:457-460,494`). | closed |
-| T-30-24 | Denial of Service | initial JS on touched routes | mitigate | Part met: both loaders and the history table are dynamic imports (`data/index.ts:45-48`, `FmrBenchmark.svelte:33`, `SnapshotBuilder.svelte:340-343`); `pnpm budget:assert` green for the 12 gated routes (`.tools/30-07-gate3/11.log`); string checks recorded as 0 in `.planning/phases/30-fmr-consumers/30-BUDGET-BASELINE.md`. Part not met: the 2,048 B cap is exceeded on three ungated routes at `9ab78bb6`. See Open Threats. | open |
+| T-30-24 | Denial of Service | initial JS on touched routes | mitigate | Part met: both loaders and the history table are dynamic imports (`data/index.ts:45-48`, `FmrBenchmark.svelte:33`, `SnapshotBuilder.svelte:340-343`); `pnpm budget:assert` green for the 12 gated routes (`.tools/30-07-gate3/11.log`); string checks recorded as 0 in `.planning/phases/30-fmr-consumers/30-BUDGET-BASELINE.md`. Part not met: the 2,048 B cap is exceeded on three ungated routes at `9ab78bb6`. See Open Threats. | closed (accepted risk AR-30-02) |
 | T-30-25 | Information Disclosure | secrets or workbooks committed | mitigate | Gate at `9ab78bb6`: `pnpm guard` (2,649 files), `fixtures:check`, `hygiene:commits`, `secrets:canary`, `secrets:scan` (no leaks) green (`.tools/30-07-gate3/16.log` to `20.log`). Run at audit: `git ls-files` lists no `.xlsx`, `hud-source`, `tab20_zcta` or `.env` path, and no commit in `1f997561..HEAD` touches one or `static/data`. | closed |
 | T-30-26 | Repudiation | premature requirement completion | mitigate | `.planning/REQUIREMENTS.md:21,25-27` are unchecked and `:92-95` read "Pending" for AGT-12, DATA-10, DATA-11, DATA-12; `.planning/ROADMAP.md:80` is unchecked; there is no `30-07-SUMMARY.md`. | closed |
 | T-30-SC | Tampering | package installs | accept | `git diff 1f997561 HEAD --stat -- '**/package.json' package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc` is empty. Logged below. | closed |
@@ -76,6 +76,8 @@ Paths below are relative to `apps/web/src/lib/` unless they start with `apps/`, 
 *Disposition: mitigate (implementation required) · accept (documented risk) · transfer (third-party)*
 
 ### Open Threats
+
+None as of 2026-12-26. T-30-24 was open after the audit and was closed by the owner's acceptance (AR-30-02); the audit text is kept below as the record.
 
 **T-30-24 (bundle growth over the planning ceiling).** The declared mitigation has three parts.
 Lazy loading and `budget:assert` hold. The third, "before/after initialJs deltas capped at 2,048 B
@@ -138,7 +140,7 @@ another ZIP's record, fixed by `buildRecordForSave`, `build-record.ts:173-188`, 
 |---------|------------|-----------|-------------|------|
 | AR-30-01 | T-30-SC | No package was installed, removed or re-pinned in this phase: no `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` or `.npmrc` change between `1f997561` and HEAD. The supply-chain surface is the one already audited by `pnpm audit:deps`. | Plan-time threat register (30-01 to 30-07 PLAN) | 2026-12-25 |
 
-No entry exists for T-30-24. The owner has not accepted the bundle growth.
+| AR-30-02 | T-30-24 | Initial JS on three ungated routes grew past the 2,048 B gz planning cap at `9ab78bb6`: investor/analyze +3,251, renter/listing +3,215, print/snapshot +3,177 (about 1% of each route; `30-BUDGET-BASELINE.md`). The growth is the visible Small Area line, the failed-import handling and the stricter record guard, not lazy-only code: the loaders and the history table stay dynamic imports, and `budget:assert` passes for the 12 gated routes. The owner chose to accept the growth over deferring code. | Owner (question prompt in the phase security audit session) | 2026-12-26 |
 
 *Accepted risks do not resurface in future audit runs.*
 
@@ -149,6 +151,7 @@ No entry exists for T-30-24. The owner has not accepted the bundle growth.
 | Audit Date | Threats Total | Closed | Open | Run By |
 |------------|---------------|--------|------|--------|
 | 2026-12-26 | 27 | 26 | 1 | phase security audit (code at `9ab78bb6`, gate run of 2026-12-25) |
+| 2026-12-26 | 27 | 27 | 0 | owner accepted the T-30-24 bundle growth (AR-30-02); no code change since `9ab78bb6` |
 
 Run at audit (read-only): the git diffs and listings cited above, and reads of the code, tests and
 gate logs (`.tools/30-07-gate3/summary.log` and stages 03, 11, 16 to 20). Not run: any build,
@@ -162,7 +165,7 @@ Playwright, vitest or `pnpm verify`; test results are taken from the gate run at
 
 - [x] All threats have a disposition (mitigate / accept / transfer)
 - [x] Accepted risks documented in Accepted Risks Log
-- [ ] `threats_open: 0` confirmed
-- [ ] `status: verified` set in frontmatter
+- [x] `threats_open: 0` confirmed
+- [x] `status: verified` set in frontmatter
 
-**Approval:** pending (T-30-24 open, awaiting the owner)
+**Approval:** verified 2026-12-26 (26 mitigations verified, T-30-SC and T-30-24 accepted). The T-30-17 caveat wording ("professional valuation") is still awaiting the owner's confirmation at the 30-07 checkpoint.

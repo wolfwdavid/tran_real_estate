@@ -59,10 +59,10 @@ table above.
 
 | Route | Baseline | After (root) | Delta | After (configured) | Within +2,048 |
 |-------|----------|--------------|-------|--------------------|---------------|
-| investor/analyze | 254734 | 257985 | +3251 | 258344 | NO (over by 1203) |
-| renter/listing | 308571 | 311786 | +3215 | 312200 | NO (over by 1167) |
+| investor/analyze | 254734 | 257985 | +3251 | 258344 | NO (over by 1203), accepted by the owner 2026-12-26 (AR-30-02) |
+| renter/listing | 308571 | 311786 | +3215 | 312200 | NO (over by 1167), accepted (AR-30-02) |
 | agent/studio/snapshot | 214903 | 216308 | +1405 | 216603 | yes |
-| print/snapshot | 241117 | 244294 | +3177 | 244538 | NO (over by 1129) |
+| print/snapshot | 241117 | 244294 | +3177 | 244538 | NO (over by 1129), accepted (AR-30-02) |
 | trust | 54616 | 54765 | +149 | 54940 | yes (gated: PASS, 53.7 KB configured) |
 
 `pnpm budget:assert`: PASS on both builds. String checks repeated: 0 counted files contain the
