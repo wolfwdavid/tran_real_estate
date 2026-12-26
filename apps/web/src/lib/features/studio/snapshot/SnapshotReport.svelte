@@ -48,12 +48,14 @@
 	import PrintReport from '#lib/features/shared/print/PrintReport.svelte';
 	import type { SnapshotRecord } from '#lib/storage/studio/types.ts';
 	import BrandBand, { bandColors } from './BrandBand.svelte';
+	import SnapshotFmrBlock from './SnapshotFmrBlock.svelte';
 	import ListingsSummaryTable from './ListingsSummaryTable.svelte';
 	import SnapshotKeyFigures from './SnapshotKeyFigures.svelte';
 	import {
 		dataSourcesSentence,
 		EHO_STATEMENT,
 		EHO_TITLE,
+		fmrPrinted,
 		fullLabel,
 		NOTES_AI_NOTE,
 		notesPrinted,
@@ -81,6 +83,7 @@
 	const printed = $derived(formatDisclosure(d, 'print').print);
 	const on = $derived(new Set(record.options.sections));
 	const withNotes = $derived(notesPrinted(record));
+	const fmr = $derived(fmrPrinted(record));
 	const agentName = $derived(d.fullName.trim() || 'the agent');
 	const contactLines = $derived(printed?.contactLines ?? []);
 
@@ -174,6 +177,10 @@
 					domInventoryRows(record.metrics)
 				)}
 			</section>
+		{/if}
+
+		{#if on.has('hudFmr') && fmr}
+			<SnapshotFmrBlock {fmr} />
 		{/if}
 
 		{#if record.listingsSample}

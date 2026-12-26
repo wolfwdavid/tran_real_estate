@@ -205,6 +205,7 @@ describe('SnapshotReport (sample record)', () => {
 			'Price-to-rent ratio',
 			'Rent by bedroom',
 			'Days on market and inventory',
+			'HUD Fair Market Rent',
 			'Active listings summary',
 			'Market notes',
 			'Prepared by',
@@ -360,5 +361,113 @@ describe('HUD copy', () => {
 	test('the sample record carries an invented sample block', () => {
 		expect(SAMPLE_SNAPSHOT_RECORD.fmr?.source).toBe('sample');
 		expect(SAMPLE_SNAPSHOT_RECORD.options.sections).toContain('hudFmr');
+	});
+});
+
+describe('HUD Fair Market Rent block', () => {
+	const RENTS = [900, 1000, 1200, 1500, 1800];
+	const METRO = { areaName: 'Harlow Area', rents: [800, 900, 1100, 1400, 1700] };
+	const withFmr = (f: Partial<NonNullable<SnapshotRecord['fmr']>> | unknown): SnapshotRecord =>
+		({
+			...SAMPLE_SNAPSHOT_RECORD,
+			fmr: {
+				fiscalYear: 2027,
+				zip: '74201',
+				source: 'hud',
+				kind: 'safmr',
+				rents: RENTS,
+				metro: METRO,
+				...(f as object)
+			}
+		}) as SnapshotRecord;
+	const block = (r: SnapshotRecord) =>
+		/<section[^>]*data-snapshot-fmr[\s\S]*?<\/section>/.exec(report(r))?.[0] ?? '';
+	const noHudFmr = SAMPLE_SNAPSHOT_RECORD.options.sections.filter((s) => s !== 'hudFmr');
+
+	test('safmr: caption, five headers, Small Area then Area row, caveat and attribution', () => {
+		const b = block(withFmr({}));
+		const t = textOf(b);
+		expect(b).toContain('data-fmr-kind="safmr"');
+		expect(b).toContain('print-keep');
+		expect(t).toContain(
+			'HUD Fair Market Rent, FY2027, by bedroom size, in dollars a month including utilities'
+		);
+		expect(
+			[...b.matchAll(/<th[^>]*scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => textOf(m[1]))
+		).toEqual(['Studio', '1 bedroom', '2 bedrooms', '3 bedrooms', '4 bedrooms']);
+		expect(t.indexOf('Small Area, ZIP 74201')).toBeGreaterThan(-1);
+		expect(t.indexOf('Area, Harlow Area')).toBeGreaterThan(t.indexOf('Small Area, ZIP 74201'));
+		expect(t).toContain('$900');
+		expect(t).toContain('$1,800');
+		expect(t).toContain('comparative market analysis or a professional valuation');
+		expect(t).toContain(
+			'Fair Market Rents, FY2027. This report is not affiliated with or endorsed by HUD.'
+		);
+		expect(b.match(/<table/g)).toHaveLength(1);
+	});
+
+	test('safmr without a metro prints only the Small Area row; metro adds the fallback', () => {
+		const t = textOf(block(withFmr({ metro: null })));
+		expect(t).toContain('Small Area, ZIP 74201');
+		expect(t).not.toContain('Area, Harlow');
+		const m = textOf(block(withFmr({ kind: 'metro', rents: null })));
+		expect(m).toContain('Area, Harlow Area');
+		expect(m).not.toContain('Small Area, ZIP');
+		expect(m).toContain('HUD publishes no Small Area figure for this ZIP');
+	});
+
+	test('spans and not-on-file print one line and no table; unavailable has no caveat', () => {
+		for (const kind of ['spans', 'not-on-file']) {
+			const b = block(withFmr({ kind, rents: null, metro: null }));
+			expect(b).not.toContain('<table');
+			expect(textOf(b)).toContain('comparative market analysis');
+		}
+		expect(textOf(block(withFmr({ kind: 'spans', rents: null, metro: null })))).toContain(
+			'two or more HUD areas'
+		);
+		const u = block(withFmr({ kind: 'unavailable', rents: null, metro: null }));
+		expect(textOf(u)).toContain('could not be loaded when this snapshot was made');
+		expect(u).not.toContain('<table');
+		expect(textOf(u)).not.toContain('government benchmark');
+		expect(textOf(u)).not.toContain('Source:');
+	});
+
+	test('the sample block says sample, never HUD, in the caption and rows', () => {
+		const b = block(SAMPLE_SNAPSHOT_RECORD);
+		const t = textOf(b);
+		expect(t).toContain('Sample Fair Market Rent, FY2027');
+		expect(t).toContain('These figures are invented for the sample snapshot.');
+		expect(t).not.toContain('Source:');
+		expect(textOf(/<caption[\s\S]*?<\/caption>/.exec(b)?.[0] ?? '')).not.toContain('HUD');
+	});
+
+	test('old, unticked and malformed records omit the block and render as before', () => {
+		const plain = { ...SAMPLE_SNAPSHOT_RECORD, fmr: undefined } as SnapshotRecord;
+		const before = report(withOptions({ sections: noHudFmr }));
+		// A record with no fmr at all (pre-v1.4), hudFmr ticked or not, is the same page.
+		expect(report({ ...plain, options: { ...plain.options, sections: noHudFmr } })).toBe(before);
+		expect(report(plain)).toBe(before);
+		expect(before).not.toContain('data-snapshot-fmr');
+		for (const bad of [{ rents: [1, 2, 3] }, { kind: 'zzz' }, { extra: 1 }]) {
+			expect(report(withFmr(bad))).toBe(before);
+		}
+		expect(report({ ...SAMPLE_SNAPSHOT_RECORD, fmr: 'oops' } as unknown as SnapshotRecord)).toBe(
+			before
+		);
+	});
+
+	test('block text carries no judgment, trend or eligibility wording', () => {
+		for (const r of [
+			withFmr({}),
+			withFmr({ kind: 'metro', rents: null }),
+			SAMPLE_SNAPSHOT_RECORD
+		]) {
+			expect(textOf(block(r))).not.toMatch(/\bCMA\b|trend|forecast|eligib|fair rent|market value/i);
+		}
+	});
+
+	test('the report never imports the data layer', () => {
+		const src = readFileSync(new URL('./SnapshotFmrBlock.svelte', import.meta.url), 'utf8');
+		expect(src).not.toContain('#lib/data');
 	});
 });
