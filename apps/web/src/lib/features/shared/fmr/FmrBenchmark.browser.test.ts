@@ -1,6 +1,8 @@
 // FmrBenchmark in real Chromium (26-08, DATA-06/07/08): loading once per visit, the mapping from a
 // core lookup to each UI state, the mode matrix (D-12, D-20), failed and stale loads, and axe. All
 // data comes from in-memory stub loaders, so no test touches the network.
+// The real stylesheet, so axe target-size measures the classes the app ships (min-h-11).
+import '../../../../app.css';
 import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { FmrData, HistoryData, SafmrData } from '@tran/core/markets';

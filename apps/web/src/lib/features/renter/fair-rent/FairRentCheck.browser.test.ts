@@ -2,6 +2,8 @@
 // contract at the component boundary: rendering reads with peek/estimateCost only (0 spends, even
 // with nothing cached), Tier 1 is free when the ZIP's market stats are cached, and each tier's
 // button shows "(1 call)" first and spends exactly one call only when clicked.
+// The real stylesheet, so axe target-size measures the classes the app ships (min-h-11).
+import '../../../../app.css';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';

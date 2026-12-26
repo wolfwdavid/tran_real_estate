@@ -272,7 +272,6 @@
 					aria-expanded={history.open}
 					aria-controls="fmr-history"
 					class={SUMMARY}
-					style="min-height: 2.75rem"
 					onclick={history.onToggle}
 				>
 					{history.open ? FMR_HISTORY_HIDE : FMR_HISTORY_SHOW}

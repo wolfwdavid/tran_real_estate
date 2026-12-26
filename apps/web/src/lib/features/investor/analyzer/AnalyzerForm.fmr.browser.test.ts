@@ -1,6 +1,8 @@
 // The HUD Fair Market Rent block inside the real investor AnalyzerForm (26-10, DATA-06, D-01..D-03).
 // The harness (lib/testing) supplies a stub data runtime, so the keyless and keyed cases both run;
 // the HUD loader is an in-memory stub except in the one case that proves the default is the real one.
+// The real stylesheet, so axe target-size measures the classes the app ships (min-h-11).
+import '../../../../app.css';
 import { describe, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';

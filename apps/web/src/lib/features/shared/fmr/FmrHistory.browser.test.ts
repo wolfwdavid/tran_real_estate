@@ -1,4 +1,6 @@
 // FmrHistory in real Chromium (30-02, DATA-12): the four panel states from injected loaders.
+// The real stylesheet, so axe target-size measures the classes the app ships (min-h-11).
+import '../../../../app.css';
 import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import type { HistoryData } from '@tran/core/markets';
