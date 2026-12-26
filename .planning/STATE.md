@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 ## Current Position
 
 Phase: 30 (fmr-consumers) — EXECUTING
-Plan: 6 of 7
-Status: Executing Phase 30 (plans 30-01 to 30-05 complete)
-Last activity: 2026-12-26 -- Completed 30-05 (HUD block in the Market Snapshot report)
+Plan: 7 of 7
+Status: Executing Phase 30 (plans 30-01 to 30-06 complete)
+Last activity: 2026-12-26 -- Completed 30-06 (save-time HUD block, e2e)
 
 Progress: [██████████] 96%
 
@@ -859,6 +859,8 @@ Recent decisions affecting current work:
 - [Phase 30-04]: buildFmrBlock never mixes kinds across bedroom columns (disagreeing columns give kind unavailable, no figure); sample source uses the metro-only lookup
 - [Phase 30-05]: the report copy says "not a comparative market analysis or a professional valuation" instead of "appraisal", because the banned-terms gate has no allowlist and bans the word; SHORT_LABEL already uses the same wording
 - [Phase 30-05]: SnapshotFmrBlock duplicates the minimal table markup (the report's table snippet is local to SnapshotReport); fmrPrinted is a storage-free copy of fmrViolations, held in step by a drift test
+- [Phase 30-06]: the save-time helper buildFmrForSave lives in fmr-block.ts with injected loaders (testable in node, no #lib/data import); a load failure freezes kind unavailable and never blocks the save
+- [Phase 30-06]: sample source never fetches a HUD file (loadSampleFmr only); history is never loaded at save or print
 
 ### Pending Todos
 
@@ -893,8 +895,8 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 ## Session Continuity
 
 Last session: 2026-12-26T00:55:00.000Z
-Stopped at: Completed 30-05-PLAN.md
-Resume file: .planning/phases/30-fmr-consumers/30-05-PLAN.md
+Stopped at: Completed 30-06-PLAN.md
+Resume file: .planning/phases/30-fmr-consumers/30-06-PLAN.md
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
 ## Deferred Items

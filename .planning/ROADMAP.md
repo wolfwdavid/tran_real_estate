@@ -216,7 +216,7 @@ Plans:
 - [x] 30-05-PLAN.md — HUD block in the Market Snapshot report, seventh section toggle, sample fixture
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 30-06-PLAN.md — Build the block at save time, never at print; save, failure and print e2e
+- [x] 30-06-PLAN.md — Build the block at save time, never at print; save, failure and print e2e
 
 **Wave 7** *(blocked on Wave 6 completion)*
 - [ ] 30-07-PLAN.md — Bundle growth check, full gate, validation map, owner checkpoint
@@ -297,7 +297,7 @@ Plans:
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
 | 28. Investor Depth | v1.4 | 6/6 | Complete    | 2026-12-24 |
 | 29. FMR Data v2 | v1.4 | 5/5 | Complete    | 2026-12-25 |
-| 30. FMR Consumers | v1.4 | 5/7 | In Progress|  |
+| 30. FMR Consumers | v1.4 | 6/7 | In Progress|  |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |
 | 32. Usage Counts | v1.4 | 0/TBD | Not started | - |
 | 33. Release Proof and Closing Records | v1.4 | 0/TBD | Not started | - |
