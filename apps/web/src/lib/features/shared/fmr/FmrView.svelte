@@ -278,7 +278,10 @@
 					{history.open ? FMR_HISTORY_HIDE : FMR_HISTORY_SHOW}
 				</button>
 			</div>
-			{@render history.panel()}
+			<!-- Always in the DOM while the control is, so aria-controls names a real element. -->
+			<div id="fmr-history" hidden={!history.open}>
+				{@render history.panel()}
+			</div>
 		{/if}
 		<details data-fmr-note class="min-w-0">
 			<summary class={SUMMARY}>

@@ -670,7 +670,9 @@ const urlsOf = (urls: string[], file: string) =>
 	urls.filter((u) => new URL(u).pathname.endsWith(`/${DATA_DIR}${file}.json`));
 
 const historyToggle = (page: Page) => page.locator('[data-fmr] [data-fmr-history-toggle]');
+// The wrapper the toggle's aria-controls names (always present); the lazy table reports its state inside it.
 const historyPanel = (page: Page) => page.locator('[data-fmr] #fmr-history');
+const historyState = (page: Page) => historyPanel(page).locator('[data-fmr-history-state]');
 const areaLine = (page: Page) => page.locator('[data-fmr] [data-fmr-area-line]');
 
 /** No judgment or comparison wording anywhere in the block, whatever state it is in. */
@@ -784,7 +786,7 @@ test('past years: nothing before the press, one request on the first open, none 
 	expect(s.history.count).toBe(0);
 
 	await historyToggle(page).click();
-	await expect(historyPanel(page)).toHaveAttribute('data-fmr-history-state', 'table');
+	await expect(historyState(page)).toHaveAttribute('data-fmr-history-state', 'table');
 	await expect(historyToggle(page)).toHaveText(FMR_HISTORY_HIDE);
 	expect(s.history.count).toBe(1);
 
@@ -822,7 +824,7 @@ test('past years for a Small Area line name the HUD area, and every data request
 	await enter(page, addr('30302'), '2');
 	await expect(fmrState(page, 'figure')).toBeVisible();
 	await historyToggle(page).click();
-	await expect(historyPanel(page)).toHaveAttribute('data-fmr-history-state', 'table');
+	await expect(historyState(page)).toHaveAttribute('data-fmr-history-state', 'table');
 	await expect(historyPanel(page).locator('caption')).toContainText(LONG_NAME);
 	await expect(historyPanel(page).locator('[data-fmr-history-gap]')).toHaveCount(0);
 
@@ -865,7 +867,7 @@ test('history.json answering 404: the panel says so with Try again, then the tab
 	await expect(fmrState(page, 'figure')).toBeVisible();
 
 	await historyToggle(page).click();
-	await expect(historyPanel(page)).toHaveAttribute('data-fmr-history-state', 'failed');
+	await expect(historyState(page)).toHaveAttribute('data-fmr-history-state', 'failed');
 	await expect(historyPanel(page).getByRole('button', { name: FMR_RETRY })).toBeVisible();
 	expect(s.history.count).toBe(1);
 	await expectLayout(page, 'investor history failed');
@@ -873,7 +875,7 @@ test('history.json answering 404: the panel says so with Try again, then the tab
 	s.history.status = 200;
 	s.history.body = JSON.stringify(STUB_HISTORY);
 	await historyPanel(page).getByRole('button', { name: FMR_RETRY }).click();
-	await expect(historyPanel(page)).toHaveAttribute('data-fmr-history-state', 'table');
+	await expect(historyState(page)).toHaveAttribute('data-fmr-history-state', 'table');
 	expect(s.history.count).toBe(2);
 	expectBareUrls(s.urls);
 });

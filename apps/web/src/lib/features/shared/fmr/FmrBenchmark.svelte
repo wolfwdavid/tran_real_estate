@@ -29,6 +29,8 @@
 		loadSafmr = loadHudSafmr,
 		loadSample = loadSampleFmr,
 		loadHistory = loadHudHistory,
+		// Dynamic import only (D-19): the table and its copy never ride in the eager bundle.
+		loadHistoryView = () => import('./FmrHistory.svelte'),
 		now = new Date()
 	}: {
 		zip: string | null;
@@ -42,6 +44,8 @@
 		loadSample?: (fiscalYear: number) => Promise<FmrData>;
 		/** Resolves null on failure; called by the lazy history table on the first open only. */
 		loadHistory?: () => Promise<HistoryData | null>;
+		/** The lazy history table chunk; rejects when the chunk cannot be fetched. */
+		loadHistoryView?: () => Promise<{ default: HistoryView }>;
 		now?: Date;
 	} = $props();
 
@@ -122,13 +126,14 @@
 		return null;
 	});
 	let historyOpen = $state(false);
-	let HistoryComp = $state.raw<Component<{
+	type HistoryView = Component<{
 		areaCode: string;
 		areaName: string;
 		fiscalYear: number;
 		column: FmrColumn | null;
 		load: () => Promise<HistoryData | null>;
-	}> | null>(null);
+	}>;
+	let HistoryComp = $state.raw<HistoryView | null>(null);
 	let lastKey = '';
 	$effect(() => {
 		const key = `${zip}|${historyArea?.code ?? ''}`;
@@ -138,8 +143,14 @@
 	});
 	async function toggleHistory() {
 		historyOpen = !historyOpen;
-		// Dynamic import only (D-19): the table and its copy never ride in the eager bundle.
-		if (historyOpen && !HistoryComp) HistoryComp = (await import('./FmrHistory.svelte')).default;
+		if (!historyOpen || HistoryComp) return;
+		try {
+			HistoryComp = (await loadHistoryView()).default;
+		} catch {
+			// The chunk could not be fetched (offline, or a tab left open across a deploy): close
+			// again so the button never reads "Hide past years" over nothing. The next press retries.
+			historyOpen = false;
+		}
 	}
 
 	const view: FmrViewState = $derived.by((): FmrViewState => {
@@ -212,18 +223,16 @@
 </script>
 
 {#snippet historyPanel()}
-	<!-- Kept mounted after the first open (hidden when closed) so reopening never reloads. -->
-	<div hidden={!historyOpen}>
-		{#if HistoryComp && historyArea}
-			<HistoryComp
-				areaCode={historyArea.code}
-				areaName={historyArea.name}
-				fiscalYear={historyArea.fiscalYear}
-				column={historyArea.column}
-				load={loadHistory}
-			/>
-		{/if}
-	</div>
+	<!-- Kept mounted after the first open (FmrView hides it when closed) so reopening never reloads. -->
+	{#if HistoryComp && historyArea}
+		<HistoryComp
+			areaCode={historyArea.code}
+			areaName={historyArea.name}
+			fiscalYear={historyArea.fiscalYear}
+			column={historyArea.column}
+			load={loadHistory}
+		/>
+	{/if}
 {/snippet}
 
 <FmrView

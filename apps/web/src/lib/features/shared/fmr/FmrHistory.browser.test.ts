@@ -48,7 +48,9 @@ describe('FmrHistory', () => {
 			'FY2023'
 		]);
 		expect(rows[0]!.textContent).toContain('$1,217');
-		expect(container.querySelector('#fmr-history')?.getAttribute('role')).toBe('region');
+		expect(container.querySelector('[data-fmr-history-state]')?.getAttribute('role')).toBe(
+			'region'
+		);
 	});
 
 	test('a gap year keeps its row as one Not comparable cell, and the note shows once', async () => {
@@ -99,7 +101,7 @@ describe('FmrHistory', () => {
 		retry.click();
 		await settle(container, 'loading');
 		expect(load).toHaveBeenCalledTimes(2);
-		expect(document.activeElement).toBe(container.querySelector('#fmr-history'));
+		expect(document.activeElement).toBe(container.querySelector('[data-fmr-history-state]'));
 		resolveSecond(HIST);
 		await settle(container, 'table');
 	});

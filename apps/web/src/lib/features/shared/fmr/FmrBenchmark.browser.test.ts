@@ -532,7 +532,10 @@ describe('FmrBenchmark past years (D-08, D-10, D-19)', () => {
 		expect(b.getAttribute('aria-expanded')).toBe('false');
 		expect(b.getAttribute('aria-controls')).toBe('fmr-history');
 		expect(s.loadHistory).not.toHaveBeenCalled();
-		expect(container.querySelector('#fmr-history')).toBeNull();
+		// aria-controls names an element that exists before the first press: closed and empty.
+		const panel = container.querySelector<HTMLElement>('#fmr-history')!;
+		expect(panel.hidden).toBe(true);
+		expect(panel.childElementCount).toBe(0);
 	});
 
 	test('first press loads once and shows the table; hide then show never reloads; focus stays', async () => {
@@ -554,10 +557,43 @@ describe('FmrBenchmark past years (D-08, D-10, D-19)', () => {
 		expect(container.querySelector('caption')!.textContent).toContain('Muskogee');
 		b.click();
 		await vi.waitFor(() => expect(b.getAttribute('aria-expanded')).toBe('false'));
-		expect(container.querySelector('#fmr-history')!.parentElement!.hidden).toBe(true);
+		expect(container.querySelector<HTMLElement>('#fmr-history')!.hidden).toBe(true);
 		b.click();
 		await vi.waitFor(() => expect(b.getAttribute('aria-expanded')).toBe('true'));
 		expect(s.loadHistory).toHaveBeenCalledTimes(1);
+	});
+
+	test('a history chunk that cannot load closes the control again; the next press retries', async () => {
+		const loadHistoryView = vi
+			.fn<() => Promise<typeof import('./FmrHistory.svelte')>>()
+			.mockRejectedValueOnce(new TypeError('Failed to fetch dynamically imported module'))
+			.mockImplementation(() => import('./FmrHistory.svelte'));
+		const s = { ...stubs(), loadHistoryView };
+		const { container } = await render(FmrBenchmark, {
+			zip: '74401',
+			bedrooms: 2,
+			sample: false,
+			...s
+		});
+		await settle(container, 'figure');
+		const b = toggle(container)!;
+		const panel = container.querySelector<HTMLElement>('#fmr-history')!;
+		b.click();
+		await vi.waitFor(() => expect(loadHistoryView).toHaveBeenCalledTimes(1));
+		// Back to closed: never "Hide past years" over an empty panel. An unhandled rejection
+		// here would fail the run.
+		await vi.waitFor(() => expect(b.getAttribute('aria-expanded')).toBe('false'));
+		expect(b.textContent!.trim()).toBe('Show past years');
+		expect(panel.hidden).toBe(true);
+		expect(panel.childElementCount).toBe(0);
+		expect(container.querySelector('#fmr-history')).toBe(panel);
+		expect(s.loadHistory).not.toHaveBeenCalled();
+
+		b.click();
+		await vi.waitFor(() => expect(histState(container)).toBe('table'));
+		expect(loadHistoryView).toHaveBeenCalledTimes(2);
+		expect(b.textContent!.trim()).toBe('Hide past years');
+		expect(panel.hidden).toBe(false);
 	});
 
 	test('a metro fallback shows its own area rows', async () => {
@@ -588,7 +624,7 @@ describe('FmrBenchmark past years (D-08, D-10, D-19)', () => {
 		await vi.waitFor(() => expect(histState(container)).toBe('table'));
 		await rerender({ zip: '74101', bedrooms: 2, sample: false, ...s });
 		await vi.waitFor(() => expect(toggle(container)!.getAttribute('aria-expanded')).toBe('false'));
-		expect(container.querySelector('#fmr-history')!.parentElement!.hidden).toBe(true);
+		expect(container.querySelector<HTMLElement>('#fmr-history')!.hidden).toBe(true);
 	});
 
 	test.each([

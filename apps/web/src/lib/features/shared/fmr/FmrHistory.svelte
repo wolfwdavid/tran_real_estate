@@ -80,7 +80,6 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
 	bind:this={panelEl}
-	id="fmr-history"
 	data-fmr-history-state={panel}
 	aria-busy={panel === 'loading' ? 'true' : undefined}
 	role={panel === 'table' ? 'region' : undefined}
