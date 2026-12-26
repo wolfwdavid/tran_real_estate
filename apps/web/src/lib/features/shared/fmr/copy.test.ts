@@ -14,10 +14,14 @@ const hudParts = {
 	column: 2 as const,
 	amount: '$1,217'
 };
+const safmrParts = { fy: 2027, zip: '74101', column: 2 as const, amount: '$1,300' };
+const areaParts = { area: 'Tulsa, OK HUD Metro FMR Area', column: 2 as const, amount: '$1,217' };
 const everyString = [
 	...strings.map(([, v]) => v),
 	copy.fmrLineHud(hudParts),
 	copy.fmrLineSample(sampleParts),
+	copy.fmrLineSafmr(safmrParts),
+	copy.fmrAreaLine(areaParts),
 	copy.bedsLabel(0),
 	copy.bedsLabel(1),
 	copy.bedsLabel(4)
@@ -28,6 +32,22 @@ describe('fmr copy', () => {
 		expect(copy.fmrLineHud(hudParts)).toBe(
 			'HUD Fair Market Rent, FY2027, Tulsa, OK HUD Metro FMR Area, 2 bedrooms: $1,217 a month including utilities'
 		);
+	});
+
+	test('the Small Area strings are verbatim', () => {
+		expect(copy.fmrLineSafmr(safmrParts)).toBe(
+			'HUD Small Area Fair Market Rent, FY2027, ZIP 74101, 2 bedrooms: $1,300 a month including utilities'
+		);
+		expect(copy.fmrAreaLine(areaParts)).toBe(
+			'HUD area Fair Market Rent, Tulsa, OK HUD Metro FMR Area, 2 bedrooms: $1,217 a month'
+		);
+		expect(copy.FMR_FALLBACK_NOTE).toBe(
+			'HUD publishes no Small Area figure for this ZIP, so the area figure is shown.'
+		);
+		expect(copy.FMR_SMALL_LOADING).toBe('Checking for a ZIP-level figure…');
+		expect(copy.FMR_SMALL_FAILED).toBe('The ZIP-level figure could not be loaded.');
+		expect(copy.FMR_RETRY).toBe('Try again');
+		expect(copy.FMR_SMALL_FAILED).not.toMatch(/not on file/i);
 	});
 
 	test.each([

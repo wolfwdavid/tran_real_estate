@@ -49,3 +49,20 @@ const tail = (p: FmrLineParts) =>
 
 export const fmrLineHud = (p: FmrLineParts): string => `HUD Fair Market Rent, ${tail(p)}`;
 export const fmrLineSample = (p: FmrLineParts): string => `Sample Fair Market Rent, ${tail(p)}`;
+
+// Phase 30 (30-UI-SPEC Part 1): the Small Area line, the metro line beside it, and the new states.
+export const FMR_FALLBACK_NOTE =
+	'HUD publishes no Small Area figure for this ZIP, so the area figure is shown.';
+export const FMR_SMALL_LOADING = 'Checking for a ZIP-level figure…';
+export const FMR_SMALL_FAILED = 'The ZIP-level figure could not be loaded.';
+export const FMR_RETRY = 'Try again';
+
+export type FmrSafmrParts = { fy: number; zip: string; column: FmrColumn; amount: string };
+
+export const fmrLineSafmr = (p: FmrSafmrParts): string =>
+	`HUD Small Area Fair Market Rent, ${fyLabel(p.fy)}, ZIP ${p.zip}, ${bedsLabel(p.column)}: ${p.amount} a month including utilities`;
+
+export type FmrAreaLineParts = { area: string; column: FmrColumn; amount: string };
+
+export const fmrAreaLine = (p: FmrAreaLineParts): string =>
+	`HUD area Fair Market Rent, ${p.area}, ${bedsLabel(p.column)}: ${p.amount} a month`;
