@@ -214,11 +214,14 @@ The area code for history is the metro area's code: from `lookupSmallArea` resul
 | A3 | The initialJs numbers come from a possibly stale `apps/web/build` | Pitfall 6 | Planner must re-measure on a fresh build before using them as baselines |
 | A4 | The "+2,048 B gz max growth" rule for ungated routes is enforced by a test not found by grep (only stated in the task brief); `assert-budget` does not gate these routes | Pitfall 6 | Plan a measurement task rather than rely on an existing gate |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Which route hosts `FairRentCheck`?** `renter/fair-rent` has no built page; hosts are `ListingDetail` and renter pages. Planner should grep routes and measure those. Recommendation: measure every route whose build graph includes `FmrBenchmark` by diffing chunk lists.
+   RESOLVED: plan 30-01 Task 1. `FairRentCheck` is hosted by `renter/listing` via `ListingDetail`; `investor/analyze` hosts the block via `AnalyzerForm.svelte`.
 2. **Snapshot FMR when ZIP spans or is missing**: recommended `kind: 'spans' | 'not-on-file'` with `rents: null`, printed as the D-13 "says so, no figure" line.
+   RESOLVED: plan 30-04 (kinds `spans` and `not-on-file`, rents null).
 3. **Sample snapshot (`fixtures/sample-snapshot.ts`)**: needs a sample `fmr` (source 'sample', invented figures labelled as sample) or omits the key. Recommend including a sample block so the keyless Studio demo shows the feature; labelled per `SAMPLE_SENTENCE` rules.
+   RESOLVED: plan 30-05 (sample `fmr` block in `sample-snapshot.ts`).
 
 ## Environment Availability
 

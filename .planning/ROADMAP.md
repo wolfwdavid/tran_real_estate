@@ -197,7 +197,29 @@ Plans:
   3. User opens up to five fiscal years of FMR as a plain per-year table with gaps shown and no trend or forecast wording
   4. The Market Snapshot report shows an attributed HUD FMR block marked "not a CMA or appraisal", and snapshots saved before v1.4 still open
 
-**Plans**: TBD
+**Plans**: 7 plans
+Plans:
+
+**Wave 1**
+- [ ] 30-01-PLAN.md — Small Area FMR line in the shared block with spans, not-on-file and load-failure states; bundle baseline
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 30-02-PLAN.md — Five-fiscal-year history table behind a lazy control
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 30-03-PLAN.md — Trust page row for the three data files; e2e for exact URLs, lazy timing, failure and retry, axe
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 30-04-PLAN.md — Optional validated `fmr` block on the snapshot record and its pure builder
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 30-05-PLAN.md — HUD block in the Market Snapshot report, seventh section toggle, sample fixture
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 30-06-PLAN.md — Build the block at save time, never at print; save, failure and print e2e
+
+**Wave 7** *(blocked on Wave 6 completion)*
+- [ ] 30-07-PLAN.md — Bundle growth check, full gate, validation map, owner checkpoint
 **UI hint**: yes
 
 ### Phase 31: Calendar Depth
