@@ -2,6 +2,7 @@
 // whole report body rendered from the frozen sample record. svelte/server runs no onMount and no
 // LayerChart plot, so these prove the text, the order and the not-removable parts; the real
 // browser print layout is proven by tests/e2e/snapshot-print.spec.ts.
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import type { SnapshotRecord, SnapshotSectionKey } from '#lib/storage/studio/types.ts';
@@ -9,6 +10,7 @@ import { printBlocks, splitRows } from '#lib/features/shared/markets/ChartDataTa
 import { SAMPLE_SNAPSHOT_RECORD } from '../fixtures/sample-snapshot';
 import BrandBand, { bandColors } from './BrandBand.svelte';
 import SnapshotReport from './SnapshotReport.svelte';
+import * as copy from './report-copy';
 import {
 	dataSourcesSentence,
 	EHO_STATEMENT,
@@ -312,5 +314,51 @@ describe('chart data tables in print', () => {
 			/<section[^>]*data-snap-section="rentTrend"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
 		expect(trend.match(/<table/g)).toHaveLength(1);
 		expect(trend).not.toContain('whitespace-nowrap tabular-nums');
+	});
+});
+
+describe('HUD copy', () => {
+	test('strings match the UI-SPEC, ASCII only, no CMA acronym', () => {
+		expect(copy.SNAPSHOT_FMR_CAPTION(2027)).toBe(
+			'HUD Fair Market Rent, FY2027, by bedroom size, in dollars a month including utilities'
+		);
+		expect(copy.SNAPSHOT_FMR_SAMPLE_CAPTION(2027)).not.toMatch(/HUD/);
+		expect(copy.SNAPSHOT_FMR_ROW_SMALL('74201')).toBe('Small Area, ZIP 74201');
+		expect(copy.SNAPSHOT_FMR_ROW_AREA('X')).toBe('Area, X');
+		expect(copy.SNAPSHOT_FMR_CAVEAT).toContain(
+			'comparative market analysis or a professional valuation'
+		);
+		for (const [k, v] of Object.entries(copy)) {
+			if (!k.startsWith('SNAPSHOT_FMR_')) continue;
+			const s = typeof v === 'function' ? String((v as (a: unknown) => string)(2027)) : String(v);
+			expect(s).not.toMatch(/\bCMA\b/);
+		}
+	});
+
+	test('report-copy.ts source is ASCII only', () => {
+		const src = readFileSync(new URL('./report-copy.ts', import.meta.url), 'utf8');
+		expect([...src].every((c) => c.charCodeAt(0) < 128)).toBe(true);
+	});
+
+	test('dataSourcesSentence adds the HUD clause only for a real figure', () => {
+		const base = dataSourcesSentence(SAMPLE_SNAPSHOT_RECORD);
+		expect(base).not.toContain('HUD');
+		const hud = (
+			kind: 'safmr' | 'unavailable',
+			sections = SAMPLE_SNAPSHOT_RECORD.options.sections
+		) =>
+			({
+				...SAMPLE_SNAPSHOT_RECORD,
+				options: { ...SAMPLE_SNAPSHOT_RECORD.options, sections },
+				fmr: { ...SAMPLE_SNAPSHOT_RECORD.fmr!, source: 'hud', kind }
+			}) as SnapshotRecord;
+		expect(dataSourcesSentence(hud('safmr'))).toContain('HUD Fair Market Rents, FY2027');
+		expect(dataSourcesSentence(hud('unavailable'))).not.toContain('HUD');
+		expect(dataSourcesSentence(hud('safmr', ['keyFigures']))).not.toContain('HUD');
+	});
+
+	test('the sample record carries an invented sample block', () => {
+		expect(SAMPLE_SNAPSHOT_RECORD.fmr?.source).toBe('sample');
+		expect(SAMPLE_SNAPSHOT_RECORD.options.sections).toContain('hudFmr');
 	});
 });

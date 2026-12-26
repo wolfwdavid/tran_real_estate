@@ -178,6 +178,15 @@ export const SAMPLE_SNAPSHOT_RECORD: SnapshotRecord = buildSnapshotRecord({
 		sampleOutput: true
 	},
 	options: { eho: true, tranFooter: true, sections: [...SNAPSHOT_SECTION_KEYS] },
+	// Invented sample metro figures (no HUD data), so the keyless demo shows the block.
+	fmr: {
+		fiscalYear: 2027,
+		zip: SAMPLE_ZIP,
+		source: 'sample',
+		kind: 'metro',
+		rents: null,
+		metro: { areaName: 'Harlow Springs, OK sample area', rents: [900, 1000, 1200, 1500, 1800] }
+	},
 	profile: SAMPLE_AGENT_PROFILE,
 	sample: true
 });

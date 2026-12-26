@@ -22,7 +22,7 @@
 		listingsKind: null
 	});
 
-	/** The six report sections in report order, with the UI-SPEC titles and descriptions. */
+	/** The seven report sections in report order, with the UI-SPEC titles and descriptions. */
 	export const SECTION_ROWS: readonly {
 		key: SnapshotSectionKey;
 		title: string;
@@ -48,6 +48,11 @@
 			key: 'domInventory',
 			title: 'Days on market and inventory table',
 			description: 'How long listings stay up and how many there are.'
+		},
+		{
+			key: 'hudFmr',
+			title: 'HUD Fair Market Rent',
+			description: 'The HUD benchmark for this ZIP, with its source.'
 		},
 		{
 			key: 'marketNotes',

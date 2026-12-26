@@ -246,6 +246,13 @@ describe('builder helpers', () => {
 			['eho', 'listingsKind', 'sections', 'tranFooter', 'zip'].sort()
 		);
 		expect(parseChoices(structuredClone(data))).toEqual({ zip: '00199', include });
+		// A draft saved before hudFmr existed restores with it unticked; a newer one keeps it.
+		const old = { ...data, sections: ['keyFigures', 'marketNotes'] };
+		expect(parseChoices(old)?.include.sections).toEqual(['keyFigures', 'marketNotes']);
+		expect(parseChoices({ ...old, sections: ['keyFigures', 'hudFmr'] })?.include.sections).toEqual([
+			'keyFigures',
+			'hudFmr'
+		]);
 		expect(parseChoices(null)).toBeNull();
 		expect(parseChoices({ zip: '00199' })).toBeNull();
 		expect(

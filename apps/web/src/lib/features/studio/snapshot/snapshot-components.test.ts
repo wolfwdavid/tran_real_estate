@@ -14,7 +14,9 @@ import {
 	type SnapshotMetrics
 } from '@tran/core/studio';
 import { SAMPLE_AGENT_PROFILE } from '#lib/features/shared/agent-profile/index.ts';
-import { SNAPSHOT_SECTION_KEYS } from '#lib/storage/studio/types.ts';
+import { fmrViolations } from '#lib/storage/studio/tables.ts';
+import { SNAPSHOT_SECTION_KEYS, type SnapshotRecord } from '#lib/storage/studio/types.ts';
+import { fmrPrinted } from './report-copy';
 import {
 	SAMPLE_FETCHED_AT,
 	SAMPLE_MARKET_STATS,
@@ -441,15 +443,16 @@ describe('SnapshotSectionToggles (SSR)', () => {
 		const out = html(SnapshotSectionToggles, p);
 		expect(all(out, 'legend')).toEqual(['Report sections', 'Branding and statements']);
 		const labels = labelsOf(out);
-		expect(labels.slice(0, 6)).toEqual([
+		expect(labels.slice(0, 7)).toEqual([
 			'Key figures',
 			'Rent trend chart',
 			'Price-to-rent chart',
 			'Rent by bedroom table',
 			'Days on market and inventory table',
+			'HUD Fair Market Rent',
 			'Market notes'
 		]);
-		expect(labels.slice(6)).toEqual([
+		expect(labels.slice(7)).toEqual([
 			'Active listings summary (1 call)',
 			'Include the Equal Housing Opportunity statement',
 			'Include "Prepared with Tran Real Estate Tools" at the bottom'
@@ -461,6 +464,7 @@ describe('SnapshotSectionToggles (SSR)', () => {
 			'How list prices compare with a year of rent.',
 			"Median rent and how many listings it's based on.",
 			'How long listings stay up and how many there are.',
+			'The HUD benchmark for this ZIP, with its source.',
 			'A few short paragraphs, drafted with AI from these numbers, that you review.',
 			"Counts, price ranges, and medians by bedroom count. No addresses or photos, so the report never advertises another agent's listing.",
 			`Equal Housing Opportunity. ${EHO_SENTENCE}`,
@@ -475,7 +479,7 @@ describe('SnapshotSectionToggles (SSR)', () => {
 			'Always included: the market-information label, your name, brokerage and license details, where the data came from, and the date.'
 		);
 		// Six sections checked, the summary unchecked, both statements checked.
-		expect(checkboxes(out)).toEqual([true, true, true, true, true, true, false, true, true]);
+		expect(checkboxes(out)).toEqual([true, true, true, true, true, true, true, false, true, true]);
 		// The summary's kind chips and load button stay hidden until it is checked.
 		expect(text).not.toContain('Homes for sale');
 		expect(buttonText(out)).toEqual([]);
@@ -493,13 +497,13 @@ describe('SnapshotSectionToggles (SSR)', () => {
 			props({ value: { ...DEFAULT_INCLUDE, sections: ['marketNotes'] } })
 		);
 		expect(textOf(out)).toContain('Choose at least one section with market data.');
-		expect(checkboxes(out).slice(0, 6)).toEqual([false, false, false, false, false, true]);
+		expect(checkboxes(out).slice(0, 7)).toEqual([false, false, false, false, false, false, true]);
 	});
 
 	test('summary included: Homes for sale chip chosen and the outline load button', () => {
 		const p = props({ value: { ...DEFAULT_INCLUDE, listingsKind: 'sale' } });
 		const out = html(SnapshotSectionToggles, p);
-		expect(checkboxes(out)[6]).toBe(true);
+		expect(checkboxes(out)[7]).toBe(true);
 		const chips = [...out.matchAll(/<input[^>]*type="radio"[^>]*>/g)].map((m) => m[0]);
 		expect(chips).toHaveLength(2);
 		expect(/\schecked/.test(chips[0])).toBe(true);
@@ -524,6 +528,8 @@ describe('SnapshotSectionToggles helpers (pure)', () => {
 		expect(validateSections(['marketNotes'])).toBe(SECTIONS_REQUIRED);
 		for (const k of DATA_SECTION_KEYS) expect(validateSections([k, 'marketNotes'])).toBeNull();
 		expect(validateSections([...SNAPSHOT_SECTION_KEYS])).toBeNull();
+		// hudFmr counts as a data section on its own (assumption A1).
+		expect(validateSections(['hudFmr'])).toBeNull();
 		expect(DATA_SECTION_KEYS).toEqual([
 			'keyFigures',
 			'rentTrend',
@@ -555,5 +561,44 @@ describe('SnapshotSectionToggles helpers (pure)', () => {
 				brandAccent: '#f6e3d8'
 			})
 		).toEqual(["Primary color is too low in contrast. Reports will use Tran's terracotta."]);
+	});
+});
+
+describe('fmrPrinted and fmrViolations agree (drift guard)', () => {
+	const ok = {
+		fiscalYear: 2027,
+		zip: '74201',
+		source: 'hud',
+		kind: 'safmr',
+		rents: [900, 1000, 1200, 1500, 1800],
+		metro: { areaName: 'Area', rents: [800, 900, 1100, 1400, 1700] }
+	};
+	const cases: Record<string, unknown> = {
+		valid: ok,
+		'valid metro': { ...ok, kind: 'metro', rents: null },
+		'valid unavailable': { ...ok, kind: 'unavailable', rents: null, metro: null },
+		'wrong kind': { ...ok, kind: 'zzz' },
+		'rents length 3': { ...ok, rents: [1, 2, 3] },
+		'unknown key': { ...ok, extra: 1 },
+		'non-integer fiscalYear': { ...ok, fiscalYear: 2027.5 },
+		'bad source': { ...ok, source: 'x' },
+		'null rents': { ...ok, rents: null },
+		'metro bad rents': { ...ok, metro: { areaName: 'A', rents: [1] } },
+		'metro extra key': { ...ok, metro: { areaName: 'A', rents: ok.rents, z: 1 } },
+		'not an object': 'nope'
+	};
+	for (const [name, fmr] of Object.entries(cases)) {
+		test(name, () => {
+			const rec = { ...SAMPLE_SNAPSHOT_RECORD, fmr } as unknown as SnapshotRecord;
+			expect(fmrPrinted(rec) !== null).toBe(fmrViolations(fmr).length === 0);
+		});
+	}
+
+	test('hudFmr unticked prints nothing', () => {
+		const rec = {
+			...SAMPLE_SNAPSHOT_RECORD,
+			options: { ...SAMPLE_SNAPSHOT_RECORD.options, sections: ['keyFigures'] }
+		} as SnapshotRecord;
+		expect(fmrPrinted(rec)).toBeNull();
 	});
 });
