@@ -9,7 +9,11 @@ import { gzipSync } from 'node:zlib';
 import { initialJs } from '../../../scripts/assert-budget.mjs';
 
 const DIRS = ['apps/web/build', 'apps/web/build-configured'];
-const PAGES = ['investor/analyze/index.html', 'investor/portfolio/index.html'];
+// PAGES env (comma-separated) overrides the Phase 28 default, so later phases can reuse this.
+const PAGES = process.env.PAGES?.split(',') ?? [
+	'investor/analyze/index.html',
+	'investor/portfolio/index.html'
+];
 
 const attr = (tag, name) => new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(tag)?.[1];
 const decode = (s) => s.replace(/&amp;/g, '&');
