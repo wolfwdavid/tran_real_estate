@@ -80,7 +80,7 @@
 	import { createStudioAutosave } from '#lib/storage/studio/autosave.svelte.ts';
 	import type { SnapshotNarrative, SnapshotRecord } from '#lib/storage/studio/types.ts';
 	import { numberPostCheck, numberWordsPostCheck } from '../post-checks';
-	import { buildSnapshotRecord } from './build-record';
+	import { buildSnapshotRecord, fmrForSave, type FmrSaveArgs } from './build-record';
 	import {
 		builderGateState,
 		choicesData,
@@ -332,15 +332,17 @@
 	}
 
 	// Lazy so neither the builder nor the data loaders land in the initial chunk (D-19).
-	async function fmrBlock(zip: LoadedZip, now: Date) {
+	// A rejected import here is caught by fmrForSave, so it never blocks the save.
+	async function fmrBlock(a: FmrSaveArgs) {
 		const [{ buildFmrForSave }, data] = await Promise.all([
 			import('./fmr-block.ts'),
 			import('#lib/data/index.ts')
 		]);
-		return buildFmrForSave(
-			{ zip: zip.zip, sample: zip.source === 'sample', now },
-			{ fmr: data.loadHudFmr, safmr: data.loadHudSafmr, sample: data.loadSampleFmr }
-		);
+		return buildFmrForSave(a, {
+			fmr: data.loadHudFmr,
+			safmr: data.loadHudSafmr,
+			sample: data.loadSampleFmr
+		});
 	}
 
 	async function save(): Promise<void> {
@@ -377,7 +379,9 @@
 		try {
 			const id = crypto.randomUUID();
 			const now = new Date();
-			const fmr = include.sections.includes('hudFmr') ? await fmrBlock(loaded, now) : null;
+			const fmr = include.sections.includes('hudFmr')
+				? await fmrForSave({ zip: loaded.zip, sample: loaded.source === 'sample', now }, fmrBlock)
+				: null;
 			const record = buildSnapshotRecord({
 				id,
 				now: now.toISOString(),

@@ -8,6 +8,7 @@
 // effective brand colors. Never a raw response, a listing field or the logo bytes (`hasLogo` only).
 import type { ProfileInput } from '@tran/core/agent/types';
 import type { MarketStats } from '@tran/core/listings';
+import { federalFiscalYear } from '@tran/core/markets';
 import { buildSnapshotMetrics, type AggregatedSample } from '@tran/core/studio';
 import {
 	effectiveBrandColors,
@@ -86,6 +87,36 @@ function copyFmr(f: SnapshotFmr): SnapshotFmr {
 		rents: f.rents ? [...f.rents] : null,
 		metro: f.metro ? { areaName: f.metro.areaName, rents: [...f.metro.rents] } : null
 	};
+}
+
+/** What the save-time HUD block is built for. */
+export interface FmrSaveArgs {
+	zip: string;
+	sample: boolean;
+	now: Date;
+}
+
+/**
+ * The HUD block for a save. `build` lazy-loads fmr-block.ts and the data port; when that import
+ * fails (a tab left open across a deploy, a dropped connection) the block says unavailable, built
+ * here without the missing chunk, so the snapshot still saves.
+ */
+export async function fmrForSave(
+	a: FmrSaveArgs,
+	build: (a: FmrSaveArgs) => Promise<SnapshotFmr>
+): Promise<SnapshotFmr> {
+	try {
+		return await build(a);
+	} catch {
+		return {
+			fiscalYear: federalFiscalYear(a.now),
+			zip: a.zip,
+			source: a.sample ? 'sample' : 'hud',
+			kind: 'unavailable',
+			rents: null,
+			metro: null
+		};
+	}
 }
 
 export function buildSnapshotRecord(args: BuildSnapshotArgs): SnapshotRecord {

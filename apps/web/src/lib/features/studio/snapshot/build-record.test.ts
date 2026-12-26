@@ -29,7 +29,7 @@ import {
 	SAMPLE_MARKET_STATS,
 	SAMPLE_SNAPSHOT_RECORD
 } from '../fixtures/sample-snapshot';
-import { buildSnapshotRecord, type BuildSnapshotArgs } from './build-record';
+import { buildSnapshotRecord, fmrForSave, type BuildSnapshotArgs } from './build-record';
 import type { SnapshotFmr } from '#lib/storage/studio/types.ts';
 
 const ID = '3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b';
@@ -252,5 +252,44 @@ describe('buildSnapshotRecord fmr block', () => {
 	it('without fmr (or with null) the key is absent', () => {
 		expect('fmr' in buildSnapshotRecord(args())).toBe(false);
 		expect('fmr' in buildSnapshotRecord(args({ fmr: null }))).toBe(false);
+	});
+});
+
+describe('fmrForSave', () => {
+	const A = { zip: '74201', sample: false, now: new Date('2026-12-25T12:00:00.000Z') };
+	const BUILT: SnapshotFmr = {
+		fiscalYear: 2027,
+		zip: '74201',
+		source: 'hud',
+		kind: 'metro',
+		rents: null,
+		metro: { areaName: 'Alpha Metro, ZZ', rents: [800, 900, 1100, 1400, 1600] }
+	};
+
+	it('returns what the lazy builder returns, called with the same arguments', async () => {
+		const build = vi.fn(async () => BUILT);
+		expect(await fmrForSave(A, build)).toBe(BUILT);
+		expect(build).toHaveBeenCalledExactlyOnceWith(A);
+	});
+
+	it('a failed chunk import gives an unavailable block, so the record still builds', async () => {
+		const fmr = await fmrForSave(A, () =>
+			Promise.reject(new TypeError('Failed to fetch dynamically imported module'))
+		);
+		expect(fmr).toEqual({
+			fiscalYear: 2027,
+			zip: '74201',
+			source: 'hud',
+			kind: 'unavailable',
+			rents: null,
+			metro: null
+		});
+		expect(snapshotViolations(buildSnapshotRecord(args({ fmr })))).toEqual([]);
+	});
+
+	it('the unavailable block keeps the sample source for sample data', async () => {
+		const fmr = await fmrForSave({ ...A, sample: true }, () => Promise.reject(new Error('x')));
+		expect(fmr.source).toBe('sample');
+		expect(fmr.kind).toBe('unavailable');
 	});
 });
