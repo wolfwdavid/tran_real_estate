@@ -210,7 +210,7 @@ Plans:
 - [x] 30-03-PLAN.md — Trust page row for the three data files; e2e for exact URLs, lazy timing, failure and retry, axe
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 30-04-PLAN.md — Optional validated `fmr` block on the snapshot record and its pure builder
+- [x] 30-04-PLAN.md — Optional validated `fmr` block on the snapshot record and its pure builder
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 30-05-PLAN.md — HUD block in the Market Snapshot report, seventh section toggle, sample fixture
@@ -297,7 +297,7 @@ Plans:
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
 | 28. Investor Depth | v1.4 | 6/6 | Complete    | 2026-12-24 |
 | 29. FMR Data v2 | v1.4 | 5/5 | Complete    | 2026-12-25 |
-| 30. FMR Consumers | v1.4 | 3/7 | In Progress|  |
+| 30. FMR Consumers | v1.4 | 4/7 | In Progress|  |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |
 | 32. Usage Counts | v1.4 | 0/TBD | Not started | - |
 | 33. Release Proof and Closing Records | v1.4 | 0/TBD | Not started | - |

@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-12-19)
 ## Current Position
 
 Phase: 30 (fmr-consumers) — EXECUTING
-Plan: 4 of 7
-Status: Executing Phase 30 (plans 30-01, 30-02, 30-03 complete)
-Last activity: 2026-12-26 -- Completed 30-03 (e2e for the three HUD files, trust page row)
+Plan: 5 of 7
+Status: Executing Phase 30 (plans 30-01, 30-02, 30-03, 30-04 complete)
+Last activity: 2026-12-26 -- Completed 30-04 (optional frozen fmr block on the snapshot record)
 
 Progress: [██████████] 96%
 
@@ -855,6 +855,8 @@ Recent decisions affecting current work:
 - [Phase 30-02]: history-copy.ts holds every history string except Show/Hide (copy.ts); only FmrHistory.svelte imports it, FmrHistory is reached only by dynamic import
 - [Phase 30-03]: the trust page row HUD_FILE_ROW names fmr.json, safmr.json and history.json and when each loads; the three-file e2e asserts bare URLs (empty query and hash, no ZIP or area) and registers data stubs per file
 - [Phase 30-03]: the FMR block root is a single minmax(0,1fr) column and the history scroll region is positioned, so the past-years table scrolls inside itself instead of widening the page at 320 px
+- [Phase 30-04]: the snapshot record's optional fmr key is validated by fmrViolations (exported for plan 05) and never reaches buildSnapshotMetrics or a prompt; boundaries test scans the studio prompt modules
+- [Phase 30-04]: buildFmrBlock never mixes kinds across bedroom columns (disagreeing columns give kind unavailable, no figure); sample source uses the metro-only lookup
 
 ### Pending Todos
 
@@ -889,8 +891,8 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 ## Session Continuity
 
 Last session: 2026-12-26T00:55:00.000Z
-Stopped at: Completed 30-03-PLAN.md
-Resume file: .planning/phases/30-fmr-consumers/30-03-PLAN.md
+Stopped at: Completed 30-04-PLAN.md
+Resume file: .planning/phases/30-fmr-consumers/30-04-PLAN.md
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
 ## Deferred Items
