@@ -144,6 +144,8 @@ describe('destinations table vs CSP', () => {
 	test('the same-origin HUD file row says nothing goes to HUD and stays out of the CSP comparison', () => {
 		expect(HUD_FILE_ROW.sent).toMatch(/nothing is sent to HUD/i);
 		expect(HUD_FILE_ROW.seeIt).toContain('fmr.json');
+		expect(HUD_FILE_ROW.seeIt).toContain('safmr.json');
+		expect(HUD_FILE_ROW.seeIt).toContain('history.json');
 		expect(DESTINATIONS).not.toContain(HUD_FILE_ROW);
 	});
 

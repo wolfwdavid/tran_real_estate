@@ -117,11 +117,12 @@ export const DESTINATIONS: readonly Destination[] = [
 
 /** Same-origin request: not a CSP host, so it stays out of DESTINATIONS (which is compared with the CSP). */
 export const HUD_FILE_ROW: Destination = {
-	host: 'This site (data/hud-fmr/fmr.json)',
+	host: 'This site (data/hud-fmr/fmr.json, safmr.json, history.json)',
 	who: 'HUD Fair Market Rent benchmark file',
 	sent: 'Nothing about you. The browser fetches a data file from this site itself, and nothing is sent to HUD.',
-	when: 'You enter a ZIP code and a bedroom count on a tool that shows the HUD benchmark line.',
-	seeIt: 'Filter the Network tab by "fmr.json".'
+	when: "fmr.json loads when you enter a ZIP code on a tool that shows the HUD benchmark line. safmr.json loads automatically when that ZIP's area publishes ZIP-level figures. history.json loads only when you open past years.",
+	seeIt:
+		'Filter the Network tab by "fmr.json", "safmr.json" or "history.json". None of the requests carries a ZIP code, area or state.'
 };
 
 /**
