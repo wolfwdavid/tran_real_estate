@@ -66,3 +66,8 @@ export type FmrAreaLineParts = { area: string; column: FmrColumn; amount: string
 
 export const fmrAreaLine = (p: FmrAreaLineParts): string =>
 	`HUD area Fair Market Rent, ${p.area}, ${bedsLabel(p.column)}: ${p.amount} a month`;
+
+// Phase 30 (30-UI-SPEC Part 2): the history control label. The rest of the history copy lives in
+// history-copy.ts so it ships only with the lazy FmrHistory chunk.
+export const FMR_HISTORY_SHOW = 'Show past years';
+export const FMR_HISTORY_HIDE = 'Hide past years';

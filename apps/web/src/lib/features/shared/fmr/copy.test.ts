@@ -105,6 +105,11 @@ describe('fmr copy', () => {
 		expect(copy.FMR_NOTE_SUMMARY_SR).toBe('about the Fair Market Rent benchmark');
 	});
 
+	test('the history control labels are verbatim and live in copy.ts', () => {
+		expect(copy.FMR_HISTORY_SHOW).toBe('Show past years');
+		expect(copy.FMR_HISTORY_HIDE).toBe('Hide past years');
+	});
+
 	test('there is a non-trivial number of strings under test', () => {
 		expect(strings.length).toBeGreaterThanOrEqual(20);
 	});
