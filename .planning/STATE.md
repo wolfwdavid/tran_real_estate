@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
-stopped_at: Phase 30 plan 30-07 paused at the owner checkpoint (gate green at 9ab78bb6)
+stopped_at: Phase 30 complete (owner approved 2026-12-26; local only, not pushed)
 last_updated: "2026-12-26T00:31:38.150Z"
-last_activity: 2026-12-26 -- Phase 30 gate green, awaiting owner UAT
+last_activity: 2026-12-26 -- Phase 30 complete
 progress:
   total_phases: 7
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 32
-  completed_plans: 25
-  percent: 43
+  completed_plans: 26
+  percent: 57
 ---
 
 # Project State
@@ -21,22 +21,22 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-19)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 30 — fmr-consumers
+**Current focus:** Phase 31 — calendar-depth
 
 ## Current Position
 
-Phase: 30 (fmr-consumers) — EXECUTING
+Phase: 30 (fmr-consumers) — COMPLETE
 Plan: 7 of 7
-Status: Phase 30 awaiting owner UAT (30-07 Task 3; 30-01 to 30-06 complete, gate green at 9ab78bb6)
-Last activity: 2026-12-26 -- 30-07 Tasks 1-2 done; two owner checks and three owner decisions open (see 30-VALIDATION.md, 30-BUDGET-BASELINE.md)
+Status: Phase 30 complete and verified (human_needed: two owner checks carried to Phase 33); 45 local commits not pushed
+Last activity: 2026-12-26 -- owner approved Phase 30 (bundle growth accepted, caveat wording kept); next is Phase 31
 
-Progress: [██████████] 96%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 94
+- Total plans completed: 95
 - Average duration: -
 - Total execution time: 0.0 hours
 
@@ -55,6 +55,7 @@ Progress: [██████████] 96%
 | 27 | 14 | - | - |
 | 28 | 6 | - | - |
 | 29 | 5 | - | - |
+| 30 | 7 | - | - |
 
 **Recent Trend:**
 
@@ -861,6 +862,7 @@ Recent decisions affecting current work:
 - [Phase 30-05]: SnapshotFmrBlock duplicates the minimal table markup (the report's table snippet is local to SnapshotReport); fmrPrinted is a storage-free copy of fmrViolations, held in step by a drift test
 - [Phase 30-06]: the save-time helper buildFmrForSave lives in fmr-block.ts with injected loaders (testable in node, no #lib/data import); a load failure freezes kind unavailable and never blocks the save
 - [Phase 30-06]: sample source never fetches a HUD file (loadSampleFmr only); history is never loaded at save or print
+- [Phase 30-07]: owner accepted initial-JS growth above the 2,048 B planning ceiling on investor/analyze, renter/listing and print/snapshot (AR-30-02) and kept the "professional valuation" caveat wording; on-demand loaders are exported from the data port as lazy wrappers
 
 ### Pending Todos
 
@@ -895,8 +897,8 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 ## Session Continuity
 
 Last session: 2026-12-26T00:55:00.000Z
-Stopped at: Completed 30-06-PLAN.md
-Resume file: .planning/phases/30-fmr-consumers/30-06-PLAN.md
+Stopped at: Phase 30 complete
+Resume file: None
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
 ## Deferred Items

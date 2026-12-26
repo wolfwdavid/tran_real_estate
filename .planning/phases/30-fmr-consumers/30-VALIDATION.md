@@ -93,7 +93,7 @@ Found and fixed by this gate before the green run: 10 stale unit/browser tests o
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
 | Printed Market Snapshot shows the HUD block legibly on paper/PDF | AGT-12 | Print rendering differs per browser; e2e covers the DOM only | Open a saved snapshot, print to PDF in Chrome, confirm the block, attribution and caveat are on the page. **Owner approved the phase 2026-12-26 without reporting this check; not performed, carried to the Phase 33 owner UAT.** |
-| Real HUD data path (non-sample Small Area file) | DATA-10, DATA-11 | The committed sample data returns "not on file" for every ZIP; real workbooks live outside the repo | After a data refresh per `docs/HUD-FMR-REFRESH.md`, look up one ZIP with a Small Area figure and one that spans areas. **Owner approved the phase 2026-12-26 without reporting this check; not performed, carried to the Phase 33 owner UAT.** |
+| Real HUD data path (non-sample Small Area file) | DATA-10, DATA-11 | Automated tests use stub files; the committed FY2027 files are only read by a person in the browser | After a data refresh per `docs/HUD-FMR-REFRESH.md`, look up one ZIP with a Small Area figure and one that spans areas. **Owner approved the phase 2026-12-26 without reporting this check; not performed, carried to the Phase 33 owner UAT.** |
 
 ---
 

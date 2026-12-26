@@ -259,7 +259,7 @@ Plans:
 
   1. A dry run of the extension release gate passes, and the failure case for a non-tip commit is shown to fail
   2. A real `ext-v0.1.1` tag with a changelog entry produces the release **[OWNER: approves the push and the tag; the tag is public and not undoable]**
-  3. Each of the nine deferred owner rows (22/2, 23/1, 23/2, 23/6, 23/8, 24/9, 25/15, 26/7, 26/16) has a step-by-step recipe, and every one stays deferred until the owner sets its status **[OWNER: device and account checks]**
+  3. Each of the nine deferred owner rows (22/2, 23/1, 23/2, 23/6, 23/8, 24/9, 25/15, 26/7, 26/16) has a step-by-step recipe, and every one stays deferred until the owner sets its status; the two Phase 30 manual checks (HUD block print to PDF, real-data Small Area lookup; `30-VALIDATION.md`) are walked in the same pass **[OWNER: device and account checks]**
   4. `docs/LAUNCH-AUDIT.md` is regenerated at the deployed commit
 
 **Plans**: TBD

@@ -18,13 +18,13 @@ Owner decisions at scoping (2026-12-19): monetization deferred; reminders on the
 
 - [ ] **AGT-10**: Agent can add one reminder per event to the follow-up calendar export, with a chosen lead time shown in the preview; exports without a reminder stay byte-identical and re-import updates events instead of duplicating them
 - [ ] **AGT-11**: A visitor with no keys or data can try the calendar export from sample data, and sample tasks never enter a real export
-- [ ] **AGT-12**: The Market Snapshot report shows the HUD Fair Market Rent benchmark as a separate attributed block marked "not a comparative market analysis or a professional valuation"; snapshots saved before v1.4 still open
+- [x] **AGT-12**: The Market Snapshot report shows the HUD Fair Market Rent benchmark as a separate attributed block marked "not a comparative market analysis or a professional valuation"; snapshots saved before v1.4 still open
 
 ### Data
 
-- [ ] **DATA-10**: User sees the Small Area Fair Market Rent for the listing's ZIP where HUD publishes one, as a separate caveated line, falling back to the area figure
-- [ ] **DATA-11**: When a ZIP spans several areas or is not on file, the app says so and never guesses
-- [ ] **DATA-12**: User can open Fair Market Rent history for up to five fiscal years as a plain per-year table with gaps shown, with no trend or forecast wording
+- [x] **DATA-10**: User sees the Small Area Fair Market Rent for the listing's ZIP where HUD publishes one, as a separate caveated line, falling back to the area figure
+- [x] **DATA-11**: When a ZIP spans several areas or is not on file, the app says so and never guesses
+- [x] **DATA-12**: User can open Fair Market Rent history for up to five fiscal years as a plain per-year table with gaps shown, with no trend or forecast wording
 - [x] **DATA-13**: The new figures load from static same-origin whole files, fetched only when needed, with no ZIP or area in any URL
 - [x] **DATA-14**: A check fails the build when a bundled data file is over its size limit or stale, and the yearly refresh is one documented command
 - [x] **DATA-15**: The existing FMR file's download size is lower than the v1.3 baseline (157 KB gzip), with the measured figure recorded
@@ -89,10 +89,10 @@ Which phases cover which requirements. Roadmap created 2026-12-19.
 | INV-18 | Phase 28 | Complete |
 | AGT-10 | Phase 31 | Pending |
 | AGT-11 | Phase 31 | Pending |
-| AGT-12 | Phase 30 | Pending |
-| DATA-10 | Phase 30 | Pending |
-| DATA-11 | Phase 30 | Pending |
-| DATA-12 | Phase 30 | Pending |
+| AGT-12 | Phase 30 | Complete |
+| DATA-10 | Phase 30 | Complete |
+| DATA-11 | Phase 30 | Complete |
+| DATA-12 | Phase 30 | Complete |
 | DATA-13 | Phase 29 | Complete |
 | DATA-14 | Phase 29 | Complete |
 | DATA-15 | Phase 29 | Complete |
