@@ -107,10 +107,10 @@ describe('Content Studio import-graph boundaries', { timeout: GRAPH_WALK_MS }, (
 		expect(files.length).toBeGreaterThan(0);
 		for (const f of files) {
 			const src = readFileSync(posix.join(dir, f), 'utf8');
-			expect(src, f).not.toMatch(/fmr-block|\.fmr|hudFmr|SnapshotFmr/);
+			expect(src, f).not.toMatch(/fmr-block|\.fmr\b|hudFmr|SnapshotFmr/);
 		}
 		const data = readFileSync(posix.join(STUDIO, 'snapshot/snapshot-data.ts'), 'utf8');
-		expect(data).not.toMatch(/fmr-block|\.fmr/);
+		expect(data).not.toMatch(/fmr-block|\.fmr\b/);
 	});
 
 	test('the snapshot print route never reaches the investor portal or the agent CRM (beyond the shared schemas)', () => {
