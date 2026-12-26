@@ -47,11 +47,11 @@ Task IDs are filled in by the planner; rows below are the requirement-level cont
 | 29 (core) | 29 | n/a | DATA-11 | — | Small Area file from another fiscal year never yields a figure | unit | `packages/core/src/markets/fmr.test.ts` | ✅ verify | ✅ green |
 | 30-02-T1,T2, 30-03-T2 | 02, 03 | 2, 3 | DATA-12 | TBD | `history.json` fetched 0 times before the control is opened, once after, once after reopening; up to five year rows, gap rows shown; caption names the area | component + e2e | `FmrHistory.browser.test.ts`, `hud-fmr.spec.ts` | ❌ W0 | ✅ green |
 | 30-02-T1 | 02 | 2 | DATA-12 | — | No trend or forecast wording in new copy | unit | `copy.test.ts`, `pnpm banned` | ✅ extend | ✅ green |
-| 30-05-T1,T2 | 05 | 5 | AGT-12 | — | Seventh report section on by default; unticking removes the block; HUD attribution and the "not a comparative market analysis or a professional valuation" caveat (the banned-terms gate rejects "appraisal"; owner to confirm) present | component | `snapshot-components.test.ts`, `snapshot-report.test.ts` | ✅ extend | ✅ green |
+| 30-05-T1,T2 | 05 | 5 | AGT-12 | — | Seventh report section on by default; unticking removes the block; HUD attribution and the "not a comparative market analysis or a professional valuation" caveat (the banned-terms gate rejects "appraisal"; wording kept by the owner 2026-12-26) present | component | `snapshot-components.test.ts`, `snapshot-report.test.ts` | ✅ extend | ✅ green |
 | 30-04-T1,T2 | 04 | 4 | AGT-12 | TBD | A record saved before v1.4 (no `fmr`, no `hudFmr`) renders and opens; `snapshotViolations` accepts `fmr` and still rejects unknown keys; `addSnapshot` round trip | unit | `build-record.test.ts`, snapshots repo tests | ✅ extend | ✅ green |
 | 30-06-T2 | 06 | 6 | AGT-12 | — | Save still succeeds when the FMR files fail, and prints no figure | e2e | `snapshot-builder.spec.ts`, `snapshot-print.spec.ts` | ✅ extend | ✅ green |
 | 30-04-T2 | 04 | 4 | AGT-12 | TBD | `fmr` never reaches the AI prompt facts | unit | studio prompt tests, `boundaries.test.ts` | ✅ extend | ✅ green |
-| 30-01-T1, 30-07-T1 | 01, 07 | 1, 7 | all | — | Initial JS growth at most 2,048 B gz on each touched ungated route; gated routes (incl. `trust/`) still pass | script | before/after `initialJs` measurement, `pnpm budget:assert` | ✅ | ⚠️ gated routes green; investor/analyze +3,251, renter/listing +3,215 and print/snapshot +3,177 exceed 2,048 (owner decision, see 30-BUDGET-BASELINE.md) |
+| 30-01-T1, 30-07-T1 | 01, 07 | 1, 7 | all | — | Initial JS growth at most 2,048 B gz on each touched ungated route; gated routes (incl. `trust/`) still pass | script | before/after `initialJs` measurement, `pnpm budget:assert` | ✅ | ⚠️ gated routes green; investor/analyze +3,251, renter/listing +3,215 and print/snapshot +3,177 exceed 2,048 (accepted by the owner, AR-30-02) |
 | 30-03-T2, 30-06-T2 | 03, 06 | 3, 6 | all | — | axe clean at 375 and 1280; no horizontal scroll at 320 | e2e | `hud-fmr.spec.ts` | ✅ extend | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
@@ -92,8 +92,8 @@ Found and fixed by this gate before the green run: 10 stale unit/browser tests o
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Printed Market Snapshot shows the HUD block legibly on paper/PDF | AGT-12 | Print rendering differs per browser; e2e covers the DOM only | Open a saved snapshot, print to PDF in Chrome, confirm the block, attribution and caveat are on the page. **Awaiting the owner.** |
-| Real HUD data path (non-sample Small Area file) | DATA-10, DATA-11 | The committed sample data returns "not on file" for every ZIP; real workbooks live outside the repo | After a data refresh per `docs/HUD-FMR-REFRESH.md`, look up one ZIP with a Small Area figure and one that spans areas. **Awaiting the owner.** |
+| Printed Market Snapshot shows the HUD block legibly on paper/PDF | AGT-12 | Print rendering differs per browser; e2e covers the DOM only | Open a saved snapshot, print to PDF in Chrome, confirm the block, attribution and caveat are on the page. **Owner approved the phase 2026-12-26 without reporting this check; not performed, carried to the Phase 33 owner UAT.** |
+| Real HUD data path (non-sample Small Area file) | DATA-10, DATA-11 | The committed sample data returns "not on file" for every ZIP; real workbooks live outside the repo | After a data refresh per `docs/HUD-FMR-REFRESH.md`, look up one ZIP with a Small Area figure and one that spans areas. **Owner approved the phase 2026-12-26 without reporting this check; not performed, carried to the Phase 33 owner UAT.** |
 
 ---
 

@@ -77,7 +77,7 @@ Owner decisions: monetization deferred; reminders on the agent export only; usag
 - [x] **Phase 27: Gates and Records Foundation** - Fail-closed budget oracle, evidence-required UAT ledger, README route pin, debt records, Dependabot decisions (completed 2026-12-21)
 - [x] **Phase 28: Investor Depth** - Rate-by-rent sensitivity grid and dated portfolio print summary (completed 2026-12-21)
 - [x] **Phase 29: FMR Data v2** - Lazy whole-file SAFMR and history data, size and staleness gate, smaller FMR file, one-command refresh (completed 2026-12-25)
-- [ ] **Phase 30: FMR Consumers** - SAFMR line, five-year history table, Market Snapshot FMR block
+- [x] **Phase 30: FMR Consumers** - SAFMR line, five-year history table, Market Snapshot FMR block (completed 2026-12-26)
 - [ ] **Phase 31: Calendar Depth** - Agent export reminders and a keyless sample-data calendar try-out
 - [ ] **Phase 32: Usage Counts** - Umami Cloud pageviews and named events, consent-respecting, disclosed, never from tests
 - [ ] **Phase 33: Release Proof and Closing Records** - ext-v0.1.1 release gate proof, owner UAT recipes, regenerated launch audit
@@ -195,7 +195,7 @@ Plans:
   1. User sees the Small Area FMR for a listing's ZIP as a separate caveated line, falling back to the area figure where HUD publishes none
   2. For a ZIP that spans several areas or is not on file, the app says so and shows no guessed figure
   3. User opens up to five fiscal years of FMR as a plain per-year table with gaps shown and no trend or forecast wording
-  4. The Market Snapshot report shows an attributed HUD FMR block marked "not a CMA or appraisal", and snapshots saved before v1.4 still open
+  4. The Market Snapshot report shows an attributed HUD FMR block marked "not a comparative market analysis or a professional valuation", and snapshots saved before v1.4 still open
 
 **Plans**: 7 plans
 Plans:
@@ -219,7 +219,7 @@ Plans:
 - [x] 30-06-PLAN.md — Build the block at save time, never at print; save, failure and print e2e
 
 **Wave 7** *(blocked on Wave 6 completion)*
-- [ ] 30-07-PLAN.md — Bundle growth check, full gate, validation map, owner checkpoint
+- [x] 30-07-PLAN.md — Bundle growth check, full gate, validation map, owner checkpoint
 **UI hint**: yes
 
 ### Phase 31: Calendar Depth
@@ -297,7 +297,7 @@ Plans:
 | 27. Gates and Records Foundation | v1.4 | 14/14 | Complete    | 2026-12-21 |
 | 28. Investor Depth | v1.4 | 6/6 | Complete    | 2026-12-24 |
 | 29. FMR Data v2 | v1.4 | 5/5 | Complete    | 2026-12-25 |
-| 30. FMR Consumers | v1.4 | 6/7 | In Progress|  |
+| 30. FMR Consumers | v1.4 | 7/7 | Complete   | 2026-12-26 |
 | 31. Calendar Depth | v1.4 | 0/TBD | Not started | - |
 | 32. Usage Counts | v1.4 | 0/TBD | Not started | - |
 | 33. Release Proof and Closing Records | v1.4 | 0/TBD | Not started | - |

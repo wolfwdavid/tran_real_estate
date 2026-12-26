@@ -18,7 +18,7 @@ Owner decisions at scoping (2026-12-19): monetization deferred; reminders on the
 
 - [ ] **AGT-10**: Agent can add one reminder per event to the follow-up calendar export, with a chosen lead time shown in the preview; exports without a reminder stay byte-identical and re-import updates events instead of duplicating them
 - [ ] **AGT-11**: A visitor with no keys or data can try the calendar export from sample data, and sample tasks never enter a real export
-- [ ] **AGT-12**: The Market Snapshot report shows the HUD Fair Market Rent benchmark as a separate attributed block marked "not a CMA or appraisal"; snapshots saved before v1.4 still open
+- [ ] **AGT-12**: The Market Snapshot report shows the HUD Fair Market Rent benchmark as a separate attributed block marked "not a comparative market analysis or a professional valuation"; snapshots saved before v1.4 still open
 
 ### Data
 
