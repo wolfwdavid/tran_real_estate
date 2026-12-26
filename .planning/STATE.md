@@ -4,8 +4,8 @@ milestone: v1.4
 milestone_name: Debt Closure and Depth
 status: executing
 stopped_at: Phase 30 UI-SPEC approved
-last_updated: "2026-12-26T00:10:14.743Z"
-last_activity: 2026-12-26 -- Phase 30 planning complete
+last_updated: "2026-12-26T00:31:38.150Z"
+last_activity: 2026-12-26 -- Phase 30 execution started
 progress:
   total_phases: 7
   completed_phases: 3
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-19)
 
 **Core value:** A visitor in any of the three portals can go from "what I'm looking for" to an actionable result (matching listings, an analyzed deal, or a ready-to-send message) in minutes instead of hours, using only legitimate data sources.
-**Current focus:** Phase 30 — fmr consumers
+**Current focus:** Phase 30 — fmr-consumers
 
 ## Current Position
 
-Phase: 30
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-26 -- Phase 30 planning complete
+Phase: 30 (fmr-consumers) — EXECUTING
+Plan: 2 of 7
+Status: Executing Phase 30 (plan 30-01 complete)
+Last activity: 2026-12-26 -- Completed 30-01 (Small Area line in the shared FMR block)
 
 Progress: [██████████] 96%
 
@@ -847,6 +847,9 @@ Recent decisions affecting current work:
 - [Phase 29-02]: Generator uses --out-dir; roll reads old files from --out-dir; bootstrap ignores them
 - [Phase ?]: 29-03: safmr of a different fiscal year than fmr is ignored entirely; falls to metro-fmr-only or not-on-file
 - [Phase ?]: 29-04: loaders share decodeDeltas from load.ts; new loaders resolve null on any failure; real v2 files generated (fmr 88,383 / safmr 171,133 / history 102,994 gzip)
+- [Phase 30-01]: safmr.json is fetched only for a real-source plan whose area needsSafmr; spans and unknown ZIPs also fetch it, so they pass through a brief small-loading state before settling
+- [Phase 30-01]: a failed safmr load maps to a distinct safmr-failed state before core lookup (never a figure, never "not on file"); Try again clears the flag and moves focus to the line
+- [Phase 30-01]: smallAreaView (shared/fmr/smallArea.ts) is the single view-state mapper, imported by plan 04's snapshot builder; baseline initialJs recorded in 30-BUDGET-BASELINE.md
 
 ### Pending Todos
 
@@ -880,9 +883,9 @@ Hosting and owner-account items are deferred, non-blocking todos (see Pending To
 
 ## Session Continuity
 
-Last session: 2026-12-25T23:51:07.396Z
-Stopped at: Phase 30 UI-SPEC approved
-Resume file: .planning/phases/30-fmr-consumers/30-UI-SPEC.md
+Last session: 2026-12-26T00:55:00.000Z
+Stopped at: Completed 30-01-PLAN.md
+Resume file: .planning/phases/30-fmr-consumers/30-02-PLAN.md
 Next: `/gsd-new-milestone`. The v1.3 archive and tag are pushed and live at `29dc953f` (ci 50514647906, live-smoke 50517667148). Phase directories were archived to `.planning/milestones/v{X.Y}-phases/` on 2026-12-19; that commit is local until the owner approves a push.
 
 ## Deferred Items
