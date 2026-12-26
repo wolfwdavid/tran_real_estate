@@ -76,6 +76,10 @@ coverage of `safmr.json` or `history.json`, which nothing in the app fetches unt
 closed on the constant URLs in the three loaders and the exact-string unit assertions alone.
 Review finding IN-04 asks Phase 30 to assert the exact URL with an empty query string.
 
+Update (Phase 30 plan 03): `hud-fmr.spec.ts` now records every request to `data/hud-fmr/` and asserts the
+exact file URL with an empty query string and no hash for all three files, covering `safmr.json` and
+`history.json` as well as `fmr.json`, with no ZIP or area code in any URL. This closes IN-04.
+
 ### Unregistered Flags
 
 None. The Threat Flags sections of 29-01 to 29-04 SUMMARY say "None". 29-05-SUMMARY.md has no

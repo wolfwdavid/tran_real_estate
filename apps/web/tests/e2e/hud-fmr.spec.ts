@@ -15,8 +15,14 @@ import {
 } from './investor/helpers';
 import { rentcastCalls } from './support/network';
 import { rentcastFixtures } from './support/rentcast-mocks';
+import { precacheFiles } from '../../src/lib/precache-filter';
 import {
 	FMR_CAVEAT,
+	FMR_FALLBACK_NOTE,
+	FMR_HISTORY_HIDE,
+	FMR_HISTORY_SHOW,
+	FMR_RETRY,
+	FMR_SMALL_FAILED,
 	FMR_NOTE_1,
 	FMR_NOTE_2,
 	FMR_NOTE_3,
@@ -78,6 +84,8 @@ async function stubFmr(page: Page, init: Partial<Stub> = {}): Promise<Stub> {
 		if (stub.gate) await stub.gate;
 		await route.fulfill({ status: stub.status, contentType: 'application/json', body: stub.body });
 	});
+	// Phase 30: a ZIP outside the metro file's noSmall list also asks for safmr.json (spans, unknown).
+	await stubFile(page, SAFMR_PATH, STUB_SAFMR);
 	return stub;
 }
 
@@ -266,30 +274,50 @@ test('the real committed file: area and rent read verbatim, one same-origin requ
 		const row = file.areas[index]!;
 		return { name: row[1] as string, rent: row.slice(2) as number[] };
 	};
-	const first = zips.find(([zip]) => !SAMPLE_PREFIX.includes(zip.slice(0, 3)))!;
-	const area = areaOf(first[1]);
-	// The documented example (Tulsa, ZIP 74103), read from the file so a yearly refresh stays green.
 	const tulsa = areaOf(zips.find(([zip]) => zip === '74103')![1]);
 	expect(tulsa.name).toContain('Tulsa');
 
+	// Phase 30: almost every real area needs the Small Area file, so the ZIP line reads from safmr.json.
+	const small = JSON.parse(
+		readFileSync(new URL('../../static/data/hud-fmr/safmr.json', import.meta.url), 'utf8')
+	) as { fiscalYear: number; zips: number[]; rents: number[]; multi: number[] };
+	let zacc = 0;
+	const smallZips = small.zips.map((d) => String((zacc += d)).padStart(5, '0'));
+	let macc = 0;
+	const multi = new Set(small.multi.map((d) => smallZips[(macc += d)]!));
+	// Rents are five per ZIP: the first absolute, the rest successive steps.
+	const smallRent = (zip: string, column: number) => {
+		const at = smallZips.indexOf(zip) * 5;
+		return small.rents.slice(at, at + column + 1).reduce((a, b) => a + b, 0);
+	};
+	const smallLine = (zip: string) =>
+		`HUD Small Area Fair Market Rent, FY${small.fiscalYear}, ZIP ${zip}, 2 bedrooms: ${dollars(smallRent(zip, 2))} a month including utilities`;
+	const first = zips.find(
+		([zip]) =>
+			!SAMPLE_PREFIX.includes(zip.slice(0, 3)) && smallZips.includes(zip) && !multi.has(zip)
+	)!;
+	const area = areaOf(first[1]);
+
 	const requests = countRequests(page, REQUEST_MATCH);
+	const smallRequests = countRequests(page, 'hud-fmr/safmr.json');
+	const historyRequests = countRequests(page, 'hud-fmr/history.json');
 	const blocked = await blockRentCast(page);
 	await openAnalyzer(page);
 	await enter(page, addr(first[0]), '2');
 
 	await expect(fmrState(page, 'figure')).toBeVisible();
-	expect(await fmrLine(page)).toBe(
-		hudLine(area.name, '2 bedrooms', area.rent[2]!, file.fiscalYear)
-	);
+	expect(await fmrLine(page)).toBe(smallLine(first[0]));
+	await expect(page.locator('[data-fmr] [data-fmr-area-line]')).toContainText(area.name);
 	await expect(page.locator('[data-fmr] [data-hud-tag]')).toBeVisible();
 
 	await enter(page, addr('74103'), '2');
-	await expect(page.locator('[data-fmr] [data-fmr-line]')).toContainText(tulsa.name);
-	expect(await fmrLine(page)).toBe(
-		hudLine(tulsa.name, '2 bedrooms', tulsa.rent[2]!, file.fiscalYear)
-	);
+	await expect(page.locator('[data-fmr] [data-fmr-line]')).toContainText('ZIP 74103');
+	expect(await fmrLine(page)).toBe(smallLine('74103'));
+	await expect(page.locator('[data-fmr] [data-fmr-area-line]')).toContainText(tulsa.name);
 
 	expect(requests.count).toBe(1);
+	expect(smallRequests.count).toBe(1);
+	expect(historyRequests.count).toBe(0);
 	expect(net.external).toEqual([]);
 	expect(blocked.count()).toBe(0);
 });
@@ -562,4 +590,321 @@ test('a key and stored rows change nothing: no RentCast call, the call meter is 
 	}
 	expect(stub.count).toBe(3);
 	expect(net.external).toEqual([]);
+});
+
+// ============================================================ Phase 30: safmr.json and history.json
+// The Small Area file and the history file on the built site (D-03, D-05, D-07, D-08, D-19, D-22):
+// exact request URLs with an empty query string, the lazy timing, failure and retry, and layout.
+
+const SAFMR_PATH = '**/data/hud-fmr/safmr.json';
+const HISTORY_PATH = '**/data/hud-fmr/history.json';
+const DATA_DIR = 'data/hud-fmr/';
+// Area A (30301) has no Small Area figures; area B (30302) has them; 30305 spans two areas.
+const STUB_FILE_SMALL = { ...STUB_FILE, noSmall: [0] };
+// ZIPs 30302 and 30305 (delta 3); each ZIP is five rents, the first absolute and the rest steps:
+// 30302 reads 950, 1000, 1100, 1300, 1600. Multi lists index 1 (30305).
+const STUB_SAFMR = {
+	schema: 'tran-hud-safmr',
+	version: 1,
+	fiscalYear: 2027,
+	zips: [30302, 3],
+	rents: [950, 50, 100, 200, 300, 1000, 1, 1, 1, 1],
+	multi: [1]
+};
+// Fiscal years 2025 to 2027; area A has a gap year (all zeros), area B is complete.
+const STUB_HISTORY = {
+	schema: 'tran-hud-history',
+	version: 1,
+	fiscalYear: 2027,
+	years: [2025, 2026, 2027],
+	codes: ['E2E-A', 'E2E-B'],
+	rents: [
+		...[0, 0, 0, 0, 0],
+		...[880, 980, 1180, 1480, 1780],
+		...[900, 1000, 1200, 1500, 1800],
+		...[881, 981, 1181, 1481, 1781],
+		...[890, 990, 1190, 1490, 1790],
+		...[901, 1001, 1201, 1501, 1801]
+	]
+};
+
+/** Answers one data file with a deterministic body (or a failure) and counts the route's requests. */
+async function stubFile(page: Page, glob: string, body: unknown, init: Partial<Stub> = {}) {
+	const stub: Stub = { count: 0, status: 200, body: JSON.stringify(body), ...init };
+	await page.route(glob, async (route) => {
+		stub.count++;
+		if (stub.gate) await stub.gate;
+		await route.fulfill({ status: stub.status, contentType: 'application/json', body: stub.body });
+	});
+	return stub;
+}
+
+/** The three data files, all stubbed; every request to data/hud-fmr/ is recorded. */
+async function stubAll(
+	page: Page,
+	init: { fmr?: Partial<Stub>; safmr?: Partial<Stub>; history?: Partial<Stub> } = {}
+) {
+	const urls: string[] = [];
+	page.on('request', (r) => {
+		if (r.url().includes(DATA_DIR)) urls.push(r.url());
+	});
+	return {
+		urls,
+		fmr: await stubFile(page, FILE_PATH, STUB_FILE_SMALL, init.fmr),
+		safmr: await stubFile(page, SAFMR_PATH, STUB_SAFMR, init.safmr),
+		history: await stubFile(page, HISTORY_PATH, STUB_HISTORY, init.history)
+	};
+}
+
+/** D-22 and D-19: every recorded data request is the bare file URL, no query, no hash, no ZIP or area. */
+function expectBareUrls(urls: string[]) {
+	for (const raw of urls) {
+		const u = new URL(raw);
+		expect(u.search, raw).toBe('');
+		expect(u.hash, raw).toBe('');
+		expect(u.pathname, raw).toMatch(/\/data\/hud-fmr\/(fmr|safmr|history)\.json$/);
+		expect(raw, raw).not.toMatch(/3030\d|E2E-|GA/);
+	}
+}
+const urlsOf = (urls: string[], file: string) =>
+	urls.filter((u) => new URL(u).pathname.endsWith(`/${DATA_DIR}${file}.json`));
+
+const historyToggle = (page: Page) => page.locator('[data-fmr] [data-fmr-history-toggle]');
+const historyPanel = (page: Page) => page.locator('[data-fmr] #fmr-history');
+const areaLine = (page: Page) => page.locator('[data-fmr] [data-fmr-area-line]');
+
+/** No judgment or comparison wording anywhere in the block, whatever state it is in. */
+async function expectNeutral(page: Page) {
+	const text = await fmrText(page);
+	expect(text).not.toMatch(JUDGMENT);
+	expect(text).not.toMatch(COMPARISON);
+}
+
+async function openAnalyzerHydrated(page: Page) {
+	await openAnalyzer(page);
+	await expectHydrated(page);
+}
+
+test('a ZIP whose area has no Small Area figures: one fmr.json request, no safmr.json, no history.json, the fallback note', async ({
+	page
+}) => {
+	const s = await stubAll(page);
+	await openAnalyzerHydrated(page);
+	await enter(page, addr('30301'), '2');
+
+	await expect(fmrState(page, 'figure')).toBeVisible();
+	await expect(page.locator('[data-fmr]')).toHaveAttribute('data-fmr-kind', 'metro-fallback');
+	await expect(page.locator('[data-fmr] [data-fmr-fallback]')).toHaveText(FMR_FALLBACK_NOTE);
+	expect(await fmrLine(page)).toBe(hudLine(STUB_AREA_NAME, '2 bedrooms', 1200));
+	await expectNeutral(page);
+
+	expect([s.fmr.count, s.safmr.count, s.history.count]).toEqual([1, 0, 0]);
+	expectBareUrls(s.urls);
+	expect(urlsOf(s.urls, 'fmr')).toHaveLength(1);
+	await expectLayout(page, 'investor metro fallback');
+});
+
+test('a ZIP that needs Small Area figures: the area line first, then the Small Area line, one safmr.json request', async ({
+	page
+}) => {
+	let release!: () => void;
+	const gate = new Promise<void>((resolve) => (release = resolve));
+	const s = await stubAll(page, { safmr: { gate } });
+	await openAnalyzerHydrated(page);
+	await enter(page, addr('30302'), '2');
+
+	try {
+		await expect(fmrState(page, 'small-loading')).toBeVisible();
+		await expect(areaLine(page)).toContainText(LONG_NAME);
+		await expect(page.locator('[data-fmr] [data-fmr-line]')).toHaveAttribute('aria-busy', 'true');
+		await expectLayout(page, 'investor small-loading');
+	} finally {
+		release();
+	}
+
+	await expect(fmrState(page, 'figure')).toBeVisible();
+	await expect(page.locator('[data-fmr]')).toHaveAttribute('data-fmr-kind', 'safmr');
+	expect(await fmrLine(page)).toBe(
+		'HUD Small Area Fair Market Rent, FY2027, ZIP 30302, 2 bedrooms: $1,100 a month including utilities'
+	);
+	await expect(areaLine(page)).toContainText(LONG_NAME);
+	await expect(areaLine(page)).toContainText('$1,201 a month');
+	await expectNeutral(page);
+
+	// More edits and bedroom changes reuse the held file.
+	await page.locator('#bedrooms').fill('3');
+	await expect(page.locator('[data-fmr] [data-fmr-line]')).toContainText('3 bedrooms: $1,300');
+	expect([s.fmr.count, s.safmr.count, s.history.count]).toEqual([1, 1, 0]);
+	expectBareUrls(s.urls);
+	expect(urlsOf(s.urls, 'safmr')).toHaveLength(1);
+	await expectLayout(page, 'investor Small Area line');
+});
+
+test('renter live listing in a needing ZIP: the Small Area line, one request each for fmr.json and safmr.json', async ({
+	page,
+	net
+}) => {
+	const s = await stubAll(page);
+	await openLive(page, net, [liveRow('E2E-LIVE-30302', '30302', 2)], 'E2E-LIVE-30302');
+
+	await expect(fmrState(page, 'figure')).toBeVisible();
+	await expect(page.locator('[data-fmr]')).toHaveAttribute('data-fmr-kind', 'safmr');
+	expect(await fmrLine(page)).toContain('ZIP 30302, 2 bedrooms: $1,100 a month');
+	expect(await sectionText(page)).not.toMatch(JUDGMENT);
+	expect([s.fmr.count, s.safmr.count, s.history.count]).toEqual([1, 1, 0]);
+	expectBareUrls(s.urls);
+	expect(net.external).toEqual([]);
+	await expectLayout(page, 'renter Small Area line');
+});
+
+test('a spanning ZIP shows the spans line and offers no history control', async ({ page }) => {
+	const s = await stubAll(page);
+	await openAnalyzerHydrated(page);
+	await enter(page, addr('30305'), '2');
+
+	await expect(fmrState(page, 'spans')).toBeVisible();
+	await expect(page.locator('[data-fmr] [data-fmr-line]')).toHaveText(FMR_SPANS);
+	await expect(historyToggle(page)).toHaveCount(0);
+	expect(s.history.count).toBe(0);
+	await expectNeutral(page);
+	expectBareUrls(s.urls);
+	await expectLayout(page, 'investor spans');
+});
+
+test('past years: nothing before the press, one request on the first open, none after hide and show', async ({
+	page
+}) => {
+	const s = await stubAll(page);
+	await openAnalyzerHydrated(page);
+	await enter(page, addr('30301'), '2');
+	await expect(fmrState(page, 'figure')).toBeVisible();
+
+	await expect(historyToggle(page)).toHaveText(FMR_HISTORY_SHOW);
+	await expect(historyToggle(page)).toHaveAttribute('aria-expanded', 'false');
+	expect(s.history.count).toBe(0);
+
+	await historyToggle(page).click();
+	await expect(historyPanel(page)).toHaveAttribute('data-fmr-history-state', 'table');
+	await expect(historyToggle(page)).toHaveText(FMR_HISTORY_HIDE);
+	expect(s.history.count).toBe(1);
+
+	const panel = historyPanel(page);
+	await expect(panel.locator('caption')).toContainText(STUB_AREA_NAME);
+	await expect(
+		panel.getByRole('columnheader', { name: /2 bedrooms \(selected size\)/ })
+	).toBeVisible();
+	await expect(panel.getByRole('columnheader', { name: /Studio$/ })).toBeVisible();
+	const gapRow = panel.locator('tr', { has: page.getByRole('rowheader', { name: 'FY2025' }) });
+	await expect(gapRow.locator('td')).toHaveText('Not comparable');
+	await expect(page.locator('[data-fmr] [data-fmr-history-gap]')).toBeVisible();
+	await expect(
+		panel.locator('tr', { has: page.getByRole('rowheader', { name: 'FY2027' }) })
+	).toContainText('$1,200');
+	await expectNeutral(page);
+	await expectLayout(page, 'investor history open with a gap row');
+
+	await historyToggle(page).click();
+	await expect(historyToggle(page)).toHaveText(FMR_HISTORY_SHOW);
+	await expect(panel).toBeHidden();
+	await historyToggle(page).click();
+	await expect(panel).toBeVisible();
+	expect(s.history.count).toBe(1);
+
+	expectBareUrls(s.urls);
+	expect(urlsOf(s.urls, 'history')).toHaveLength(1);
+});
+
+test('past years for a Small Area line name the HUD area, and every data request stays bare', async ({
+	page
+}) => {
+	const s = await stubAll(page);
+	await openAnalyzerHydrated(page);
+	await enter(page, addr('30302'), '2');
+	await expect(fmrState(page, 'figure')).toBeVisible();
+	await historyToggle(page).click();
+	await expect(historyPanel(page)).toHaveAttribute('data-fmr-history-state', 'table');
+	await expect(historyPanel(page).locator('caption')).toContainText(LONG_NAME);
+	await expect(historyPanel(page).locator('[data-fmr-history-gap]')).toHaveCount(0);
+
+	// All three files were fetched, each once, by their bare URL (D-22, D-19).
+	expect(s.urls).toHaveLength(3);
+	for (const file of ['fmr', 'safmr', 'history']) expect(urlsOf(s.urls, file)).toHaveLength(1);
+	expectBareUrls(s.urls);
+});
+
+test('safmr.json answering 404: the could-not-be-loaded line, no figure, and Try again recovers', async ({
+	page
+}) => {
+	const s = await stubAll(page, { safmr: { status: 404, body: '{}' } });
+	await openAnalyzerHydrated(page);
+	await enter(page, addr('30302'), '2');
+
+	await expect(fmrState(page, 'safmr-failed')).toBeVisible();
+	await expect(page.locator('[data-fmr] [data-fmr-failed]')).toHaveText(FMR_SMALL_FAILED);
+	expect(await fmrText(page)).not.toMatch(/\$|No HUD Fair Market Rent on file/);
+	await expect(historyToggle(page)).toHaveCount(0);
+	expect(s.safmr.count).toBe(1);
+	await expectLayout(page, 'investor Small Area failed');
+
+	s.safmr.status = 200;
+	s.safmr.body = JSON.stringify(STUB_SAFMR);
+	await page.getByRole('button', { name: FMR_RETRY }).click();
+	await expect(fmrState(page, 'figure')).toBeVisible();
+	expect(await fmrLine(page)).toContain('ZIP 30302, 2 bedrooms: $1,100 a month');
+	await expect(page.locator('[data-fmr] [data-fmr-line]')).toBeFocused();
+	expect(s.safmr.count).toBe(2);
+	expectBareUrls(s.urls);
+});
+
+test('history.json answering 404: the panel says so with Try again, then the table appears', async ({
+	page
+}) => {
+	const s = await stubAll(page, { history: { status: 404, body: '{}' } });
+	await openAnalyzerHydrated(page);
+	await enter(page, addr('30301'), '2');
+	await expect(fmrState(page, 'figure')).toBeVisible();
+
+	await historyToggle(page).click();
+	await expect(historyPanel(page)).toHaveAttribute('data-fmr-history-state', 'failed');
+	await expect(historyPanel(page).getByRole('button', { name: FMR_RETRY })).toBeVisible();
+	expect(s.history.count).toBe(1);
+	await expectLayout(page, 'investor history failed');
+
+	s.history.status = 200;
+	s.history.body = JSON.stringify(STUB_HISTORY);
+	await historyPanel(page).getByRole('button', { name: FMR_RETRY }).click();
+	await expect(historyPanel(page)).toHaveAttribute('data-fmr-history-state', 'table');
+	expect(s.history.count).toBe(2);
+	expectBareUrls(s.urls);
+});
+
+test('sample figures request neither safmr.json nor history.json and offer no history control', async ({
+	page
+}) => {
+	const s = await stubAll(page);
+	await openAnalyzerHydrated(page);
+	await enter(page, addr('74201'), '2');
+
+	await expect(fmrState(page, 'figure')).toBeVisible();
+	await expect(page.locator('[data-fmr] [data-provenance-chip="sample"]')).toBeVisible();
+	await expect(historyToggle(page)).toHaveCount(0);
+	expect([s.fmr.count, s.safmr.count, s.history.count]).toEqual([0, 0, 0]);
+	expect(s.urls).toEqual([]);
+});
+
+test('the service worker does not precache safmr.json or history.json', async ({ page }) => {
+	const res = await page.request.get('service-worker.js');
+	expect(res.ok()).toBe(true);
+	const worker = await res.text();
+	// The built worker lists every static file, then drops the HUD directory with the shared filter.
+	const listed = [...worker.matchAll(/\{path:`([^`]+)`\}/g)].map((m) => ({ path: m[1]! }));
+	for (const file of ['fmr', 'safmr', 'history'])
+		expect(
+			listed.some((e) => e.path === `${DATA_DIR}${file}.json`),
+			file
+		).toBe(true);
+	expect(worker).toContain('hud-fmr[');
+	const kept = precacheFiles(listed);
+	expect(kept.length).toBeGreaterThan(10);
+	expect(kept.filter((p) => p.includes('hud-fmr'))).toEqual([]);
 });

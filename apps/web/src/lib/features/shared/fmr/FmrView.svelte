@@ -196,7 +196,7 @@
 		data-fmr-state={view.kind}
 		data-fmr-kind={figureVariant ?? undefined}
 		data-provenance={showSampleChip ? 'sample' : undefined}
-		class="grid gap-2 {cls}"
+		class="grid grid-cols-1 gap-2 {cls}"
 	>
 		<div class="flex flex-wrap items-center gap-2">
 			{#if heading === 'h3'}

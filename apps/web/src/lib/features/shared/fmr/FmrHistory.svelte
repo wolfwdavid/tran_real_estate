@@ -86,7 +86,7 @@
 	role={panel === 'table' ? 'region' : undefined}
 	aria-label={panel === 'table' ? FMR_HISTORY_REGION : undefined}
 	tabindex={panel === 'table' ? 0 : -1}
-	class={panel === 'table' ? 'overflow-x-auto' : panel === 'loading' ? 'min-h-14' : ''}
+	class={panel === 'table' ? 'relative overflow-x-auto' : panel === 'loading' ? 'min-h-14' : ''}
 >
 	{#if panel === 'loading'}
 		<p class={LINE}>{FMR_HISTORY_LOADING}</p>
